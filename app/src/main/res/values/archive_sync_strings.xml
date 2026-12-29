@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_sync_running">Syncing…</string>
+    <string name="archive_sync_retry">Retry sync</string>
+    <string name="archive_sync_starting">Starting NASA catalog sync…</string>
+    <string name="archive_sync_checking">Checking local recovery</string>
+    <string name="archive_sync_counting">Checking NASA table size</string>
+    <string name="archive_sync_fetching">Downloading NASA rows</string>
+    <string name="archive_sync_rechecking">Rechecking NASA table size</string>
+    <string name="archive_sync_sealing">Verifying downloaded tables</string>
+    <string name="archive_sync_merging">Saving verified catalog</string>
+    <string name="archive_sync_rows">%1$d / %2$d rows downloaded</string>
+    <string name="archive_sync_tables">%1$d / %2$d tables verified</string>
+    <string name="archive_sync_failed_detail">Sync failed: %1$s</string>
+    <string name="archive_sync_unverified_cache">No local NASA import could be verified. Sync to try again.</string>
+    <string name="archive_sync_legacy_retained">Older catalog data retained on disk. A fresh NASA sync is required.</string>
+</resources>

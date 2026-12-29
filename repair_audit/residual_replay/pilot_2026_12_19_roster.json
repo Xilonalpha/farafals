@@ -1,0 +1,126 @@
+{
+  "observations": [
+    {
+      "eligible_unique_tics": 19960,
+      "file": "tess2019357164649-s0020-0000000233155130-0165-s_lc.fits",
+      "index_sha256": "bb4ab6ed705a63e5f831982d1a3793bc2d80a5687ddb1c47eaba313211a0fb4d",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_20_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 20,
+      "split": "development",
+      "tic_id": 233155130
+    },
+    {
+      "eligible_unique_tics": 19950,
+      "file": "tess2020049080258-s0022-0000000284568148-0174-s_lc.fits",
+      "index_sha256": "74a175078b643d8b7b16ed305ebb9ad67836805c13764b3b3fe5a64aad948a91",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_22_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 22,
+      "split": "development",
+      "tic_id": 284568148
+    },
+    {
+      "eligible_unique_tics": 19963,
+      "file": "tess2020106103520-s0024-0000000157966527-0180-s_lc.fits",
+      "index_sha256": "081aad80b3a8073a5a03724433337903788cc50041fab9843d464a88f2c14c60",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_24_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 24,
+      "split": "development",
+      "tic_id": 157966527
+    },
+    {
+      "eligible_unique_tics": 19961,
+      "file": "tess2021175071901-s0040-0000000362221105-0211-s_lc.fits",
+      "index_sha256": "5befe58cceb8fa91fd393d1c96c70268df6b804d70e5ab5fe46a030b89e2daba",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_40_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 40,
+      "split": "development",
+      "tic_id": 362221105
+    },
+    {
+      "eligible_unique_tics": 19991,
+      "file": "tess2021232031932-s0042-0000000012822202-0213-s_lc.fits",
+      "index_sha256": "8f454ce016d52acec0c31b65208ff64d41829cce0839375944c402146e2d04ac",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_42_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 42,
+      "split": "development",
+      "tic_id": 12822202
+    },
+    {
+      "eligible_unique_tics": 19988,
+      "file": "tess2021284114741-s0044-0000000257963869-0215-s_lc.fits",
+      "index_sha256": "1b60f441bce51f76dcf86b6d37b3fb7b6a84d51affa2d519b79875897a670e02",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_44_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 44,
+      "split": "development",
+      "tic_id": 257963869
+    },
+    {
+      "eligible_unique_tics": 19951,
+      "file": "tess2020020091053-s0021-0000000160602762-0167-s_lc.fits",
+      "index_sha256": "25aa41bf69a4959a6f4b0ba0abbf7e3489fbc05ba20b94ce6b7b6538a6f869d0",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_21_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 21,
+      "split": "evaluation",
+      "tic_id": 160602762
+    },
+    {
+      "eligible_unique_tics": 19946,
+      "file": "tess2020078014623-s0023-0000000219773853-0177-s_lc.fits",
+      "index_sha256": "8f0ffd3c7657a89a31fd3c39f5ef4b1683d308385cafc79f60f1bf0b8c9ff9fe",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_23_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 23,
+      "split": "evaluation",
+      "tic_id": 219773853
+    },
+    {
+      "eligible_unique_tics": 19965,
+      "file": "tess2020133194932-s0025-0000000281431922-0182-s_lc.fits",
+      "index_sha256": "3dd4bbf43045028f8f1e724a3cb021f4e4918d046bf1718f55170e77d0902cfa",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_25_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 25,
+      "split": "evaluation",
+      "tic_id": 281431922
+    },
+    {
+      "eligible_unique_tics": 19952,
+      "file": "tess2021204101404-s0041-0000000320526577-0212-s_lc.fits",
+      "index_sha256": "634d000088941be33447bd82abf8f91783a5ef33dab4f5231c8965ece5ada90a",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_41_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 41,
+      "split": "evaluation",
+      "tic_id": 320526577
+    },
+    {
+      "eligible_unique_tics": 19992,
+      "file": "tess2021258175143-s0043-0000000399947047-0214-s_lc.fits",
+      "index_sha256": "4ba6c47e737f7d883336d79394a3b8b53e04e51983ac3ae1d760cb10f26ca399",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_43_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 43,
+      "split": "evaluation",
+      "tic_id": 399947047
+    },
+    {
+      "eligible_unique_tics": 19990,
+      "file": "tess2021310001228-s0045-0000000063884495-0216-s_lc.fits",
+      "index_sha256": "d50d60384a2ae64c98e09cbec75d8ceb13a0240454889ab7b1e986010c0506a6",
+      "index_url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_45_lc.sh",
+      "label": "UNADJUDICATED",
+      "sector": 45,
+      "split": "evaluation",
+      "tic_id": 63884495
+    }
+  ],
+  "purpose": "paired_engineering_probe_not_null_calibration",
+  "salt": "SINTESYS-FAP-PILOT-2026-12-19-v1"
+}

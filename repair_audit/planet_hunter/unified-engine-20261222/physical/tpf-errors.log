@@ -1,0 +1,6 @@
+java.lang.IllegalArgumentException: Failed requirement.
+	at com.synthesis.engine.xilon.TessPixelAudit.read(TessPixelAudit.kt:165)
+	at com.synthesis.engine.xilon.PixelReplayKt.main(PixelReplay.kt:14)
+java.lang.IllegalArgumentException: Failed requirement.
+	at com.synthesis.engine.xilon.TessPixelAudit.read(TessPixelAudit.kt:165)
+	at com.synthesis.engine.xilon.PixelReplayKt.main(PixelReplay.kt:14)

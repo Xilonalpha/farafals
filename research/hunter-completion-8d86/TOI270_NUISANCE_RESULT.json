@@ -1,0 +1,515 @@
+{
+  "scope": "DEVELOPMENT_ONLY_A_FROZEN_NUISANCE_PREDICTION_NOT_NEW_PROTOCOL_NOT_FAP",
+  "plan_sha256": "0761cb3598ecc1aaf337d477e376fde579d9bfd4b988b4162b0afbd8e20bee3c",
+  "A_rows": 30304,
+  "B_rows": 28918,
+  "original_B_counts": [
+    [
+      7,
+      7
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      8,
+      1
+    ]
+  ],
+  "phase_order": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "model_fit_and_fixed_B_predictions": [
+    {
+      "tce": "TCE_2",
+      "noise": [
+        0,
+        0.02
+      ],
+      "A_primary_depth_ppm": 3641.589159498908,
+      "A_nuisance_depth_ppm": 2983.011577711332,
+      "A_nuisance_conditional_sigma_ppm": 94.06108730580452,
+      "max_parameter_abs_error": 4.7704895589362195e-18,
+      "max_error_abs_error": 5.421010862427522e-20,
+      "B_predictions": [
+        {
+          "amplitude_offset_in_conditional_sigma": -1.96,
+          "nuisance_depth_ppm": 2798.651846591955,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 0,
+          "nuisance_depth_ppm": 2983.011577711332,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 1.96,
+          "nuisance_depth_ppm": 3167.3713088307086,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tce": "TCE_2",
+      "noise": [
+        0.0004,
+        0.02
+      ],
+      "A_primary_depth_ppm": 3404.5669223912264,
+      "A_nuisance_depth_ppm": 2940.29125461872,
+      "A_nuisance_conditional_sigma_ppm": 158.19649067512827,
+      "max_parameter_abs_error": 2.211772431870429e-17,
+      "max_error_abs_error": 2.168404344971009e-19,
+      "B_predictions": [
+        {
+          "amplitude_offset_in_conditional_sigma": -1.96,
+          "nuisance_depth_ppm": 2630.2261328954687,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 0,
+          "nuisance_depth_ppm": 2940.29125461872,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 1.96,
+          "nuisance_depth_ppm": 3250.356376341971,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tce": "TCE_2",
+      "noise": [
+        0.001,
+        0.08
+      ],
+      "A_primary_depth_ppm": 2845.646924935196,
+      "A_nuisance_depth_ppm": 2801.4918585323967,
+      "A_nuisance_conditional_sigma_ppm": 286.32571219281823,
+      "max_parameter_abs_error": 2.2551405187698492e-17,
+      "max_error_abs_error": 5.963111948670274e-19,
+      "B_predictions": [
+        {
+          "amplitude_offset_in_conditional_sigma": -1.96,
+          "nuisance_depth_ppm": 2240.293462634473,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 0,
+          "nuisance_depth_ppm": 2801.4918585323967,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 1.96,
+          "nuisance_depth_ppm": 3362.6902544303202,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tce": "TCE_3",
+      "noise": [
+        0,
+        0.02
+      ],
+      "A_primary_depth_ppm": 3633.2279357897323,
+      "A_nuisance_depth_ppm": 1097.6805999080348,
+      "A_nuisance_conditional_sigma_ppm": 70.62653586800995,
+      "max_parameter_abs_error": 2.0599841277224584e-17,
+      "max_error_abs_error": 6.776263578034403e-20,
+      "B_predictions": [
+        {
+          "amplitude_offset_in_conditional_sigma": -1.96,
+          "nuisance_depth_ppm": 959.2525896067351,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 0,
+          "nuisance_depth_ppm": 1097.6805999080348,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 1.96,
+          "nuisance_depth_ppm": 1236.108610209334,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tce": "TCE_3",
+      "noise": [
+        0.0004,
+        0.02
+      ],
+      "A_primary_depth_ppm": 3398.493495911748,
+      "A_nuisance_depth_ppm": 1058.416052179256,
+      "A_nuisance_conditional_sigma_ppm": 110.78797477450001,
+      "max_parameter_abs_error": 2.1033522146218786e-17,
+      "max_error_abs_error": 2.168404344971009e-19,
+      "B_predictions": [
+        {
+          "amplitude_offset_in_conditional_sigma": -1.96,
+          "nuisance_depth_ppm": 841.2716216212358,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 0,
+          "nuisance_depth_ppm": 1058.416052179256,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 1.96,
+          "nuisance_depth_ppm": 1275.560482737276,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tce": "TCE_3",
+      "noise": [
+        0.001,
+        0.08
+      ],
+      "A_primary_depth_ppm": 2844.848821345375,
+      "A_nuisance_depth_ppm": 984.3485646651255,
+      "A_nuisance_conditional_sigma_ppm": 169.10210658036723,
+      "max_parameter_abs_error": 2.0383000842727483e-17,
+      "max_error_abs_error": 6.2341624917916505e-19,
+      "B_predictions": [
+        {
+          "amplitude_offset_in_conditional_sigma": -1.96,
+          "nuisance_depth_ppm": 652.9084357676059,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 0,
+          "nuisance_depth_ppm": 984.3485646651255,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "amplitude_offset_in_conditional_sigma": 1.96,
+          "nuisance_depth_ppm": 1315.7886935626452,
+          "phase_counts": [
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "production_decision": "B_CONTROL_ALERT_UNCHANGED",
+  "FAP": null,
+  "calibrationEligible": false
+}

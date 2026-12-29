@@ -1,0 +1,702 @@
+[
+ {
+  "sector": 1,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_1_lc.sh",
+  "sha": "58898c39cec4fb55363c976ee21a3aad595868a25fcec4f4782178f42fabaa83",
+  "count": 15889,
+  "products_sha256": "d904b7028823383ddbc8f1d0d78a27a9b798c2fc6350b4143ddec0de0817336e"
+ },
+ {
+  "sector": 2,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_2_lc.sh",
+  "sha": "9d02be8d18750dfef9dbed2af1306d9c3c314b9073b0fc21491fb4a36ed28a25",
+  "count": 15994,
+  "products_sha256": "ae5df5bae674973d6877734327a77fe301fca9fac9790dfea00e0242171620f0"
+ },
+ {
+  "sector": 3,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_3_lc.sh",
+  "sha": "fbfbcec3e58e7125ae66db0fe157a26950b1d638d8f9524a01d0c8596ce5167e",
+  "count": 15993,
+  "products_sha256": "03c1be3df061dd92a4fd3abc8efa3b07e97b5cb19356858fee065c48b7a17bd3"
+ },
+ {
+  "sector": 4,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_4_lc.sh",
+  "sha": "00aa14ad6aa9441c76e98164c6f23dd73794c1f4ca747a152d8c53a79300ea1c",
+  "count": 19997,
+  "products_sha256": "33f4a4ecc31de2c3f4d92a181478f1907572902e3313b71b967800fe1166b8a6"
+ },
+ {
+  "sector": 5,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_5_lc.sh",
+  "sha": "2eac4f217f9e765b6fe618c31421af3f6c485697143c480bce30dfac46ca68ad",
+  "count": 19996,
+  "products_sha256": "302ea87f6f1522c1e5efeddf67fa1793023a306caf14516ea4bb71b112ed014d"
+ },
+ {
+  "sector": 6,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_6_lc.sh",
+  "sha": "5442c8847f54aac3ae2c3e4ae8be351a1635328903a11376a84dfd5b8364cd5c",
+  "count": 19995,
+  "products_sha256": "111c2c58328f594c8cea33a6ba73de063ee94727b245cb77e2d422e1868ad587"
+ },
+ {
+  "sector": 7,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_7_lc.sh",
+  "sha": "f6ce6cebd725c7305885b08af58189cc4b917037088d4b6593cd9cab8edea8bc",
+  "count": 19995,
+  "products_sha256": "d6f406621b9b0370e5d3462b95b7010754cb861721a3eba3f17cf90c0244aa69"
+ },
+ {
+  "sector": 8,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_8_lc.sh",
+  "sha": "183a93961e1b891d39b2537fb206753aa75a3146b17e0df403612c2f92556523",
+  "count": 19994,
+  "products_sha256": "484adf47066517f379d2f15695580673871df25289e5eb5da59ce3d19e5cd325"
+ },
+ {
+  "sector": 9,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_9_lc.sh",
+  "sha": "086772a884d8b3340c10fe527e9f4dc473b4118c5c4d43b85808281e3d0b8ec5",
+  "count": 19996,
+  "products_sha256": "7729da109ef70656b1aea4477415cc028b1d7ce730035f5da037621a7d0e60e2"
+ },
+ {
+  "sector": 10,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_10_lc.sh",
+  "sha": "bcc38357bce13d017dc71f44aac19d3f6e75a2e8094e0dda7144c529617404db",
+  "count": 19999,
+  "products_sha256": "506bcf1b212fa2053b8116c59f42d6ffb86cda1c172a19e8d1e622bb29bf230d"
+ },
+ {
+  "sector": 11,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_11_lc.sh",
+  "sha": "fcff92edf45929632a2c54e254b33ddb78d96f6b0177d02245e97496b47c407b",
+  "count": 19990,
+  "products_sha256": "35417abeb24594f74ef5a77765bf5a1a54000533b110ddc5d877e97546a50cb6"
+ },
+ {
+  "sector": 12,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_12_lc.sh",
+  "sha": "e246a98df26b5bf647d20963615b869dc401fdfe35c18f8689306af6f8cc20df",
+  "count": 19989,
+  "products_sha256": "44e9672482fe8e7b4482ca365a5346c4b71f57efdca0863e0c104a405fb11bc8"
+ },
+ {
+  "sector": 13,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_13_lc.sh",
+  "sha": "a69169691f2220c0d9df07c9c76848e6f24a930bbe32263f6b166b2edcdca715",
+  "count": 19997,
+  "products_sha256": "756e2f7acb82725dc82a37e2e3ddfca97326419b173c37b9d79bd845ead12113"
+ },
+ {
+  "sector": 14,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_14_lc.sh",
+  "sha": "8af5216cbab0cf98f7fa36bbb5c328cd4ae930adfcc52ba1392120c5a3851a69",
+  "count": 19970,
+  "products_sha256": "ac1362f3612721d3823934398b649abe0a7f0d1ac0e9ca18ee7b7876eeebbcb8"
+ },
+ {
+  "sector": 15,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_15_lc.sh",
+  "sha": "cf43f108722eddb83e354ebb0cd8e4d4e41fcfce11f945833393a9a63b2649a0",
+  "count": 19973,
+  "products_sha256": "90a96b4391d39eb2b879000a80722ccc1a095ef46818125d21b8694b6958e481"
+ },
+ {
+  "sector": 16,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_16_lc.sh",
+  "sha": "0b71e7feaa7353c51592397f80036e79db5bdea856083bbbc56f077dd7af75df",
+  "count": 19973,
+  "products_sha256": "83be9928101257d642b47f1012cd24fca3d2541dfd7794856d0fc9d97b9a189b"
+ },
+ {
+  "sector": 17,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_17_lc.sh",
+  "sha": "b2bbe376cdc82ec031973ec09b60f718bd2b6508db25e543e3dc80e9537fc22f",
+  "count": 19965,
+  "products_sha256": "721814eeaffa3efa60c8ea250a745043a23773c4f646fa17fa4b32fd88277758"
+ },
+ {
+  "sector": 18,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_18_lc.sh",
+  "sha": "33735b7d8b49b281fe5f70e2a0a083146c57d7b183f857c44325ee1869a8a97e",
+  "count": 19970,
+  "products_sha256": "b634bacd268f9acba65eb03aa539dfdd9d189b6bd66b22f2d5a29c7482e3de06"
+ },
+ {
+  "sector": 19,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_19_lc.sh",
+  "sha": "e641f584fa5f6d3f8670633c930f4c6f31390e205f9d2a9042ca4261deccb1e1",
+  "count": 19975,
+  "products_sha256": "c16ab5b6b4c30e715660dd390a1a02bbb8ebe0b3aa2d4e11fb6d99192b72b9dc"
+ },
+ {
+  "sector": 20,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_20_lc.sh",
+  "sha": "bb4ab6ed705a63e5f831982d1a3793bc2d80a5687ddb1c47eaba313211a0fb4d",
+  "count": 19967,
+  "products_sha256": "ad16a4cc992a3af78730349f842c17650d52d20933bbf61c3fa5f3006e912823"
+ },
+ {
+  "sector": 21,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_21_lc.sh",
+  "sha": "25aa41bf69a4959a6f4b0ba0abbf7e3489fbc05ba20b94ce6b7b6538a6f869d0",
+  "count": 19960,
+  "products_sha256": "a95abf7e6922e77dcdc935c9643e38b58c7215ca54ad8dd98e4299f38b01a417"
+ },
+ {
+  "sector": 22,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_22_lc.sh",
+  "sha": "74a175078b643d8b7b16ed305ebb9ad67836805c13764b3b3fe5a64aad948a91",
+  "count": 19959,
+  "products_sha256": "0804af9cab760e27b974e61aa9463f0a9ae53c6f4f485a695663e2809fa394f1"
+ },
+ {
+  "sector": 23,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_23_lc.sh",
+  "sha": "8f0ffd3c7657a89a31fd3c39f5ef4b1683d308385cafc79f60f1bf0b8c9ff9fe",
+  "count": 19958,
+  "products_sha256": "abdec9014a495b6432f1b29639c788562fbc26d5e02e759a42a32b1950278840"
+ },
+ {
+  "sector": 24,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_24_lc.sh",
+  "sha": "081aad80b3a8073a5a03724433337903788cc50041fab9843d464a88f2c14c60",
+  "count": 19973,
+  "products_sha256": "6185d018db70d2b2aeb63f06e6e8ffc325b391c3e63eeb4db58178bb195ef57f"
+ },
+ {
+  "sector": 25,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_25_lc.sh",
+  "sha": "3dd4bbf43045028f8f1e724a3cb021f4e4918d046bf1718f55170e77d0902cfa",
+  "count": 19977,
+  "products_sha256": "840d9dcc67c09913ec91963a0f0b8ae0827db406afdb6f887434c68ca16803f2"
+ },
+ {
+  "sector": 26,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_26_lc.sh",
+  "sha": "46b32f4ae9fa92971954dcfb2da4891e1dae3eef53e13aa08c6a0de670d889e2",
+  "count": 19967,
+  "products_sha256": "40f6f63c6d50407cdffe8d6e589bb3ae0e18587def5f52688b5b7adc01700410"
+ },
+ {
+  "sector": 27,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_27_lc.sh",
+  "sha": "1f0425cc611c148816a683ce535a897e3f21f7397d2f8d370445e6c554fa40bf",
+  "count": 19997,
+  "products_sha256": "2a8e790b64e6e8e0a699bde55b0695e2df171d6f1b6fea8cd66dae62fb09c5ef"
+ },
+ {
+  "sector": 28,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_28_lc.sh",
+  "sha": "331efcbf0a3b6f25f98a051bc021e7809e3fbab2273b4fb6f80a7d77ac2c6e34",
+  "count": 19994,
+  "products_sha256": "f783c425f8e810cf78e07b23dc94f198d6b1dd3b740d8d8ed46ef1b09eab5d6b"
+ },
+ {
+  "sector": 29,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_29_lc.sh",
+  "sha": "d1d81531a54899b8eaafaa2ac32de516ad786111ac59ca7baf727f6ebdeb0311",
+  "count": 19995,
+  "products_sha256": "03a1fde2c6bc9cd2c4c9e0e50b00e86ce08df2e0606bd070860490ed8b30a2fb"
+ },
+ {
+  "sector": 30,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_30_lc.sh",
+  "sha": "c8ea36d472924c54fb470427114fe05bae512765051b76731eb1756de126f122",
+  "count": 19996,
+  "products_sha256": "93a77113051a63e16bf410e56e73f54c1742bed73c4be646d275e2232e937701"
+ },
+ {
+  "sector": 31,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_31_lc.sh",
+  "sha": "db431fb25790f20b1ceca7a11884e372515897d9f8b45836dcbb29e15d15ee13",
+  "count": 19995,
+  "products_sha256": "6ce8aa5d83e25a04659d5412e6d333ff1c8307e50daac84eca19d8d85338262b"
+ },
+ {
+  "sector": 32,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_32_lc.sh",
+  "sha": "bf498df504169417a96e254e5a32ff05d8d4ee4c0c98541844f09fc164e3fc68",
+  "count": 19992,
+  "products_sha256": "d457ae19dd26754e4b9275c688d2cf5472933dfe48a4d3abaccec31459e424f1"
+ },
+ {
+  "sector": 33,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_33_lc.sh",
+  "sha": "7e966a1b7e4bcfbe7a8c2695dfd2db69b8c57a0b31dbd73750bb7fb4a9a59659",
+  "count": 19991,
+  "products_sha256": "52c3b32ee79119a5373677e8344a8f3a2c1020f5c2e5b3013be5c15c05fe6e17"
+ },
+ {
+  "sector": 34,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_34_lc.sh",
+  "sha": "5b5eaf466d07eb0cd292ba229427ad0079f3254d6dba0ca5b5760fe147cc0b7c",
+  "count": 19993,
+  "products_sha256": "7530a0d4ac8792395c4bd7755887ccdef952c86d10650dc03e8392a0cdbfa872"
+ },
+ {
+  "sector": 35,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_35_lc.sh",
+  "sha": "c040fd227f7f993c549775dd52b466532a14e377d06f7196c3ea785ce078cadf",
+  "count": 19994,
+  "products_sha256": "02db184a41270b41c308ce1287248d15b4769f6c0208f1fd67e47216928fc37c"
+ },
+ {
+  "sector": 36,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_36_lc.sh",
+  "sha": "382e162b65ab696552aa6fe00ced8773748df00b94d8c4355d0531764f3250ad",
+  "count": 19993,
+  "products_sha256": "11ee00c33642ab39a20623fdc87759b9076f54ca20f74486ec62c0adddfede8e"
+ },
+ {
+  "sector": 37,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_37_lc.sh",
+  "sha": "5b9b4d6b8e1a20d4c9c3612fd8f448bfd18d4954c0a1dd90bf5b24919b39c141",
+  "count": 19991,
+  "products_sha256": "d5b3ed768d8e71fb384b0a32749b065e71d826cd65e89d4b290980dcb1aa58b3"
+ },
+ {
+  "sector": 38,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_38_lc.sh",
+  "sha": "d0d8a555d46507c8f14b76567ad5e1854170b7febdbc89bf9e75d7e1bcb7b037",
+  "count": 19922,
+  "products_sha256": "8e6ab1703765c806f159e2fc176c0d0545bf3b9dfba11575b7849d3b52b6700a"
+ },
+ {
+  "sector": 39,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_39_lc.sh",
+  "sha": "b95d4dc8bcf9e14c51c6172994370cc2bddafd9dd3d938c4f6725f269a554bae",
+  "count": 19908,
+  "products_sha256": "488e5de62c1030754c184a57f1758ad718c39c0c313f47ab44c781f7e025692a"
+ },
+ {
+  "sector": 40,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_40_lc.sh",
+  "sha": "5befe58cceb8fa91fd393d1c96c70268df6b804d70e5ab5fe46a030b89e2daba",
+  "count": 19995,
+  "products_sha256": "5580d108b6620cd712175462db28bccc5c712d953255074fdfdb07210e60ff24"
+ },
+ {
+  "sector": 41,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_41_lc.sh",
+  "sha": "634d000088941be33447bd82abf8f91783a5ef33dab4f5231c8965ece5ada90a",
+  "count": 19996,
+  "products_sha256": "5e198b1f7db556a801d2c73d836d235b79f29d5be026a99359374fff42ce2fff"
+ },
+ {
+  "sector": 42,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_42_lc.sh",
+  "sha": "8f454ce016d52acec0c31b65208ff64d41829cce0839375944c402146e2d04ac",
+  "count": 19995,
+  "products_sha256": "cacaade1290a7555f9022188edfa01a9953fb52c0faea48fc836534b7b5e9d7a"
+ },
+ {
+  "sector": 43,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_43_lc.sh",
+  "sha": "4ba6c47e737f7d883336d79394a3b8b53e04e51983ac3ae1d760cb10f26ca399",
+  "count": 19995,
+  "products_sha256": "2050dc8c8ff36c174a84b366c7c66dd09790f4cbcea885035a0da832c715a665"
+ },
+ {
+  "sector": 44,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_44_lc.sh",
+  "sha": "1b60f441bce51f76dcf86b6d37b3fb7b6a84d51affa2d519b79875897a670e02",
+  "count": 19994,
+  "products_sha256": "add61f11c1b0abcea52e53b8499d65ce9b6efc353dc506e4b3cbbfb99b0e3e4d"
+ },
+ {
+  "sector": 45,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_45_lc.sh",
+  "sha": "d50d60384a2ae64c98e09cbec75d8ceb13a0240454889ab7b1e986010c0506a6",
+  "count": 19996,
+  "products_sha256": "45826bd0dedb915998f8d5f5769f04a5e932d3283dde92a31fda1c882d71e5d3"
+ },
+ {
+  "sector": 46,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_46_lc.sh",
+  "sha": "5a6bc99577fcc20e9a8a99083704628bf07d75c53bbc2e72a33117855dfae920",
+  "count": 19997,
+  "products_sha256": "2a14be4718fc2d7f4b843cd3a52c3770f3de766e4997220288eb8a80f86a4ebc"
+ },
+ {
+  "sector": 47,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_47_lc.sh",
+  "sha": "735551681bfa3dd27927894788eae99668e68a5f65eb085eb9b9a0972ea9d53f",
+  "count": 19998,
+  "products_sha256": "0fada47bceb612bf1753e6030f436ddb3cff39a955c89e9d07b39617f001bcaf"
+ },
+ {
+  "sector": 48,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_48_lc.sh",
+  "sha": "141ee3d7f8bb6f2bdecd12a91b53c9368c423dac623cdc2bc8bf2e4c09d9b196",
+  "count": 19996,
+  "products_sha256": "c5088290d5bc81a20fb61f419a3f7ce5587cd7ceb909dbb3dda85b7c914ba6aa"
+ },
+ {
+  "sector": 49,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_49_lc.sh",
+  "sha": "e762f8d4502d06e08d9fdf3f8f511defc032d20a483bca6f63029c01bb38a504",
+  "count": 19999,
+  "products_sha256": "fbb53e2bf6d009c2f9f2e0827a99cb4d8e3e68ab0a2e1ad54d84e9ae5602d8bd"
+ },
+ {
+  "sector": 50,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_50_lc.sh",
+  "sha": "7458cd333b29196dd0d87822db27592b0c96613d1484095ea5921dad6b0dd0b0",
+  "count": 19996,
+  "products_sha256": "a5093f4c467b5023203e3c33e81fc7600e46096d9e95a56a953c5aa5bf0cad02"
+ },
+ {
+  "sector": 51,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_51_lc.sh",
+  "sha": "959994424d89781c1b5566936c13cf1c0b69871b6f045ece9c7dc8afcc7a84c0",
+  "count": 19997,
+  "products_sha256": "516ee1cdb2b45ef0b32092328fbc61dd6d6a6e2941533d54cafa17f03b9e9516"
+ },
+ {
+  "sector": 52,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_52_lc.sh",
+  "sha": "365503aebb48a8f26a359c9ba5c20e36d8d23404c56177dbd94c9bd19e40daaf",
+  "count": 19996,
+  "products_sha256": "2ef39cdbbece68415f3c21b9366928545a92138783f76d2795a7199dd88dc2c3"
+ },
+ {
+  "sector": 53,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_53_lc.sh",
+  "sha": "35efd2f8c52fa3095831ac8d9667ee2837b1341d6d0951420047ce6649c62552",
+  "count": 19995,
+  "products_sha256": "45b104b8d5076bacc016213dbf7198fc0690f2437e98047a79abd40f76384381"
+ },
+ {
+  "sector": 54,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_54_lc.sh",
+  "sha": "c67d1d5752bec3e14967bed0b53dc5f5a6281e5311ef9d5cbc675bc564ff7405",
+  "count": 19996,
+  "products_sha256": "ec2c9400799a5c98ec0dd4f6d61d647cf2c4869ab12cfea0c33748ebb6f4c31e"
+ },
+ {
+  "sector": 55,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_55_lc.sh",
+  "sha": "916359fd9049a4d2a65169f45fbb1728cdfb50f95598719a366e642913d9b1d8",
+  "count": 19996,
+  "products_sha256": "daeef0223d3c26857d7eccd8194967a44b7159f9e5e5b41676f1b86030e7dece"
+ },
+ {
+  "sector": 56,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_56_lc.sh",
+  "sha": "b9a894a9b8ea74dfddd47211285b07fd49b601806be638aa7bd8b460dab418e7",
+  "count": 12996,
+  "products_sha256": "1e9692d2a6947ed0f59d889c935f9d2fac2441e7bc31c6848caea294f682fb44"
+ },
+ {
+  "sector": 57,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_57_lc.sh",
+  "sha": "06ec401d45d29f81e4e700bd81264ccee2dc8746e6e36b22f07b40a699ab3ce7",
+  "count": 12998,
+  "products_sha256": "7ac3742313c1ef8695475a58dfd313475ddb43be707887d0ddaeec8d330cad8e"
+ },
+ {
+  "sector": 58,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_58_lc.sh",
+  "sha": "b6316e9e1038485663bc4c6b2e6e8f708a8e076152dad818f2e1e43e32a08e01",
+  "count": 12993,
+  "products_sha256": "7f1795d323d9ab16b8c77ee99206ea06949d3fdce535c939c7c9402c9bbda73e"
+ },
+ {
+  "sector": 59,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_59_lc.sh",
+  "sha": "8c9105fb2f829effb1b3515b2e5b030d91fd50b8a772a318fd7e3d508668d7dd",
+  "count": 12996,
+  "products_sha256": "08b3fc8a2cc1eda063d3fdcbb1081ecee92681231cdd577c23653b26b58851bb"
+ },
+ {
+  "sector": 60,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_60_lc.sh",
+  "sha": "46adc2eb7b917231895a4a609f4476de140e9b47c1e05ced16107f879993eec9",
+  "count": 12999,
+  "products_sha256": "3103870a46a49d6fc345c533b1e7cfad8f17e78a424cb2aebb8b3f9beef7217e"
+ },
+ {
+  "sector": 61,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_61_lc.sh",
+  "sha": "1ad94680d2a401fec414381c31b861bd5aa0c8268973874ac5997ba5ed400628",
+  "count": 12211,
+  "products_sha256": "1d5d3c28605ac1519464ee1998c982e42fdf9ba020c1dc9daf495b564c9d5c71"
+ },
+ {
+  "sector": 62,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_62_lc.sh",
+  "sha": "e6b1ea21f24f9afa8a37356a9070f69b3e93dd73476fbb383480b3d5d8975314",
+  "count": 11229,
+  "products_sha256": "3dc53784fb20f1e89e2fe14aac1c50fc590739349e27cb795e6dcc08d8f13015"
+ },
+ {
+  "sector": 63,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_63_lc.sh",
+  "sha": "aa0e0ec647d25547aedb01bbf307201506f828afb53fd238e90e7d9e3c5e01b6",
+  "count": 11053,
+  "products_sha256": "8752a4a70ad4c4527ba7d53e4a2b2e0a65373375a7e2e7a53fd2aa77c364dbd3"
+ },
+ {
+  "sector": 64,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_64_lc.sh",
+  "sha": "f64011abbf7f27227aba943cf23e07870a07880a577edead16c0beb4f8851920",
+  "count": 12101,
+  "products_sha256": "b62e468e5ba1736d0888bb3c23682254ef3b153c5b8719cd82411d8fc4fca4f9"
+ },
+ {
+  "sector": 65,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_65_lc.sh",
+  "sha": "7516565ce7c8ce8bca1063e92f899a8711ec239d1f0eb20e8879a7b6b9c005ad",
+  "count": 12183,
+  "products_sha256": "6b18eca40592ca8f676219a7ecc9e06d45490dd5ea9416e62e95b2e3178f00bd"
+ },
+ {
+  "sector": 66,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_66_lc.sh",
+  "sha": "d0931aa77c8d794c0dad8c56cc02c804a9b7810c8e88935db15340081e2fd15b",
+  "count": 12807,
+  "products_sha256": "a9e6e919d2c00b54706869f9a5417ff322113258e0b051d0406ac61d075ae06d"
+ },
+ {
+  "sector": 67,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_67_lc.sh",
+  "sha": "3f4153c86b1699fa9d9762c79b04cd50027a806669d1764f4f2edc9316784f62",
+  "count": 12998,
+  "products_sha256": "d7aa9ff4b4a74563368e4a20adcc4a97f9be9d930a7985dbb6e5b9f8bef1e713"
+ },
+ {
+  "sector": 68,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_68_lc.sh",
+  "sha": "02ffa5180497641a43f21fdaa7db2d7559bf06f904d023c9e7b6e9dc3bab2f48",
+  "count": 10573,
+  "products_sha256": "09ba7c504e0e20851ace69c4203aba1d9d594d94be773a462373e2ef6eeb11fe"
+ },
+ {
+  "sector": 69,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_69_lc.sh",
+  "sha": "04149282ad2127ff138f6e6446373f19f857bc8378571cceb578d4a1c4132490",
+  "count": 10541,
+  "products_sha256": "9e08c4ac0882ce429b069ac098f337c38cdda81df52b95d9db0aedac4977a4af"
+ },
+ {
+  "sector": 70,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_70_lc.sh",
+  "sha": "a6f2b6a7e90572f76acb2a96e772a78ba8864eac82d83324f978bf1c48faa028",
+  "count": 12797,
+  "products_sha256": "414fdd1abc3cd17a80b9e5a39d3249cd6ffe2943c552e362f9a88e548cbe132d"
+ },
+ {
+  "sector": 71,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_71_lc.sh",
+  "sha": "de88b19dd4a5ff40a504c5f56c8942eb342d1162460e0e4d8dfe29a18475a731",
+  "count": 12965,
+  "products_sha256": "5676b411fc2e3f85ef62e918eb0620a0b2cdb931d8a8d1d0dd51085eda5b9b94"
+ },
+ {
+  "sector": 72,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_72_lc.sh",
+  "sha": "f80f9ddb263e6e7a18850c997d3905b75473452cbe0dc44fc8f27799fcc0b4cf",
+  "count": 12098,
+  "products_sha256": "82ae20107d37dc4f83c2c9c931eb4fdec29086fa596793c8035d668846af0a2c"
+ },
+ {
+  "sector": 73,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_73_lc.sh",
+  "sha": "9749e8f7a2fab6ce584a047aea8d9cabe102cc1dfa3261ac1829d9e17a0ea0f6",
+  "count": 10648,
+  "products_sha256": "aad5deeb7b99b5fee3ebdf7727a9f2418cf67fe5ab79218cae8ec5dd6480562b"
+ },
+ {
+  "sector": 74,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_74_lc.sh",
+  "sha": "8e7ffa9106e29e9f2fe59cf910a5e903c9974923f132f538c4acb24c4aa5759d",
+  "count": 11774,
+  "products_sha256": "ca71e0761f8cba0b50f2be8804e3346283b751278e4a9feccd79afed34cd33b8"
+ },
+ {
+  "sector": 75,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_75_lc.sh",
+  "sha": "54fa46eb8b6a2f26159da698ef84f1fe628cc2b689b25d8a564aa03adeca2b1e",
+  "count": 11845,
+  "products_sha256": "13b1857f19bcf0c904e34aa5b9234aa11e839a0f1bd1ca2864ec2dd5bae5428d"
+ },
+ {
+  "sector": 76,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_76_lc.sh",
+  "sha": "eaa162a8fb2ad4d0cc96bf528c0d7b1eb4a1d7b542e12cea9456304f3076bb3f",
+  "count": 9952,
+  "products_sha256": "6fddb7304e95c9b69d922c8a1a3cc0ca5e67c20a6abd98259ab10b1f8599e97f"
+ },
+ {
+  "sector": 77,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_77_lc.sh",
+  "sha": "2e0723912fbfc0d2223cea437c310ffe395dc248932b4ae4fae205aed189066e",
+  "count": 9685,
+  "products_sha256": "5f70e009d3555a8b3d4f6d11d871e9959f1cd86d016a754e8cb9b4992a0eed5e"
+ },
+ {
+  "sector": 78,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_78_lc.sh",
+  "sha": "9df94d0e830062d462ac5a6de685b29f384dba25ecbd02fdad51f639d8d5f5ac",
+  "count": 9923,
+  "products_sha256": "18f70ea72abcf9f8b910c20735529f62edfd81e101cc10eeaf8f224dec247c91"
+ },
+ {
+  "sector": 79,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_79_lc.sh",
+  "sha": "ccfedc7d6b885ba3bb4d17bb535b2b474586011c01985d0c1ad83dc1e6387cc5",
+  "count": 11712,
+  "products_sha256": "e7944f86f64c22586c9b5283474ac764228e2bffd012b5a58d1a63f8d8702e08"
+ },
+ {
+  "sector": 80,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_80_lc.sh",
+  "sha": "e865d3a5cd3433e8d3a71d66f73cb2e8110474787d97eb29e116aa45ca9f9d91",
+  "count": 12998,
+  "products_sha256": "dca9df5ecf1714087ed60f409d3fb908abf77e565f593ccd576402556208fc4e"
+ },
+ {
+  "sector": 81,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_81_lc.sh",
+  "sha": "3ebf891faa93865fb67393b513eb465b54518739a540a893474e9f4586c4dc72",
+  "count": 12996,
+  "products_sha256": "5dc26fc7e972fb4bd0ce4d1d4926ed1eb6ce9c8bc00f3caaadaea0f5ec63c4c1"
+ },
+ {
+  "sector": 82,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_82_lc.sh",
+  "sha": "f4e2acbba30e200ee80816d866b58172f0ea01ec4f938f0fc9110fcc64f4f7a8",
+  "count": 12997,
+  "products_sha256": "138731633988dc30a072b5f6e20ebf08407efec8626ef1096d35fe4290a24356"
+ },
+ {
+  "sector": 83,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_83_lc.sh",
+  "sha": "5d6de60f20d8c9b47c6fe31d55f30af7e41e59fa9c09b0a9d0ef7da939faf332",
+  "count": 12997,
+  "products_sha256": "2cf8fc4cd08d30b0c4231c9f3106c19b8ec33021a7e6ebd4e1a6ad1db725f29d"
+ },
+ {
+  "sector": 84,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_84_lc.sh",
+  "sha": "be1ada0fb689ca1405f54a4f3038905b85f201d703bfe9d6a8cbfb7e27f86e63",
+  "count": 12997,
+  "products_sha256": "baa0aa826da9aa577bfe4db0b0398439e92efa057f3103a8444b9b9df3a64b56"
+ },
+ {
+  "sector": 85,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_85_lc.sh",
+  "sha": "36853bd96ba57c05bbd1dcc63e2a4d85c3ddf75c1aa4cd65e4ea2ba195cac69b",
+  "count": 12993,
+  "products_sha256": "64d0a616d95bfd158ba1722d73bf85ec1f3f3d4b6a27db7cf2234ee1d68b586a"
+ },
+ {
+  "sector": 86,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_86_lc.sh",
+  "sha": "a0fb5568499fa7d3c435ba01c6937c884c3e6f7c95e7c2b1451551de634540c6",
+  "count": 12997,
+  "products_sha256": "121f00302f8d94791345924df46f9150dd02bb8d3f279459ea335a8f7f740f7a"
+ },
+ {
+  "sector": 87,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_87_lc.sh",
+  "sha": "a891744686459e5169c57b9f6c99a9e9c44bf038b4e4376737ce40627d8915d3",
+  "count": 12994,
+  "products_sha256": "4bca0270f954ae5b4d8f67603b9803f09523d0f108a3f532c0dc074304eed6ca"
+ },
+ {
+  "sector": 88,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_88_lc.sh",
+  "sha": "b2e034ff0fa7bda7840108f18060f16c76fba1d1ebc1787087308384d830d9dd",
+  "count": 12993,
+  "products_sha256": "93db6d187340931b70090b4c6b6c82a50523d1f4cc71614df59758005878d3d8"
+ },
+ {
+  "sector": 89,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_89_lc.sh",
+  "sha": "ad2febe8941222a27f8c2206a9f160149c706bbda4f93e2eab602ef854a25df7",
+  "count": 12995,
+  "products_sha256": "a1f25772950030dab488e5191c587cfa802bd44653c4e1395eaebe0bdc9db193"
+ },
+ {
+  "sector": 90,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_90_lc.sh",
+  "sha": "12b455ad1d050cd3d01a535a3027df433aeaf707d6e8b3c54cf677b3a22ecbdf",
+  "count": 12995,
+  "products_sha256": "e768dca0533eeb56002648d2bf5fa9b2c976efe44aec8dcbef9db43f670eca95"
+ },
+ {
+  "sector": 91,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_91_lc.sh",
+  "sha": "f2c5a9884d567bee3792425966aec1357777470fa2e8493b51717a967db5cb44",
+  "count": 12993,
+  "products_sha256": "e18c9006c9d981e0ff4b2856ec514c8746234fc9b9b4b61f6589e7d72ac918de"
+ },
+ {
+  "sector": 92,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_92_lc.sh",
+  "sha": "7840792e1033ed28aba46432745e5e62b0781006f59b2e295d98160400ddeef1",
+  "count": 12999,
+  "products_sha256": "af8a0bec7008f5dc1e0613acc15f6f8676cff9a31ae6301f5cecb135aaeb3027"
+ },
+ {
+  "sector": 93,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_93_lc.sh",
+  "sha": "cef1a131bfc6a6bc86b42462fce1213e0d7f1731a9b8be0f0b415be3c952fee9",
+  "count": 12992,
+  "products_sha256": "2939eb405f78de60ad2f3bb4c5a6c229f2af033abbe05f9e3a1dd7a046199fc4"
+ },
+ {
+  "sector": 94,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_94_lc.sh",
+  "sha": "b216c4ac874b2c1e394478e4f656c29560186a189fbac4224e06b5a2dbe7698a",
+  "count": 12998,
+  "products_sha256": "cf8f741eb7ed5132b47239714a0e37d27fac04f4c3a7d5c6c4ec55554a8e53ad"
+ },
+ {
+  "sector": 95,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_95_lc.sh",
+  "sha": "974e0e4d23e80658863654926db9a00426b2df7d1219160ebd5597d5a2dc30b2",
+  "count": 12996,
+  "products_sha256": "e12f104a35d38efd2fa2c3862c89e808555d94f8a0df6700112b996a9526499d"
+ },
+ {
+  "sector": 96,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_96_lc.sh",
+  "sha": "291dd1fed0cde5372d4191d00f084a65a362afaf242ec99cb85046344ea854f8",
+  "count": 12994,
+  "products_sha256": "a5f65b62b6553878fe8e6bc53f0640b13c2ceac9c85bbd50eb54dbcb33fb9451"
+ },
+ {
+  "sector": 97,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_97_lc.sh",
+  "sha": "5302154092858f40f99833f3c2af5d161e956649787fc24db3007b87e1dd7344",
+  "count": 13000,
+  "products_sha256": "289ff0e56555b011a34cebc9c57a6a3fd937eaf8f9a05db75fc66dbe2c06e109"
+ },
+ {
+  "sector": 98,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_98_lc.sh",
+  "sha": "cf74aecffe43df81b9c4ac7dab1ec70be65ff24741c8f66910987ef0c427c1b9",
+  "count": 12992,
+  "products_sha256": "cd346585a3956eadaab7b6fd2b4f527ac416df8c8e18fd5a3c59916807876222"
+ },
+ {
+  "sector": 99,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_99_lc.sh",
+  "sha": "3f7f8d11012967bd48481a5130f13c6940087b3bd4505ba5f54a5ad0e011273b",
+  "count": 12991,
+  "products_sha256": "29d192940881a154c27c378dfdc5f01f9192261aa6b00732b20c3c73f2eba9ba"
+ },
+ {
+  "sector": 100,
+  "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_100_lc.sh",
+  "sha": "945d676d2225ce8fc26c45a7baf9a590bf2effb18b646525bb451e2e8565afda",
+  "count": 12988,
+  "products_sha256": "cbd820a346812e32aa43753ab0f6602e1bbbab656edf09e925ecdfbc69dd7321"
+ }
+]

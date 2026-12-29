@@ -1,0 +1,1022 @@
+[
+  {
+    "pl_name": "MASCARA-1 b",
+    "tic_id": "TIC 354619337",
+    "pl_orbper": 2.14877381,
+    "pl_trandur": 4.226,
+    "pl_trandep": 0.6216,
+    "file": "tess2022217014003-s0055-0000000354619337-0242-s_lc.fits"
+  },
+  {
+    "pl_name": "KELT-17 b",
+    "tic_id": "TIC 6893917",
+    "pl_orbper": 3.0801716,
+    "pl_trandur": 3.4752,
+    "pl_trandep": 0.907,
+    "file": "tess2021284114741-s0044-0000000006893917-0215-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-74 b",
+    "tic_id": "TIC 244089109",
+    "pl_orbper": 2.13775,
+    "pl_trandur": 2.292,
+    "pl_trandep": 0.96,
+    "file": "tess2024196212429-s0081-0000000244089109-0276-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1789 b",
+    "tic_id": "TIC 172518755",
+    "pl_orbper": 3.208664,
+    "pl_trandur": 2.3,
+    "pl_trandep": 0.463,
+    "file": "tess2021284114741-s0044-0000000172518755-0215-s_lc.fits"
+  },
+  {
+    "pl_name": "KELT-3 b",
+    "tic_id": "TIC 67666096",
+    "pl_orbper": 2.70339,
+    "pl_trandur": 3.1512,
+    "pl_trandep": 0.89,
+    "file": "tess2020020091053-s0021-0000000067666096-0167-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-95 b",
+    "tic_id": "TIC 144065872",
+    "pl_orbper": 2.18467,
+    "pl_trandur": 2.784,
+    "pl_trandep": 1.0,
+    "file": "tess2018206045859-s0001-0000000144065872-0120-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-6564 b",
+    "tic_id": "TIC 453668803",
+    "pl_orbper": 3.985413,
+    "pl_trandur": 4.53,
+    "pl_trandep": 0.88006145,
+    "file": "tess2023124020739-s0065-0000000453668803-0259-s_lc.fits"
+  },
+  {
+    "pl_name": "KELT-18 b",
+    "tic_id": "TIC 293687315",
+    "pl_orbper": 2.8717518,
+    "pl_trandur": 4.644,
+    "pl_trandep": 0.716,
+    "file": "tess2020078014623-s0023-0000000293687315-0177-s_lc.fits"
+  },
+  {
+    "pl_name": "HAT-P-6 b",
+    "tic_id": "TIC 176899385",
+    "pl_orbper": 3.85298,
+    "pl_trandur": 3.5064,
+    "pl_trandep": 0.87,
+    "file": "tess2022273165103-s0057-0000000176899385-0245-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1181 b",
+    "tic_id": "TIC 229510866",
+    "pl_orbper": 2.103189,
+    "pl_trandur": 4.1218716,
+    "pl_trandep": 0.7142,
+    "file": "tess2020106103520-s0024-0000000229510866-0180-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1533 b",
+    "tic_id": "TIC 345143460",
+    "pl_orbper": 3.6457974,
+    "pl_trandur": 2.07,
+    "pl_trandep": 0.1168,
+    "file": "tess2022273165103-s0057-0000000345143460-0245-s_lc.fits"
+  },
+  {
+    "pl_name": "HAT-P-57 b",
+    "tic_id": "TIC 317520667",
+    "pl_orbper": 2.4653,
+    "pl_trandur": 3.49872,
+    "pl_trandep": 0.94,
+    "file": "tess2024170053053-s0080-0000000317520667-0275-s_lc.fits"
+  },
+  {
+    "pl_name": "KOI-13 b",
+    "tic_id": "TIC 158324245",
+    "pl_orbper": 1.763588,
+    "pl_trandur": 3.16877,
+    "pl_trandep": 0.45906,
+    "file": "tess2019198215352-s0014-0000000158324245-0150-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1994 b",
+    "tic_id": "TIC 445903569",
+    "pl_orbper": 4.0337142,
+    "pl_trandur": 4.044,
+    "pl_trandep": 0.2969,
+    "file": "tess2021065132309-s0036-0000000445903569-0207-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-167 b",
+    "tic_id": "TIC 104024556",
+    "pl_orbper": 2.0219596,
+    "pl_trandur": 2.724,
+    "pl_trandep": 0.82,
+    "file": "tess2019085135100-s0010-0000000104024556-0140-s_lc.fits"
+  },
+  {
+    "pl_name": "KELT-21 b",
+    "tic_id": "TIC 203189770",
+    "pl_orbper": 3.6127647,
+    "pl_trandur": 4.10544,
+    "pl_trandep": 0.99,
+    "file": "tess2021204101404-s0041-0000000203189770-0212-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-72 b",
+    "tic_id": "TIC 122612091",
+    "pl_orbper": 2.21673,
+    "pl_trandur": 3.8789472,
+    "pl_trandep": 0.37,
+    "file": "tess2018263035959-s0003-0000000122612091-0123-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-912 b",
+    "tic_id": "TIC 406941612",
+    "pl_orbper": 4.6780691,
+    "pl_trandur": 1.7,
+    "pl_trandep": 0.18356055,
+    "file": "tess2019140104343-s0012-0000000406941612-0144-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-969 b",
+    "tic_id": "TIC 280437559",
+    "pl_orbper": 1.8237305,
+    "pl_trandur": 1.519,
+    "pl_trandep": 0.1435,
+    "file": "tess2021014023720-s0034-0000000280437559-0204-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-120 b",
+    "tic_id": "TIC 152476657",
+    "pl_orbper": 3.61126721,
+    "pl_trandur": 3.5377447,
+    "pl_trandep": 0.56840944,
+    "file": "tess2018292075959-s0004-0000000152476657-0124-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-5704 b",
+    "tic_id": "TIC 148673433",
+    "pl_orbper": 3.771116,
+    "pl_trandur": 2.3375061,
+    "pl_trandep": 0.1647673,
+    "file": "tess2020049080258-s0022-0000000148673433-0174-s_lc.fits"
+  },
+  {
+    "pl_name": "BD-14 3065 b",
+    "tic_id": "TIC 293607057",
+    "pl_orbper": 4.2889731,
+    "pl_trandur": 3.086,
+    "pl_trandep": 0.649,
+    "file": "tess2023043185947-s0062-0000000293607057-0254-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-3321 b",
+    "tic_id": "TIC 306648160",
+    "pl_orbper": 3.6525145,
+    "pl_trandur": 4.31,
+    "pl_trandep": 0.966,
+    "file": "tess2023153011303-s0066-0000000306648160-0260-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-2421 b",
+    "tic_id": "TIC 70524163",
+    "pl_orbper": 4.3474032,
+    "pl_trandur": 4.8624,
+    "pl_trandep": 0.2949,
+    "file": "tess2025258001959-s0097-0000000070524163-0294-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1295 b",
+    "tic_id": "TIC 219852584",
+    "pl_orbper": 3.1968838,
+    "pl_trandur": 6.2,
+    "pl_trandep": 0.79589807,
+    "file": "tess2020078014623-s0023-0000000219852584-0177-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1260 b",
+    "tic_id": "TIC 355867695",
+    "pl_orbper": 3.127463,
+    "pl_trandur": 2.06,
+    "pl_trandep": 0.1082,
+    "file": "tess2019198215352-s0014-0000000355867695-0150-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-4137 b",
+    "tic_id": "TIC 417646390",
+    "pl_orbper": 3.8016122,
+    "pl_trandur": 3.4296,
+    "pl_trandep": 0.749,
+    "file": "tess2022138205153-s0052-0000000417646390-0224-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-4559 b",
+    "tic_id": "TIC 271169413",
+    "pl_orbper": 3.965991,
+    "pl_trandur": 1.39,
+    "pl_trandep": 0.12,
+    "file": "tess2019112060037-s0011-0000000271169413-0143-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1294 b",
+    "tic_id": "TIC 219015370",
+    "pl_orbper": 3.915292,
+    "pl_trandur": 3.0331397,
+    "pl_trandep": 0.335,
+    "file": "tess2021175071901-s0040-0000000219015370-0211-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1298 b",
+    "tic_id": "TIC 237104103",
+    "pl_orbper": 4.537143,
+    "pl_trandur": 4.029272,
+    "pl_trandep": 0.41997559,
+    "file": "tess2020078014623-s0023-0000000237104103-0177-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-5217 A b",
+    "tic_id": "TIC 215018906",
+    "pl_orbper": 4.3712411,
+    "pl_trandur": 4.74,
+    "pl_trandep": 0.407,
+    "file": "tess2024003055635-s0074-0000000215018906-0269-s_lc.fits"
+  },
+  {
+    "pl_name": "HAT-P-21 b",
+    "tic_id": "TIC 17993892",
+    "pl_orbper": 4.12448,
+    "pl_trandur": 3.672,
+    "pl_trandep": 0.9,
+    "file": "tess2020049080258-s0022-0000000017993892-0174-s_lc.fits"
+  },
+  {
+    "pl_name": "HAT-P-46 b",
+    "tic_id": "TIC 104866616",
+    "pl_orbper": 4.463129,
+    "pl_trandur": 3.0984,
+    "pl_trandep": 0.79838271,
+    "file": "tess2024170053053-s0080-0000000104866616-0275-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-22 b",
+    "tic_id": "TIC 257567854",
+    "pl_orbper": 3.53269,
+    "pl_trandur": 3.48024,
+    "pl_trandep": 1.0,
+    "file": "tess2018292075959-s0004-0000000257567854-0124-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-2641 b",
+    "tic_id": "TIC 162802770",
+    "pl_orbper": 4.880974,
+    "pl_trandur": 1.68,
+    "pl_trandep": 0.33855527,
+    "file": "tess2021065132309-s0036-0000000162802770-0207-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1243 b",
+    "tic_id": "TIC 219698776",
+    "pl_orbper": 4.6594779,
+    "pl_trandur": 0.9011821,
+    "pl_trandep": 0.17251706,
+    "file": "tess2019198215352-s0014-0000000219698776-0150-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-3585 b",
+    "tic_id": "TIC 287591638",
+    "pl_orbper": 3.5410696,
+    "pl_trandur": 2.062,
+    "pl_trandep": 0.302,
+    "file": "tess2022244194134-s0056-0000000287591638-0243-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-138 b",
+    "tic_id": "TIC 35857242",
+    "pl_orbper": 3.634433,
+    "pl_trandur": 3.7728,
+    "pl_trandep": 0.683,
+    "file": "tess2018292075959-s0004-0000000035857242-0124-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-3682 b",
+    "tic_id": "TIC 28961316",
+    "pl_orbper": 3.3462406,
+    "pl_trandur": 4.176,
+    "pl_trandep": 0.4576,
+    "file": "tess2021232031932-s0042-0000000028961316-0213-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-3894 b",
+    "tic_id": "TIC 165464482",
+    "pl_orbper": 4.33454,
+    "pl_trandur": 3.595,
+    "pl_trandep": 0.8978,
+    "file": "tess2022057073128-s0049-0000000165464482-0221-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1732 b",
+    "tic_id": "TIC 470987100",
+    "pl_orbper": 4.11923678339,
+    "pl_trandur": 2.1826809,
+    "pl_trandep": 0.12365042,
+    "file": "tess2019357164649-s0020-0000000470987100-0165-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-174 b",
+    "tic_id": "TIC 102192004",
+    "pl_orbper": 4.2337005,
+    "pl_trandur": 2.094,
+    "pl_trandep": 0.86,
+    "file": "tess2021091135823-s0037-0000000102192004-0208-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-2196 b",
+    "tic_id": "TIC 372172128",
+    "pl_orbper": 1.1947268,
+    "pl_trandur": 1.504,
+    "pl_trandep": 0.11272345,
+    "file": "tess2020186164531-s0027-0000000372172128-0189-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-1853 b",
+    "tic_id": "TIC 73540072",
+    "pl_orbper": 1.2436258,
+    "pl_trandur": 1.19,
+    "pl_trandep": 0.179,
+    "file": "tess2022085151738-s0050-0000000073540072-0222-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-6016 b",
+    "tic_id": "TIC 327369524",
+    "pl_orbper": 4.023687,
+    "pl_trandur": 5.7,
+    "pl_trandep": 0.75866582,
+    "file": "tess2022273165103-s0057-0000000327369524-0245-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-4662 b",
+    "tic_id": "TIC 166778944",
+    "pl_orbper": 4.70343764575,
+    "pl_trandur": 2.1670415,
+    "pl_trandep": 0.139,
+    "file": "tess2020294194027-s0031-0000000166778944-0198-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-4773 b",
+    "tic_id": "TIC 415276070",
+    "pl_orbper": 1.7452851,
+    "pl_trandur": 1.9608,
+    "pl_trandep": 0.751,
+    "file": "tess2023018032328-s0061-0000000415276070-0250-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-3023 b",
+    "tic_id": "TIC 454248975",
+    "pl_orbper": 3.9014971,
+    "pl_trandur": 4.961,
+    "pl_trandep": 0.815,
+    "file": "tess2023096110322-s0064-0000000454248975-0257-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-333 b",
+    "tic_id": "TIC 224245334",
+    "pl_orbper": 3.7852503,
+    "pl_trandur": 3.2,
+    "pl_trandep": 0.13388791,
+    "file": "tess2020238165205-s0029-0000000224245334-0193-s_lc.fits"
+  },
+  {
+    "pl_name": "HATS-3 b",
+    "tic_id": "TIC 336732616",
+    "pl_orbper": 3.547851,
+    "pl_trandur": 3.5856,
+    "pl_trandep": 1.0,
+    "file": "tess2018206045859-s0001-0000000336732616-0120-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-332 b",
+    "tic_id": "TIC 139285832",
+    "pl_orbper": 0.777038,
+    "pl_trandur": 1.52,
+    "pl_trandep": 0.14124504,
+    "file": "tess2020212050318-s0028-0000000139285832-0190-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-2364 b",
+    "tic_id": "TIC 39414571",
+    "pl_orbper": 4.0197517,
+    "pl_trandur": 2.7751,
+    "pl_trandep": 0.794,
+    "file": "tess2024353092137-s0087-0000000039414571-0284-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-60 b",
+    "tic_id": "TIC 288246496",
+    "pl_orbper": 4.305,
+    "pl_trandur": 3.5311266,
+    "pl_trandep": 0.6,
+    "file": "tess2022273165103-s0057-0000000288246496-0245-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-61 b",
+    "tic_id": "TIC 13021029",
+    "pl_orbper": 3.8559,
+    "pl_trandur": 3.9504,
+    "pl_trandep": 0.88,
+    "file": "tess2018319095959-s0005-0000000013021029-0125-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-5181 A b",
+    "tic_id": "TIC 346667887",
+    "pl_orbper": 3.8922295,
+    "pl_trandur": 2.945,
+    "pl_trandep": 0.64,
+    "file": "tess2024170053053-s0080-0000000346667887-0275-s_lc.fits"
+  },
+  {
+    "pl_name": "K2-344 b",
+    "tic_id": "TIC 203289099",
+    "pl_orbper": 3.35585,
+    "pl_trandur": 1.76,
+    "pl_trandep": 0.1101,
+    "file": "tess2021284114741-s0044-0000000203289099-0215-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-663 c",
+    "tic_id": "TIC 54962195",
+    "pl_orbper": 4.6955507,
+    "pl_trandur": 2.1638721,
+    "pl_trandep": 0.19691017,
+    "file": "tess2019058134432-s0009-0000000054962195-0139-s_lc.fits"
+  },
+  {
+    "pl_name": "WASP-147 b",
+    "tic_id": "TIC 114749636",
+    "pl_orbper": 4.60273,
+    "pl_trandur": 4.3944,
+    "pl_trandep": 0.64,
+    "file": "tess2020238165205-s0029-0000000114749636-0193-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-3082 b",
+    "tic_id": "TIC 428699140",
+    "pl_orbper": 1.926907,
+    "pl_trandur": 1.763179,
+    "pl_trandep": 0.226,
+    "file": "tess2021091135823-s0037-0000000428699140-0208-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-5232 b",
+    "tic_id": "TIC 69356857",
+    "pl_orbper": 4.0966692,
+    "pl_trandur": 4.783,
+    "pl_trandep": 0.48,
+    "file": "tess2024003055635-s0074-0000000069356857-0269-s_lc.fits"
+  },
+  {
+    "toi": "1120.01",
+    "tid": 143257766,
+    "pl_orbper": 1.66226,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 143257766",
+    "pl_name": "TOI 1120.01",
+    "file": "tess2020186164531-s0027-0000000143257766-0189-s_lc.fits"
+  },
+  {
+    "toi": "1127.01",
+    "tid": 269450900,
+    "pl_orbper": 2.32439,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 269450900",
+    "pl_name": "TOI 1127.01",
+    "file": "tess2019169103026-s0013-0000000269450900-0146-s_lc.fits"
+  },
+  {
+    "toi": "1132.01",
+    "tid": 267489265,
+    "pl_orbper": 1.5502952,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 267489265",
+    "pl_name": "TOI 1132.01",
+    "file": "tess2019226182529-s0015-0000000267489265-0151-s_lc.fits"
+  },
+  {
+    "toi": "1133.01",
+    "tid": 69997672,
+    "pl_orbper": 1.80709,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 69997672",
+    "pl_name": "TOI 1133.01",
+    "file": "tess2021175071901-s0040-0000000069997672-0211-s_lc.fits"
+  },
+  {
+    "toi": "1138.01",
+    "tid": 110428269,
+    "pl_orbper": 0.6499595,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 110428269",
+    "pl_name": "TOI 1138.01",
+    "file": "tess2019198215352-s0014-0000000110428269-0150-s_lc.fits"
+  },
+  {
+    "toi": "1142.01",
+    "tid": 284450803,
+    "pl_orbper": 3.3686634,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 284450803",
+    "pl_name": "TOI 1142.01",
+    "file": "tess2021175071901-s0040-0000000284450803-0211-s_lc.fits"
+  },
+  {
+    "toi": "1145.01",
+    "tid": 350995812,
+    "pl_orbper": 2.97164,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 350995812",
+    "pl_name": "TOI 1145.01",
+    "file": "tess2021175071901-s0040-0000000350995812-0211-s_lc.fits"
+  },
+  {
+    "toi": "1146.01",
+    "tid": 21755546,
+    "pl_orbper": 0.660179,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 21755546",
+    "pl_name": "TOI 1146.01",
+    "file": "tess2021175071901-s0040-0000000021755546-0211-s_lc.fits"
+  },
+  {
+    "toi": "1155.01",
+    "tid": 161450762,
+    "pl_orbper": 1.32003,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 161450762",
+    "pl_name": "TOI 1155.01",
+    "file": "tess2022217014003-s0055-0000000161450762-0242-s_lc.fits"
+  },
+  {
+    "toi": "1156.01",
+    "tid": 117256577,
+    "pl_orbper": 1.6865822,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 117256577",
+    "pl_name": "TOI 1156.01",
+    "file": "tess2021204101404-s0041-0000000117256577-0212-s_lc.fits"
+  },
+  {
+    "toi": "1158.01",
+    "tid": 379931600,
+    "pl_orbper": 2.9258727,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 379931600",
+    "pl_name": "TOI 1158.01",
+    "file": "tess2021175071901-s0040-0000000379931600-0211-s_lc.fits"
+  },
+  {
+    "toi": "1159.01",
+    "tid": 48188920,
+    "pl_orbper": 0.73774,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 48188920",
+    "pl_name": "TOI 1159.01",
+    "file": "tess2022190063128-s0054-0000000048188920-0227-s_lc.fits"
+  },
+  {
+    "toi": "1160.01",
+    "tid": 89510024,
+    "pl_orbper": 2.3664127,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 89510024",
+    "pl_name": "TOI 1160.01",
+    "file": "tess2021204101404-s0041-0000000089510024-0212-s_lc.fits"
+  },
+  {
+    "toi": "1166.01",
+    "tid": 138361973,
+    "pl_orbper": 1.8824539,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 138361973",
+    "pl_name": "TOI 1166.01",
+    "file": "tess2021175071901-s0040-0000000138361973-0211-s_lc.fits"
+  },
+  {
+    "toi": "1168.01",
+    "tid": 41330864,
+    "pl_orbper": 2.1358631,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 41330864",
+    "pl_name": "TOI 1168.01",
+    "file": "tess2024030031500-s0075-0000000041330864-0270-s_lc.fits"
+  },
+  {
+    "toi": "1170.01",
+    "tid": 294176967,
+    "pl_orbper": 1.8296155,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 294176967",
+    "pl_name": "TOI 1170.01",
+    "file": "tess2022217014003-s0055-0000000294176967-0242-s_lc.fits"
+  },
+  {
+    "toi": "1178.01",
+    "tid": 359496368,
+    "pl_orbper": 2.6652007,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 359496368",
+    "pl_name": "TOI 1178.01",
+    "file": "tess2019198215352-s0014-0000000359496368-0150-s_lc.fits"
+  },
+  {
+    "toi": "1193.01",
+    "tid": 89643259,
+    "pl_orbper": 2.2219839,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 89643259",
+    "pl_name": "TOI 1193.01",
+    "file": "tess2022190063128-s0054-0000000089643259-0227-s_lc.fits"
+  },
+  {
+    "toi": "1195.01",
+    "tid": 24364065,
+    "pl_orbper": 4.0502651,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 24364065",
+    "pl_name": "TOI 1195.01",
+    "file": "tess2021175071901-s0040-0000000024364065-0211-s_lc.fits"
+  },
+  {
+    "toi": "1200.01",
+    "tid": 288185138,
+    "pl_orbper": 0.8352406,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 288185138",
+    "pl_name": "TOI 1200.01",
+    "file": "tess2021175071901-s0040-0000000288185138-0211-s_lc.fits"
+  },
+  {
+    "toi": "1206.01",
+    "tid": 308034948,
+    "pl_orbper": 0.831542,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 308034948",
+    "pl_name": "TOI 1206.01",
+    "file": "tess2019085135100-s0010-0000000308034948-0140-s_lc.fits"
+  },
+  {
+    "toi": "1216.01",
+    "tid": 141527965,
+    "pl_orbper": 4.5541831,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 141527965",
+    "pl_name": "TOI 1216.01",
+    "file": "tess2018206045859-s0001-0000000141527965-0120-s_lc.fits"
+  },
+  {
+    "toi": "1234.01",
+    "tid": 90504905,
+    "pl_orbper": 2.2686477,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 90504905",
+    "pl_name": "TOI 1234.01",
+    "file": "tess2019198215352-s0014-0000000090504905-0150-s_lc.fits"
+  },
+  {
+    "toi": "1253.01",
+    "tid": 233684822,
+    "pl_orbper": 4.6756655,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 233684822",
+    "pl_name": "TOI 1253.01",
+    "file": "tess2019198215352-s0014-0000000233684822-0150-s_lc.fits"
+  },
+  {
+    "toi": "1256.01",
+    "tid": 274762761,
+    "pl_orbper": 1.0332441,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 274762761",
+    "pl_name": "TOI 1256.01",
+    "file": "tess2019198215352-s0014-0000000274762761-0150-s_lc.fits"
+  },
+  {
+    "toi": "1284.01",
+    "tid": 267561446,
+    "pl_orbper": 1.283251,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 267561446",
+    "pl_name": "TOI 1284.01",
+    "file": "tess2019226182529-s0015-0000000267561446-0151-s_lc.fits"
+  },
+  {
+    "toi": "1285.01",
+    "tid": 274662200,
+    "pl_orbper": 1.2292558,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 274662200",
+    "pl_name": "TOI 1285.01",
+    "file": "tess2019226182529-s0015-0000000274662200-0151-s_lc.fits"
+  },
+  {
+    "toi": "1292.01",
+    "tid": 199688472,
+    "pl_orbper": 1.4412175,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 199688472",
+    "pl_name": "TOI 1292.01",
+    "file": "tess2019198215352-s0014-0000000199688472-0150-s_lc.fits"
+  },
+  {
+    "toi": "1297.01",
+    "tid": 229536616,
+    "pl_orbper": 3.93034,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 229536616",
+    "pl_name": "TOI 1297.01",
+    "file": "tess2021204101404-s0041-0000000229536616-0212-s_lc.fits"
+  },
+  {
+    "toi": "1308.01",
+    "tid": 277014266,
+    "pl_orbper": 1.3797091,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 277014266",
+    "pl_name": "TOI 1308.01",
+    "file": "tess2021204101404-s0041-0000000277014266-0212-s_lc.fits"
+  },
+  {
+    "toi": "1309.01",
+    "tid": 287190564,
+    "pl_orbper": 1.49861,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 287190564",
+    "pl_name": "TOI 1309.01",
+    "file": "tess2021175071901-s0040-0000000287190564-0211-s_lc.fits"
+  },
+  {
+    "toi": "1310.01",
+    "tid": 294179389,
+    "pl_orbper": 2.6794129,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 294179389",
+    "pl_name": "TOI 1310.01",
+    "file": "tess2022217014003-s0055-0000000294179389-0242-s_lc.fits"
+  },
+  {
+    "toi": "1313.01",
+    "tid": 11111899,
+    "pl_orbper": 0.6193401,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 11111899",
+    "pl_name": "TOI 1313.01",
+    "file": "tess2021204101404-s0041-0000000011111899-0212-s_lc.fits"
+  },
+  {
+    "toi": "1314.01",
+    "tid": 136848581,
+    "pl_orbper": 2.6400663,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 136848581",
+    "pl_name": "TOI 1314.01",
+    "file": "tess2022217014003-s0055-0000000136848581-0242-s_lc.fits"
+  },
+  {
+    "toi": "1315.01",
+    "tid": 137284119,
+    "pl_orbper": 2.571698,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 137284119",
+    "pl_name": "TOI 1315.01",
+    "file": "tess2022217014003-s0055-0000000137284119-0242-s_lc.fits"
+  },
+  {
+    "toi": "1317.01",
+    "tid": 165523947,
+    "pl_orbper": 2.99041,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 165523947",
+    "pl_name": "TOI 1317.01",
+    "file": "tess2022217014003-s0055-0000000165523947-0242-s_lc.fits"
+  },
+  {
+    "toi": "1319.01",
+    "tid": 167098530,
+    "pl_orbper": 0.890967,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 167098530",
+    "pl_name": "TOI 1319.01",
+    "file": "tess2022217014003-s0055-0000000167098530-0242-s_lc.fits"
+  },
+  {
+    "toi": "1321.01",
+    "tid": 195199644,
+    "pl_orbper": 1.19888,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 195199644",
+    "pl_name": "TOI 1321.01",
+    "file": "tess2022217014003-s0055-0000000195199644-0242-s_lc.fits"
+  },
+  {
+    "toi": "1323.01",
+    "tid": 256886630,
+    "pl_orbper": 2.03905,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 256886630",
+    "pl_name": "TOI 1323.01",
+    "file": "tess2019226182529-s0015-0000000256886630-0151-s_lc.fits"
+  },
+  {
+    "toi": "1324.01",
+    "tid": 266688542,
+    "pl_orbper": 2.9424142,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 266688542",
+    "pl_name": "TOI 1324.01",
+    "file": "tess2022244194134-s0056-0000000266688542-0243-s_lc.fits"
+  },
+  {
+    "toi": "1325.01",
+    "tid": 274942910,
+    "pl_orbper": 1.0793011,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 274942910",
+    "pl_name": "TOI 1325.01",
+    "file": "tess2024058030222-s0076-0000000274942910-0271-s_lc.fits"
+  },
+  {
+    "toi": "1328.01",
+    "tid": 330332501,
+    "pl_orbper": 4.0157492,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 330332501",
+    "pl_name": "TOI 1328.01",
+    "file": "tess2022217014003-s0055-0000000330332501-0242-s_lc.fits"
+  },
+  {
+    "toi": "1329.01",
+    "tid": 345996087,
+    "pl_orbper": 2.02197,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 345996087",
+    "pl_name": "TOI 1329.01",
+    "file": "tess2024058030222-s0076-0000000345996087-0271-s_lc.fits"
+  },
+  {
+    "toi": "1330.01",
+    "tid": 357457104,
+    "pl_orbper": 1.748054,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 357457104",
+    "pl_name": "TOI 1330.01",
+    "file": "tess2019226182529-s0015-0000000357457104-0151-s_lc.fits"
+  },
+  {
+    "toi": "1331.01",
+    "tid": 387664866,
+    "pl_orbper": 2.6551878,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 387664866",
+    "pl_name": "TOI 1331.01",
+    "file": "tess2024058030222-s0076-0000000387664866-0271-s_lc.fits"
+  },
+  {
+    "toi": "1334.01",
+    "tid": 42123111,
+    "pl_orbper": 4.03349,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 42123111",
+    "pl_name": "TOI 1334.01",
+    "file": "tess2021204101404-s0041-0000000042123111-0212-s_lc.fits"
+  },
+  {
+    "toi": "1335.01",
+    "tid": 89759617,
+    "pl_orbper": 3.3295346,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 89759617",
+    "pl_name": "TOI 1335.01",
+    "file": "tess2021204101404-s0041-0000000089759617-0212-s_lc.fits"
+  },
+  {
+    "toi": "1336.01",
+    "tid": 92783821,
+    "pl_orbper": 3.8615978,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 92783821",
+    "pl_name": "TOI 1336.01",
+    "file": "tess2021204101404-s0041-0000000092783821-0212-s_lc.fits"
+  },
+  {
+    "toi": "1342.01",
+    "tid": 256621916,
+    "pl_orbper": 1.4136455,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 256621916",
+    "pl_name": "TOI 1342.01",
+    "file": "tess2021204101404-s0041-0000000256621916-0212-s_lc.fits"
+  },
+  {
+    "toi": "1343.01",
+    "tid": 358631536,
+    "pl_orbper": 3.4040139,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 358631536",
+    "pl_name": "TOI 1343.01",
+    "file": "tess2022217014003-s0055-0000000358631536-0242-s_lc.fits"
+  },
+  {
+    "toi": "1348.01",
+    "tid": 229770036,
+    "pl_orbper": 2.1403498,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 229770036",
+    "pl_name": "TOI 1348.01",
+    "file": "tess2019198215352-s0014-0000000229770036-0150-s_lc.fits"
+  },
+  {
+    "toi": "1353.01",
+    "tid": 279177746,
+    "pl_orbper": 4.4350025,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 279177746",
+    "pl_name": "TOI 1353.01",
+    "file": "tess2022217014003-s0055-0000000279177746-0242-s_lc.fits"
+  },
+  {
+    "toi": "1358.01",
+    "tid": 275501623,
+    "pl_orbper": 1.67346,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 275501623",
+    "pl_name": "TOI 1358.01",
+    "file": "tess2022244194134-s0056-0000000275501623-0243-s_lc.fits"
+  },
+  {
+    "toi": "1359.01",
+    "tid": 416624606,
+    "pl_orbper": 2.5152549,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 416624606",
+    "pl_name": "TOI 1359.01",
+    "file": "tess2022217014003-s0055-0000000416624606-0242-s_lc.fits"
+  },
+  {
+    "toi": "1360.01",
+    "tid": 330468175,
+    "pl_orbper": 0.70902,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 330468175",
+    "pl_name": "TOI 1360.01",
+    "file": "tess2022217014003-s0055-0000000330468175-0242-s_lc.fits"
+  },
+  {
+    "toi": "1365.01",
+    "tid": 367099243,
+    "pl_orbper": 1.8286961,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 367099243",
+    "pl_name": "TOI 1365.01",
+    "file": "tess2022138205153-s0052-0000000367099243-0224-s_lc.fits"
+  },
+  {
+    "toi": "1368.01",
+    "tid": 136971594,
+    "pl_orbper": 1.25562,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 136971594",
+    "pl_name": "TOI 1368.01",
+    "file": "tess2022217014003-s0055-0000000136971594-0242-s_lc.fits"
+  },
+  {
+    "toi": "1376.01",
+    "tid": 190743990,
+    "pl_orbper": 1.7380504,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 190743990",
+    "pl_name": "TOI 1376.01",
+    "file": "tess2022244194134-s0056-0000000190743990-0243-s_lc.fits"
+  },
+  {
+    "toi": "1380.01",
+    "tid": 274170255,
+    "pl_orbper": 1.41072,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 274170255",
+    "pl_name": "TOI 1380.01",
+    "file": "tess2022217014003-s0055-0000000274170255-0242-s_lc.fits"
+  },
+  {
+    "toi": "1383.01",
+    "tid": 313506357,
+    "pl_orbper": 1.532703,
+    "tfopwg_disp": "FP",
+    "tic_id": "TIC 313506357",
+    "pl_name": "TOI 1383.01",
+    "file": "tess2019279210107-s0017-0000000313506357-0161-s_lc.fits"
+  }
+]

@@ -1,0 +1,6 @@
+LOT 29 — incremental over LOT 28
+SYN-409: preset selection now includes lens distance; source distance remains fixed at 8 kpc, transverse speed remains an explicit model assumption. Partial.
+SYN-410: cancellation propagated instead of displayed as network error. Existing HTTP error/empty separation retained.
+Microlensing physics: stable magnification for large u; reject unrepresentable angle, invalid radius and crossing time. Seven isolated tests passed on extracted production object (no Compose compilation).
+DataNormalizer: retain event-time flag and fetch timestamp in normalized record; existing unit conversions preserved. Consumer audit and Android compilation pending.
+No claim of full scientific validation. No design changes.

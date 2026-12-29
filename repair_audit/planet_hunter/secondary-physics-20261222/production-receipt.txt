@@ -1,0 +1,5 @@
+Production Gradle-compiled Kotlin TessFitsLightCurveEngine and
+HunterOccultationPhysics helper: byte-identical result TSVs for all
+16 independent targets and 2 regression controls, verified using cmp.
+No network call in the JVM replay; actual FITS are pinned and original.
+Android Worker live network and physical device not executed.

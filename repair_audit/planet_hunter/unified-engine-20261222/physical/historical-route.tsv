@@ -1,0 +1,19 @@
+cohort	tic	label	Aqualified	A_veto_pass	B_repeat_pass	B_veto_pass	reconstructed_morphology_reason	auxiliary_scope	promotion_changed
+independent	179317684	TOI-163 b	true	true	true	true	REVIEW_SAVED	NOT_APPLICABLE	false
+independent	52640302	WASP-64 b	true	true	false	true	B_PARTIAL	NOT_APPLICABLE	false
+independent	248111245	HATS-27 b	true	true	true	false	B_ECLIPSE_WARNING	PHYSICS_AND_SPATIAL_REVIEW_ONLY	false
+independent	255930614	HD 149026 b	true	true	true	true	REVIEW_SAVED	NOT_APPLICABLE	false
+independent	229510866	TOI-1181 b	true	true	true	false	B_ECLIPSE_WARNING	PHYSICS_AND_SPATIAL_REVIEW_ONLY	false
+independent	229791084	Qatar-10 b	true	true	true	true	REVIEW_SAVED	NOT_APPLICABLE	false
+independent	465144510	OGLE-TR-132 b	false	true	false	false	A_BELOW_THRESHOLD	NOT_APPLICABLE	false
+independent	388104525	WASP-119 b	true	true	true	true	REVIEW_SAVED	NOT_APPLICABLE	false
+independent	278296621	EB TIC 278296621	true	false	true	true	A_ECLIPSE_WARNING	PHYSICS_AND_SPATIAL_REVIEW_ONLY	false
+independent	273131564	EB TIC 273131564	true	true	false	false	B_PARTIAL	NOT_APPLICABLE	false
+independent	305399325	EB TIC 305399325	true	false	true	false	A_ECLIPSE_WARNING	PHYSICS_AND_SPATIAL_REVIEW_ONLY	false
+independent	364186087	EB TIC 364186087	true	false	true	false	A_ECLIPSE_WARNING	PHYSICS_AND_SPATIAL_REVIEW_ONLY	false
+independent	41865879	EB TIC 41865879	false	false	false	false	A_BELOW_THRESHOLD	NOT_APPLICABLE	false
+independent	362259855	EB TIC 362259855	true	false	true	false	A_ECLIPSE_WARNING	PHYSICS_AND_SPATIAL_REVIEW_ONLY	false
+independent	193627658	EB TIC 193627658	true	false	false	false	A_ECLIPSE_WARNING	PHYSICS_ONLY_FIXED_HOLDOUT_NOT_REPEATED	false
+independent	161563111	EB TIC 161563111	true	false	false	false	A_ECLIPSE_WARNING	PHYSICS_ONLY_FIXED_HOLDOUT_NOT_REPEATED	false
+regression	424865156	HAT-P-7 b	true	true	true	false	B_ECLIPSE_WARNING	PHYSICS_AND_SPATIAL_REVIEW_ONLY	false
+regression	178284729	known EB	true	true	true	true	REVIEW_SAVED	NOT_APPLICABLE	false

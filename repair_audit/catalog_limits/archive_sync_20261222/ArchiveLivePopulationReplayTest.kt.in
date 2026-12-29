@@ -1,0 +1,64 @@
+package com.synthesis
+
+import androidx.room.Room
+import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
+import com.synthesis.data.local.SynthesisDatabase
+import com.synthesis.data.remote.api.*
+import com.synthesis.data.remote.dto.*
+import com.synthesis.data.repository.exoplanet.*
+import com.synthesis.data.repository.xilon.PureTicCatalogRepository
+import com.synthesis.engine.astrometry.AstrometryEngine
+import com.synthesis.engine.validation.TessHeasarcValidationEngine
+import com.synthesis.ui.screens.MixedDashboardDiskChart
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.io.File
+
+/** Manual pinned live-TAP replay. Source JSON was retrieved verbatim from NASA; fake
+ * transport below only replays the already recorded response bytes for exact queries. */
+@RunWith(RobolectricTestRunner::class)
+class ArchiveLivePopulationReplayTest {
+    @get:Rule val folder = TemporaryFolder()
+    private val source = File(System.getenv("NASA_ARCHIVE_REAL_PAGES") ?: error("Set NASA_ARCHIVE_REAL_PAGES"))
+    private val gson = GsonBuilder().setLenient().create()
+    private inline fun <reified T> read(file: File): List<T> = gson.fromJson(file.readText(),object:TypeToken<List<T>>(){}.type)
+    @Test fun completeRecordedNasaPopulationPublishesAndReopensWithoutLosingLocalRows() = runBlocking {
+        val db=Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(),SynthesisDatabase::class.java).build()
+        try {
+            fun <T> unused(api: Class<T>): T = api.cast(java.lang.reflect.Proxy.newProxyInstance(api.classLoader,arrayOf(api)){_,_,_->error("Unexpected live network")})
+            val astro=AstrometryEngine()
+            val pure=PureTicCatalogRepository(db.pureTicDao(),db.cachedExoplanetDao(),astro,TessHeasarcValidationEngine(astro),unused(ExoplanetArchiveApi::class.java),unused(SimbadTapApi::class.java),unused(VizieRTapApi::class.java),okhttp3.OkHttpClient())
+            val indexes=mutableMapOf<String,Int>();val keys=mutableMapOf<String,String>();val counts=mutableMapOf<String,Int>()
+            val api=object:NasaArchivePopulationApi {
+                override suspend fun count(query:String):List<NasaArchiveCountDto>{
+                    val table=listOf("pscomppars","toi","cumulative").single{query.contains("from $it ")}; val n=counts.getOrDefault(table,0);counts[table]=n+1;return read(source.resolve("$table-count-${if(n==0)"before" else "after"}.json"))
+                }
+                private inline fun <reified T> page(table:String,key:String,fields:String,query:String,limit:Int,cursor:(T)->String?):List<T>{
+                    assertEquals(ARCHIVE_PAGE_SIZE,limit);assertEquals(archivePageQuery(table,key,fields,keys[table]),query)
+                    val n=indexes.getOrDefault(table,0);indexes[table]=n+1
+                    val rows=read<T>(source.resolve("$table-page${n.toString().padStart(3,'0')}.json"));rows.lastOrNull()?.let { keys[table]=requireNotNull(cursor(it)) };return rows
+                }
+                override suspend fun confirmed(query:String,limit:Int)=page<ConfirmedExoplanetDto>("pscomppars","pl_name",PS_FIELDS,query,limit){it.plName}
+                override suspend fun toi(query:String,limit:Int)=page<TessObjectOfInterestDto>("toi","toi",TOI_FIELDS,query,limit){it.archiveToiKey}
+                override suspend fun kepler(query:String,limit:Int)=page<KeplerKoiDto>("cumulative","kepoi_name",KOI_FIELDS,query,limit){it.kepoiName}
+            }
+            val diskFile=folder.root.resolve("nasa_archive_v3.json")
+            val storage=NasaArchiveDiskSnapshot(diskFile)
+            val repo=ExoplanetCatalogRepository(api,pure,storage,folder.root.resolve("sealed"),db)
+            val refreshed=repo.refreshAllData(diskPresentation=true);assertTrue("actual recorded refresh failed: ${repo.refreshState.value}",refreshed)
+            val result=repo.refreshState.value;assertFalse(result.isStale);assertTrue(result.liveCount>6488);assertEquals(0,result.cachedCount);assertEquals(mapOf("pscomppars" to 6488,"toi" to 8183,"cumulative" to 9564),result.rawTableCounts);assertEquals(mapOf("pscomppars" to 2,"toi" to 2,"cumulative" to 2),counts)
+            val generation=requireNotNull(result.lastFetchedMs);assertEquals(generation,repo.latestArchiveDiskGeneration());val meta=requireNotNull(repo.latestVerifiedArchiveDiskMetadata());assertEquals(result.rawTableCounts,meta.rawTableCounts);assertEquals(result.liveCount,meta.rows)
+            val cold=ExoplanetCatalogRepository(null,pure,NasaArchiveDiskSnapshot(diskFile,restoreByteAllowance={0}),folder.root.resolve("sealed"),db);val restored=requireNotNull(cold.latestVerifiedArchiveDiskMetadata());assertEquals(meta,restored)
+            val first=requireNotNull(cold.browseUnfilteredArchiveDisk(generation,0,500));val last=requireNotNull(cold.browseUnfilteredArchiveDisk(generation,meta.rows.toLong()-1,1));assertEquals(500,first.rows.size);assertEquals(1,last.rows.size);assertTrue(first.rows.all{it.isLocalSnapshot});assertTrue(last.rows.single().isLocalSnapshot)
+            val index=rootMixed(cold,folder.root,generation);index.use { assertTrue(it.filterPage(0,30,{true}).rows.isNotEmpty());println("NASA_REPLAY raw=${result.rawTableCounts} pages=$indexes merged=${meta.rows} generation=$generation first=${first.rows.first().archiveObjectKey} last=${last.rows.single().archiveObjectKey} bytes=${diskFile.length()}") }
+        } finally { db.close() }
+    }
+    private suspend fun rootMixed(repo: ExoplanetCatalogRepository, dir:File,generation:Long) = repo.readMixedDashboard(dir,generation,{_,_->null}){scope,rows,check->MixedDashboardDiskChart.publishArchive(dir.resolve("mixed"),scope,rows,check)}
+}

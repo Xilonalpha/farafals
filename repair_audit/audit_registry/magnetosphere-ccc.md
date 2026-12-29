@@ -1,0 +1,11 @@
+# Magnetosphere scenario audit: ccc4e2f
+- SCI-1211 tested: existing finite/domain input guards; now reject overflowing SI mass/radius and supplied atmosphere at or above total planet mass.
+- SCI-1212/1213 scoped: defaults 24 h, 450 km/s, 1000 cm⁻³, 50× terrestrial input are scenario-only and appear in result and export. Curated examples explicitly separate assumptions from observational reference values.
+- SCI-1214/1215 still approximations: no Rossby calibration; 240 h, 0.25 floor, M/R³ and M^0.75/R² with floors are model proxies, not the published dynamo calculation. [Christensen et al. 2009](https://doi.org/10.1038/nature07626).
+- SCI-1216 tested: proton-only ram term uses rho*v² with SI conversions. Fixture 5 protons/cm³ at 400 km/s gives 1.338097536 nPa.
+- SCI-1217 scoped: [Grießmeier et al. 2004 §3.2](https://www.aanda.org/articles/aa/pdf/2004/38/aa0684.pdf) dipole ram-pressure balance, not a reconstruction that includes plasma/IMF/thermal pressure or geometry. Algebraic root ≤1 planet radius now produces no exterior magnetopause in card, analysis or export. Do not equate this with atmosphere absence. The raw value still feeds the existing scenario erosion branches.
+- SCI-1218 tested: XUV photon-energy budgeting and heuristic wind-ion pickup separate; changing wind does not change thermal term in the simplified model; zero incident XUV zeros only thermal term.
+- SCI-1219/1220 scoped: fixed heating efficiency and pickup piecewise coefficients remain uncalibrated. [Owen & Wu 2013](https://doi.org/10.1088/0004-637X/775/2/105) motivates energy-limited estimates, not this fixed-XUV prescription for rocky atmospheres or all escape regimes.
+- SCI-1221/1222 scoped: Earth-scaled initial mass or supplied input declared; mass divided by instantaneous loss is not time-integrated evolution.
+- SCI-1223 scoped: current enum/UI/export use modeled risk rather than airless verdict. No direct reference to the old enum found in production; no device data migration claimed.
+- SCI-1224 tested: orbit used as metadata, unchanged local wind/XUV input produces identical loss at different distance.

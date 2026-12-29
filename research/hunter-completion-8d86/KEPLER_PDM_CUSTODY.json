@@ -1,0 +1,49 @@
+{
+  "index_http_status": 206,
+  "index_prefix_sha256": "91b814d1d0d33dcd3bea475dafee143888df7896b832c1aa76073ab7fddead8b",
+  "index_range": [
+    0,
+    16000
+  ],
+  "official_index_url": "https://exoplanetarchive.ipac.caltech.edu/bulk_data_download/wget_PDM.bat",
+  "products": [
+    {
+      "content_length": 1232640,
+      "fits_sha256": "61af94227eaf9f96700e8b79f8235eb2a0c0a1773568c8fec01e6b7ba6f52214",
+      "header_sha256": "f85393e83a58350c24ce5914f76de442563b86327f6dac8578cf5b583441a852",
+      "http_status": 200
+    },
+    {
+      "content_length": 1532160,
+      "fits_sha256": "8df15a5e8d4b37714c85b6ca482b153a409be5328d5cfafacb8a61d1258111f2",
+      "header_sha256": "e60bf6b473b29f7b1f8fc85cd7ae2660502b308312b0c9df60eac74d0b0feae4",
+      "http_status": 200
+    },
+    {
+      "content_length": 1535040,
+      "fits_sha256": "8fd39801897e63c44241daee74ec4fa9518e584eef90dd2b421f9a04954b0dfe",
+      "header_sha256": "8df0492fc5377c75557802d7b316eac222fedcafa80e74ee1cb07201919febda",
+      "http_status": 200
+    },
+    {
+      "content_length": 1535040,
+      "fits_sha256": "a426f3851e6ff33579dd02dbc9e30b59d83df0107fccaae7b7a02eab8bdf2cbe",
+      "header_sha256": "a8f646d2bb21646df9b1c783a9d35c26a64ed932e1762f174260cf61aeb7ca85",
+      "http_status": 200
+    },
+    {
+      "content_length": 1232640,
+      "fits_sha256": "b2efd514584b54c1c5ee52235ef8ef8061c1cd1ff9919b8d93407a88f2f2ab62",
+      "header_sha256": "21365b51bae19e52107d558057caf30c26e7baa0642ff59bdef47b38ab5df329",
+      "http_status": 200
+    },
+    {
+      "content_length": 1532160,
+      "fits_sha256": "c9daed90fe602824727fca2d698b3afb18c212f32d9ea4aad9323d895d09d8de",
+      "header_sha256": "f5f7c2a546b642b36b05d5e77a63ef837c4611a120b2c65df9419bfbb3c54e19",
+      "http_status": 200
+    }
+  ],
+  "scope": "PUBLIC_NASA_DR25_DERIVED_METRICS",
+  "source_base": "https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/"
+}

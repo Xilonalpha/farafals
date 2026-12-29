@@ -1,0 +1,20 @@
+independent-astropy-grid-20261222
+KOTLIN {'planet': 2, 'planetRepeatMorph': 1, 'planetCorrectRepeat': 1, 'planetMatch': 1, 'eb': 2, 'ebRepeatMorph': 1, 'ebRepeat': 2, 'single_sector_no_B': 1}
+JNI_SHORTLIST {'planet': 2, 'planetRepeatMorph': 1, 'planetCorrectRepeat': 1, 'planetMatch': 2, 'eb': 2, 'ebRepeatMorph': 1, 'ebRepeat': 2, 'single_sector_no_B': 1}
+FIXED_DUR_SHORTLIST {'planet': 2, 'planetRepeatMorph': 1, 'planetCorrectRepeat': 1, 'planetMatch': 2, 'eb': 2, 'ebRepeatMorph': 1, 'ebRepeat': 2, 'single_sector_no_B': 1}
+FIXED_DUR_FULL {'planet': 2, 'planetRepeatMorph': 1, 'planetCorrectRepeat': 1, 'planetMatch': 2, 'eb': 2, 'ebRepeatMorph': 1, 'ebRepeat': 2, 'single_sector_no_B': 1}
+fresh
+KOTLIN {'planet': 6, 'planetRepeatMorph': 2, 'planetCorrectRepeat': 3, 'planetMatch': 4, 'eb': 6, 'ebRepeatMorph': 2, 'ebRepeat': 5}
+JNI_SHORTLIST {'planet': 6, 'planetRepeatMorph': 2, 'planetCorrectRepeat': 3, 'planetMatch': 5, 'eb': 6, 'ebRepeatMorph': 2, 'ebRepeat': 5}
+FIXED_DUR_SHORTLIST {'planet': 6, 'planetRepeatMorph': 2, 'planetCorrectRepeat': 3, 'planetMatch': 5, 'eb': 6, 'ebRepeatMorph': 2, 'ebRepeat': 5}
+FIXED_DUR_FULL {'planet': 6, 'planetRepeatMorph': 2, 'planetCorrectRepeat': 3, 'planetMatch': 4, 'eb': 6, 'ebRepeatMorph': 1, 'ebRepeat': 4}
+weak
+KOTLIN {'planet': 3, 'planetRepeatMorph': 0, 'planetCorrectRepeat': 0, 'planetMatch': 0}
+JNI_SHORTLIST {'planet': 3, 'planetRepeatMorph': 0, 'planetCorrectRepeat': 0, 'planetMatch': 0}
+FIXED_DUR_SHORTLIST {'planet': 3, 'planetRepeatMorph': 0, 'planetCorrectRepeat': 0, 'planetMatch': 0}
+FIXED_DUR_FULL {'planet': 3, 'planetRepeatMorph': 0, 'planetCorrectRepeat': 0, 'planetMatch': 0}
+regression
+KOTLIN {'planet': 4, 'planetRepeatMorph': 0, 'planetCorrectRepeat': 2, 'planetMatch': 2}
+JNI_SHORTLIST {'planet': 4, 'planetRepeatMorph': 0, 'planetCorrectRepeat': 2, 'planetMatch': 2}
+FIXED_DUR_SHORTLIST {'planet': 4, 'planetRepeatMorph': 2, 'planetCorrectRepeat': 2, 'planetMatch': 2}
+FIXED_DUR_FULL {'planet': 4, 'planetRepeatMorph': 2, 'planetCorrectRepeat': 2, 'planetMatch': 2}

@@ -1,0 +1,6 @@
+nominees-original.tsv: OK
+nominees-patched.tsv: OK
+nominees-no-downsample.tsv: OK
+panel.tsv: OK
+bounds.tsv: OK
+A-cadences.sha256: OK

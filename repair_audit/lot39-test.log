@@ -1,0 +1,13 @@
+app/src/main/java/com/synthesis/service/PlanetarySpectralAnomalyService.kt:691:9: warning: parameter 'targetName' is never used
+        targetName: String,
+        ^
+app/src/main/java/com/synthesis/service/PlanetarySpectralAnomalyService.kt:692:9: warning: parameter 'isTargetKnown' is never used
+        isTargetKnown: Boolean,
+        ^
+app/src/main/java/com/synthesis/service/PlanetarySpectralAnomalyService.kt:696:9: warning: parameter 'anomalies' is never used
+        anomalies: List<SpectralAnomaly>,
+        ^
+repair_audit/lot39-api-stub.kt:2:61: warning: parameter 'query' is never used
+class ExoplanetArchiveApi { suspend fun queryConfirmedTable(query: String): List<Row> = emptyList() }
+                                                            ^
+PASS: registry count, point count, four unverified references rejected, curated provenance

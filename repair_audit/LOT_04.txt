@@ -1,0 +1,87 @@
+LOT 04 — 17 replacements in 6 Kotlin files; static only.
+Unknown HZ maps to false in existing Boolean API (not proof of outside HZ). Unknown phase or dispersion uses existing no-detection fallback, not proof of absence. Anomaly without estimable variance omitted from statistical list; separate descriptive anomaly channel remains needed.
+
+AnomalyDetector.kt
+BEFORE: abs(diff) > eps -> 10.0
+AFTER: abs(diff) > eps -> Double.NaN
+
+AnomalyDetector.kt
+BEFORE: if (zScore < zThreshold) return@forEachIndexed
+AFTER: if (!zScore.isFinite() || zScore < zThreshold) return@forEachIndexed
+
+AnomalyDetector.kt
+BEFORE: if (z >= zThreshold) result.add(entity.id)
+AFTER: if (z.isFinite() && z >= zThreshold) result.add(entity.id)
+
+PureTicCatalogRepository.kt
+BEFORE: val depthPpm = convertVizieRDepthToPpm(depthRaw, depthUnit)
+AFTER: val depthPpm = convertVizieRDepthToPpm(depthRaw, depthUnit)
+                if (!depthPpm.isFinite() || depthPpm <= 0.0 || depthPpm >= 1_000_000.0) continue
+
+PureTicCatalogRepository.kt
+BEFORE: if (!depthRaw.isFinite() || depthRaw <= 0.0) return 0.0
+AFTER: if (!depthRaw.isFinite() || depthRaw <= 0.0) return Double.NaN
+
+PureTicCatalogRepository.kt
+BEFORE: u == "mmag" -> depthRaw * 921.034 // 1 mmag ~ 921 ppm
+                // Known J/MNRAS/501/4669/table1 default unit when TAP omits metadata: percent (%) if <= 100, else ppm
+                depthRaw <= 100.0 -> depthRaw * 10_000.0
+                else -> depthRaw
+AFTER: u == "mmag" -> -Math.expm1(-depthRaw * kotlin.math.ln(10.0) / 2500.0) * 1_000_000.0
+                else -> Double.NaN
+
+XilonTransitDetector.kt
+BEFORE: logs.add("WARNING: MAST table omitted explicit PHASE unit metadata; proceeding with dimensionless orbital phase convention (unverified axis unit).")
+AFTER: logs.add("MAST phase unit unavailable; photometric classification not evaluated.")
+            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, rawPoints.size)
+
+XilonTransitDetector.kt
+BEFORE: val rmsNoise = sqrt(variance).coerceAtLeast(1e-6)
+AFTER: val rmsNoise = sqrt(variance)
+        if (!rmsNoise.isFinite() || rmsNoise <= 0.0) {
+            logs.add("Photometric dispersion unavailable; SNR not evaluated.")
+            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, rawPoints.size)
+        }
+
+XilonTransitDetector.kt
+BEFORE: litPeriod == null -> true
+AFTER: litPeriod == null -> false
+
+RealVettingEngine.kt
+BEFORE: val baseStd = sqrt(basePts.sumOf { (it - baseMean) * (it - baseMean) } / (basePts.size - 1).toDouble()).coerceAtLeast(1e-6)
+AFTER: val baseStd = sqrt(basePts.sumOf { (it - baseMean) * (it - baseMean) } / (basePts.size - 1).toDouble())
+        if (!baseStd.isFinite() || baseStd <= 0.0 || secPts.any { !it.isFinite() }) return null
+
+RealVettingEngine.kt
+BEFORE: return dip / se.coerceAtLeast(1e-6)
+AFTER: return if (se.isFinite() && se > 0.0) (dip / se).takeIf { it.isFinite() } else null
+
+ExoplanetCandidateFinder.kt
+BEFORE: val teff = starTeffK?.takeIf { it.isFinite() && it in 2600.0..7200.0 } ?: 5778.0
+AFTER: val teff = starTeffK?.takeIf { it.isFinite() && it in 2600.0..7200.0 } ?: return false
+
+ExoplanetCandidateFinder.kt
+BEFORE:         if (tempK != null && tempK.isFinite() && tempK in 180.0..315.0) return true
+
+AFTER:         // Equilibrium temperature alone cannot establish HZ membership.
+
+
+TessFitsLightCurveEngine.kt
+BEFORE: val refFlux = (1.0 + outMean).coerceAtLeast(1e-6)
+AFTER: val refFlux = 1.0 + outMean
+        if (!refFlux.isFinite() || refFlux <= 0.0) return OddEvenSecondaryStats(null, null, null, null, null)
+
+TessFitsLightCurveEngine.kt
+BEFORE: val outStdWhite = sqrt(outOfTransit.sumOf { (it - outMean) * (it - outMean) } / (outOfTransit.size - 1).toDouble()).coerceAtLeast(1e-6)
+AFTER: val outStdWhite = sqrt(outOfTransit.sumOf { (it - outMean) * (it - outMean) } / (outOfTransit.size - 1).toDouble())
+        if (!outStdWhite.isFinite() || outStdWhite <= 0.0) return OddEvenSecondaryStats(null, null, null, null, null)
+
+TessFitsLightCurveEngine.kt
+BEFORE: val seComb = sqrt(seOdd * seOdd + seEven * seEven).coerceAtLeast(1.0)
+            abs(oddDepth - evenDepth) / seComb
+AFTER: val seComb = sqrt(seOdd * seOdd + seEven * seEven)
+            if (seComb.isFinite() && seComb > 0.0) abs(oddDepth - evenDepth) / seComb else null
+
+TessFitsLightCurveEngine.kt
+BEFORE: secDepth / seSec.coerceAtLeast(1.0)
+AFTER: if (seSec.isFinite() && seSec > 0.0) secDepth / seSec else null

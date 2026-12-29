@@ -1,0 +1,7 @@
+96e888012a554a276d2215b160a761a684def99e4cb2b6c9ec2140c4034626a9  research/cds-asu-schema-v1/asu_schema.py
+ddead7876f735efd093099b4cdbb6f6e7ec778efe95444becac549dcab0634f8  research/cds-asu-schema-v1/test_asu_schema.py
+db1668b75722e6ce16fc9e274c5eae5f9bddc89d8b36df430dac1c865b3f03eb  research/cds-asu-schema-v1/run_synthetic.py
+908d848a6314b543df5798b161b72db596e453185fa680368ef420cc4a9c8d4d  research/cds-asu-schema-v1/PREREG.md
+d4d6eab6f288eccb8ce67fa6d58c3cd49225675def1e7b084e59dfbf6b504bcd  research/cds-gaia-schema-v1/cds_schema.py
+8b557fea7d391f40c779eea7613945eec88c0d3a0c0015265a86279169225c91  research/public-gaia-source-proof-v1/public_gaia_proof.py
+19ae0f25382b2f67e00d165cb0ef477d463b8e7b03ef98b57824d93483af0ccd  research/public-gaia-source-proof-v1/test_public_gaia_proof.py

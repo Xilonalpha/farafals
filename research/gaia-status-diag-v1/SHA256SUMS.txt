@@ -1,0 +1,5 @@
+446d991ee679245ef5919f91e6b64c8274766af4193ead0c4329033cc2303692  research/gaia-status-diag-v1/gaia_status_diag.py
+5fde8089b91a22b2a3c831e80b29feebcda1cd06d31e979658c73592b03a627b  research/gaia-status-diag-v1/test_gaia_status_diag.py
+c69204fd363d7ef62bb87ef91063ad49f7fbdd252923e53829d050425a072839  research/gaia-status-diag-v1/PREREG.md
+50dc244467e7731ee1bcadf3d8b88e77058aeb26e864d4dd77ceb9b04f55a861  research/gaia-status-diag-v1/run_synthetic.py
+8b557fea7d391f40c779eea7613945eec88c0d3a0c0015265a86279169225c91  research/public-gaia-source-proof-v1/public_gaia_proof.py

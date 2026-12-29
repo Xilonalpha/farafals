@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transit_planner_heading">Transit planner (%1$d days)</string>
+    <string name="transit_planner_source_altitude">NASA PSCompPars • minimum midpoint altitude %1$s°</string>
+    <string name="transit_planner_manual_site">Manual observing site</string>
+    <string name="transit_planner_latitude">Latitude (° north)</string>
+    <string name="transit_planner_longitude">Longitude (° east)</string>
+    <string name="transit_planner_zone_hint">Time zone, e.g. Europe/Rome (blank: UTC)</string>
+    <string name="transit_planner_invalid_site">Enter valid coordinates and an IANA time zone, or leave the zone blank for UTC.</string>
+    <string name="transit_planner_observer_result">Calculated for %1$s (%2$s) • display zone: %3$s</string>
+    <string name="transit_planner_catalog_scope">%1$d windows from %2$d eligible targets. NASA prefiltered query: %3$d rows read, %4$d excluded locally. This is not a full catalogue count.</string>
+    <string name="transit_planner_event_window">%1$s • catalogue duration %2$s h</string>
+    <string name="transit_planner_all_samples">3 sampled times meet limits</string>
+    <string name="transit_planner_partial_samples">Only some samples meet limits</string>
+    <string name="transit_planner_timing_model">Estimated window using an approximate heliocentric correction. This is not a precise barycentric ephemeris.</string>
+</resources>

@@ -1,0 +1,44 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_stage_tau_outputs_physical_days _____________________
+
+    def test_stage_tau_outputs_physical_days():
+        dt = 1/720
+        period = 5.37
+        epoch = 2.34
+        duration = .08
+        time = np.arange(60000)*dt
+        phase = (time-epoch+period/2)%period-period/2
+        flux = 1-.01*(np.abs(phase)<duration/2)
+        phot=gerbls.pyDataContainer()
+        phot.store(time,flux,np.full_like(time,.001),convert_to_flux=False)
+        results=[]
+        for downsample in (False,True):
+            mdl=gerbls.pyFastBLS()
+            mdl.setup(phot,.6,6.,t_samp=dt,duration_mode='constant',
+                      durations=[duration],downsample=downsample,verbose=False)
+            mdl.run(verbose=False)
+            m=gerbls.pyBLSAnalyzer(mdl).generate_models(1)[0]
+            results.append((m.P,m.t0,m.dur))
+            assert abs(m.P-period)<.003
+>           assert abs((m.t0-epoch+m.P/2)%m.P-m.P/2)<.01
+E           assert 1.1393055555555553 < 0.01
+E            +  where 1.1393055555555553 = abs(((((1.2006944444444445 - 2.34) + (5.369979012636908 / 2)) % 5.369979012636908) - (5.369979012636908 / 2)))
+E            +    where 1.2006944444444445 = <gerbls.core.pyBLSResult object at 0x7f46e517adf0>.t0
+E            +    and   5.369979012636908 = <gerbls.core.pyBLSResult object at 0x7f46e517adf0>.P
+E            +    and   5.369979012636908 = <gerbls.core.pyBLSResult object at 0x7f46e517adf0>.P
+E            +    and   5.369979012636908 = <gerbls.core.pyBLSResult object at 0x7f46e517adf0>.P
+
+tests/test_stage_tau.py:24: AssertionError
+=============================== warnings summary ===============================
+../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_stage_tau.py::test_stage_tau_outputs_physical_days - assert...
+1 failed, 1 warning in 2.28s

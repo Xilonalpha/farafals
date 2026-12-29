@@ -1,0 +1,9 @@
+Counter({'unavailable': 252, 'consistent': 121, 'different': 121, 'insufficient_repeat': 18})
+10000 independent spherical geometry comparisons passed (Python)
+141913165 stellar and galactic OK
+167418703 stellar and galactic OK
+sample 0 29 194 2966.5848024309494
+grid 4096 16.054872363045625 bin hours 1.5047423756344465
+sector3 3 29 192 2741.774194405133
+sector3 4 29 193 3273.2687218601786
+grid 2917 16.043013341423134 bin hours 1.5047423756344465

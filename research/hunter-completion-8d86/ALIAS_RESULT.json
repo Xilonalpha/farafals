@@ -1,0 +1,96 @@
+{
+  "protectedAccess": false,
+  "calibrationEligible": false,
+  "scope": "EXACT_KOTLIN_A_ONLY_METADATA_MATCH_NOT_COVERAGE_NOT_FAP",
+  "rows": [
+    {
+      "controlHits": 3,
+      "A_sector": 9,
+      "periodDays": 7.383755881871846,
+      "B_supported": 3,
+      "B_covered": 3,
+      "matches": [
+        {
+          "halfPhaseNominalOffsetMinutes": 2.2968248574971994,
+          "metadataOnlyMatch": true,
+          "predictedLongEvents": 4,
+          "multiplier": 2,
+          "tce": "TCE_1",
+          "localPeriodIsLonger": true,
+          "relativePeriodError": 2.6720146296154714E-4,
+          "allowedPhaseErrorDays": 0.039510170811618124,
+          "localToArchivePeriodRatio": 2.0005345457573314,
+          "maximumPhaseErrorDays": 0.006527393196630982,
+          "pairedCadenceCoverageVerified": false
+        },
+        {
+          "halfPhaseNominalOffsetMinutes": 798.82384550029,
+          "metadataOnlyMatch": false,
+          "tce": "TCE_2",
+          "localToArchivePeriodRatio": 3.276429468100952,
+          "pairedCadenceCoverageVerified": false
+        }
+      ],
+      "tic": 307210830
+    },
+    {
+      "controlHits": 3,
+      "A_sector": 1,
+      "periodDays": 7.598037743211135,
+      "B_supported": 4,
+      "B_covered": 4,
+      "matches": [{
+        "halfPhaseNominalOffsetMinutes": 0.22572729008778936,
+        "metadataOnlyMatch": true,
+        "predictedLongEvents": 4,
+        "multiplier": 2,
+        "tce": "TCE_1",
+        "localPeriodIsLonger": true,
+        "relativePeriodError": 4.19555305366417E-4,
+        "allowedPhaseErrorDays": 0.19946950669896713,
+        "localToArchivePeriodRatio": 2.0008394628118094,
+        "maximumPhaseErrorDays": 0.004938450630896263,
+        "pairedCadenceCoverageVerified": false
+      }],
+      "tic": 309658221
+    },
+    {
+      "controlHits": 2,
+      "A_sector": 11,
+      "periodDays": 1.3688328881487901,
+      "B_supported": 0,
+      "B_covered": 15,
+      "matches": [
+        {
+          "halfPhaseNominalOffsetMinutes": 7568.581430176705,
+          "metadataOnlyMatch": false,
+          "tce": "TCE_1",
+          "localToArchivePeriodRatio": 0.12895486225455208,
+          "pairedCadenceCoverageVerified": false
+        },
+        {
+          "halfPhaseNominalOffsetMinutes": 3576.6216729415823,
+          "metadataOnlyMatch": false,
+          "tce": "TCE_2",
+          "localToArchivePeriodRatio": 0.22495616558057122,
+          "pairedCadenceCoverageVerified": false
+        },
+        {
+          "halfPhaseNominalOffsetMinutes": 1433.1351262477983,
+          "metadataOnlyMatch": false,
+          "tce": "TCE_3",
+          "localToArchivePeriodRatio": 0.13943878954974612,
+          "pairedCadenceCoverageVerified": false
+        },
+        {
+          "halfPhaseNominalOffsetMinutes": 727.0048264827481,
+          "metadataOnlyMatch": false,
+          "tce": "TCE_4",
+          "localToArchivePeriodRatio": 0.48856375687812215,
+          "pairedCadenceCoverageVerified": false
+        }
+      ],
+      "tic": 388857263
+    }
+  ]
+}

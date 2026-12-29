@@ -1,0 +1,9 @@
+35228c3fb4451ddbbcec432c685e9f40064bc95b8053d114b4e148205d1ac38a  research/mast-gaia-hats-private-bulk-v1/bulk.py
+0c90ca4216d2f430305b2721dd9a26850ae195133c764a5af0171a5215fd6ed0  research/mast-gaia-hats-private-bulk-v1/test_bulk.py
+90adb46cd0723501f257a81eaa3448fc5941729a3408e60a68fb592a03447d3c  research/mast-gaia-hats-private-bulk-v1/README.md
+8db385aeaca3f1db8128b70d0c6d934dfb4199de728e95a2fa6f2ecac6750816  research/mast-gaia-hats-schema-v1/hats_schema.py
+741d6c4ed4462513fbc733099b3c403a19eeabc306c562483d6878174febc8c1  research/mast-gaia-hats-public-row-v1/public_row.py
+e08eda76e24c9ef5623f75de54de11cb56cf36dc6d002efa6def71213300494c  research/mast-gaia-hats-partition-list-v1/partition_row.py
+df0d7d1a79052c7db11693b145fa72533f800685bc9c4a5d98e125ec28132d77  research/mast-gaia-hats-schema-v1/requirements-lock.txt
+fc0cdac7f52ad691a71ee3c76e4592b3f5c3bc684c7b8e161d379ede15807c11  research/mast-gaia-hats-public-row-v1/test_public_row.py
+7a780e8cda0d42b0ce213f4fd8a65c12747f33e7f086bb4e51fa65204545e42a  research/mast-gaia-hats-partition-list-v1/test_partition_row.py

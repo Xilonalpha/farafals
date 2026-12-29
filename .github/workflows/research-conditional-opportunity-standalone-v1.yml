@@ -1,0 +1,90 @@
+name: Research conditional terminal opportunity actual compiled JVM 55 no APK
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-conditional-opportunity-standalone-v1.yml'
+      - 'research/conditional-opportunity-standalone-v1/**'
+permissions:
+  contents: read
+jobs:
+  compiled-conditional-opportunity-no-apk:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact prior and three successor source pins
+        run: |
+          set -euo pipefail
+          BASE=703bb201e69a0a3659266884eefe58294f075477
+          git merge-base --is-ancestor "$BASE" HEAD
+          git diff --exit-code "$BASE" HEAD -- gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew gradlew.bat buildSrc build-logic libs .env.example app/.env.example
+          git diff --exit-code "$BASE" HEAD -- research/terminal-score-standalone-v1 research/terminal-score-capture-v1 research/grid-order-standalone-v1 research/grid-custody-standalone-v1 research/grid-input-preimage-pair-standalone-v1 research/window-count-sidecar-standalone-v1 research/window-status-archive-standalone-v1 .github/workflows/research-terminal-score-standalone-v1.yml .github/workflows/research-terminal-score-capture-v1.yml .github/workflows/research-grid-order-standalone-v1.yml .github/workflows/research-grid-custody-standalone-v1.yml .github/workflows/research-grid-input-preimage-pair-standalone-v1.yml .github/workflows/research-window-count-sidecar-standalone-v1.yml .github/workflows/research-window-status-archive-standalone-v1.yml
+          cat >"$RUNNER_TEMP/grid-source-base.txt" <<'BASE_PINS'
+          482a03c4e83075cea160d421cd0459814287da42f7359d3b9ea309056cc26d3e  app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt
+          afebf2a24bcf7328a262ca4bdda0690f02780bad54c2e6eae4c25aaa6dff1a4f  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          4fb6f15d324c34598df1b63b5e6d2e481c00c0ae9c94814ff4ac88b8fe4c7215  app/src/test/java/com/synthesis/service/worker/HunterTargetOutcomeReceiptTest.kt
+          BASE_PINS
+          while read -r hash file; do
+            test "$(git show "$BASE:$file" | sha256sum | awk '{print $1}')" = "$hash"
+          done <"$RUNNER_TEMP/grid-source-base.txt"
+          cat >"$RUNNER_TEMP/grid-source-result.txt" <<'RESULT_PINS'
+          503e16aff632dbe44010bf48c1ed714391d809fddb41989526f541106422fb55  app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt
+          cfc489e4c5c3afe72c1c442eb3d3b1d1ebe1236ee7e3f5e595bcc5ef56320ce3  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          f073cf7e9e50136310c2144bdbadaa8260111ed19ef8be8d40ccdc02a37de299  app/src/test/java/com/synthesis/service/worker/HunterTargetOutcomeReceiptTest.kt
+          RESULT_PINS
+          sha256sum --status -c "$RUNNER_TEMP/grid-source-result.txt"
+          awk '{print $2}' "$RUNNER_TEMP/grid-source-result.txt" | sort >"$RUNNER_TEMP/grid-expected-paths"
+          git diff --name-only "$BASE" HEAD -- app repair_audit | sort >"$RUNNER_TEMP/grid-current-paths"
+          cmp "$RUNNER_TEMP/grid-expected-paths" "$RUNNER_TEMP/grid-current-paths"
+          test "$(git rev-parse HEAD:repair_audit/lot101/sample.fits)" = 1db3f6ee28d20a6ac42b778474a049b23013e064
+          test "$(git rev-parse HEAD:repair_audit/lot101/sector3.fits)" = f6bc57b574a0fc299a3f0ec32a1173778a0ab554
+          test "$(git rev-parse HEAD:app/src/test/resources/hunter/tic15363900/android-api35-7a1dad9-outcome.json)" = a8ef357fc2ff13c9c83f41def95f82c2ccacab91
+          test "$(git rev-parse HEAD:app/src/main/assets/science/tess-response-function-v2.0.csv)" = 70548e91f79a8d1aaa2fa47e3811ef4f4cb4d52d
+          cat >"$RUNNER_TEMP/grid-harness-pins.txt" <<'PINS'
+          6542fdccf4e06219fb9aed214ce84f518f9ca95d5e35fe935bc4a7a7bba8251f  research/terminal-score-standalone-v1/capture-classpath.gradle
+          12516baaba06f71195d9de1c156e740eb6b07f3d610d4881cd8191c6cf3c07bc  research/terminal-score-capture-v1/no-apk.gradle
+          7b385626f9a9e70c1da94fa28ddfa2cf185a8834c60ceb337daaa4298c7859fb  research/conditional-opportunity-standalone-v1/GridLedgerStandaloneJUnit.java
+          749ec036890afe07f8297cbe756eb09a5033d2ec2c9f585711a378e3a6fa6535  research/conditional-opportunity-standalone-v1/run-grid-ledger.py
+          0177cf375c8d2c6aed28539e1167b23327aff701982d5f572bb8b4a7f556a084  research/conditional-opportunity-standalone-v1/PREREG.md
+          PINS
+          sha256sum --status -c "$RUNNER_TEMP/grid-harness-pins.txt"
+          echo EXACT_THREE_SOURCE_AND_REPOSITORY_FIXTURE_PINS_PASS
+      - name: Execute only safe compile and actual compiled JVM JUnit
+        run: |
+          set -euo pipefail
+          test -n "${JAVA_HOME_21_X64:-}" && export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version 2>&1 | grep -Eq 'version "21([.]|")'
+          test -d "${ANDROID_HOME:?}/platforms/android-36"
+          no_apk_files() {
+            local found
+            found=$(find . -type f \( -iname '*.apk' -o -iname '*.aab' -o -iname '*.apks' \) -print -quit) || return 1
+            test -z "$found"
+          }
+          no_apk_files || { echo PREEXISTING_OR_UNREADABLE_APK_SCAN; exit 1; }
+          trap 'rc=$?; trap - EXIT; if ! no_apk_files; then echo UNEXPECTED_APK_OR_SCAN_FAILURE; rc=1; fi; exit "$rc"' EXIT
+          common=(--no-daemon --no-configuration-cache --console=plain --init-script 'research/terminal-score-capture-v1/no-apk.gradle' --init-script 'research/terminal-score-standalone-v1/capture-classpath.gradle')
+          # Never request testDebugUnitTest; only its independently verified compilation.
+          TASK=:app:researchStandaloneClassPathV1
+          bash ./gradlew "${common[@]}" --dry-run "$TASK" >"$RUNNER_TEMP/standalone-graph.log" 2>&1 || {
+            grep -E 'RESEARCH_FORBIDDEN_APK_(TASK|OUTPUT_TASK):' "$RUNNER_TEMP/standalone-graph.log" | head -5 || true
+            echo STANDALONE_COMPILE_GRAPH_BLOCKED_NO_APK; exit 1
+          }
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-graph.log"
+          grep -Eq '^:app:compileDebugUnitTestKotlin SKIPPED$' "$RUNNER_TEMP/standalone-graph.log"
+          if grep -Eq '^:app:testDebugUnitTest ' "$RUNNER_TEMP/standalone-graph.log"; then echo AGP_TEST_EXECUTION_FORBIDDEN; exit 1; fi
+          bash ./gradlew "${common[@]}" "$TASK" >"$RUNNER_TEMP/standalone-compile.log" 2>&1 || {
+            grep -E '^e: .*\.kt:|RESEARCH_FORBIDDEN_APK_(TASK|OUTPUT_TASK):|RESEARCH_COMPILED_CLASSPATH_UNAVAILABLE' "$RUNNER_TEMP/standalone-compile.log" | head -20 || true
+            echo STANDALONE_ACTUAL_COMPILE_OR_METADATA_FAILED; exit 1
+          }
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-compile.log"
+          grep -Fxq ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS "$RUNNER_TEMP/standalone-compile.log"
+          no_apk_files || { echo UNEXPECTED_APK_FILE_BEFORE_JUNIT; exit 1; }
+          echo ACTUAL_APP_AND_UNIT_BYTECODE_READY_NO_APK
+          python3 'research/conditional-opportunity-standalone-v1/run-grid-ledger.py'
+          no_apk_files || { echo UNEXPECTED_APK_FILE_AFTER_JUNIT; exit 1; }

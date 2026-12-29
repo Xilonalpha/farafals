@@ -1,0 +1,141 @@
+{
+  "receipts": {
+    "13": {
+      "uri": "https://archive.stsci.edu/pub/kepler/lightcurves/0100/010020423/kplr010020423-2012179063303_llc.fits",
+      "sha256": "cee0a70288e8c99cd8364ae9d23c0576b5af3af9e5a1c337fee8c77d647d991b",
+      "rows": 4421,
+      "valid_pdcsap": 4005,
+      "first_bjd": 1015.7571368417266,
+      "last_bjd": 1106.056358089576
+    },
+    "14": {
+      "uri": "https://archive.stsci.edu/pub/kepler/lightcurves/0100/010020423/kplr010020423-2012277125453_llc.fits",
+      "sha256": "b45298246aa556ac95396ca784745455377736ef8f82125202a7aa5f9aae12f4",
+      "rows": 4757,
+      "valid_pdcsap": 4081,
+      "first_bjd": 1107.1597869454417,
+      "last_bjd": 1204.3224174822171
+    },
+    "15": {
+      "uri": "https://archive.stsci.edu/pub/kepler/lightcurves/0100/010020423/kplr010020423-2013011073258_llc.fits",
+      "sha256": "aca6ed9577584e6b4f56e68087254043739cfa9b49a8835aac88377681f055eb",
+      "rows": 4780,
+      "valid_pdcsap": 4208,
+      "first_bjd": 1206.508715219883,
+      "last_bjd": 1304.1165503479206
+    },
+    "16": {
+      "uri": "https://archive.stsci.edu/pub/kepler/lightcurves/0100/010020423/kplr010020423-2013098041711_llc.fits",
+      "sha256": "e2d1bea355ac0da166fe0ced050c209ec796373373930631e931303154848bf6",
+      "rows": 4203,
+      "valid_pdcsap": 3446,
+      "first_bjd": 1305.1177389500153,
+      "last_bjd": 1390.9589376039876
+    },
+    "17": {
+      "uri": "https://archive.stsci.edu/pub/kepler/lightcurves/0100/010020423/kplr010020423-2013131215648_llc.fits",
+      "sha256": "32a7b2694d6f47f45f162b2f04edb0fce2de1bd63c5d25e0cead6fbe2ba8f21f",
+      "rows": 1556,
+      "valid_pdcsap": 1244,
+      "first_bjd": 1392.2462805431496,
+      "last_bjd": 1424.0010795211783
+    }
+  },
+  "frozen_cadence_coverage": {
+    "b": [
+      {
+        "prediction_bjd": 1073.1790128069188,
+        "counts_by_quarter": {
+          "13": 2,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "17": 0
+        }
+      },
+      {
+        "prediction_bjd": 1121.1859727073813,
+        "counts_by_quarter": {
+          "13": 0,
+          "14": 4,
+          "15": 0,
+          "16": 0,
+          "17": 0
+        }
+      },
+      {
+        "prediction_bjd": 1169.4941522966517,
+        "counts_by_quarter": {
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "17": 0
+        }
+      },
+      {
+        "prediction_bjd": 1216.840991287457,
+        "counts_by_quarter": {
+          "13": 0,
+          "14": 0,
+          "15": 4,
+          "16": 0,
+          "17": 0
+        }
+      },
+      {
+        "prediction_bjd": 1265.7908045879785,
+        "counts_by_quarter": {
+          "13": 0,
+          "14": 0,
+          "15": 4,
+          "16": 0,
+          "17": 0
+        }
+      },
+      {
+        "prediction_bjd": 1312.9117628759664,
+        "counts_by_quarter": {
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "17": 0
+        }
+      },
+      {
+        "prediction_bjd": 1362.0312736115566,
+        "counts_by_quarter": {
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 4,
+          "17": 0
+        }
+      },
+      {
+        "prediction_bjd": 1409.148398068632,
+        "counts_by_quarter": {
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "17": 4
+        }
+      }
+    ],
+    "c": [
+      {
+        "prediction_bjd": 1154.770815954243,
+        "counts_by_quarter": {
+          "13": 0,
+          "14": 3,
+          "15": 0,
+          "16": 0,
+          "17": 0
+        }
+      }
+    ]
+  },
+  "interpretation": "coverage only, +/-0.04 d, no timing fit or statistic"
+}

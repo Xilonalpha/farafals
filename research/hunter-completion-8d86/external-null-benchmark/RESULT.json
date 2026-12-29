@@ -1,0 +1,52 @@
+{
+  "certified_hunter_nulls_added": 0,
+  "checks": {
+    "adds_zero_mean_ou_and_white_noise": true,
+    "depth_range_ppm": [
+      800,
+      3000
+    ],
+    "duration_and_impact_parameter_provided": true,
+    "no_new_transit_injected_does_not_remove_existing_signal": true,
+    "nonfinite_null_snr_dropped_before_denominator": true,
+    "null_copies_observed_base": true,
+    "repeated_trials_share_30_base_stars": true,
+    "reported_snr_is_depth_over_residual_scatter_not_Hunter_terminal": true
+  },
+  "commit": "40aa0b75bf23f14bed13b66c8f3fcba7be1b9ace",
+  "fap": null,
+  "hypothetical_zero_events_independent_units_at_one_sided_97_5": {
+    "2400": 0.0015358524754633357,
+    "30": 0.11570330822202782,
+    "367": 0.010001095732145988,
+    "368": 0.009974054826946353
+  },
+  "minimum_ideal_zero_events_for_one_percent_upper": 368,
+  "note": "No external target identifiers or data opened; no upstream code executed. 2400 trials are not 2400 independent stellar bases. Denominator 30 is not claimed independent either. If k of m finite null scores pass out of n enrolled, unknown outcomes permit full-cohort proportion in [k/n,(k+n-m)/n]; dropping n-m changes the estimand. Conditional noise mean is the retained base flux, so a real base transit is not removed by zero-mean added noise.",
+  "protectedAccess": false,
+  "repo": "branefungus/transit-recovery-benchmark-public",
+  "scope": "EXTERNAL_SOURCE_SEMANTICS_NOT_NULL_CERTIFICATE_OR_CALIBRATION",
+  "source_receipts": {
+    "README-upstream.md": {
+      "blob": "088eea5d04a20393a410d7f33b4e4ebae272cec7",
+      "bytes": 5709,
+      "sha256": "3c285bff268b377f705efd8e3f5cfa8cad806a4caaa78701c94939dfaabf9947"
+    },
+    "analysis.py": {
+      "blob": "047838e0b725a2974706cf43387eae68e1637017",
+      "bytes": 4705,
+      "sha256": "7b84bfe11baa0f14c9fffcb92f46996242b308722504a0d6071d84f65fa17dfb"
+    },
+    "generate.py": {
+      "blob": "bce9d7955e38bb0acc7f9a6f16a2e6abce4b385c",
+      "bytes": 11239,
+      "sha256": "992c676c61e5e0d670bc7401841fba4397773d558a87a1db2ba97f3c1a462212"
+    },
+    "scoring.py": {
+      "blob": "88799bbce39ca70823f393c87c1770c02292a842",
+      "bytes": 4835,
+      "sha256": "621e599602c74f9d9153f6c9ceb7b58c6f477ee21025ad5cbd3fbe88f43a1dbc"
+    }
+  },
+  "target_roster_read": false
+}

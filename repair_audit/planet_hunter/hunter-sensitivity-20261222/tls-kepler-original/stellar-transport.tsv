@@ -1,0 +1,3 @@
+combined TAP	curl 28	40.001s timeout 0 bytes
+DR25 delivery TAP	curl 28	45.001s timeout 0 bytes
+NExScI mirror	HTTP 526	TLS certificate issue no bypass

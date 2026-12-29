@@ -1,0 +1,6 @@
+PASS Schwarzschild ISCO
+PASS local velocity
+PASS efficiency
+PASS reference shadow
+PASS near observer rejected
+PASS overflow rejected

@@ -1,0 +1,5 @@
+<resources>
+    <string name="investigation_catalog_archives">Archivi di catalogo</string>
+    <string name="investigation_catalog_preview">L’archivio conserva tutti i record convalidati. I lotti troppo grandi sono archiviati, ma non analizzati.</string>
+    <string name="investigation_catalog_export">Esporta archivio: %1$s · %2$s</string>
+</resources>

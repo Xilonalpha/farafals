@@ -1,0 +1,22 @@
+id	method/reference	what is solved in reference	SINTESYS evidence/decision
+01	Astropy BLS; TLS	Frequency-grid transit search, not universal short-period promotion	Short reference TLS on realistic TOI-431 stellar prior yields 28/42 B, one control; no new accepted gate.
+02	TLS source period_grid; Astropy BLS	Published physical geometry and grid bounds	Realistic TOI-561 TLS 3R* lower bound 0.5087 d excludes known 0.4466 d; do not copy this restriction.
+03	Astropy BLS; Android SQLite/Room	Numerical grids and storage are distinct; streaming required on Android	Existing segmented Hunter production grid; no claim that reference in-memory arrays solve persistent coverage.
+04	Astropy BLS autoperiod docs/code	Frequency step min_duration/baseline² addresses phase drift; not guaranteed statistical sensitivity	Prior reference BLS grid and latest 512-bin 52-FITS ablation do not improve validated yield; preserve explicit scope.
+05	batman; PyTransit; allesfitter	Physical overlapping transit templates and joint fit; not arbitrary mask removal	Existing TOI-270 batman comparison; no independently validated overlap replacement.
+06	Lightkurve; PyTransit	Preserve observation masks and fit valid sampled windows; no universal fraction	Existing residual retention limitation stays explicit; no scientific justification for inventing a substitute cutoff.
+07	Lightkurve; official MAST products docs	Product discovery and format/cadence support	Catalog snapshot and real 20s/FFI evidence already separated; no unverified all-sector claim.
+08	MAST; allesfitter	Multiple separate datasets in model, not proof of all combinations	Existing 2-product groups; additional configurations require bounded resource and independent validation.
+09	NASA/MAST target inventory	Provider metadata selection, not completeness of sky search	Existing selected roster explicitly scoped.
+10	Lightkurve; official SPOC/QLP docs	Read documented time, units and mask flags	52 native 120s FITS / 851311 cadences agree exactly with Lightkurve; no inferred 20s/FFI approval.
+11	DAVE; TRICERATOPS; STANLEY	Binary vetting/FPP or circumbinary-specific search; separate from detection FAP	DAVE original C++ on 14 FITS: two strong secondary events; one known EB odd/even score fell 35.96 to 3.58. Lightkurve numeric arm admits 1/4 EBs. Preserve all vetoes.
+12	batman; PyTransit physical transit geometry	Physical flux deficit, not universal ppm cutoffs	bee2ae0 removed standalone 100 and 30000 ppm gates, no threshold transfer; 3/19 full numeric, 0/4 EB.
+13	Astropy BLS oversample, TLS phase grid	Resolution linked to transit duration; distinct statistic and grid	Existing 256→512 probe not superior on current sample; keep.
+14	Astropy BLS duration lattice and TLS transit templates	Physical duration hypotheses rather than fixed fractions	Known TLS search domain failure even with published stellar parameters; no new gate.
+15	Wotan robust detrending; Lightkurve preprocessing	Time-window robust estimators with gap handling	Previous Wotan tests did not validate all; bee2ae0 restores Pi Men period/B. Lightkurve frozen detrend gains LHS3844 short review 46/46 but admits one EB; reject port.
+16	TLS/Astropy BLS ranked hypotheses	Periodogram alternatives; selection changes multiple-testing problem	Reference tests do not establish exhaustive alternate peak acceptance.
+17	Android Room / SQLite; MAST TAP	Page/stream/snapshot and stable key handling	Streaming transport exists; not a literature solution to resident processing maps.
+18	NASA/MAST documentation; TRICERATOPS	Physical source and catalog evidence, not proof of no match from unavailable provider	Catalog failure remains explicit; no transfer FPP.
+19	Astropy BLS dy; celerite2 covariance	Use valid measurement errors and covariance; missing errored row model requires assumptions	168/168 exact Kotlin-vs-celerite2 fixed OU numerical fits match, not validation of incomplete-error strategy.
+20	MAST index metadata and hashes	Provider completeness audit; sparse dataset possible	Minimum count is integrity sentinel only; not a proof of completeness.
+21	Android Room/SQLite offline-first	Persistent incremental storage and indexes	Resource scaling needs measurement/engineering, not astronomical algorithm port.

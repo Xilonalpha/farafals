@@ -1,0 +1,16 @@
+Status messages could not be retrieved
+/tmp/sint-fpp-stability/py/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/tmp/sint-fpp-stability/py/pytransit/contamination/contamination.py:34: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_filename
+WARNING: Checksum verification failed for HDU ('LIGHTCURVE', 1).
+ [astropy.io.fits.hdu.base]
+WARNING: Checksum verification failed for HDU ('APERTURE', 1).
+ [astropy.io.fits.hdu.base]
+WARNING: Checksum verification failed for HDU ('PIXELS', 1).
+ [astropy.io.fits.hdu.base]
+Gaia DR3: 876 field stars toward the target (G < 21.0).
+Estimated missing stellar parameters for 54 of 98 stars from photometry. See the 'params_estimated' column of the .stars dataframe. 2 appear evolved and were assigned a nominal 1 M_Sun.
+INPUT 21744120 N 100000 native 11605 fold 923 bins 100 TIC 98 Gaia 876 aperture 8 target fraction 0.9964650595475785
+RESULT {"tic": 21744120, "N": 100000, "seed": 93731, "original_FPP": 0.0016554106131190238, "original_NFPP": 0.0, "logFPP": -6.403706196324723, "logPlanet": -0.0016567823192977782, "logNFPP": -Infinity, "FPP_stable": 0.0016554106131150593, "NFPP_stable": 0.0, "finite_evidence_underflow_count": 3, "zero_evidence_count": 0, "scenarios": 15, "seconds": 15.512087339000004, "mc_calls": 15}
+RESULT {"tic": 21744120, "N": 100000, "seed": 93732, "original_FPP": 1.75586212236567e-11, "original_NFPP": 0.0, "logFPP": -24.765720429494902, "logPlanet": -1.7554415535666994e-11, "logNFPP": -Infinity, "FPP_stable": 1.7554330760213474e-11, "NFPP_stable": 0.0, "finite_evidence_underflow_count": 2, "zero_evidence_count": 0, "scenarios": 15, "seconds": 7.2153471139999965, "mc_calls": 15}

@@ -1,0 +1,25 @@
+name: Research reference TIC receipt adapter V1 (synthetic only)
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/reference-tic-adapter-v1/**'
+      - '.github/workflows/research-reference-tic-adapter-v1.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-only:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Pinned synthetic-only offline tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '790ee3b58c523d24c9f01fd3eccf767fa6ad1ef7a93e08cf6c72beaef49f80ca  research/reference-tic-adapter-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/reference-tic-adapter-v1/SHA256SUMS.txt
+          PYTHONPATH=research/source-cohort-screen-v1 timeout 120s python3 -B research/reference-tic-adapter-v1/run_synthetic.py

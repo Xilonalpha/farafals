@@ -1,0 +1,6 @@
+Executed direct upstream source differential (NumPy interpretation, JIT decorator disabled) and production Java source, worker / 2026-12-22.
+Synthetic: six series/window combinations x 554 points = 3324; max absolute and relative trend errors 0.0.
+Real: TIC 25155310 S4, pinned FITS SHA256 af42661de8ede03b0f7757a70275d924c5f14497753a7ca6f6b891e4872c95a7.
+18684 FITS rows; 14713 native QUALITY=0 finite positive-error samples; window=.5d, gap=.25d; max absolute and relative trend errors 0.0.
+Combined host wall 26.161s including slow interpreted reference and Java, not Android processing timing.
+This records numerical equivalence of the unmasked biweight trend alone; does not establish detection gain, independent validation or FAP.

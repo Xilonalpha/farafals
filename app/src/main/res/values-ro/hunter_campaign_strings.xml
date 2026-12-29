@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hunter_campaign_index">Toate țintele indexate</string>
+    <string name="hunter_campaign_no_events">Fără eveniment în cataloage</string>
+    <string name="hunter_campaign_known">Gazde cunoscute</string>
+    <string name="hunter_campaign_mono">Scăderi izolate</string>
+    <string name="hunter_campaign_scope">Campaniile acoperă produsele SPOC selectate. Cataloagele nu pot demonstra noutatea.</string>
+    <string name="hunter_campaign_outside">Ținta nu intră în campania selectată.</string>
+    <string name="hunter_campaign_unverified">Verificarea cataloagelor este incompletă. Absența unui semnal nu este demonstrată.</string>
+    <string name="hunter_campaign_harmonic">Posibilă armonică a unui eveniment arhivat. Necesită verificare.</string>
+    <string name="hunter_campaign_unresolved">Gazda apare în cataloage, dar semnalul nu a fost identificat.</string>
+    <string name="hunter_campaign_mono_positive">O scădere izolată necesită verificare. Perioada și FAP nu sunt disponibile.</string>
+    <string name="hunter_campaign_mono_other">Nu s-a izolat o singură scădere în produsele selectate.</string>
+    <string name="hunter_campaign_ctoi">Candidați comunitari ExoFOP</string>
+    <string name="hunter_campaign_counts">Campanie · ținte procesate: %1$d · evaluate fotometric: %2$d</string>
+</resources>

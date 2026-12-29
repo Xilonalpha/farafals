@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transit_planner_heading">Pianificatore dei transiti (%1$d giorni)</string>
+    <string name="transit_planner_source_altitude">NASA PSCompPars • altezza minima a metà transito %1$s°</string>
+    <string name="transit_planner_manual_site">Sito osservativo manuale</string>
+    <string name="transit_planner_latitude">Latitudine (° nord)</string>
+    <string name="transit_planner_longitude">Longitudine (° est)</string>
+    <string name="transit_planner_zone_hint">Fuso orario, es. Europe/Rome (vuoto: UTC)</string>
+    <string name="transit_planner_invalid_site">Inserisci coordinate valide e un fuso IANA oppure lascia il fuso vuoto per UTC.</string>
+    <string name="transit_planner_observer_result">Calcolato per %1$s (%2$s) • fuso visualizzato: %3$s</string>
+    <string name="transit_planner_catalog_scope">%1$d finestre da %2$d bersagli idonei. Query NASA prefiltrata: %3$d righe lette, %4$d escluse localmente. Non è il totale del catalogo.</string>
+    <string name="transit_planner_event_window">%1$s • durata da catalogo %2$s h</string>
+    <string name="transit_planner_all_samples">I 3 istanti rispettano i limiti</string>
+    <string name="transit_planner_partial_samples">Solo alcuni istanti rispettano i limiti</string>
+    <string name="transit_planner_timing_model">Finestra stimata con correzione eliocentrica approssimativa. Non è una effemeride baricentrica di precisione.</string>
+</resources>

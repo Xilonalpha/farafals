@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transit_planner_heading">Transitplaner (%1$d Tage)</string>
+    <string name="transit_planner_source_altitude">NASA PSCompPars • Mindesthöhe zur Transitmitte %1$s°</string>
+    <string name="transit_planner_manual_site">Manueller Beobachtungsort</string>
+    <string name="transit_planner_latitude">Breite (° Nord)</string>
+    <string name="transit_planner_longitude">Länge (° Ost)</string>
+    <string name="transit_planner_zone_hint">Zeitzone, z. B. Europe/Rome (leer: UTC)</string>
+    <string name="transit_planner_invalid_site">Gültige Koordinaten und eine IANA-Zeitzone eingeben oder das Feld für UTC leer lassen.</string>
+    <string name="transit_planner_observer_result">Berechnet für %1$s (%2$s) • Anzeigezone: %3$s</string>
+    <string name="transit_planner_catalog_scope">%1$d Zeitfenster aus %2$d geeigneten Zielen. Vorgefilterte NASA-Abfrage: %3$d Zeilen gelesen, %4$d lokal ausgeschlossen. Kein Gesamtkatalog.</string>
+    <string name="transit_planner_event_window">%1$s • Katalogdauer %2$s h</string>
+    <string name="transit_planner_all_samples">Alle 3 Stichzeiten erfüllen die Grenzen</string>
+    <string name="transit_planner_partial_samples">Nur einige Stichzeiten erfüllen die Grenzen</string>
+    <string name="transit_planner_timing_model">Geschätztes Zeitfenster mit näherungsweiser heliozentrischer Korrektur. Keine präzise baryzentrische Ephemeride.</string>
+</resources>

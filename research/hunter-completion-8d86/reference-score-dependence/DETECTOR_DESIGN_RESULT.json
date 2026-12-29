@@ -1,0 +1,17 @@
+{
+  "all_product_blocks": 479,
+  "blocks_with_common_time_hull_intersection": 479,
+  "certified_independent_nulls": 0,
+  "cover_verified_every_edge": true,
+  "equal_size_minimum_vertex_cover": 233,
+  "fap": null,
+  "left_vertices": 242,
+  "maximum_detector_disjoint_pairs": 233,
+  "plan_sha256": "dd2b97b57be6b3c25f1ec4a4d8d95ca45242c15ef6e5daed0c1d275294e1c4c9",
+  "protected_access": false,
+  "reference_pairs": 9978,
+  "right_vertices": 237,
+  "scope": "CONSERVATIVE_DETECTOR_NO_REUSE_DESIGN_NOT_NULL_INDEPENDENCE",
+  "unique_detector_pair_edges": 517,
+  "vertex_sets_disjoint": true
+}

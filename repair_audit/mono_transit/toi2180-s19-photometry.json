@@ -1,0 +1,19 @@
+{
+  "uri": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast%3ATESS%2Fproduct%2Ftess2019331140908-s0019-0000000298663873-0164-s_lc.fits",
+  "sha256": "c104ba8140e502711f6cce35a4832045609283d88498fe137e89f0ea5786b8ad",
+  "tic": 298663873,
+  "sector": 19,
+  "bjd_reference_tdb_days": 2457000.0,
+  "nominal_cadence_seconds": 120.0,
+  "n_fits_rows": 18052,
+  "n_quality_zero_finite": 16518,
+  "fixed_epoch_btjd": 1830.7651999997906,
+  "fixed_duration_days": 1.004,
+  "n_core": 361,
+  "n_left": 566,
+  "n_right": 722,
+  "median_core_flux": 59697.21875,
+  "median_shoulder_flux": 59957.224609375,
+  "descriptive_relative_depth_ppm": 4336.522597050752,
+  "classification": "fixed_window_photometry_crosscheck_not_period_fit"
+}

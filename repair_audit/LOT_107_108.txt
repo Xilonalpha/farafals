@@ -1,0 +1,56 @@
+SINTESYS • loturile 107–108 • 18 decembrie 2026 • bază SINTESYS_CUMULATIV_LOT_106.zip
+Versiune de cercetare. Nicio planetă nouă confirmată. Nu au fost compilate aplicația
+Android sau testele Kotlin. Verificarea numerică a fost executată în Python/NumPy.
+
+107 • Localizarea scăderii de lumină
+În cardul FITS, după o detecție periodică SPOC, analiza la cerere descarcă TPF.
+Format acceptat strict 11×11 pixeli, antete de 5760 și 20160 octeți, tabel de
+2448 octeți/rând, până la 30000 rânduri. Alte formate rămân indisponibile.
+Se verifică identificatorul TIC, sectorul, ceasul TDB, schema, sumele FITS și
+QUALITY zero. Diferența folosește media celor două ferestre laterale (1,5–3
+semidurate, în ambele sensuri) minus media în fereastra tranzitului.
+Minim 3 puncte pe fiecare fereastră, minim 3 evenimente și 3 pixeli cu diferență
+pozitivă peste 3 erori standard între evenimente. Centroid în pixeli FITS,
+comparat cu referința WCS doar dacă aceasta corespunde coordonatelor obiectului.
+Pragul de 1 pixel și controlul la +0,25 cicluri sunt diagnostice euristice.
+Nu sunt ajustări PRF, măsurători astrometrice de precizie sau probabilități.
+TIC 25155310, 100100827, 3921749 au deplasări 0,102 / 0,222 / 0,009 px.
+TIC 3921749 apare în TESS EB, deci centrarea nu stabilește natura planetară.
+TIC 388104525 are și semnal în control. TIC 150428135 are doar 2 evenimente.
+Calculul corecției de diluție Gaia este permis doar pe SAP_FLUX. Este aproximativ.
+Asocierile ambigue TOI/PS trec la revizuire, identitățile inconsistente la
+verificare incompletă. Cele 6 ținte recomandate folosesc coordonatele lotului 102.
+
+108 • Eșantion ales fără selectarea pe rezultat
+Manifest public MAST sector 3, 15993 produse conforme tiparului din sample.py.
+Primele 16 după ordonarea SHA-256 a prefixului fix și a numelui. Datele au fost
+analizate înainte de comparația cu NASA. Rezultatele inițiale sunt în blind.json,
+inclusiv maximele sub prag, care nu reprezintă perioade planetare.
+4/16 trec criteriul BLS inițial. NASA TOI și pscomppars nu au returnat rânduri
+pentru selecțiile exacte din toi.json și ps.json. Noutatea nu decurge din absență.
+19 produse din alte sectoare cu aceeași efemeridă fixată în sectorul 3.
+TIC 279090383 • 0/9 ferestre susținute (2 sectoare)
+TIC 350843855 • 0/49 (5 sectoare), 2 controale pozitive în sectorul inițial
+TIC 260371854 • 0/13 (6 sectoare)
+TIC 167549764 • 17/157 (6 sectoare), nicio recuperare la epoca fixată în
+sectoarele 29–31. Deriva efemeridei este posibilă. În sectorul 3 o sinusoidă
+explică 55,25% din variație, față de 17,49% pentru fereastra BLS cu adâncime fixă.
+Alerta de formă compară sinusoidă la frecvența orbitală sau dublă cu modelul
+BLS. Praguri de lucru R² >= 0,35 și avantaj > 0,10. Nu este selecție formală
+de modele. Pragurile au fost alese după explorarea datelor, fiind necesar un
+nou eșantion independent. Nu clasificăm definitiv steaua sau semnalele.
+profile.txt raportează sector, perioadă locală, SDE, R² fereastră, sinusoidă,
+ajustare combinată fundamentală + armonică, 20 mediane de fază în mieimi.
+Aplicația caută un alt sector automat. Căutarea pe toate cele 19 produse a fost
+efectuată separat în Python. Aplicația nu interoghează automat întregul manifest.
+
+Reproducere offline din rădăcină cu Python 3, NumPy și sha256sum
+bash repair_audit/verify108.sh
+Datele celor 9 TPF (circa 434 MB) sunt incluse sub formă de imagini diferențiale
+pe eveniment, cu URL MAST și SHA-256, nu ca fișiere TPF întregi. Verificarea
+opțională a datelor originale necesită internet și spațiu temporar
+python3 repair_audit/lot107/pixels.py --download
+python3 repair_audit/lot108/evaluate.py --download
+Pentru fiecare .exo sursa este https://exofop.ipac.caltech.edu/tess/target.php?id=TIC&json
+cu TIC înlocuit de numele numeric. Rezultatele Gaia pentru 167549764 sunt în rerun.
+Testele web nu certifică fluxul Retrofit/CAOM, interfața sau sistemul Android.

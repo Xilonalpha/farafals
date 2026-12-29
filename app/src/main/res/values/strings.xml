@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Synthesis</string>
+
+    <!-- Navigation & Common -->
+
+    <!-- Advanced Lab Tabs -->
+
+    <!-- Photometry & Reports -->
+
+    <!-- Billing & Paywall -->
+
+    <!-- Hardware Telescope Mount -->
+    <string name="notif_usb_detached_title">Telescope Physically Disconnected</string>
+    <string name="notif_usb_detached_desc">The mount USB cable was disconnected. Motor stop is not confirmed. Use the physical hand controller if the mount is moving.</string>
+
+    <!-- Runtime Permissions Dialogs -->
+    <string name="perm_camera_title">Camera Permission Required for AR</string>
+    <string name="perm_camera_desc">Synthesis uses the camera and orientation sensors to project exoplanets and host stars directly onto the visible night sky. If you decline, you can still explore using the Stellar Simulator.</string>
+    <string name="perm_btn_grant_camera">Allow camera</string>
+    <string name="perm_btn_stellar_sim">STELLAR SIMULATOR</string>
+    <string name="perm_gps_notif_title">Real-Time GPS Transit Alerts</string>
+    <string name="perm_gps_notif_desc">To calculate the exact visibility window when an exoplanet transits above your location and send sound alerts at transit Ingress, Synthesis needs Notification and GPS Location permissions.</string>
+    <string name="perm_btn_grant_gps_notif">ALLOW NOTIFICATIONS &amp; GPS</string>
+    <string name="perm_btn_use_estimated_coords">ESTIMATED COORDINATES</string>
+
+    <!-- Scientific Theory and Laboratory Model Descriptions -->
+    <string name="theory_kerr_title">Kerr Metric &amp; General Relativity</string>
+    <string name="theory_kerr_desc">The exact vacuum solution to Einstein\'s field equations for a stationary rotating black hole. Determines the event horizon radius, ergosphere, and innermost stable circular orbit (ISCO).</string>
+    <string name="theory_jwst_wasp39_title">JWST Transmission Spectroscopy — WASP-39 b</string>
+    <string name="theory_jwst_wasp39_desc">The atmospheric absorption profile reveals carbon dioxide (CO₂ at 4.3 µm), water vapor (H₂O), and sulfur dioxide (SO₂) produced by stellar photochemistry on this hot gas giant.</string>
+    <string name="exoplanet_temperature_effective_model">T_eff (model)</string>
+    <string name="jwst_residual_large">Large deviation from reference</string>
+    <string name="jwst_residual_above_comparison_threshold">Deviation above comparison threshold</string>
+    <string name="jwst_residual_moderate">Moderate deviation</string>
+    <string name="jwst_residual_marginal">Marginal deviation</string>
+    <string name="tic_filter_all">All</string>
+    <string name="tic_filter_live">Imported</string>
+    <string name="tic_filter_hz">Habitable zone</string>
+    <string name="tic_filter_unknown">Unknown period</string>
+    <string name="tic_filter_count">Matches: %1$d · Radius from catalog or estimated from transit depth</string>
+</resources>

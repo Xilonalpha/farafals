@@ -1,0 +1,5 @@
+Lot 89: serializare per tip de worker prin Mutex in proces; tag distinct pentru executii imediate; KEEP pentru cereri imediate duplicate; verificare anulare inainte de telemetrie. Lucrari deja programate fara tag nu pot fi identificate retrospectiv. Nu teste Android, nu APK, nu GitHub. Registrul 610 ramane deschis. Referinta https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/manage-work
+app/src/main/java/com/synthesis/service/worker/TessMastPollingWorker.kt
+app/src/main/java/com/synthesis/service/worker/TessMastPollingWorkManager.kt
+app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt
+app/src/main/java/com/synthesis/service/worker/TessSurveyWorkManager.kt

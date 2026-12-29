@@ -1,0 +1,30 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+hostname%2Ctic_id%2Cpl_name%2Cpl_orbper%2Cpl_trandur+from+pscomppars+where+tic_id+in+%28%27TIC+25155310%27%2C%27TIC+388104525%27%2C%27TIC+100100827%27%29&format=json",
+  "status": "200",
+  "bytes": 393,
+  "sha256": "7e5174df01e048d3b5550d93e95fe0d00f97418efd8843a29cd0096d6b9afdb5",
+  "error": "",
+  "sample": [
+    {
+      "hostname": "WASP-126",
+      "tic_id": "TIC 25155310",
+      "pl_name": "WASP-126 b",
+      "pl_orbper": 3.28883,
+      "pl_trandur": 3.4367717
+    },
+    {
+      "hostname": "WASP-119",
+      "tic_id": "TIC 388104525",
+      "pl_name": "WASP-119 b",
+      "pl_orbper": 2.49979,
+      "pl_trandur": 3.024
+    },
+    {
+      "hostname": "WASP-18",
+      "tic_id": "TIC 100100827",
+      "pl_name": "WASP-18 b",
+      "pl_orbper": 0.94145223,
+      "pl_trandur": 2.21
+    }
+  ]
+}

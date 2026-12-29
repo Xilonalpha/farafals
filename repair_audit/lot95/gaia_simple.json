@@ -1,0 +1,99 @@
+{
+  "url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+5+ra%2C+dec%2C+distance_gspphot%2C+parallax%2C+parallax_over_error%2C+phot_rp_mean_mag%2C+phot_g_mean_mag%2C+teff_gspphot%2C+source_id%2C+DISTANCE%28POINT%28%27ICRS%27%2C+ra%2C+dec%29%2C+POINT%28%27ICRS%27%2C+97.0957165%2C+-65.5786149%29%29+AS+sep_deg+FROM+gaiadr3.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2C+ra%2C+dec%29%2C+CIRCLE%28%27ICRS%27%2C+97.0957165%2C+-65.5786149%2C+0.005%29%29+ORDER+BY+sep_deg+ASC",
+  "status": "200",
+  "bytes": 2433,
+  "sha256": "ba291aa0ae9f53a0567577cfb4a17be81ba76367f29ab0550496344eb7b283bd",
+  "error": "",
+  "sample": {
+    "metadata": [
+      {
+        "name": "ra",
+        "datatype": "double",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Right ascension",
+        "unit": "deg",
+        "ucd": "pos.eq.ra;meta.main",
+        "utype": "stc:AstroCoords.Position3D.Value3.C1"
+      },
+      {
+        "name": "dec",
+        "datatype": "double",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Declination",
+        "unit": "deg",
+        "ucd": "pos.eq.dec;meta.main",
+        "utype": "stc:AstroCoords.Position3D.Value3.C2"
+      },
+      {
+        "name": "distance_gspphot",
+        "datatype": "float",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Distance from GSP-Phot Aeneas best library using BP/RP spectra",
+        "unit": "pc",
+        "ucd": "pos.distance;pos.eq",
+        "utype": null
+      },
+      {
+        "name": "parallax",
+        "datatype": "double",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Parallax",
+        "unit": "mas",
+        "ucd": "pos.parallax.trig",
+        "utype": null
+      },
+      {
+        "name": "parallax_over_error",
+        "datatype": "float",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Parallax divided by its standard error",
+        "unit": null,
+        "ucd": "stat.snr;pos.parallax.trig",
+        "utype": null
+      }
+    ],
+    "data": [
+      [
+        97.09568215455467,
+        -65.57859235953504,
+        31.2794,
+        32.13281298564073,
+        1184.0585,
+        10.936036,
+        12.063116,
+        3219.2754,
+        5284517766615850752,
+        2.6640396259238793e-05
+      ],
+      [
+        97.08643249756959,
+        -65.57993020931966,
+        1805.061,
+        0.09181864276620343,
+        0.6528395,
+        18.14197,
+        18.793964,
+        4727.693,
+        5284517766610549632,
+        0.004057430950636504
+      ],
+      [
+        97.10618727721953,
+        -65.57733885384827,
+        1852.4783,
+        0.18123213277730246,
+        2.7754235,
+        17.01309,
+        17.56238,
+        5346.1035,
+        5284517762316055552,
+        0.004513332957007103
+      ]
+    ]
+  }
+}

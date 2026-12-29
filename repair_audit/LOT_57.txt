@@ -1,0 +1,2 @@
+LOT 57: dedicated AAVSO exoplanet serializer v0.62; explicit observer metadata, BJD_TDB midpoint and normalized differential flux attestations; reject duplicate formatted epochs and synthetic sessions. Missing error -> na. No UI integration or WebObs validation. Six isolated checks passed.
+Source: https://archive.aavso.org/aavso-exoplanet-report-file-format/ (v0.62, 2018); https://aavso.org/exoplanet-photometry/ (consulted 2026-12-17).

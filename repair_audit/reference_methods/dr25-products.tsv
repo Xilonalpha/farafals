@@ -1,0 +1,11 @@
+file	group	class	rows	bytes	sha256	source	observed_rows
+inj1_plti.txt	INJ1	plti	146294	47257124	6b9f2d8b597902aa4037b4a05d4dfd255f281f8f25f6b970e5a88fc8f0652979	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_inj1_plti.txt	146294
+inj1_tces.txt	INJ1	tces	45377	10077066	e0d6d05b36a4180c7bc1b69d6d1a1feab95b02f26ed66d6fe89b8aa631e63e3f	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_inj1_tces.txt	45377
+inj2_plti.txt	INJ2	plti	33978	10979055	44c6508b3367e525d522811b2d1bafe97d1ba7b77de0608ac4711be8ad52b22b	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_inj2_plti.txt	33978
+inj2_tces.txt	INJ2	tces	18897	4160704	47c66c012bb13750da6746e8a5f672f37336a1ce327cca0c39c9edef5bd6aae1	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_inj2_tces.txt	18897
+inj3_plti.txt	INJ3	plti	19712	6371137	9e010edf24f880928ae4d7da695f087bb4797825f78144e004985e03441e24f6	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_inj3_plti.txt	19712
+inj3_tces.txt	INJ3	tces	10502	2324310	e32e3ca4fa1a95fbd5652f0ec88c740b6b5f936316c15298dbe909f424f32ab8	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_inj3_tces.txt	10502
+inv_tces.txt	INV	tces	19536	4417393	2d13caa8cda93cb331285efc9933227adae50ce48b822965af390f4b6e021b2d	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_inv_tces.txt	19531
+scr1_tces.txt	SCR1	tces	24213	5450409	83315efb8d2c33ac5057ac67422db1035313fb684a408aab6f11b34defdac230	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_scr1_tces.txt	24209
+scr2_tces.txt	SCR2	tces	24222	5476430	014f5e062cb5fd2a015c49208859eb8cf564dce3a75703d4e85a5b63337be986	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_scr2_tces.txt	24217
+scr3_tces.txt	SCR3	tces	19811	4460859	1e419f261a859bd0967ab6e74932ca47330207de1563fe522e1aa84c753cc4fb	https://exoplanetarchive.ipac.caltech.edu/data/KeplerData/Simulated/kplr_dr25_scr3_tces.txt	19811

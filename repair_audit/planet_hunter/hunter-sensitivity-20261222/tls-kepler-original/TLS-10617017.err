@@ -1,0 +1,6 @@
+/tmp/sint-kepler-weak/tls-original/python/transitleastsquares/grid.py:196: UserWarning: period_grid defaults to R_star=1 and M_star=1 as given density yielded grid with too few values
+  warnings.warn(
+/tmp/sint-kepler-weak/tls-original/python/transitleastsquares/stats.py:735: RuntimeWarning: divide by zero encountered in scalar divide
+  snr_pink_per_transit[i] = (1 - mean_flux) / pinknoise
+/tmp/sint-kepler-weak/tls-original/python/transitleastsquares/main.py:388: UserWarning: 8 of 14 transits without data. The true period may be twice the given period.
+  warnings.warn(

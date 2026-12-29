@@ -1,0 +1,152 @@
+{
+  "calibrationEligible": false,
+  "coverage_by_status": {
+    "MEASURED_THRESHOLD_BREACH_NOT_EB_CONFIRMATION": {
+      "count": 25,
+      "fewer_than_two_events_in_required_group": 7
+    },
+    "MORPHOLOGY_UNAVAILABLE_OR_INVALID": {
+      "count": 40,
+      "fewer_than_two_events_in_required_group": 40
+    },
+    "PASS": {
+      "count": 215,
+      "fewer_than_two_events_in_required_group": 0
+    }
+  },
+  "exact_prepared_inputs": [
+    {
+      "exact": true,
+      "pass_number": 1,
+      "rows": 14833,
+      "sha256": "a02355ed39b8807a73ae081ceb5cb194226e7b1e005f675cbc818e1f51b253ed",
+      "side": "FITS_A",
+      "tic": 15363900
+    },
+    {
+      "exact": true,
+      "pass_number": 1,
+      "rows": 11700,
+      "sha256": "63f090786c6b6cb66abbaf6d0ccaebd6b2e953ab048372e87445acca3bebe5ec",
+      "side": "FITS_B",
+      "tic": 15363900
+    },
+    {
+      "exact": true,
+      "pass_number": 1,
+      "rows": 3272,
+      "sha256": "ea4e89e78a130794bb6c12372db4a8345f3381d07aa3b8a6c8aa15fda11e4670",
+      "side": "FITS_A",
+      "tic": 231717326
+    },
+    {
+      "exact": true,
+      "pass_number": 2,
+      "rows": 3084,
+      "sha256": "3350c7d18617049156706c1d37016ff489adb0020cb9c49ebb9c528ed2cd426a",
+      "side": "FITS_A",
+      "tic": 231717326
+    },
+    {
+      "exact": true,
+      "pass_number": 1,
+      "rows": 3227,
+      "sha256": "b37f458791fd415746c10b4c66baf4bb116e4250dd6c8752587dfa39befa3b2a",
+      "side": "FITS_B",
+      "tic": 231717326
+    },
+    {
+      "exact": true,
+      "pass_number": 2,
+      "rows": 3011,
+      "sha256": "c5488fa6ce63a7a43f7862f28abaa20053ea3b1e0c90146a86adce803f5f098e",
+      "side": "FITS_B",
+      "tic": 231717326
+    },
+    {
+      "exact": true,
+      "pass_number": 1,
+      "rows": 30304,
+      "sha256": "f3a2000e3de09cad1db1eeeca37b435785fe78a25da2bfbbbb57deaa802f842a",
+      "side": "FITS_A",
+      "tic": 259377017
+    },
+    {
+      "exact": true,
+      "pass_number": 1,
+      "rows": 28918,
+      "sha256": "a90faf455b3ecd7ccc1457de4fa67d32c0e54edf5cd955ba6310e55cacfb0064",
+      "side": "FITS_B",
+      "tic": 259377017
+    }
+  ],
+  "fap": null,
+  "input_sha256": "d80b6a1770a0fe2e043f2489e23ec2dea9591f4786bf1d19fdd52a45b3b25d29",
+  "kotlin_sha256": "b403c97d9f54184ec2dbe5097013383493a0cfe5a638fa211494a6e27e788cb9",
+  "max_abs_error": {
+    "evenDepthPpm": 1.8189894035458565e-12,
+    "oddDepthPpm": 1.8189894035458565e-12,
+    "oddEvenSigmaDiff": 7.105427357601002e-14,
+    "secondaryDepthPpm": 9.094947017729282e-13,
+    "secondaryErrorPpm": 1.6143530956469476e-11,
+    "secondarySnr": 1.0302869668521453e-13
+  },
+  "measurements_sha256": "155115ebf56bacbb8429628979a0a1742b3734177903c53fa41c6cd042e3e023",
+  "null_metrics": 123,
+  "numeric_measurements_checked": 1557,
+  "paired_states": [
+    {
+      "A": "MEASURED_THRESHOLD_BREACH_NOT_EB_CONFIRMATION",
+      "B": "MEASURED_THRESHOLD_BREACH_NOT_EB_CONFIRMATION",
+      "n": 10
+    },
+    {
+      "A": "MEASURED_THRESHOLD_BREACH_NOT_EB_CONFIRMATION",
+      "B": "MORPHOLOGY_UNAVAILABLE_OR_INVALID",
+      "n": 2
+    },
+    {
+      "A": "MEASURED_THRESHOLD_BREACH_NOT_EB_CONFIRMATION",
+      "B": "PASS",
+      "n": 2
+    },
+    {
+      "A": "MORPHOLOGY_UNAVAILABLE_OR_INVALID",
+      "B": "MORPHOLOGY_UNAVAILABLE_OR_INVALID",
+      "n": 10
+    },
+    {
+      "A": "MORPHOLOGY_UNAVAILABLE_OR_INVALID",
+      "B": "PASS",
+      "n": 8
+    },
+    {
+      "A": "PASS",
+      "B": "MEASURED_THRESHOLD_BREACH_NOT_EB_CONFIRMATION",
+      "n": 1
+    },
+    {
+      "A": "PASS",
+      "B": "MORPHOLOGY_UNAVAILABLE_OR_INVALID",
+      "n": 10
+    },
+    {
+      "A": "PASS",
+      "B": "PASS",
+      "n": 97
+    }
+  ],
+  "plan_sha256": "253eebf03f14c37c9ed3e16dedd9cd3e2278a44acef1bfcf0ea3d7a6467d623a",
+  "protectedAccess": false,
+  "result_sha256": "6b05c46fabb2d2cad73ca37b69b2ad4cd1768b4116544d10742a3ccfbd17f53e",
+  "rows": 140,
+  "scope": "MORPHOLOGY_ALL_VISITED_RANKS_AND_DIRECT_CLOCKS_NO_RETIMING_NOT_FAP",
+  "side_checks": 280,
+  "states": {
+    "MEASURED_THRESHOLD_BREACH_NOT_EB_CONFIRMATION": 25,
+    "MORPHOLOGY_UNAVAILABLE_OR_INVALID": 40,
+    "PASS": 215
+  },
+  "worker_boolean_matches": 280,
+  "worker_mismatches": []
+}

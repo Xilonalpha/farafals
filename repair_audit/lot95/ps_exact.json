@@ -1,0 +1,73 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+pl_name%2Chostname%2Chd_name%2Chip_name%2Ctic_id%2Cdisc_year%2Cdisc_facility%2Cpl_orbper%2Cpl_trandur%2Cpl_trandep%2Cpl_rade%2Cpl_bmasse%2Cpl_bmassprov%2Cpl_eqt+FROM+pscomppars+WHERE+tic_id%3D%27TIC+150428135%27+OR+tic_id%3D%27150428135%27&format=json",
+  "status": "200",
+  "bytes": 1510,
+  "sha256": "30f28a5120c1bd781942746340b89504e6fefa1d68a7b2be4098ced77d4ac7ed",
+  "error": "",
+  "sample": [
+    {
+      "pl_name": "TOI-700 b",
+      "hostname": "TOI-700",
+      "hd_name": null,
+      "hip_name": null,
+      "tic_id": "TIC 150428135",
+      "disc_year": 2020,
+      "disc_facility": "Transiting Exoplanet Survey Satellite (TESS)",
+      "pl_orbper": 9.97722,
+      "pl_trandur": 2.13,
+      "pl_trandep": 0.04598525,
+      "pl_rade": 0.963,
+      "pl_bmasse": 0.849,
+      "pl_bmassprov": "M-R relationship",
+      "pl_eqt": 417.0
+    },
+    {
+      "pl_name": "TOI-700 c",
+      "hostname": "TOI-700",
+      "hd_name": null,
+      "hip_name": null,
+      "tic_id": "TIC 150428135",
+      "disc_year": 2020,
+      "disc_facility": "Transiting Exoplanet Survey Satellite (TESS)",
+      "pl_orbper": 16.0511039,
+      "pl_trandur": 1.399,
+      "pl_trandep": 0.27685212,
+      "pl_rade": 2.535,
+      "pl_bmasse": 6.96,
+      "pl_bmassprov": "M-R relationship",
+      "pl_eqt": 356.0
+    },
+    {
+      "pl_name": "TOI-700 d",
+      "hostname": "TOI-700",
+      "hd_name": null,
+      "hip_name": null,
+      "tic_id": "TIC 150428135",
+      "disc_year": 2020,
+      "disc_facility": "Transiting Exoplanet Survey Satellite (TESS)",
+      "pl_orbper": 37.423457,
+      "pl_trandur": 3.3029,
+      "pl_trandep": 0.0613,
+      "pl_rade": 1.145,
+      "pl_bmasse": 1.58,
+      "pl_bmassprov": "M-R relationship",
+      "pl_eqt": 268.8
+    },
+    {
+      "pl_name": "TOI-700 e",
+      "hostname": "TOI-700",
+      "hd_name": null,
+      "hip_name": null,
+      "tic_id": "TIC 150428135",
+      "disc_year": 2023,
+      "disc_facility": "Transiting Exoplanet Survey Satellite (TESS)",
+      "pl_orbper": 27.810124,
+      "pl_trandur": 3.0593,
+      "pl_trandep": 0.04068233,
+      "pl_rade": 0.919,
+      "pl_bmasse": 0.718,
+      "pl_bmassprov": "M-R relationship",
+      "pl_eqt": 272.9
+    }
+  ]
+}

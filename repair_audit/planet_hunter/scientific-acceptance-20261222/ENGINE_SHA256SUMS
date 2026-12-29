@@ -1,0 +1,6 @@
+d8b9880c8f1f1855b12970ce80487bc442b6b23a69bf4989d49c29dfa4d1045f  app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt
+c2e1ecaf32c22efb8ce563a9ab08b5ff64db5303892a668a1b90c362afb244cb  app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt
+1929a467273467d5e991b0e8121332a3d83bdd325e519a984c67d050009e0b68  app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt
+9c5e36dd2cd7f92f377317128beffe625f376e6c073c46017bd0f82beb80aa1f  app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
+d9cf6a4a1be0e3ed47f7a74fb92631646e56fdc86f5495bb93645b87730939dd  app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt
+948126ca7d65e207cfaf70dae376958770240860512e4837b6d5a5c9c2f777e6  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt

@@ -1,0 +1,22 @@
+# Signal-level catalogue identity (SINTESYS)
+
+Base: 38ec1c736f0e4b8e7754217bfecfa0961e2cef3d.
+
+* Sources: [NASA Exoplanet Archive PS/PSCompPars schema](https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html), [PSCompPars compilation policy](https://exoplanetarchive.ipac.caltech.edu/docs/pscp_about.html), [TOI schema](https://exoplanetarchive.ipac.caltech.edu/docs/API_TOI_columns.html), [STScI Exo.MAST DV service](https://exo.mast.stsci.edu/docs/dvdata_ws.html).
+* XILON crossMatchArchivalDatabases previously promoted a single NASA row for a TIC with no supplied period, or a unique row within 5%. A nearby period or same host was also capable of importing a TOI's disposition. The live path now needs verified DVT photometry and a validated event-specific TIC/TCE/sector and TDB/BTJD ephemeris, observation start/end, and a unique direct PSCompPars match. The legacy 5% helper is not used for confirmed disposition; it still offers archived inputs for analysis and is not proof of signal identity.
+* XILON and MAST Batch use the same NASA timing parser. The period and transit-midpoint references must agree before the reported errors are combined. Each side of the quoted uncertainties is checked, and the larger amplitude is used. At the ends of the observation span the maximum absolute cycle index conservatively propagates the catalogue uncertainty as epoch amplitude + (|cycle| + 1) × period amplitude. The nominal phase agreement and drift checks must already pass; an uncertainty does not expand the match tolerance. With no covariance/local timing calibration these are conservative screening margins, not confidence intervals, FAP or proof of a planet. An observation span must cover at least two predicted event centers. Neither cadence coverage throughout the span nor TTV completeness follows from this.
+* TOI schema has BJD but no per-row time-scale field in the queried table; TOI rows are kept as host-level annotations, without assigning their confirmed/false-positive/candidate disposition to the chosen signal. PSCompPars rows with generic BJD are likewise not assumed to be TDB. The archived TCE route is a separately cited event identity, not independent confirmation. A distinct residual event is not suppressed solely for sharing the TIC; direct repeats and phase-aligned harmonics of earlier passes remain possible aliases. Failed/unreadable catalogues do not become empty catalogues. A scoped no-match never means new planet or originality.
+* The Autonomous Hunter worker has separate matching/coverage machinery and was not changed by this patch. XILON RealVetting FITS-versus-DVT signal association likewise uses separate guards. This work does not prove equal cross-identification across all paths. Global catalogues, barycentric aliases outside the specified rule, and uncertain/composite ephemerides remain open review grounds.
+
+## Reproduction
+
+Run ./gradlew :app:testDebugUnitTest --tests com.synthesis.viewmodel.exoplanet.MastBatchSignalReviewerTest.
+
+On 2026-12-21, official NASA TAP sync, format=json, was downloaded byte-for-byte, with projections pl_name,hostname,tic_id,pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_orbper_reflink,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmid_systemref,pl_tranmid_reflink,pl_trandur. Use curl --fail --get https://exoplanetarchive.ipac.caltech.edu/TAP/sync --data-urlencode "query=SELECT <columns> FROM pscomppars WHERE <filter>" --data-urlencode format=json.
+
+| Fixture | Filter | SHA-256 |
+| --- | --- | --- |
+| nasa-pscomppars-timing.json | pl_name in ('WASP-19 b','WASP-126 b','WASP-12 b','LHS 3844 b','GJ 367 b','TOI-1338 b') | 24df99c7ac2276175113f9ca8cba658f9f440e8d81a58b5dd736ed21f2bb4e05 |
+| nasa-toi270-pscomppars.json | tic_id='TIC 259377017' | b41dc02d30fe8c9e3ad36618b9b1038c0a700561d1e5db38593a175f50143029 |
+
+WASP-19 b has explicit BJD-TDB and the same reference for both timing quantities; holds a metadata self-match. TOI-270 b/c/d report only BJD in this response; none were promoted to BJD-TDB timed associations. Additional tests use the documented official Exo.MAST TIC 231717326 archive fixture and contrast unavailable versus verified-empty catalogue responses through the production reviewer. Timestamp and period mutations are labeled test controls. They are not independent observational validations. Local focused Kotlin/JUnit (with the verified RealFitsBlsResult value type extracted from its enclosing Android engine, mocks at API boundaries) passed 6/6; full Gradle/Android build and a fresh FITS-to-UI run are not implied.

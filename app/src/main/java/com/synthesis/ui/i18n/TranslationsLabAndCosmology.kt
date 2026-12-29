@@ -1,0 +1,143 @@
+package com.synthesis.ui.i18n
+
+internal object TranslationsLabAndCosmology {
+    val entries: List<QuadText> = listOf(
+        // JWST Spectroscopy
+        QuadText("Auto-Match (Optimal Theoretical/Public)", "Auto-Match (Optim Teoretic/Public)", "Auto-Match (Ottimale Teorico/Pubblico)", "Auto-Match (Optimal Theoretisch/Öffentlich)"),
+        QuadText("Run Comparison", "Rulează Comparare", "Avvia Confronto", "Vergleich starten"),
+        QuadText("Verify NASA TAP", "Verifică TAP NASA", "Verifica TAP NASA", "NASA TAP prüfen"),
+        QuadText("Max Deviation", "Deviație Maximă", "Deviazione Massima", "Max. Abweichung"),
+        QuadText("Reduced χ²", "χ² redus", "χ² ridotto", "Reduziertes χ²"),
+        QuadText("Points Tested", "Puncte Testate", "Punti Testati", "Geprüfte Punkte"),
+        QuadText("Anomalies Found", "Anomalii Găsite", "Anomalie Trovate", "Gefundene Anomalien"),
+        QuadText("Scale Height H", "Înălțime Scară H", "Altezza di Scala H", "Skalenhöhe H"),
+        QuadText("ESM Metric", "Metrică ESM", "Metrica ESM", "ESM-Metrik"),
+        QuadText("UV Photochemistry", "Fotochimie UV", "Fotochimica UV", "UV-Photochemie"),
+        QuadText("Detected Gases in Spectrum:", "Gaze Detectate în Spectru:", "Gas Rilevati nello Spettro:", "Erkannte Gase im Spektrum:"),
+        QuadText("Transmission Spectrogram (Wavelength sample):", "Spectrogramă de Transmisie (Eșantion lungimi de undă):", "Spettrogramma di Trasmissione (Campione lunghezze d'onda):", "Transmissionsspektrogramm (Wellenlängenprobe):"),
+
+        // Asteroseismology
+        QuadText("Frequency ν_max", "Frecvență ν_max", "Frequenza ν_max", "Frequenz ν_max"),
+        QuadText("Separation Δν", "Separare Δν", "Separazione Δν", "Abstand Δν"),
+        QuadText("Mean Density", "Densitate medie", "Densità media", "Mittlere Dichte"),
+        QuadText("Stellar Mass M*:", "Masă Stelară M*:", "Massa Stellare M*:", "Sternmasse M*:"),
+        QuadText("Stellar Radius R*:", "Rază Stelară R*:", "Raggio Stellare R*:", "Sternradius R*:"),
+        QuadText("Gravity log(g):", "Gravitație log(g):", "Gravità log(g):", "Gravitation log(g):"),
+
+        // Exomoons
+        QuadText("Tidal Heating:", "Căldură Mareică:", "Riscaldamento Mareale:", "Gezeitenwärme:"),
+        QuadText("Ice Shell Thickness:", "Grosime Crustă Gheață:", "Spessore Crosta di Ghiaccio:", "Eiskrustendicke:"),
+        QuadText("Liquid Ocean Volume:", "Volum Ocean Lichid:", "Volume Oceano Liquido:", "Flüssigozean-Volumen:"),
+
+        // Extraterrestrial Life & CoLD
+        QuadText("Syncing...", "Sincronizare...", "Sincronizzazione...", "Synchronisiere..."),
+        QuadText("Sync NASA TAP", "Sincronizează NASA TAP", "Sincronizza NASA TAP", "NASA TAP synchronisieren"),
+        QuadText("CoLD Scale Guide ℹ️", "Ghid Scara CoLD ℹ️", "Guida Scala CoLD ℹ️", "CoLD-Skala Leitfaden ℹ️"),
+        QuadText("Scientific Explanation & Detection:", "Explicație Științifică & Detecție:", "Spiegazione Scientifica e Rilevamento:", "Wissenschaftliche Erklärung & Nachweis:"),
+        QuadText("WHY ARE CONFIRMATIONS REQUIRED?", "DE CE SUNT NECESARE CONFIRMĂRI?", "PERCHÉ SERVONO CONFERME?", "WARUM SIND BESTÄTIGUNGEN NÖTIG?"),
+        QuadText("NASA CoLD Scale Progress (7 Rigor Levels):", "Progres Scara NASA CoLD (7 Niveluri de Rigoare):", "Progresso Scala NASA CoLD (7 Livelli di Rigore):", "NASA-CoLD-Skala Fortschritt (7 Strengegrade):"),
+
+        // Microlensing
+        QuadText("Lens Mass M_L", "Masa Lentilei M_L", "Massa della Lente M_L", "Linsenmasse M_L"),
+        QuadText("Lens Distance D_L (Source at 8.0 kpc)", "Distanța Lentilei D_L (Sursă la 8.0 kpc)", "Distanza della Lente D_L (Sorgente a 8.0 kpc)", "Linsenabstand D_L (Quelle bei 8.0 kpc)"),
+        QuadText("Impact Parameter u₀", "Parametru de Impact u₀", "Parametro d'Impatto u₀", "Stoßparameter u₀"),
+        QuadText("Loading latest OGLE/MOA/KMTNet planets from NASA TAP...", "Se încarcă ultimele planete OGLE/MOA/KMTNet din NASA TAP...", "Caricamento ultimi pianeti OGLE/MOA/KMTNet da NASA TAP...", "Lade neueste OGLE/MOA/KMTNet-Planeten aus NASA TAP..."),
+        QuadText("NASA TAP catalog did not respond right now.", "Catalogul NASA TAP nu a răspuns în acest moment.", "Il catalogo NASA TAP non ha risposto al momento.", "Der NASA-TAP-Katalog antwortet derzeit nicht."),
+
+        // Space Weather
+        QuadText("Kp INDEX", "INDICE Kp", "INDICE Kp", "Kp-INDEX"),
+        QuadText("SOLAR WIND", "VÂNT SOLAR", "VENTO SOLARE", "SONNENWIND"),
+        QuadText("GOES X-RAY FLUX", "FLUX X GOES", "FLUSSO X GOES", "GOES-RÖNTGENFLUSS"),
+        QuadText("Wind P_ram", "P_ram Vânt", "P_ram Vento", "Wind P_ram"),
+        QuadText("XUV Flux", "Flux XUV", "Flusso XUV", "XUV-Fluss"),
+        QuadText("Not queried (NOAA SWPC)", "Neinterogat (NOAA SWPC)", "Non interrogato (NOAA SWPC)", "Nicht abgefragt (NOAA SWPC)"),
+
+        // Terra Frontier
+        QuadText("Mantle & SAA", "Manta & SAA", "Mantello e SAA", "Mantel & SAA"),
+        QuadText("HYDROSTATIC PRESSURE", "PRESIUNE HIDROSTATICĂ", "PRESSIONE IDROSTATICA", "HYDROSTATISCHER DRUCK"),
+        QuadText("UNMAPPED", "NECARTOGRAFIAT", "NON MAPPATO", "UNERKUNDET"),
+        QuadText("Fine sonar resolution", "Rezoluție sonică fină", "Risoluzione sonar fine", "Feine Sonarauflösung"),
+        QuadText("TEMPERATURE", "TEMPERATURĂ", "TEMPERATURA", "TEMPERATUR"),
+        QuadText("Deep polar waters", "Ape polare adânci", "Acque polari profonde", "Tiefe Polargewässer"),
+        QuadText("Chemical Energy Source (No Light):", "Sursă de Energie Chimică (Fără Lumină):", "Fonte di Energia Chimica (Senza Luce):", "Chemische Energiequelle (Ohne Licht):"),
+        QuadText("Endemic Extreme-Pressure Organisms (Piezophiles):", "Organisme Endemice de Presiune Extremă (Piezofile):", "Organismi Endemici ad Alta Pressione (Piezofili):", "Endemische Hochdruck-Organismen (Piezophile):"),
+        QuadText("GEBCO Bathymetry", "GEBCO Batimetrie", "Batimetria GEBCO", "GEBCO-Bathymetrie"),
+        QuadText("Min: 0.2 wt%", "Minim: 0.2 wt%", "Minimo: 0.2 wt%", "Min: 0.2 wt%"),
+        QuadText("Likely: 1.5 wt%", "Probabil: 1.5 wt%", "Probabile: 1.5 wt%", "Wahrscheinlich: 1.5 wt%"),
+        QuadText("Saturation: 2.5 wt%", "Saturație: 2.5 wt%", "Saturazione: 2.5 wt%", "Sättigung: 2.5 wt%"),
+        QuadText("NORTH POLE DRIFT (MODEL)", "DERIVĂ POL NORD (MODEL)", "DERIVA POLO NORD (MODELLO)", "NORDPOLDRIFT (MODELL)"),
+        QuadText("LEO SATELLITE RISK (MODEL)", "RISC SATELIȚI LEO (MODEL)", "RISCHIO SATELLITI LEO (MODELLO)", "LEO-SATELLITENRISIKO (MODELL)"),
+        QuadText("Implication for Life & Astrobiology:", "Implicație pentru Viață & Astrobiologie:", "Implicazioni per Vita e Astrobiologia:", "Bedeutung für Leben & Astrobiologie:")
+    )
+
+    /**
+     * Ordered longest-phrase-first glossary used as a safety net for dynamic sentences,
+     * ViewModel summaries, logs, and secondary cards across all 52 UI screens.
+     */
+    val phraseGlossary: List<Pair<String, QuadText>> = listOf(
+        "Sincronizare arhive astrofizice" to QuadText("Astrophysical archive sync", "Sincronizare arhive astrofizice", "Sincronizzazione archivi astrofisici", "Synchronisierung astrophysikalischer Archive"),
+        "Bază de date locală" to QuadText("Local database", "Bază de date locală", "Database locale", "Lokale Datenbank"),
+        "Curbă de lumină" to QuadText("Light curve", "Curbă de lumină", "Curva di luce", "Lichtkurve"),
+        "Curbe de lumină" to QuadText("Light curves", "Curbe de lumină", "Curve di luce", "Lichtkurven"),
+        "Adâncime tranzit" to QuadText("Transit depth", "Adâncime tranzit", "Profondità transito", "Transittiefe"),
+        "Perioadă orbitală" to QuadText("Orbital period", "Perioadă orbitală", "Periodo orbitale", "Umlaufzeit"),
+        "Rază planetară" to QuadText("Planetary radius", "Rază planetară", "Raggio planetario", "Planetenradius"),
+        "Rază stelară" to QuadText("Stellar radius", "Rază stelară", "Raggio stellare", "Sternradius"),
+        "Masă stelară" to QuadText("Stellar mass", "Masă stelară", "Massa stellare", "Sternmasse"),
+        "Stea gazdă" to QuadText("Host star", "Stea gazdă", "Stella ospite", "Mutterstern"),
+        "Zonă locuibilă" to QuadText("Habitable zone", "Zonă locuibilă", "Zona abitabile", "Habitable Zone"),
+        "Vânt solar" to QuadText("Solar wind", "Vânt solar", "Vento solare", "Sonnenwind"),
+        "Gaură neagră" to QuadText("Black hole", "Gaură neagră", "Buco nero", "Schwarzes Loch"),
+        "Găuri negre" to QuadText("Black holes", "Găuri negre", "Buchi neri", "Schwarze Löcher"),
+        "Orizontul evenimentelor" to QuadText("Event horizon", "Orizontul evenimentelor", "Orizzonte degli eventi", "Ereignishorizont"),
+        "Montură conectată" to QuadText("Mount connected", "Montură conectată", "Montatura connessa", "Montierung verbunden"),
+        "Montură deconectată" to QuadText("Mount disconnected", "Montură deconectată", "Montatura disconnessa", "Montierung getrennt"),
+        "Urmărire siderală" to QuadText("Sidereal tracking", "Urmărire siderală", "Inseguimento siderale", "Siderische Nachführung"),
+        "Oprire de urgență" to QuadText("Emergency stop", "Oprire de urgență", "Arresto di emergenza", "Not-Halt"),
+        "Fals-pozitiv" to QuadText("False positive", "Fals-pozitiv", "Falso positivo", "Falsch-Positiv"),
+        "Fotometrie live" to QuadText("Live photometry", "Fotometrie live", "Fotometria live", "Live-Photometrie"),
+        "În timp real" to QuadText("In real time", "În timp real", "In tempo reale", "In Echtzeit"),
+        "Fără date disponibile" to QuadText("No data available", "Fără date disponibile", "Nessun dato disponibile", "Keine Daten verfügbar"),
+        "Se încarcă" to QuadText("Loading", "Se încarcă", "Caricamento", "Wird geladen"),
+        "Se calculează" to QuadText("Calculating", "Se calculează", "Calcolo in corso", "Wird berechnet"),
+        "Se scanează" to QuadText("Scanning", "Se scanează", "Scansione in corso", "Wird gescannt"),
+        "Se procesează" to QuadText("Processing", "Se procesează", "Elaborazione", "Wird verarbeitet"),
+        "Conectat" to QuadText("Connected", "Conectat", "Connesso", "Verbunden"),
+        "Deconectat" to QuadText("Disconnected", "Deconectat", "Disconnesso", "Getrennt"),
+        "Salvat" to QuadText("Saved", "Salvat", "Salvato", "Gespeichert"),
+        "Salvează" to QuadText("Save", "Salvează", "Salva", "Speichern"),
+        "Deschide" to QuadText("Open", "Deschide", "Apri", "Öffnen"),
+        "Copiază" to QuadText("Copy", "Copiază", "Copia", "Kopieren"),
+        "Exportă" to QuadText("Export", "Exportă", "Esporta", "Exportieren"),
+        "Actualizează" to QuadText("Refresh", "Actualizează", "Aggiorna", "Aktualisieren"),
+        "Confirmă" to QuadText("Confirm", "Confirmă", "Conferma", "Bestätigen"),
+        "Înapoi" to QuadText("Back", "Înapoi", "Indietro", "Zurück"),
+        "Eroare" to QuadText("Error", "Eroare", "Errore", "Fehler"),
+        "Avertisment" to QuadText("Warning", "Avertisment", "Avviso", "Warnung"),
+        "Cercetare" to QuadText("Research", "Cercetare", "Ricerca", "Forschung"),
+        "Observator" to QuadText("Observatory", "Observator", "Osservatorio", "Observatorium"),
+        "Telescop" to QuadText("Telescope", "Telescop", "Telescopio", "Teleskop"),
+        "Tranzit" to QuadText("Transit", "Tranzit", "Transito", "Transit"),
+        "Candidat" to QuadText("Candidate", "Candidat", "Candidato", "Kandidat"),
+        "Exoplanetă" to QuadText("Exoplanet", "Exoplanetă", "Esopianeta", "Exoplanet"),
+        "Exoplanete" to QuadText("Exoplanets", "Exoplanete", "Esopianeti", "Exoplaneten"),
+        "Anomalie" to QuadText("Anomaly", "Anomalie", "Anomalia", "Anomalie"),
+        "Anomalii" to QuadText("Anomalies", "Anomalii", "Anomalie", "Anomalien"),
+        "Temperatură" to QuadText("Temperature", "Temperatură", "Temperatura", "Temperatur"),
+        "Presiune" to QuadText("Pressure", "Presiune", "Pressione", "Druck"),
+        "Distanță" to QuadText("Distance", "Distanță", "Distanza", "Entfernung"),
+        "Altitudine" to QuadText("Altitude", "Altitudine", "Altitudine", "Höhe"),
+        "Magnitudine" to QuadText("Magnitude", "Magnitudine", "Magnitudine", "Helligkeit"),
+        "Luminozitate" to QuadText("Luminosity", "Luminozitate", "Luminosità", "Leuchtkraft"),
+        "Atmosferă" to QuadText("Atmosphere", "Atmosferă", "Atmosfera", "Atmosphäre"),
+        "Spectroscopie" to QuadText("Spectroscopy", "Spectroscopie", "Spettroscopia", "Spektroskopie"),
+        "Cosmologie" to QuadText("Cosmology", "Cosmologie", "Cosmologia", "Kosmologie"),
+        "Relativitate" to QuadText("Relativity", "Relativitate", "Relatività", "Relativität"),
+        "Investigație" to QuadText("Investigation", "Investigație", "Indagine", "Untersuchung"),
+        "Investigații" to QuadText("Investigations", "Investigații", "Indagini", "Untersuchungen"),
+        "Descoperire" to QuadText("Discovery", "Descoperire", "Scoperta", "Entdeckung"),
+        "Descoperiri" to QuadText("Discoveries", "Descoperiri", "Scoperte", "Entdeckungen"),
+        "Rezumat" to QuadText("Summary", "Rezumat", "Riepilogo", "Zusammenfassung"),
+        "Raport" to QuadText("Report", "Raport", "Report", "Bericht")
+    )
+}

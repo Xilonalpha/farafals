@@ -1,0 +1,145 @@
+// Offline paired method probe. This template never consumes or emits independent null labels.
+private val modes = listOf("observed", "inverted", "block_120min", "block_720min", "ar1", "injected")
+private fun median(a: DoubleArray): Double {
+    val s = a.sortedArray()
+    return if (s.size % 2 == 0) 0.5 * (s[s.size/2-1] + s[s.size/2]) else s[s.size/2]
+}
+private fun segments(t: DoubleArray, maxGap: Double): List<IntRange> {
+    val out = mutableListOf<IntRange>()
+    var a = 0
+    for (i in 1 until t.size) if (t[i]-t[i-1] > maxGap) { out.add(a until i); a=i }
+    out.add(a until t.size)
+    return out
+}
+private fun pilotFlux(lc: Engine.ParsedFitsTable, mode: String, seed: Long): Pair<DoubleArray, DoubleArray?> {
+    val f = lc.fluxes
+    val time = lc.times
+    val e = lc.fluxErrors
+    require(f.size >= 40 && time.indices.drop(1).all { time[it] > time[it-1] })
+    if (mode == "observed") return f.copyOf() to e?.copyOf()
+    val out = f.copyOf()
+    val err = e?.copyOf()
+    val rng = java.util.Random(seed)
+    if (mode == "injected") {
+        // Fixed box, P=3.71 d, duration=0.1 d, 2,000 ppm. Not a real detection injection label.
+        for (i in time.indices) {
+            val x=(time[i]-time[0]-0.73)/3.71
+            if (abs(x-round(x))*3.71 <= 0.05) {
+                out[i] *= 0.998
+                if (err != null) err[i] *= 0.998
+            }
+        }
+        return out to err
+    }
+    for (rows in segments(time, 1.5 * 120.0 / 86400.0)) {
+        val n = rows.count()
+        // Short runs are unchanged for block/AR controls, but no gap is filled.
+        if (n < 2 && mode != "inverted") continue
+        val s = rows.first
+        val center = median(DoubleArray(n) { f[s+it] })
+        val residual = DoubleArray(n) { f[s+it]-center }
+        when (mode) {
+            "inverted" -> for (i in 0 until n) out[s+i] = center-residual[i]
+            "block_120min", "block_720min" -> {
+                val block = if (mode == "block_120min") 60 else 360
+                if (n < 2*block) continue
+                var at=0
+                while (at<n) {
+                    val count=minOf(block,n-at)
+                    val from=rng.nextInt(n-count+1)
+                    for (j in 0 until count) {
+                        out[s+at+j]=f[s+from+j]
+                        if (err != null) err[s+at+j]=e!![s+from+j]
+                    }
+                    at+=count
+                }
+            }
+            "ar1" -> {
+                if (n < 10) continue
+                var sumXY=0.0
+                var sumXX=0.0
+                for (i in 1 until n) {
+                    sumXY+=residual[i]*residual[i-1]
+                    sumXX+=residual[i-1]*residual[i-1]
+                }
+                val phi=if(sumXX>0.0)(sumXY/sumXX).coerceIn(-0.95,0.95) else 0.0
+                val sigma=sqrt((1 until n).sumOf { val x=residual[it]-phi*residual[it-1]; x*x }/(n-1))
+                var state=sigma*rng.nextGaussian()/sqrt(1.0-phi*phi)
+                for (i in 0 until n) {
+                    if (i>0) state=phi*state+sigma*rng.nextGaussian()
+                    out[s+i]=center+state
+                }
+            }
+            else -> error("Unknown paired transform")
+        }
+    }
+    require(out.all { it.isFinite() && it>0.0 }) { "Physical flux domain failed; no replacement draw" }
+    return out to err
+}
+private fun lag(rows: List<RawFitsCadence>): Double? {
+    val gaps = DoubleArray(rows.size-1) { rows[it+1].btjd-rows[it].btjd }
+    val width=median(gaps)
+    var xy=0.0
+    var xx=0.0
+    var yy=0.0
+    for (i in gaps.indices) if (gaps[i] <= 1.5*width) {
+        val a=rows[i].detrendedFlux
+        val b=rows[i+1].detrendedFlux
+        xy+=a*b
+        xx+=a*a
+        yy+=b*b
+    }
+    return if(xx>0.0 && yy>0.0)xy/sqrt(xx*yy) else null
+}
+fun main() {
+    val engine=Engine()
+    for (line in generateSequence(::readLine)) {
+        val (split,path)=line.split('\t',limit=2)
+        val file=java.io.File(path)
+        val fields=file.name.split('-')
+        val tic=fields[2].toLong()
+        val sector=fields[1].drop(1).toInt()
+        val lc=requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
+        require(lc.headerTicId?.toLongOrNull()==tic && lc.sector==sector &&
+                lc.qualityFlagStatus=="FILTERED_QUALITY_ZERO" && lc.fluxColumnName=="PDCSAP_FLUX" &&
+                lc.nativeCadenceSeconds?.let { abs(it-120.0)<1.0 }==true)
+        for ((variant,mode) in modes.withIndex()) {
+            try {
+                val (f,e)=pilotFlux(lc,mode,20261219L + tic*31 + sector*17 + variant)
+                val rows=engine.detrendLightCurve(lc.times,f,e)
+                require(rows.size>=20)
+                val first=engine.runBoxLeastSquares(rows,0.5,minOf(30.0,0.9*(rows.last().btjd-rows.first().btjd)))
+                val trials=mutableListOf(first)
+                val retained=engine.searchMaskedPeaksAudited(rows,first,0.5,30.0,{ trials.add(it) }) {}
+                val ranked=trials.map { requireNotNull(it.uncensoredSde) }
+                val residue=trials.map { requireNotNull(it.maximumSignalResidue) }
+                require(ranked.all { it.isFinite() && it>=0.0 } && residue.all { it.isFinite() && it>=0.0 })
+                val z=rows.map { it.detrendedFlux }.toDoubleArray()
+                val center=median(z)
+                val scale=1.4826*median(DoubleArray(z.size) { abs(z[it]-center) })
+                val tail=if(scale>0.0)z.count { abs(it-center)>3.0*scale }.toDouble()/z.size else null
+                val detected=(first.takeIf { it.isSignificant }
+                    ?.let { listOf(it.bestPeriodDays to it.bestEpochBtjd) }.orEmpty()
+                    + retained.map { it.periodDays to it.epochBtjd })
+                val recovered=mode=="injected" && detected.any { abs(it.first/3.71-1.0)<0.02 }
+                val centers=if(mode=="injected") {
+                    val epoch=lc.times[0]+0.73
+                    (0..(((lc.times.last()-epoch)/3.71).toInt().coerceAtLeast(0))).map { epoch+it*3.71 }
+                        .filter { c -> lc.times.any { abs(it-c)<=0.05 } }
+                } else emptyList()
+                val agreed=centers.size>=3 && detected.any { (p,e0) ->
+                    abs(p/3.71-1.0)<0.02 && centers.count { c ->
+                        abs(c-(e0+round((c-e0)/p)*p))<=0.10
+                    }.toDouble()/centers.size>=0.8
+                }
+                val harmonic=mode=="injected" && detected.any { (p,_) ->
+                    listOf(0.5,2.0).any { h -> abs(p/(3.71*h)-1.0)<0.02 }
+                }
+                println(listOf(split,tic,sector,mode,"OK",lc.times.size,rows.size,trials.size,ranked.max(),residue.max(),
+                    first.detectionStatus,lag(rows)?:"NA",tail?:"NA",recovered,agreed,harmonic,ranked.first(),centers.size).joinToString("\t"))
+            } catch (e: Exception) {
+                println(listOf(split,tic,sector,mode,"FAILED",e.javaClass.simpleName).joinToString("\t"))
+            }
+        }
+    }
+}

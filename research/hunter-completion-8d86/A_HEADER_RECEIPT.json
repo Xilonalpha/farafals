@@ -1,0 +1,79 @@
+[
+  {
+    "tic": 307210830,
+    "event": "s0009-s0009:TCE_1",
+    "http": "200",
+    "exit": 0,
+    "sha256": "e876a1d0fc79d9502726655e1b57430177efdfb2a1934aebec6c21b666b9674a",
+    "period_days": 3.6908914657490293,
+    "epoch_btjd": 1544.4243896132423,
+    "duration_hours": 1.2042610850321847,
+    "status": "EXACT_PUBLIC_A_FIT_METADATA"
+  },
+  {
+    "tic": 307210830,
+    "event": "s0009-s0009:TCE_2",
+    "http": "200",
+    "exit": 0,
+    "sha256": "3f71a28fe189d85b6b8ac2830a728ebd191119e7f7d5c0430322db15fd9c7858",
+    "period_days": 2.2535983007598626,
+    "epoch_btjd": 1544.1644182763312,
+    "duration_hours": 0.9094752736856802,
+    "status": "EXACT_PUBLIC_A_FIT_METADATA"
+  },
+  {
+    "tic": 309658221,
+    "event": "s0001-s0001:TCE_1",
+    "http": "200",
+    "exit": 0,
+    "sha256": "9cf35af4143a03a3211abe8bd737121bd6e91feea53fbfd810c50f88ef37f22b",
+    "period_days": 3.7974249730827982,
+    "epoch_btjd": 1327.2312999213127,
+    "duration_hours": 6.012956129420202,
+    "status": "EXACT_PUBLIC_A_FIT_METADATA"
+  },
+  {
+    "tic": 388857263,
+    "event": "s0011-s0011:TCE_1",
+    "http": "200",
+    "exit": 0,
+    "sha256": "bb9639298d8a4af91f1a9f6801a2ea340588472b7f1c80fee72e0135ea1e6adc",
+    "period_days": 10.614821839340692,
+    "epoch_btjd": 1597.0505459083897,
+    "duration_hours": 1.0998970639349532,
+    "status": "EXACT_PUBLIC_A_FIT_METADATA"
+  },
+  {
+    "tic": 388857263,
+    "event": "s0011-s0011:TCE_2",
+    "http": "200",
+    "exit": 0,
+    "sha256": "4695199dc1291af3d69e274dbe1302a2587bf21f31289335965e639766193055",
+    "period_days": 6.084887180647304,
+    "epoch_btjd": 1598.8082862912254,
+    "duration_hours": 0.41368462785645443,
+    "status": "EXACT_PUBLIC_A_FIT_METADATA"
+  },
+  {
+    "tic": 388857263,
+    "event": "s0011-s0011:TCE_3",
+    "http": "200",
+    "exit": 0,
+    "sha256": "ffffc6c93047a4d2e907221a3490736d58f8d89c0ea82a687b4ec989100e884b",
+    "period_days": 9.816729566921879,
+    "epoch_btjd": 1603.4046411477798,
+    "duration_hours": 5.310724852749636,
+    "status": "EXACT_PUBLIC_A_FIT_METADATA"
+  },
+  {
+    "tic": 388857263,
+    "event": "s0011-s0011:TCE_4",
+    "http": "200",
+    "exit": 0,
+    "sha256": "a499fb64209264e0d56eacc6aa651e3691bfb13074f9cdcd36933e4f617cd167",
+    "period_days": 2.801748735713651,
+    "epoch_btjd": 1597.3107754126268,
+    "duration_hours": 1.0271188019519966,
+    "status": "EXACT_PUBLIC_A_FIT_METADATA"
+  }
+]

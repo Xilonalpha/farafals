@@ -1,0 +1,102 @@
+[
+  {
+    "tic": "16740101",
+    "name": "KELT-9 b",
+    "reference_period": "1.4811235",
+    "class": "STRESS_PLANET",
+    "split": "STRESS",
+    "depth_ppm": "6788.5145",
+    "sectorA": "14",
+    "sectorB": "15",
+    "fileA": "tess2019198215352-s0014-0000000016740101-0150-s_lc.fits",
+    "fileB": "tess2019226182529-s0015-0000000016740101-0151-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019198215352-s0014-0000000016740101-0150-s_lc.fits",
+      "sha": "bb7a3050e4b504368715466a31703e491c6e94fd93e1b5ef890d3240a0b0b497",
+      "rawRows": 19337,
+      "validRows": 13816,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0014/0000/0000/1674/0101/tess2019198215352-s0014-0000000016740101-0150-s_lc.fits",
+      "period": 1.4812455268190676,
+      "epoch": 1683.4358357594297,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.007020870626853316,
+      "gridPoints": 81324,
+      "likelihood": 302397.34712491994
+    }
+  },
+  {
+    "tic": "22529346",
+    "name": "WASP-121 b",
+    "reference_period": "1.27492504",
+    "class": "STRESS_PLANET",
+    "split": "STRESS",
+    "depth_ppm": "15018.0",
+    "sectorA": "33",
+    "sectorB": "34",
+    "fileA": "tess2020351194500-s0033-0000000022529346-0203-s_lc.fits",
+    "fileB": "tess2021014023720-s0034-0000000022529346-0204-s_lc.fits",
+    "nominee": {
+      "filename": "tess2020351194500-s0033-0000000022529346-0203-s_lc.fits",
+      "sha": "32e6c5d242ca6262d3e33ec3cd3af72b2694cd0cee23a95d641fbe57f5fd02ed",
+      "rawRows": 18609,
+      "validRows": 17458,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0033/0000/0000/2252/9346/tess2020351194500-s0033-0000000022529346-0203-s_lc.fits",
+      "period": 1.2749116165135361,
+      "epoch": 2202.1324377302667,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.014767505297111719,
+      "gridPoints": 75314,
+      "likelihood": 150730.37156776647
+    }
+  },
+  {
+    "tic": "28230919",
+    "name": "HAT-P-11 b",
+    "reference_period": "4.888",
+    "class": "STRESS_PLANET",
+    "split": "STRESS",
+    "depth_ppm": "4342.099999999999",
+    "sectorA": "14",
+    "sectorB": "15",
+    "fileA": "tess2019198215352-s0014-0000000028230919-0150-s_lc.fits",
+    "fileB": "tess2019226182529-s0015-0000000028230919-0151-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019198215352-s0014-0000000028230919-0150-s_lc.fits",
+      "sha": "83e9579e7fa140969f762adfc23313c498585f0de16cc1510212627d186286a1",
+      "rawRows": 19337,
+      "validRows": 18424,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0014/0000/0000/2823/0919/tess2019198215352-s0014-0000000028230919-0150-s_lc.fits",
+      "period": 4.886277651398659,
+      "epoch": 1687.2129466071042,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.002984128587827461,
+      "gridPoints": 81322,
+      "likelihood": 6234.002231525682
+    }
+  },
+  {
+    "tic": "129979528",
+    "name": "WASP-33 b",
+    "reference_period": "1.21987",
+    "class": "STRESS_PLANET",
+    "split": "STRESS",
+    "depth_ppm": "12160.1096",
+    "sectorA": "58",
+    "sectorB": "85",
+    "fileA": "tess2022302161335-s0058-0000000129979528-0247-s_lc.fits",
+    "fileB": "tess2024300212641-s0085-0000000129979528-0282-s_lc.fits",
+    "nominee": {
+      "filename": "tess2022302161335-s0058-0000000129979528-0247-s_lc.fits",
+      "sha": "149724ebe71b249f95e1403afb40cb4bdce87eaa0de102a11530c89c1d97d422",
+      "rawRows": 19962,
+      "validRows": 18951,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0058/0000/0001/2997/9528/tess2022302161335-s0058-0000000129979528-0247-s_lc.fits",
+      "period": 1.219986674786181,
+      "epoch": 2883.197457994859,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.011844008259710413,
+      "gridPoints": 86663,
+      "likelihood": 1081352.2670827927
+    }
+  }
+]

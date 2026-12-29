@@ -1,0 +1,30 @@
+package com.synthesis.engine.xilon
+import java.io.File
+fun main(args:Array<String>){
+ val engine=Engine()
+ val tic=231717326L
+ val reference=HunterEphemeris(tic,2.3329365107184397,3041.4553602443275,2.635604607626572)
+ val curves=args.zip(listOf(64,67,97,98)).map { (file,sector) ->
+   val lc=requireNotNull(engine.parseTessFitsLightCurve(File(file).readBytes()))
+   require(lc.headerTicId?.trim()?.toLongOrNull() == tic && lc.sector == sector && lc.fluxColumnName=="PDCSAP_FLUX" &&
+      lc.qualityFlagStatus=="FILTERED_QUALITY_ZERO" && matchesTessCadence(lc.nativeCadenceSeconds,120))
+   engine.detrendLightCurve(lc.times,lc.fluxes,lc.fluxErrors).also { println("FITS S$sector ${lc.times.size}/${it.size}") }
+ }
+ for (i in listOf(0,2)) {
+   val a=curves[i]
+   val b=curves[i+1]
+   val bls=engine.runBoxLeastSquares(a,.6,minOf(8.0,(a.last().btjd-a.first().btjd)*.9))
+   val held=predictSector(b,bls.bestEpochBtjd,bls.bestPeriodDays,bls.transitDurationHours,bls.transitDepthPpm/1e6)
+   val local=HunterEphemeris(tic,bls.bestPeriodDays,bls.bestEpochBtjd,bls.transitDurationHours)
+   val match=HunterTceMatcher.compare(local,reference,a.first().btjd,b.last().btjd)
+   val oddA=engine.computeOddEvenAndSecondary(a,bls.bestPeriodDays,bls.bestEpochBtjd,bls.transitDurationHours)
+   val oddB=engine.computeOddEvenAndSecondary(b,bls.bestPeriodDays,bls.bestEpochBtjd,bls.transitDurationHours)
+   require(bls.isSignificant && bls.weightingMode == "WEIGHTED_FLUX_ERR" && bls.sde >= 6.0 &&
+       bls.distinctTransitEpochsCount >= 3 && bls.transitDepthPpm in 100.0..30_000.0)
+   require(PlanetHunterPolicy.repeatPass(held.status, held.covered, held.supported, held.hasControlCoverage, held.control))
+   require(PlanetHunterPolicy.passesVeto(oddA.oddEvenSigmaDiff, oddA.secondarySnr))
+   require(PlanetHunterPolicy.passesVeto(oddB.oddEvenSigmaDiff, oddB.secondarySnr))
+   require(match?.multiplier == 1) { "Official S64 event must be redetected, never new" }
+   println("REDETECTED TIC $tic pair=$i local=$local span=${a.first().btjd}..${b.last().btjd} match=$match held=${held.status} ${held.supported}/${held.covered} control=${held.control}")
+ }
+}

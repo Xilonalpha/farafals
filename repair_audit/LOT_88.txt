@@ -1,0 +1,5 @@
+Lot 88: verificare statica WorkManager; 4 fisiere Kotlin. BLOCKED = dependente, ENQUEUED = programat, stare indisponibila nu confirma activare. Citiri WorkManager mutate pe IO in ViewModels. Prima pornire survey necesita opt-in explicit. Referinta https://developer.android.com/reference/androidx/work/WorkInfo.State.html . Nu APK, nu teste Android. Riscuri restante: concurenta worker periodic/imediat, telemetrie partajata, reconciliere 610 incompleta.
+app/src/main/java/com/synthesis/service/worker/TessMastPollingWorkManager.kt
+app/src/main/java/com/synthesis/service/worker/TessSurveyWorkManager.kt
+app/src/main/java/com/synthesis/viewmodel/exoplanet/DeepHuntViewModel.kt
+app/src/main/java/com/synthesis/viewmodel/xilon/XilonViewModel.kt

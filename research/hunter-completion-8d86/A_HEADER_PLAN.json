@@ -1,0 +1,41 @@
+{
+  "scope": "SAME_SECTOR_A_ONLY_METADATA_SUBSET_FREEZE_BEFORE_HEADER_READ",
+  "rationale": "Exactly same A-sector as TOI-270 experiment; prevent extrapolation from older unrelated epochs. All seven same-A entries; no fallback or B query. Not independent validation.",
+  "oldPlanSha": "81cf9a8ce43bd9b3a2ec6e895eacd7f5eaae7b28c224841f529cf8ebb50a9bcd",
+  "rows": [
+    {
+      "tic": 307210830,
+      "A": 9,
+      "total_TCE": 104,
+      "prior_or_A": 16,
+      "listSHA": "ba22c217d6452d7a6f2885788787970f3f4c3d34f36308a00d150d3d1129a6f2",
+      "events": [
+        "s0009-s0009:TCE_1",
+        "s0009-s0009:TCE_2"
+      ]
+    },
+    {
+      "tic": 309658221,
+      "A": 1,
+      "total_TCE": 51,
+      "prior_or_A": 1,
+      "listSHA": "7476845bacb2d20f0e0c9b5a4460242200c71996d250e0e8f0cf9ca599ad943b",
+      "events": [
+        "s0001-s0001:TCE_1"
+      ]
+    },
+    {
+      "tic": 388857263,
+      "A": 11,
+      "total_TCE": 17,
+      "prior_or_A": 4,
+      "listSHA": "2f6a32ecd59cde8afd3d1cd03031083a08801cfa7bd888cca785ef9dbc30e632",
+      "events": [
+        "s0011-s0011:TCE_1",
+        "s0011-s0011:TCE_2",
+        "s0011-s0011:TCE_3",
+        "s0011-s0011:TCE_4"
+      ]
+    }
+  ]
+}

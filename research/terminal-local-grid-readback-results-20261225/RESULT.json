@@ -1,0 +1,20 @@
+{
+  "scope": "ACTUAL_KOTLIN_APPLICATION_AND_UNIT_BYTECODE_DETERMINISTIC_SERIALIZER_READBACK_FIXTURE",
+  "source_commit": "bc229d74b571446dc2524ad0a7f07e29581652b8",
+  "run_id": 51816943511,
+  "job_id": 160194735864,
+  "compiled_new_jvm_test": "independentlyRetainedGridWordsExposeTypedLocalMaximaNoFamilyRank",
+  "expected_tests": 1,
+  "passed_tests": 1,
+  "actual_classpath_sha256": "63e20fd10bfb1160985c8633a7e556312c225b43b4e548377959b04ec8daee74",
+  "actual_classpath_entries": 140,
+  "absent_optional_compiler_outputs": 1,
+  "classpath_unchanged": true,
+  "apk_generated": false,
+  "android_worker_executed": false,
+  "independent_raw_fits_replay_verified": false,
+  "complete_family_rank_available": false,
+  "calibrated_fap": null,
+  "calibrated_fpp": null,
+  "calibrated_nfpp": null
+}

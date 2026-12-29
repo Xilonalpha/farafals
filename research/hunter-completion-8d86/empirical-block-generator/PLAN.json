@@ -1,0 +1,59 @@
+{
+  "budget": "3 fixed models \u00d7 2 sectors \u00d7 199 draws = 1194 finite draws, at most 8,000 native cadences each and four duration prefix sums; no expensive orbital-grid rerun. Single exploratory gate; no repeat with tuned lengths on these data.",
+  "cadence_seconds": 120,
+  "calibrationEligible": false,
+  "criterion": "Preflight rejection only: an observed directional joint max strictly above all but four of 199 artificial values is outside the nominal 97.5% one-sided predictive tail (inclusive upper count <=4; 1+count <=5 of 200). Assess both directions and both sectors descriptively, not multiple-test adjusted or independent. Do not select block length on holdout. Even if no exceedance, stationarity and astronomical null law remain unproven; no production promotion, no full BLS resampling yet.",
+  "draws": 199,
+  "durations_cadences": [
+    15,
+    30,
+    60,
+    120
+  ],
+  "fap": null,
+  "gap_max_cadences": 1.5,
+  "generator": "For length 1 sample standardized training residuals iid; for 360/720 select uniform source start and geometric requested length. Continue only up to contiguous source and destination segment ends; restart with fresh draw. No wraps across gaps. These modifications are not exactly the stationary bootstrap and cannot establish stationarity. Holdout times/errors fixed, no heldout flux opened until generated maxima frozen. Each standardized draw maps to the fixed holdout measurement-error grid.",
+  "hypothesis": "Nonparametric empirical standardized-flux block resampling may preserve extreme negative/positive transit-duration window sums better than iid marginal draws. Do not fit B or claim that actual data are null.",
+  "inputs": [
+    {
+      "filename": "15363900-10.bin",
+      "fits_sha256": "9eb1387ea84ed9f0f1685a7ca2b09aac3a0fd2b9e9a12b5cccbe7c2fc1649449",
+      "holdout_rows": 7373,
+      "holdout_start": 1585.3942424244458,
+      "input_sha256": "87727ca047088785a4ce82279e40121a7ce8c1826f94382bd7ede3a6d8c51a93",
+      "sector": 10,
+      "tic": 15363900,
+      "train_end": 1581.7886506244056,
+      "train_median": 8405.6611328125,
+      "train_rows": 7460
+    },
+    {
+      "filename": "15363900-11.bin",
+      "fits_sha256": "ab7a076a8b54e87df0713fd03d01e735bfec9a0725669e8a67d2aa16b9b2f2c8",
+      "holdout_rows": 5746,
+      "holdout_start": 1615.8912293310589,
+      "input_sha256": "490606f755e6c93c0141d170de97fe927161e2fa9f2bf0b4d7dd56612f6c9a06",
+      "sector": 11,
+      "tic": 15363900,
+      "train_end": 1609.6983208479771,
+      "train_median": 8222.828125,
+      "train_rows": 5954
+    }
+  ],
+  "models": [
+    1,
+    360,
+    720
+  ],
+  "previous_training_sha256": "56f605944003f10601e8114ebb7a20d5ac06eed8be996a26c567e077488940fe",
+  "protectedAccess": false,
+  "references": [
+    "https://doi.org/10.1080/01621459.1994.10476870",
+    "https://proceedings.mlr.press/v75/chernozhukov18a.html"
+  ],
+  "scope": "EMPIRICAL_GAP_AWARE_BLOCK_GENERATOR_HELDOUT_TAIL_MODEL_CRITICISM_NOT_NULL_CALIBRATION",
+  "seed": 20261229,
+  "source_manifest_sha256": "05612f06d8b19700dd7abcc5640b2d8da4fdbcb8f91f9f46ad0bba7cd4786c74",
+  "split": "Existing first spacecraft orbit only training, second heldout; original accepted PDCSAP native rows. Fixed training median from existing A-only fit. No detrending, no signal removal, no new selection. First gap >0.25 d; lengths and boundaries previously pinned.",
+  "statistic": "At every contiguous observed window of 15/30/60/120 native cadences, calculate signed sum of standardized fractional flux divided by sqrt(n). Take maxima of negative and positive sign separately, and joint maximal absolute magnitude; no new operational statistic or FAP. Report counts and rank of observed joint directional max relative to 199 artificial draws, not p values."
+}

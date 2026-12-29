@@ -1,0 +1,40 @@
+{
+  "observation_id": "OGLE-2015-BLG-0001",
+  "samples": 5025,
+  "source_sha256": "f9c6e1ca91e0f16b2e00240d01410916f93f8b13e549dad4a111a6c3b5ee9186",
+  "killed_after_coarse_candidates": 16,
+  "killed_after_refinement_sweeps": 0,
+  "process_signal": "SIGKILL",
+  "fresh_jvm_resume_exact_fields": true,
+  "exact_residual_csv_sha256": "f9b836efe3062a726eb5b1d94c3e892d6e1f17f6e18b8b5265f110301d01f705",
+  "completed_fit": {
+    "scope": "OBSERVED_GROUND_OGLE_NOT_ROMAN",
+    "observation_id": "OGLE-2015-BLG-0001",
+    "product_url": "https://www.astrouw.edu.pl/ogle/ogle4/ews/2015/blg-0001/phot.dat",
+    "product_sha256": "f9c6e1ca91e0f16b2e00240d01410916f93f8b13e549dad4a111a6c3b5ee9186",
+    "time_coordinate": "Hel.JD as published; not UTC",
+    "algorithm": "point-lens-single-band-fitted-blend/2",
+    "peak_hjd": 2457082.590656374,
+    "einstein_days": 70.69540314394865,
+    "impact": 0.34007418708187703,
+    "chi2": 21967.37428576337,
+    "flat_chi2": 551532.1444611929,
+    "parameter_uncertainties": null,
+    "false_alarm_probability": null,
+    "review": "POINT_MODEL_ONLY",
+    "decision": "KNOWN_EVENT_MODEL_BENCHMARK_NOT_A_DISCOVERY",
+    "catalog_check": "OGLE Early Warning System 2015-BLG-0001, post-fit only"
+  },
+  "source_commit": "fcd69460bc5b5aaedcada4149edd5259f56365a4",
+  "kotlin_version": "2.2.21",
+  "java_version": "21.0.13.1",
+  "retrieval": {
+    "event": "OGLE-2015-BLG-0001",
+    "event_page": "https://ogle.astrouw.edu.pl/ogle4/ews/2015/blg-0001.html",
+    "official_representation_url": "https://www.astrouw.edu.pl/ogle/ogle4/ews/2015/blg-0001/phot.dat",
+    "representation": "direct_photometry",
+    "photometry_sha256": "f9c6e1ca91e0f16b2e00240d01410916f93f8b13e549dad4a111a6c3b5ee9186",
+    "photometry_bytes": 191675,
+    "retrieved_utc": "2026-12-21T09:45:53.105294+00:00"
+  }
+}

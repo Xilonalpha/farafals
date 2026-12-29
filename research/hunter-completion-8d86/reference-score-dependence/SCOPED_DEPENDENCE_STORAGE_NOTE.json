@@ -1,0 +1,7 @@
+{
+  "scope": "TECHNICAL_SCHEMA_ADJUDICATION_NO_CHANGE_TO_FROZEN_SCIENTIFIC_PROTOCOL",
+  "original_plan_sha256": "c1b57613dec003b2362163c9a3177ba59d459531087ab20e5159c8bfd8a1d7cb",
+  "finding_before_pair_association": "All 4685 NO_SIGNIFICANT_TRANSIT and 2309 SINGLE_EVENT_ONLY B blind records store exactly zero SDE. All 2984 SIGNIFICANT_TRANSIT records have a positive stored SDE. A uncensored SDE is positive for all 9978.",
+  "decision": "B zero has no proven raw-score interpretation and is completely associated with non-significant state; preserve original values as stored codes but never use them as measured uncensored scores. Primary A arm unchanged. B positive subset is descriptive selected data, not independent validation. Evaluate B significance as observed binary state separately, and do not infer missing B raw maxima from zero.",
+  "protected_access": false
+}

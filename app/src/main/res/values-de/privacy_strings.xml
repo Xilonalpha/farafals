@@ -1,0 +1,7 @@
+<resources>
+    <string name="privacy_button">Datenschutz (Englisch)</string>
+    <string name="external_ai_notice">Bei Aktivierung können automatische Analysen, Zieldaten, Fragen und letzte Chats an Groq, Mistral oder Pollinations gesendet werden. Keine vertraulichen Daten eingeben. Änderung wird sofort gespeichert.</string>
+    <string name="external_ai_switch">Externe KI erlauben</string>
+    <string name="external_ai_off">Externe KI deaktiviert. Aktivierung in den Einstellungen möglich. Nur lokale Diagnose.</string>
+    <string name="sde_warning">SDE misst die Stärke des Maximums. Die Fehlalarmwahrscheinlichkeit ist unkalibriert. Eine unabhängige Prüfung ist nötig.</string>
+</resources>

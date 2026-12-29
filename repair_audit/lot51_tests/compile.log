@@ -1,0 +1,9 @@
+app/src/main/java/com/synthesis/engine/exoplanet/PeriodicTransitAnalysisEngine.kt:98:9: warning: parameter 'hostStarRadiusSolar' is never used
+        hostStarRadiusSolar: Double? = null,
+        ^
+app/src/main/java/com/synthesis/engine/exoplanet/PeriodicTransitAnalysisEngine.kt:99:9: warning: parameter 'hostStarMassSolar' is never used
+        hostStarMassSolar: Double? = null,
+        ^
+app/src/main/java/com/synthesis/engine/exoplanet/PeriodicTransitAnalysisEngine.kt:100:9: warning: parameter 'hostStarTeffK' is never used
+        hostStarTeffK: Double? = null,
+        ^

@@ -1,0 +1,9 @@
+LOT 36: static corrections only.
+app/src/main/java/com/synthesis/data/service/ai/AstrophysicsAiService.kt
+app/src/main/java/com/synthesis/domain/model/xilon/XilonModels.kt
+app/src/main/java/com/synthesis/engine/exoplanet/BiosignatureTechnosignatureEngine.kt
+app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt
+app/src/main/java/com/synthesis/engine/xilon/XilonTransitDetector.kt
+app/src/main/java/com/synthesis/ui/screens/AdvancedDiscoveryScreen.kt
+app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryComponents.kt
+Real vetting: finite nonnegative statistics; no secondary significance from downsampled display curve. Secondary window excluded from baseline. HZ availability explicit; AI and text export N/A. Technosignature missing asymmetry not symmetry. No Kotlin or Android tests executed. Existing heuristic scores remain uncalibrated.

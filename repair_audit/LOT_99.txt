@@ -1,0 +1,6 @@
+Lot 99 • Atmosfere și incertitudini
+SYN-007/008. Energie aproximativă pentru o singură reacție. Necesită CH4, O2, CO2 și H2O pozitive la minimum 3 sigma (criteriu intern). Lipsurile sunt afișate N/A. Nu se estimează O2 din O3. Scorul este euristic. Am separat ipotezele și explicațiile abiotice de rezultate.
+K2-18 b este exemplul istoric din https://arxiv.org/abs/2309.05566 . Datele sunt aproximări ale analizei din 2023, nu sinteză a întregii literaturi. TOI-4633 c în modulul de diluție este etichetat scenariu.
+TSM. Praguri de selecție conform https://arxiv.org/abs/1805.03671 . Categoriile intermediare sunt interne. Indicele nu este o probabilitate. Masa minimă nu înlocuiește masa adevărată.
+Incertitudini mici păstrate în notație științifică. Zona locuibilă este un interval modelat, nu dovadă de viață.
+Test Python independent lot99/check.py. Teste Kotlin Atmosphere99Test adăugate, neexecutate. Nu s-au rulat Android sau verificări de rețea ale aplicației. Registrul istoric nu este o certificare de închidere.

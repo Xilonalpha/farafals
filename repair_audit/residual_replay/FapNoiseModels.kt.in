@@ -1,0 +1,19 @@
+// Offline reference; all FITS handling, detrending and discovery BLS are production methods.
+fun main(args:Array<String>) {
+    require(args.size == 4 && args[0] in listOf("A","B"))
+    val engine=Engine()
+    val file=java.io.File(args[3])
+    val lc=requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
+    require(lc.headerTicId?.toLongOrNull()==args[1].toLong() && lc.sector==args[2].toInt() &&
+        lc.qualityFlagStatus=="FILTERED_QUALITY_ZERO" && lc.fluxColumnName=="PDCSAP_FLUX" &&
+        lc.nativeCadenceSeconds?.let{abs(it-120.0)<1.0}==true)
+    val d=engine.detrendLightCurve(lc.times,lc.fluxes,lc.fluxErrors)
+    require(d.size>=20)
+    if(args[0]=="A"){
+        val first=engine.runBoxLeastSquares(d,0.5,minOf(30.0,0.9*(d.last().btjd-d.first().btjd)))
+        println(listOf("LOCK",first.detectionStatus,first.bestPeriodDays,first.bestEpochBtjd,
+            first.transitDurationHours,first.transitDepthPpm,first.uncensoredSde,lc.times.size).joinToString("\t"))
+    }
+    else println(listOf("NO_SEARCH",lc.times.size).joinToString("\t"))
+    for(r in d) println(listOf(r.btjd,r.detrendedFlux,r.fluxError?:Double.NaN).joinToString("\t"))
+}

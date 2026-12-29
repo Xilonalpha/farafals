@@ -1,0 +1,82 @@
+{
+  "engine_sha256": "6ad02698bfda73175f99fc12662c9b6294bb9c04d8aea0fb958e464baaf13d1f",
+  "shape_sha256": "3762016fd0f9231e3c21e5a08862f17dd7b8106d23d1a37e344d350a67dcefe1",
+  "selection": {
+    "seed": "SINTESYS-BLIND-PILOT-e049660-S46-v1:",
+    "eligible_index_roster": 19996,
+    "picked_tics": [
+      46362153,
+      95846542
+    ]
+  },
+  "index": {
+    "17": {
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_17_lc.sh",
+      "sha256": "b2bbe376cdc82ec031973ec09b60f718bd2b6508db25e543e3dc80e9537fc22f"
+    },
+    "46": {
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_46_lc.sh",
+      "sha256": "5a6bc99577fcc20e9a8a99083704628bf07d75c53bbc2e72a33117855dfae920"
+    },
+    "57": {
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_57_lc.sh",
+      "sha256": "06ec401d45d29f81e4e700bd81264ccee2dc8746e6e36b22f07b40a699ab3ce7"
+    },
+    "84": {
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_84_lc.sh",
+      "sha256": "be1ada0fb689ca1405f54a4f3038905b85f201d703bfe9d6a8cbfb7e27f86e63"
+    }
+  },
+  "products": [
+    {
+      "tic": 110996418,
+      "sector": 46,
+      "file": "tess2021336043614-s0046-0000000110996418-0217-s_lc.fits",
+      "sha256": "939adcf57af0bd9b8ca1a1e4adbf5f467e871138d4bf19e74142c8d0e32072f0",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2021336043614-s0046-0000000110996418-0217-s_lc.fits",
+      "role": "KNOWN_PUBLISHED_TCE"
+    },
+    {
+      "tic": 53847727,
+      "sector": 17,
+      "file": "tess2019279210107-s0017-0000000053847727-0161-s_lc.fits",
+      "sha256": "cda56b7c4eb238ba3b052749d4bad557f5965bd288955d299a0406410e21bf14",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019279210107-s0017-0000000053847727-0161-s_lc.fits",
+      "role": "KNOWN_EB_NEGATIVE_PLANET_CONTROL"
+    },
+    {
+      "tic": 53847727,
+      "sector": 57,
+      "file": "tess2022273165103-s0057-0000000053847727-0245-s_lc.fits",
+      "sha256": "1dd5bd708590c31b3eb9a6195c67a3e71a51ea9e35938e82257875f06eb2010c",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2022273165103-s0057-0000000053847727-0245-s_lc.fits",
+      "role": "KNOWN_EB_NEGATIVE_PLANET_CONTROL"
+    },
+    {
+      "tic": 53847727,
+      "sector": 84,
+      "file": "tess2024274222008-s0084-0000000053847727-0281-s_lc.fits",
+      "sha256": "dd0acd54c0086ea01844ac79803c27886c32edb68d2bd71c517c334c4a7688c2",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2024274222008-s0084-0000000053847727-0281-s_lc.fits",
+      "role": "KNOWN_EB_NEGATIVE_PLANET_CONTROL"
+    },
+    {
+      "tic": 46362153,
+      "sector": 46,
+      "file": "tess2021336043614-s0046-0000000046362153-0217-s_lc.fits",
+      "sha256": "9b91df1215205fbc5f7eaf82e8cbabf6a351a303dc92ae0bd9cbdd70e341fd63",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2021336043614-s0046-0000000046362153-0217-s_lc.fits",
+      "role": "CATALOG_BLIND_INDEX_CONTROL"
+    },
+    {
+      "tic": 95846542,
+      "sector": 46,
+      "file": "tess2021336043614-s0046-0000000095846542-0217-s_lc.fits",
+      "sha256": "fa8107854d5e2ed696cb0fd1898e0ba086fe2093031406c7138099af913ff97c",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2021336043614-s0046-0000000095846542-0217-s_lc.fits",
+      "role": "CATALOG_BLIND_INDEX_CONTROL"
+    }
+  ],
+  "source_sha256_is_candidate_identity": true,
+  "manifest_generation_head_is_base": "38ec1c736f0e4b8e7754217bfecfa0961e2cef3d"
+}

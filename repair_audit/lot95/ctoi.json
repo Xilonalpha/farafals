@@ -1,0 +1,8 @@
+{
+  "url": "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?sort=ctoi&output=csv",
+  "status": "200",
+  "bytes": 2335260,
+  "sha256": "08d1fb90193a3220561cf117cd846fc98ecdba471f249f508898eb73faa80846",
+  "error": "",
+  "prefix": "TIC ID,CTOI,Promoted to TOI,Discovery Data Source,Candidate Name,MASTER,SG1A,SG1B,SG2,SG3,SG4,SG5,User Disposition,TFOPWG Disposition,TESS Mag,TESS Mag err,RA,Dec,PM RA (mas/yr),PM RA err (mas/yr),PM Dec (mas/yr),PM Dec err (mas/yr),Transit Epoch (BJD),Transit Epoch (BJD) err,Period (days),Period (days) Error,Depth mmag,Depth mmag Error,Depth ppm,D"
+}

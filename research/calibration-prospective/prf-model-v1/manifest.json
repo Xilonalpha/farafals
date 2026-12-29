@@ -1,0 +1,66 @@
+[
+  {
+    "camera": 4,
+    "ccd": 3,
+    "row": 1536,
+    "col": 1580,
+    "filename": "tess2018243163601-prf-4-3-row1536-col1580.fits",
+    "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/cam4_ccd3/tess2018243163601-prf-4-3-row1536-col1580.fits"
+  },
+  {
+    "camera": 4,
+    "ccd": 3,
+    "row": 1536,
+    "col": 2092,
+    "filename": "tess2018243163601-prf-4-3-row1536-col2092.fits",
+    "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/cam4_ccd3/tess2018243163601-prf-4-3-row1536-col2092.fits"
+  },
+  {
+    "camera": 4,
+    "ccd": 3,
+    "row": 2048,
+    "col": 1580,
+    "filename": "tess2018243163601-prf-4-3-row2048-col1580.fits",
+    "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/cam4_ccd3/tess2018243163601-prf-4-3-row2048-col1580.fits"
+  },
+  {
+    "camera": 4,
+    "ccd": 3,
+    "row": 2048,
+    "col": 2092,
+    "filename": "tess2018243163601-prf-4-3-row2048-col2092.fits",
+    "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/cam4_ccd3/tess2018243163601-prf-4-3-row2048-col2092.fits"
+  },
+  {
+    "camera": 4,
+    "ccd": 4,
+    "row": 1536,
+    "col": 45,
+    "filename": "tess2018243163601-prf-4-4-row1536-col0045.fits",
+    "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/cam4_ccd4/tess2018243163601-prf-4-4-row1536-col0045.fits"
+  },
+  {
+    "camera": 4,
+    "ccd": 4,
+    "row": 1536,
+    "col": 557,
+    "filename": "tess2018243163601-prf-4-4-row1536-col0557.fits",
+    "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/cam4_ccd4/tess2018243163601-prf-4-4-row1536-col0557.fits"
+  },
+  {
+    "camera": 4,
+    "ccd": 4,
+    "row": 2048,
+    "col": 45,
+    "filename": "tess2018243163601-prf-4-4-row2048-col0045.fits",
+    "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/cam4_ccd4/tess2018243163601-prf-4-4-row2048-col0045.fits"
+  },
+  {
+    "camera": 4,
+    "ccd": 4,
+    "row": 2048,
+    "col": 557,
+    "filename": "tess2018243163601-prf-4-4-row2048-col0557.fits",
+    "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/cam4_ccd4/tess2018243163601-prf-4-4-row2048-col0557.fits"
+  }
+]

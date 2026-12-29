@@ -1,0 +1,200 @@
+diff --git a/app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt b/app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt
+index c49c9b9..a7df8de 100644
+--- a/app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt
++++ b/app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt
+@@ -37,6 +37,20 @@ internal class HunterAutonomousVetting @Inject constructor(
+     /** Optional physical review of measured secondary contrasts; no change
+      * to the timing, repeat, morphology, catalogue or FAP decision. The TIC
+      * input is read by exact identity, separately from planet catalogue fits. */
++    suspend fun cachedOccultationReview(
++        fixed: HunterEphemeris, products: List<HunterVettingProduct>, checkpoints: File,
++        primaryPpm: Double, secondaryA: Double?, errorA: Double?, secondaryB: Double?, errorB: Double?,
++        beforeStage: () -> Unit, ensureCurrent: () -> Unit
++    ): JSONObject {
++        val key = hunterOccultationReviewIdentity(fixed, products,
++            primaryPpm, secondaryA, errorA, secondaryB, errorB)
++        currentCoroutineContext().ensureActive()
++        ensureCurrent()
++        return cached(checkpoints, "$key-occultation", beforeStage) {
++            occultationReview(fixed, primaryPpm, secondaryA, errorA, secondaryB, errorB)
++        }.also { ensureCurrent() }
++    }
++
+     suspend fun occultationReview(fixed: HunterEphemeris, primaryPpm: Double,
+         secondaryA: Double?, errorA: Double?, secondaryB: Double?, errorB: Double?): JSONObject {
+         val scope = JSONObject().put("scope","CONDITIONAL_OCCULTATION_PHYSICS_NO_VETO_OVERRIDE")
+@@ -245,3 +259,15 @@ internal fun hunterPixelReceipt(sector: Int, lcSha: String, group: String, p: Pi
+         .put("apertureCaptureModel","GAUSSIAN_SIGMA_0_75_PIXEL_NOMINAL_TARGET_NOT_DILUTION")
+         .put("sourceSpecificDilutionStatus","UNAVAILABLE_NO_VERIFIED_TESS_BAND_ROSTER_AT_OBSERVATION_EPOCH")
+         .put("scope","DIFFERENCE_IMAGE_SCREENING_NOT_A_PRF_CONFIRMATION")
++
++/** Exact A/B source identity plus every measured contrast supplied to the conditional model.
++ * Never re-use a cached physics receipt for a different source product or numerical fit.
++ */
++internal fun hunterOccultationReviewIdentity(fixed: HunterEphemeris, products: List<HunterVettingProduct>,
++    primaryPpm: Double, secondaryA: Double?, errorA: Double?, secondaryB: Double?, errorB: Double?): String =
++    HunterResumableTransport.sha(buildString {
++        append("hunter-occultation-v1|").append(hunterVettingIdentity(fixed, products))
++        for (value in listOf(primaryPpm, secondaryA, errorA, secondaryB, errorB)) {
++            append('|').append(value?.toBits()?.toString(16) ?: "null")
++        }
++    }.toByteArray(Charsets.UTF_8))
+diff --git a/app/src/main/java/com/synthesis/service/worker/HunterEclipseReviewScope.kt b/app/src/main/java/com/synthesis/service/worker/HunterEclipseReviewScope.kt
+new file mode 100644
+index 0000000..8813df1
+--- /dev/null
++++ b/app/src/main/java/com/synthesis/service/worker/HunterEclipseReviewScope.kt
+@@ -0,0 +1,22 @@
++package com.synthesis.service.worker
++
++/** Resource-limited review routing, not a significance threshold or a promotion rule.
++ * A fixed A/B repeat supports investigating a morphology warning; it cannot clear it.
++ * The current physical models are native first-pass diagnostics; residual and grouped
++ * exposures stay on their original pathways until independently validated.
++ */
++internal enum class HunterEclipseReviewScope {
++    PHYSICS_AND_SPATIAL_REVIEW_ONLY,
++    PHYSICS_ONLY_FIXED_HOLDOUT_NOT_REPEATED,
++    NOT_APPLICABLE;
++
++    companion object {
++        fun select(native: Boolean, pass: Int, reason: HunterStatus.Kind,
++                   passesExistingHoldout: Boolean): HunterEclipseReviewScope {
++            if (!native || pass != 1 || reason !in setOf(HunterStatus.Kind.A_ECLIPSE_WARNING,
++                    HunterStatus.Kind.B_ECLIPSE_WARNING)) return NOT_APPLICABLE
++            return if (passesExistingHoldout) PHYSICS_AND_SPATIAL_REVIEW_ONLY
++                else PHYSICS_ONLY_FIXED_HOLDOUT_NOT_REPEATED
++        }
++    }
++}
+diff --git a/app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt b/app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+index 5adc86c..b9ceaa8 100644
+--- a/app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
++++ b/app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+@@ -1132,6 +1132,16 @@ internal class HunterSurveyRunner @Inject constructor(
+                             .put("A_driftBoundOverFitDuration",it.maxHalfStepDriftOverDuration)
+                     } ?: JSONObject.NULL)
+             }
++            val vettingObservations by lazy(LazyThreadSafetyMode.NONE) {
++                a.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"A") } +
++                    holdout.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"B") }
++            }
++            fun beforeVettingStage() {
++                if (sliceExpired()) throw reviewPending("VETTING_TIME_SLICE","VETTING")
++                checkResources()
++            }
++            suspend fun spatialReview() = autonomousVetting.review(local, vettingObservations, checkpoints,
++                residualSearch = pass > 1, beforeStage = ::beforeVettingStage, ensureCurrent = state::checkActive)
+             if (!canContinue) {
+                 val reason=checkNotNull(failure).kind
+                 val evidence=unvalidatedAlternatives(if (reason == Kind.HARMONIC_REVIEW) "BOTH_INTERVENING_THIRDS_REPEAT_A_B" else reason.name)
+@@ -1141,10 +1151,25 @@ internal class HunterSurveyRunner @Inject constructor(
+                     .put("catalogCoverage",sources.coverage(p.tic))
+                     .put("supportedDirectCatalogAssociations",org.json.JSONArray(
+                         trustedMatches.filter{it.second.multiplier==1}.map{JSONObject(it.first.record.toString())}))
+-                if (native && pass == 1 && reason in setOf(Kind.A_ECLIPSE_WARNING,Kind.B_ECLIPSE_WARNING)) {
++                val reviewScope = HunterEclipseReviewScope.select(native,pass,reason,
++                    HunterResiduals.passesRepeat(pass,held))
++                if (reviewScope != HunterEclipseReviewScope.NOT_APPLICABLE) {
+                     state.checkActive()
+-                    evidence.put("occultationPhysicsReview",autonomousVetting.occultationReview(local,bls.transitDepthPpm,
+-                        af.secondaryDepthPpm,af.secondaryErrorPpm,bf.secondaryDepthPpm,bf.secondaryErrorPpm))
++                    // Re-use the exact same fixed A timing, paired FITS lineage and
++                    // resumable vetting route as an accepted local review. A true
++                    // planetary occultation can raise a contrary indicator; neither
++                    // that nor spatial evidence clears a numerical veto here.
++                    evidence.put("eclipseWarningReviewScope",reviewScope.name)
++                        .put("eclipseWarningRetained",true)
++                    evidence.put("occultationPhysicsReview",autonomousVetting.cachedOccultationReview(
++                        local,vettingObservations,checkpoints,bls.transitDepthPpm,
++                        af.secondaryDepthPpm,af.secondaryErrorPpm,bf.secondaryDepthPpm,bf.secondaryErrorPpm,
++                        ::beforeVettingStage,state::checkActive))
++                    if (reviewScope == HunterEclipseReviewScope.PHYSICS_AND_SPATIAL_REVIEW_ONLY)
++                        evidence.put("pixelAndExternalVetting",spatialReview())
++                    else evidence.put("pixelAndExternalVetting",JSONObject()
++                        .put("status","NOT_RUN_FIXED_A_HOLDOUT_NOT_REPEATED")
++                        .put("fap","UNAVAILABLE_NOT_ESTIMATED"))
+                     state.checkActive()
+                 }
+                 return terminal(reason,evidence)
+@@ -1166,14 +1191,7 @@ internal class HunterSurveyRunner @Inject constructor(
+                         .put("catalogTimingMarginDays", event.timing?.errors
+                             ?.timingMarginDays(event.ephemeris, startBtjd, endBtjd)?.takeIf { it.isFinite() } ?: JSONObject.NULL)
+                 })
+-            val vettingReceipt = if (failure == null) {
+-                val observations = a.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"A") } +
+-                    holdout.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"B") }
+-                autonomousVetting.review(local, observations, checkpoints, residualSearch = pass > 1, beforeStage = {
+-                    if (sliceExpired()) throw reviewPending("VETTING_TIME_SLICE","VETTING")
+-                    checkResources()
+-                }, ensureCurrent = state::checkActive)
+-            } else null
++            val vettingReceipt = if (failure == null) spatialReview() else null
+             if (failure == null) rows += JSONObject()
+                     .put("astropyBls",nativePeriodReview())
+                 .put("tic", p.tic).put("sectorA", p.a.sector).put("sectorB", p.b.sector)
+diff --git a/app/src/test/java/com/synthesis/HunterEclipseReviewScopeTest.kt b/app/src/test/java/com/synthesis/HunterEclipseReviewScopeTest.kt
+new file mode 100644
+index 0000000..4d42984
+--- /dev/null
++++ b/app/src/test/java/com/synthesis/HunterEclipseReviewScopeTest.kt
+@@ -0,0 +1,29 @@
++package com.synthesis
++
++import com.synthesis.service.worker.HunterStatus
++import com.synthesis.service.worker.HunterEclipseReviewScope
++import org.junit.Assert.*
++import org.junit.Test
++
++class HunterEclipseReviewScopeTest {
++    @Test fun morphologyWarningWithExistingRepeatUsesBothSourcesWithoutChangingDecision() {
++        for (warning in listOf(HunterStatus.Kind.A_ECLIPSE_WARNING,HunterStatus.Kind.B_ECLIPSE_WARNING)) {
++            assertEquals(HunterEclipseReviewScope.PHYSICS_AND_SPATIAL_REVIEW_ONLY,
++                HunterEclipseReviewScope.select(true,1,warning,true))
++            assertEquals(HunterEclipseReviewScope.PHYSICS_ONLY_FIXED_HOLDOUT_NOT_REPEATED,
++                HunterEclipseReviewScope.select(true,1,warning,false))
++        }
++    }
++
++    @Test fun otherRejectionsAndUnsupportedModelScopesDoNotInvokeExtraVetting() {
++        for (kind in HunterStatus.Kind.entries.filterNot {
++            it == HunterStatus.Kind.A_ECLIPSE_WARNING || it == HunterStatus.Kind.B_ECLIPSE_WARNING
++        }) for (repeat in listOf(true,false))
++            assertEquals(HunterEclipseReviewScope.NOT_APPLICABLE,
++                HunterEclipseReviewScope.select(true,1,kind,repeat))
++        assertEquals(HunterEclipseReviewScope.NOT_APPLICABLE,
++            HunterEclipseReviewScope.select(false,1,HunterStatus.Kind.B_ECLIPSE_WARNING,true))
++        assertEquals(HunterEclipseReviewScope.NOT_APPLICABLE,
++            HunterEclipseReviewScope.select(true,2,HunterStatus.Kind.B_ECLIPSE_WARNING,true))
++    }
++}
+diff --git a/app/src/test/java/com/synthesis/HunterOccultationResumeIdentityTest.kt b/app/src/test/java/com/synthesis/HunterOccultationResumeIdentityTest.kt
+new file mode 100644
+index 0000000..5fe44a1
+--- /dev/null
++++ b/app/src/test/java/com/synthesis/HunterOccultationResumeIdentityTest.kt
+@@ -0,0 +1,24 @@
++package com.synthesis
++
++import com.synthesis.engine.xilon.HunterEphemeris
++import com.synthesis.engine.xilon.HunterProduct
++import com.synthesis.service.worker.HunterVettingProduct
++import com.synthesis.service.worker.hunterOccultationReviewIdentity
++import org.junit.Assert.*
++import org.junit.Test
++
++class HunterOccultationResumeIdentityTest {
++    @Test fun exactEphemerisProductsAndAllContrastMeasurementsBindCheckpoint() {
++        val p = HunterProduct(25155310L,98,"tess2025312202959-s0098-0000000025155310-0298-s_lc.fits")
++        val sources = listOf(HunterVettingProduct(p,"a".repeat(64),"A"))
++        val fixed = HunterEphemeris(25155310,3.288894,3991.435340,3.083)
++        fun key(ep: HunterEphemeris = fixed, rows: List<HunterVettingProduct> = sources,
++                depth: Double = 2000.0, a: Double? = 80.0, ea: Double? = 20.0,
++                b: Double? = 100.0, eb: Double? = 30.0) =
++            hunterOccultationReviewIdentity(ep,rows,depth,a,ea,b,eb)
++        assertEquals(key(),key())
++        for (other in listOf(key(depth=2001.0),key(a=null),key(ea=21.0),key(b=99.0),key(eb=null),
++                key(ep=fixed.copy(epochBtjd=3991.435341)),key(rows=listOf(sources.first().copy(sha="b".repeat(64))))))
++            assertNotEquals(key(),other)
++    }
++}

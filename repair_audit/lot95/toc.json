@@ -1,0 +1,15 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+tid%2Ctoi%2Cra%2Cdec+from+toi+where+tid+in+%28141913165%2C167418703%2C384159646%2C159159904%29&format=json",
+  "status": "200",
+  "bytes": 80,
+  "sha256": "880eeadf19ad037c617398c3e9f4b90c6a1280589c6dc3f82966fca47ce1f501",
+  "error": "",
+  "sample": [
+    {
+      "tid": 384159646,
+      "toi": "1895.01",
+      "ra": 243.713459,
+      "dec": -81.680597
+    }
+  ]
+}

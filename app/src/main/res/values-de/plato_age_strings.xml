@@ -1,0 +1,4 @@
+<resources>
+    <string name="plato_age_proxy_value">Geschätztes Alter (nicht gemessen): %1$.2f Gyr</string>
+    <string name="plato_age_proxy_unavailable">Keine Altersschätzung: Ergebnis außerhalb des Modellbereichs.</string>
+</resources>

@@ -1,0 +1,10 @@
+LOT 35 — static corrections
+Symmetry unavailable encoded NaN, guarded in validation, readiness and UI. Secondary eclipse UI distinguishes untested. TFOP stable depth magnitude and absolute epoch filter, explicit detection required. ETD finite timing and radius. No Android/Kotlin tests executed; NaN serialization and all downstream consumers require integration verification.
+Changed:
+app/src/main/java/com/synthesis/domain/model/xilon/XilonModels.kt
+app/src/main/java/com/synthesis/engine/flight/MissionFlightBenchmarkEngine.kt
+app/src/main/java/com/synthesis/engine/validation/TessHeasarcValidationEngine.kt
+app/src/main/java/com/synthesis/engine/xilon/XilonTransitDetector.kt
+app/src/main/java/com/synthesis/service/AavsoEtdReportGenerator.kt
+app/src/main/java/com/synthesis/service/AgencyReportProtocolService.kt
+app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryComponents.kt

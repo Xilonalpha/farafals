@@ -1,0 +1,490 @@
+{
+  "by_duration_period": [
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 10.89121915102005,
+        "median": 9.598357832431793,
+        "min": 6.679916644096374,
+        "n": 3
+      },
+      "duration_hours": 1.5,
+      "one_sigma_depth_ppm": {
+        "max": 1.533974528312683,
+        "median": 1.3518813848495483,
+        "min": 0.940833330154419,
+        "n": 3
+      },
+      "period_days": 0.6,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 14.069103872776031,
+        "median": 12.39795035123825,
+        "min": 8.61706895828247,
+        "n": 3
+      },
+      "duration_hours": 1.5,
+      "one_sigma_depth_ppm": {
+        "max": 1.981563925743103,
+        "median": 1.7461901903152466,
+        "min": 1.2136716842651367,
+        "n": 3
+      },
+      "period_days": 1,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 19.891007757186888,
+        "median": 17.52637298107147,
+        "min": 12.186163425445557,
+        "n": 3
+      },
+      "duration_hours": 1.5,
+      "one_sigma_depth_ppm": {
+        "max": 2.8015503883361816,
+        "median": 2.46850323677063,
+        "min": 1.7163610458374023,
+        "n": 3
+      },
+      "period_days": 2,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 31.447476959228513,
+        "median": 27.7189199924469,
+        "min": 19.26960642337799,
+        "n": 3
+      },
+      "duration_hours": 1.5,
+      "one_sigma_depth_ppm": {
+        "max": 4.429222106933594,
+        "median": 3.9040732383728027,
+        "min": 2.71402907371521,
+        "n": 3
+      },
+      "period_days": 5,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 44.47409825325012,
+        "median": 39.198513650894164,
+        "min": 27.250396275520323,
+        "n": 3
+      },
+      "duration_hours": 1.5,
+      "one_sigma_depth_ppm": {
+        "max": 6.263957500457764,
+        "median": 5.5209174156188965,
+        "min": 3.8380839824676514,
+        "n": 3
+      },
+      "period_days": 10,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 62.910601902008054,
+        "median": 55.44167580604553,
+        "min": 38.547720718383786,
+        "n": 3
+      },
+      "duration_hours": 1.5,
+      "one_sigma_depth_ppm": {
+        "max": 8.860648155212402,
+        "median": 7.80868673324585,
+        "min": 5.429256439208984,
+        "n": 3
+      },
+      "period_days": 20,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 99.64602069854736,
+        "median": 87.70631809234618,
+        "min": 60.978072547912596,
+        "n": 3
+      },
+      "duration_hours": 1.5,
+      "one_sigma_depth_ppm": {
+        "max": 14.034650802612305,
+        "median": 12.353002548217773,
+        "min": 8.588460922241211,
+        "n": 3
+      },
+      "period_days": 50,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 11.315069770812988,
+        "median": 9.934364593029022,
+        "min": 8.29144058227539,
+        "n": 3
+      },
+      "duration_hours": 3,
+      "one_sigma_depth_ppm": {
+        "max": 1.5936717987060547,
+        "median": 1.399206280708313,
+        "min": 1.1678085327148438,
+        "n": 3
+      },
+      "period_days": 1,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 15.93191726207733,
+        "median": 13.984200358390808,
+        "min": 11.662857377529143,
+        "n": 3
+      },
+      "duration_hours": 3,
+      "one_sigma_depth_ppm": {
+        "max": 2.243932008743286,
+        "median": 1.9696056842803955,
+        "min": 1.6426559686660767,
+        "n": 3
+      },
+      "period_days": 2,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 25.236419200897217,
+        "median": 22.151354241371152,
+        "min": 18.483347725868224,
+        "n": 3
+      },
+      "duration_hours": 3,
+      "one_sigma_depth_ppm": {
+        "max": 3.5544252395629883,
+        "median": 3.1199090480804443,
+        "min": 2.603288412094116,
+        "n": 3
+      },
+      "period_days": 5,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 35.70058670043945,
+        "median": 31.333864879608154,
+        "min": 26.15043816566467,
+        "n": 3
+      },
+      "duration_hours": 3,
+      "one_sigma_depth_ppm": {
+        "max": 5.028251647949219,
+        "median": 4.413220405578613,
+        "min": 3.6831603050231934,
+        "n": 3
+      },
+      "period_days": 10,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 50.47121334075928,
+        "median": 44.323289203643796,
+        "min": 36.964965438842775,
+        "n": 3
+      },
+      "duration_hours": 3,
+      "one_sigma_depth_ppm": {
+        "max": 7.108621597290039,
+        "median": 6.2427167892456055,
+        "min": 5.206333160400391,
+        "n": 3
+      },
+      "period_days": 20,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 79.85022459030151,
+        "median": 70.09488162994384,
+        "min": 58.48654928207397,
+        "n": 3
+      },
+      "duration_hours": 3,
+      "one_sigma_depth_ppm": {
+        "max": 11.24651050567627,
+        "median": 9.872518539428711,
+        "min": 8.237542152404785,
+        "n": 3
+      },
+      "period_days": 50,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 113.0087960243225,
+        "median": 99.1914843559265,
+        "min": 82.79607429504394,
+        "n": 3
+      },
+      "duration_hours": 3,
+      "one_sigma_depth_ppm": {
+        "max": 15.916731834411621,
+        "median": 13.97063159942627,
+        "min": 11.661418914794922,
+        "n": 3
+      },
+      "period_days": 100,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 13.474122476577758,
+        "median": 12.736563980579376,
+        "min": 11.589918375015259,
+        "n": 3
+      },
+      "duration_hours": 6,
+      "one_sigma_depth_ppm": {
+        "max": 1.897763729095459,
+        "median": 1.7938822507858276,
+        "min": 1.632382869720459,
+        "n": 3
+      },
+      "period_days": 2,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 21.438489055633543,
+        "median": 20.18806722164154,
+        "min": 18.43731110095978,
+        "n": 3
+      },
+      "duration_hours": 6,
+      "one_sigma_depth_ppm": {
+        "max": 3.019505500793457,
+        "median": 2.8433897495269775,
+        "min": 2.59680438041687,
+        "n": 3
+      },
+      "period_days": 5,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 30.34964666366577,
+        "median": 28.534856367111203,
+        "min": 26.09868674278259,
+        "n": 3
+      },
+      "duration_hours": 6,
+      "one_sigma_depth_ppm": {
+        "max": 4.274598121643066,
+        "median": 4.018993854522705,
+        "min": 3.6758713722229004,
+        "n": 3
+      },
+      "period_days": 10,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 42.871977663040155,
+        "median": 40.34420199394226,
+        "min": 36.86415071487426,
+        "n": 3
+      },
+      "duration_hours": 6,
+      "one_sigma_depth_ppm": {
+        "max": 6.038306713104248,
+        "median": 5.682281970977783,
+        "min": 5.192133903503418,
+        "n": 3
+      },
+      "period_days": 20,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 67.85643453598023,
+        "median": 63.79497365951538,
+        "min": 58.33860778808594,
+        "n": 3
+      },
+      "duration_hours": 6,
+      "one_sigma_depth_ppm": {
+        "max": 9.557244300842285,
+        "median": 8.985207557678223,
+        "min": 8.216705322265625,
+        "n": 3
+      },
+      "period_days": 50,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    },
+    {
+      "depth_at_nominal_7p1_ppm": {
+        "max": 95.99199647903441,
+        "median": 90.38682918548584,
+        "min": 82.55683145523071,
+        "n": 3
+      },
+      "duration_hours": 6,
+      "one_sigma_depth_ppm": {
+        "max": 13.519999504089355,
+        "median": 12.730539321899414,
+        "min": 11.62772274017334,
+        "n": 3
+      },
+      "period_days": 100,
+      "window": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 3
+      }
+    }
+  ],
+  "certified_independent_nulls": 0,
+  "cfitsio_all_values_equal": true,
+  "diagnostic_grid_points": 72,
+  "embedded_checksums_verified": 0,
+  "fap": null,
+  "jointly_valid_points": 60,
+  "maximum_period_relative_error": 0.012667357921600342,
+  "nan_metric_rows": 0,
+  "nominal_mes_by_depth": {
+    "120": {
+      "above_historical_MES_threshold": 60,
+      "valid": 60
+    },
+    "300": {
+      "above_historical_MES_threshold": 60,
+      "valid": 60
+    },
+    "50": {
+      "above_historical_MES_threshold": 42,
+      "valid": 60
+    },
+    "80": {
+      "above_historical_MES_threshold": 52,
+      "valid": 60
+    },
+    "800": {
+      "above_historical_MES_threshold": 60,
+      "valid": 60
+    }
+  },
+  "plan_sha256": "4d1cb2f290aaddada35cd669b231ff413974f287c311dfe7f2b65220e170aec9",
+  "products_sha256_sorted": [
+    "61af94227eaf9f96700e8b79f8235eb2a0c0a1773568c8fec01e6b7ba6f52214",
+    "8df15a5e8d4b37714c85b6ca482b153a409be5328d5cfafacb8a61d1258111f2",
+    "8fd39801897e63c44241daee74ec4fa9518e584eef90dd2b421f9a04954b0dfe",
+    "a426f3851e6ff33579dd02dbc9e30b59d83df0107fccaae7b7a02eab8bdf2cbe",
+    "b2efd514584b54c1c5ee52235ef8ef8061c1cd1ff9919b8d93407a88f2f2ab62",
+    "c9daed90fe602824727fca2d698b3afb18c212f32d9ea4aad9323d895d09d8de"
+  ],
+  "protected_access": false,
+  "scope": "PUBLIC_DERIVED_KEPLER_DR25_DETECTION_METRICS_NOT_PHOTOMETRY_OR_NULL_CERTIFICATION",
+  "total_bytes": 8599680,
+  "verified_extensions": 84,
+  "verified_field_values": 2055064,
+  "verified_files": 6,
+  "verified_rows": 1027532
+}

@@ -1,0 +1,179 @@
+{
+  "scope": "design-only calculations; examples not observations or calibrated probabilities",
+  "actual_adjudicated_independent_nulls": 0,
+  "actual_iid_upper": null,
+  "actual_release_threshold_pass": false,
+  "actual_strict_1pct_status": "PREDECLARED_SAMPLE_NOT_COMPLETE",
+  "future_prespecified_strict_design": {
+    "1pct": {
+      "stage": "1pct",
+      "cap": 0.01,
+      "planned_operating_rank": 0.007,
+      "reference_targets": 10000,
+      "validation_targets": 12000,
+      "max_passing_events": 98,
+      "illustrative_power_at_operating_rate": 0.9409504812350344,
+      "zero_event_absolute_minimum": 368
+    },
+    "0p1pct": {
+      "stage": "0p1pct",
+      "cap": 0.001,
+      "planned_operating_rank": 0.0007,
+      "reference_targets": 100000,
+      "validation_targets": 120000,
+      "max_passing_events": 98,
+      "illustrative_power_at_operating_rate": 0.9403625175570489,
+      "zero_event_absolute_minimum": 3688
+    }
+  },
+  "hypothetical_zero_alarm_bound_if_3_genuinely_independent_adjudicated_nulls": 0.6315968501359613,
+  "hypothetical_zero_alarm_bound_if_3_nulls_at_97p5": 0.7075982261787134,
+  "rank_floor_if_3_exchangeable_targets": 0.25,
+  "hypothetical_minimum_validation_for_counts": [
+    {
+      "target_cap": 0.01,
+      "alpha": 0.05,
+      "observed_alarms_or_unresolved": 0,
+      "minimum_independent_eligible_units": 299
+    },
+    {
+      "target_cap": 0.01,
+      "alpha": 0.05,
+      "observed_alarms_or_unresolved": 1,
+      "minimum_independent_eligible_units": 473
+    },
+    {
+      "target_cap": 0.01,
+      "alpha": 0.05,
+      "observed_alarms_or_unresolved": 2,
+      "minimum_independent_eligible_units": 628
+    },
+    {
+      "target_cap": 0.01,
+      "alpha": 0.05,
+      "observed_alarms_or_unresolved": 5,
+      "minimum_independent_eligible_units": 1049
+    },
+    {
+      "target_cap": 0.01,
+      "alpha": 0.025,
+      "observed_alarms_or_unresolved": 0,
+      "minimum_independent_eligible_units": 368
+    },
+    {
+      "target_cap": 0.01,
+      "alpha": 0.025,
+      "observed_alarms_or_unresolved": 1,
+      "minimum_independent_eligible_units": 555
+    },
+    {
+      "target_cap": 0.01,
+      "alpha": 0.025,
+      "observed_alarms_or_unresolved": 2,
+      "minimum_independent_eligible_units": 720
+    },
+    {
+      "target_cap": 0.01,
+      "alpha": 0.025,
+      "observed_alarms_or_unresolved": 5,
+      "minimum_independent_eligible_units": 1164
+    },
+    {
+      "target_cap": 0.001,
+      "alpha": 0.05,
+      "observed_alarms_or_unresolved": 0,
+      "minimum_independent_eligible_units": 2995
+    },
+    {
+      "target_cap": 0.001,
+      "alpha": 0.05,
+      "observed_alarms_or_unresolved": 1,
+      "minimum_independent_eligible_units": 4742
+    },
+    {
+      "target_cap": 0.001,
+      "alpha": 0.05,
+      "observed_alarms_or_unresolved": 2,
+      "minimum_independent_eligible_units": 6294
+    },
+    {
+      "target_cap": 0.001,
+      "alpha": 0.05,
+      "observed_alarms_or_unresolved": 5,
+      "minimum_independent_eligible_units": 10511
+    },
+    {
+      "target_cap": 0.001,
+      "alpha": 0.025,
+      "observed_alarms_or_unresolved": 0,
+      "minimum_independent_eligible_units": 3688
+    },
+    {
+      "target_cap": 0.001,
+      "alpha": 0.025,
+      "observed_alarms_or_unresolved": 1,
+      "minimum_independent_eligible_units": 5570
+    },
+    {
+      "target_cap": 0.001,
+      "alpha": 0.025,
+      "observed_alarms_or_unresolved": 2,
+      "minimum_independent_eligible_units": 7223
+    },
+    {
+      "target_cap": 0.001,
+      "alpha": 0.025,
+      "observed_alarms_or_unresolved": 5,
+      "minimum_independent_eligible_units": 11665
+    }
+  ],
+  "hypothetical_contamination_bound": [
+    {
+      "known_upper_signal_contamination_pi": 0,
+      "require_upper_observed_event_rate_at_most": 0.01,
+      "zero_alarm_design_minimum_n_95": 299
+    },
+    {
+      "known_upper_signal_contamination_pi": 0.01,
+      "require_upper_observed_event_rate_at_most": 0.0099,
+      "zero_alarm_design_minimum_n_95": 302
+    },
+    {
+      "known_upper_signal_contamination_pi": 0.05,
+      "require_upper_observed_event_rate_at_most": 0.0095,
+      "zero_alarm_design_minimum_n_95": 314
+    },
+    {
+      "known_upper_signal_contamination_pi": 0.1,
+      "require_upper_observed_event_rate_at_most": 0.009000000000000001,
+      "zero_alarm_design_minimum_n_95": 332
+    },
+    {
+      "known_upper_signal_contamination_pi": 0.2,
+      "require_upper_observed_event_rate_at_most": 0.008,
+      "zero_alarm_design_minimum_n_95": 373
+    }
+  ],
+  "survey_familywise_bound_from_valid_marginal_p_only": [
+    {
+      "number_prespecified_targets": 1,
+      "bonferroni_per_target_alpha": 0.01,
+      "rank_reference_minimum_for_any_rejection_at_bonferroni": 99
+    },
+    {
+      "number_prespecified_targets": 10,
+      "bonferroni_per_target_alpha": 0.001,
+      "rank_reference_minimum_for_any_rejection_at_bonferroni": 999
+    },
+    {
+      "number_prespecified_targets": 100,
+      "bonferroni_per_target_alpha": 0.0001,
+      "rank_reference_minimum_for_any_rejection_at_bonferroni": 9999
+    },
+    {
+      "number_prespecified_targets": 1000,
+      "bonferroni_per_target_alpha": 1e-05,
+      "rank_reference_minimum_for_any_rejection_at_bonferroni": 99999
+    }
+  ]
+}

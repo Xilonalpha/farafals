@@ -1,0 +1,372 @@
+{
+  "calibrationEligible": false,
+  "comparisons_sha256": "6534ebc623fe45061f655bdc701bf530cb8dc813e41bf29f73e85475a63063cc",
+  "fap": null,
+  "feature_columns": [
+    "POS_CORR1",
+    "POS_CORR2",
+    "MOM_CENTR1",
+    "MOM_CENTR2",
+    "SAP_BKG",
+    "PDCSAP_FLUX_ERR"
+  ],
+  "plan_sha256": "e6ba1229ac454fb291138b37ae1851143926d4f935cf93d5dd3bcf959ccc3ecc",
+  "products": [
+    {
+      "columns_verified": {
+        "CADENCENO": 39335,
+        "MOM_CENTR1": 39335,
+        "MOM_CENTR2": 39335,
+        "PDCSAP_FLUX_ERR": 39335,
+        "POS_CORR1": 39335,
+        "POS_CORR2": 39335,
+        "QUALITY": 39335,
+        "SAP_BKG": 39335,
+        "TIME": 39335,
+        "TIMECORR": 39335
+      },
+      "hdu_checksums": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "native_rows": 29426,
+      "sector": 97,
+      "segments": [
+        {
+          "end": 7588,
+          "lastSpacecraftBTJD": 3946.8635416897687,
+          "rows": 7588,
+          "start": 0,
+          "startSpacecraftBTJD": 3936.1093800862864
+        },
+        {
+          "end": 14961,
+          "lastSpacecraftBTJD": 3960.3093685377194,
+          "rows": 7373,
+          "start": 7588,
+          "startSpacecraftBTJD": 3949.85381799419
+        },
+        {
+          "end": 22577,
+          "lastSpacecraftBTJD": 3974.356584156091,
+          "rows": 7616,
+          "start": 14961,
+          "startSpacecraftBTJD": 3963.516311459621
+        },
+        {
+          "end": 29426,
+          "lastSpacecraftBTJD": 3988.284355500144,
+          "rows": 6849,
+          "start": 22577,
+          "startSpacecraftBTJD": 3978.1385268433883
+        }
+      ],
+      "sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "tic": 231717326
+    },
+    {
+      "columns_verified": {
+        "CADENCENO": 41332,
+        "MOM_CENTR1": 41332,
+        "MOM_CENTR2": 41332,
+        "PDCSAP_FLUX_ERR": 41332,
+        "POS_CORR1": 41332,
+        "POS_CORR2": 41332,
+        "QUALITY": 41332,
+        "SAP_BKG": 41332,
+        "TIME": 41332,
+        "TIMECORR": 41332
+      },
+      "hdu_checksums": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "native_rows": 25802,
+      "sector": 98,
+      "segments": [
+        {
+          "end": 334,
+          "lastSpacecraftBTJD": 3988.9635164981296,
+          "rows": 334,
+          "start": 0,
+          "startSpacecraftBTJD": 3988.5010167153664
+        },
+        {
+          "end": 6953,
+          "lastSpacecraftBTJD": 4003.481565282847,
+          "rows": 6619,
+          "start": 334,
+          "startSpacecraftBTJD": 3993.8593475319517
+        },
+        {
+          "end": 13356,
+          "lastSpacecraftBTJD": 4017.762114062902,
+          "rows": 6403,
+          "start": 6953,
+          "startSpacecraftBTJD": 4008.4398962438368
+        },
+        {
+          "end": 19763,
+          "lastSpacecraftBTJD": 4032.316273981336,
+          "rows": 6407,
+          "start": 13356,
+          "startSpacecraftBTJD": 4022.9607227271613
+        },
+        {
+          "end": 25802,
+          "lastSpacecraftBTJD": 4045.873212201477,
+          "rows": 6039,
+          "start": 19763,
+          "startSpacecraftBTJD": 4037.2148828312597
+        }
+      ],
+      "sha256": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "tic": 231717326
+    },
+    {
+      "columns_verified": {
+        "CADENCENO": 39335,
+        "MOM_CENTR1": 39335,
+        "MOM_CENTR2": 39335,
+        "PDCSAP_FLUX_ERR": 39335,
+        "POS_CORR1": 39335,
+        "POS_CORR2": 39335,
+        "QUALITY": 39335,
+        "SAP_BKG": 39335,
+        "TIME": 39335,
+        "TIMECORR": 39335
+      },
+      "hdu_checksums": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "native_rows": 30304,
+      "sector": 97,
+      "segments": [
+        {
+          "end": 7707,
+          "lastSpacecraftBTJD": 3946.8635365971763,
+          "rows": 7707,
+          "start": 0,
+          "startSpacecraftBTJD": 3935.944097293881
+        },
+        {
+          "end": 15415,
+          "lastSpacecraftBTJD": 3960.453807820647,
+          "rows": 7708,
+          "start": 7707,
+          "startSpacecraftBTJD": 3949.532979723772
+        },
+        {
+          "end": 23213,
+          "lastSpacecraftBTJD": 3974.485745669527,
+          "rows": 7798,
+          "start": 15415,
+          "startSpacecraftBTJD": 3963.3926953143036
+        },
+        {
+          "end": 30304,
+          "lastSpacecraftBTJD": 3988.2843504075518,
+          "rows": 7091,
+          "start": 23213,
+          "startSpacecraftBTJD": 3977.802410796967
+        }
+      ],
+      "sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "tic": 259377017
+    },
+    {
+      "columns_verified": {
+        "CADENCENO": 41332,
+        "MOM_CENTR1": 41332,
+        "MOM_CENTR2": 41332,
+        "PDCSAP_FLUX_ERR": 41332,
+        "POS_CORR1": 41332,
+        "POS_CORR2": 41332,
+        "QUALITY": 41332,
+        "SAP_BKG": 41332,
+        "TIME": 41332,
+        "TIMECORR": 41332
+      },
+      "hdu_checksums": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "native_rows": 28918,
+      "sector": 98,
+      "segments": [
+        {
+          "end": 334,
+          "lastSpacecraftBTJD": 3988.9635164981296,
+          "rows": 334,
+          "start": 0,
+          "startSpacecraftBTJD": 3988.5010167153664
+        },
+        {
+          "end": 7595,
+          "lastSpacecraftBTJD": 4003.481565282847,
+          "rows": 7261,
+          "start": 334,
+          "startSpacecraftBTJD": 3992.967681284082
+        },
+        {
+          "end": 14742,
+          "lastSpacecraftBTJD": 4017.762114062902,
+          "rows": 7147,
+          "start": 7595,
+          "startSpacecraftBTJD": 4007.4051745166753
+        },
+        {
+          "end": 21971,
+          "lastSpacecraftBTJD": 4032.316273981336,
+          "rows": 7229,
+          "start": 14742,
+          "startSpacecraftBTJD": 4021.8176677189595
+        },
+        {
+          "end": 28918,
+          "lastSpacecraftBTJD": 4045.873212201477,
+          "rows": 6947,
+          "start": 21971,
+          "startSpacecraftBTJD": 4035.9509945257764
+        }
+      ],
+      "sha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "tic": 259377017
+    }
+  ],
+  "protectedAccess": false,
+  "result_sha256": "7d2b433bbaba6b59250a5fe11aa1d80ee5775332b4f91b0d2028bcc56d8e19a5",
+  "scope": "METADATA_EMPIRICAL_SUPPORT_SCREEN_NO_SCIENTIFIC_CALIBRATION",
+  "summary": [
+    {
+      "both_hulls_and_rectangle": 1126,
+      "comparison": "within_segment_half",
+      "finite_test": 217056,
+      "hull_disagreements": 0,
+      "n_comparisons": 72,
+      "rectangle_inside": 3871,
+      "representation": "absolute",
+      "total_test_windows": 217056,
+      "unknown_comparisons": 0
+    },
+    {
+      "both_hulls_and_rectangle": 17201,
+      "comparison": "within_segment_half",
+      "finite_test": 217056,
+      "hull_disagreements": 0,
+      "n_comparisons": 72,
+      "rectangle_inside": 33846,
+      "representation": "relative",
+      "total_test_windows": 217056,
+      "unknown_comparisons": 0
+    },
+    {
+      "both_hulls_and_rectangle": 59341,
+      "comparison": "within_segment_half",
+      "finite_test": 217056,
+      "hull_disagreements": 0,
+      "n_comparisons": 72,
+      "rectangle_inside": 63354,
+      "representation": "range",
+      "total_test_windows": 217056,
+      "unknown_comparisons": 0
+    },
+    {
+      "both_hulls_and_rectangle": 18770,
+      "comparison": "consecutive_major_segments",
+      "finite_test": 365312,
+      "hull_disagreements": 0,
+      "n_comparisons": 56,
+      "rectangle_inside": 30123,
+      "representation": "absolute",
+      "total_test_windows": 365312,
+      "unknown_comparisons": 0
+    },
+    {
+      "both_hulls_and_rectangle": 88585,
+      "comparison": "consecutive_major_segments",
+      "finite_test": 365312,
+      "hull_disagreements": 0,
+      "n_comparisons": 56,
+      "rectangle_inside": 95466,
+      "representation": "relative",
+      "total_test_windows": 365312,
+      "unknown_comparisons": 0
+    },
+    {
+      "both_hulls_and_rectangle": 124360,
+      "comparison": "consecutive_major_segments",
+      "finite_test": 365312,
+      "hull_disagreements": 0,
+      "n_comparisons": 56,
+      "rectangle_inside": 130556,
+      "representation": "range",
+      "total_test_windows": 365312,
+      "unknown_comparisons": 0
+    }
+  ],
+  "summary_full_zero": [
+    {
+      "comparisons": 128,
+      "full": 0,
+      "max_fraction": 0.5947288831281055,
+      "representation": "absolute",
+      "zero": 86
+    },
+    {
+      "comparisons": 128,
+      "full": 0,
+      "max_fraction": 0.8295757145393219,
+      "representation": "relative",
+      "zero": 49
+    },
+    {
+      "comparisons": 128,
+      "full": 0,
+      "max_fraction": 0.9795856185252895,
+      "representation": "range",
+      "zero": 11
+    }
+  ]
+}

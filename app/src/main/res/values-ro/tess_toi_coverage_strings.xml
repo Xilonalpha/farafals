@@ -1,0 +1,5 @@
+<resources>
+    <string name="tess_toi_pass_complete">Parcurgerea catalogului s-a încheiat pentru filtrele selectate.</string>
+    <string name="tess_toi_pass_incomplete">Acoperirea catalogului este incompletă.</string>
+    <string name="tess_toi_page_saved">Pagina catalogului a fost salvată. Mai sunt ținte.</string>
+</resources>

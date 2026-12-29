@@ -1,0 +1,7 @@
+LOT 30 — reconciliere nominala, nu certificare
+ID originale: 610
+Statusuri istorice indexate: {'NEINDEXAT': 456, 'CORECTAT STATIC': 107, 'PARTIAL': 39, 'NEREZOLVAT': 7, 'NECONFIRMAT': 1}
+ID cu fisiere candidate: 302
+ID cu fisiere candidate modificate fata de v11: 177
+ID cu referinte SYN explicite in loturi: 45
+Toate ID raman deschise pentru certificare finala; nu inseamna ca toate defectele persista. Potrivirea nominala si diferenta binara nu dovedesc remedierea. Nicio modificare Kotlin, niciun test Android in acest lot.

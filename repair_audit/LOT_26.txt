@@ -1,0 +1,1 @@
+LOT 26 — SYN-304/531/532/533, partial remediation. NexStar slew/sync reject invalid RA/Dec, tracking and emergency ACK must equal #, invalid guide rate rejected. Alpaca missing telemetry warns and timestamps only valid readings. Existing protocol fixes retained. Static only; no hardware or Kotlin tests. GoTo ACK ordering and cancellation remain open.

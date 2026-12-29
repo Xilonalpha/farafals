@@ -1,0 +1,10 @@
+# TLS 2.0 grid-only diagnosis (not a recovery test)
+
+NASA [PSCompPars TAP](https://exoplanetarchive.ipac.caltech.edu/docs/API_PSCompPars_columns.html) query executed: `select pl_name,hostname,st_mass,st_masserr1,st_masserr2,st_mass_reflink,st_rad,st_raderr1,st_raderr2,st_rad_reflink from pscomppars where pl_name in ('TOI-561 b','Proxima Cen b') order by pl_name`. Stellar mass/radius values: TOI-561 0.806±0.036 M☉, 0.843±0.005 R☉ ([Piotto et al.](https://ui.adsabs.harvard.edu/abs/2024MNRAS.535.2763P/abstract)); Proxima Cen 0.1221±0.0022 M☉, 0.141±0.021 R☉ ([Suárez Mascareño et al.](https://ui.adsabs.harvard.edu/abs/2025A%26A...700A..11M/abstract)).
+
+Retain the same frozen raw search windows, discovery products, count-of-transits setting (3) and oversampling (3). Read only discovery product A and B to obtain the original span. No holdout FITS opened; no ephemeris fitting, gates or scores run.
+
+* **TOI-561:** the 3-R⋆ physical boundary falls from 0.601621 d (solar) to 0.518677 d (NASA stellar parameters), still above the entire frozen 0.445506–0.448187 d range. No candidate grid before or after upstream fallback. Changing M/R to its published values does not fix this scope.
+* **Proxima:** NASA M/R lowers the boundary to 0.091158 d. The native [TLS 2.0 period grid](https://pypi.org/project/transitleastsquares/2.0/) nonetheless returns no grid here. Its preliminary grid has **54** points within the frozen 0.517416–0.520530 d window, smaller than the upstream minimum of 100. TLS then retries with R⋆=M⋆=1, eliminating the subday window. The separate `NASA_RAW_GRID_INTROSPECTION` line calls the pinned function's private fallback-stop switch only to count the preliminary candidates, not to change the published benchmark or run a transit search. No production config changed.
+
+From repository root, use the reference Python requirements and run `python3 repair_audit/planet_hunter/diagnose-tls-stellar-grid.py /tmp/reference-fits`. Exact output is in `tls-stellar-grid-diagnostic.tsv`. The two empty results have different causes; neither is evidence of no transit.

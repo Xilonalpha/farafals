@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_sync_running">Sincronizzazione…</string>
+    <string name="archive_sync_retry">Riprova sincronizzazione</string>
+    <string name="archive_sync_starting">Avvio sincronizzazione catalogo NASA…</string>
+    <string name="archive_sync_checking">Verifica del recupero locale</string>
+    <string name="archive_sync_counting">Verifica delle dimensioni della tabella NASA</string>
+    <string name="archive_sync_fetching">Scaricamento delle righe NASA</string>
+    <string name="archive_sync_rechecking">Nuova verifica delle dimensioni della tabella NASA</string>
+    <string name="archive_sync_sealing">Verifica delle tabelle scaricate</string>
+    <string name="archive_sync_merging">Salvataggio del catalogo verificato</string>
+    <string name="archive_sync_rows">%1$d / %2$d righe scaricate</string>
+    <string name="archive_sync_tables">%1$d / %2$d tabelle verificate</string>
+    <string name="archive_sync_failed_detail">Sincronizzazione non riuscita: %1$s</string>
+    <string name="archive_sync_unverified_cache">Nessuna importazione NASA locale ha superato la verifica. Sincronizza per riprovare.</string>
+    <string name="archive_sync_legacy_retained">Il catalogo precedente è conservato sul disco. È necessaria una nuova sincronizzazione NASA.</string>
+</resources>

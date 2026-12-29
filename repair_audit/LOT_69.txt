@@ -1,0 +1,2 @@
+DOI identity: ASCII-only folding, preserve punctuation and Unicode, canonical URL, dedup Crossref and OpenAlex response IDs. Investigation analysis dedup same DOI across two indexes, retaining source records in storage. First source wins (Crossref precedes OpenAlex); no alias resolution or historic ID migration. Isolated Kotlin helper 8 checks passed; Android integration not compiled.
+References: https://www.doi.org/doi-handbook/DOIHandbook_2025.pdf ; https://www.crossref.org/display-guidelines/ ; https://www.crossref.org/documentation/reports/conflict-report

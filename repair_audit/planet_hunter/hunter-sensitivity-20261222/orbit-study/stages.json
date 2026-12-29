@@ -1,0 +1,102 @@
+[
+  {
+    "split": "CALIBRATION",
+    "variant": "ORIGINAL",
+    "targets": 60,
+    "trials": 180,
+    "A_qualified_targets": 3,
+    "B_repeat_targets": 0,
+    "both_Aqual_Brepeat_targets": 0,
+    "grid_holdout_status_counts": {
+      "NOT_RECOVERED": 98,
+      "CONTROL_ALERT": 64,
+      "NO_COVERAGE": 12,
+      "PARTIAL": 6
+    }
+  },
+  {
+    "split": "CALIBRATION",
+    "variant": "NASA_ORBIT_SWAPPED",
+    "targets": 60,
+    "trials": 180,
+    "A_qualified_targets": 3,
+    "B_repeat_targets": 0,
+    "both_Aqual_Brepeat_targets": 0,
+    "grid_holdout_status_counts": {
+      "NOT_RECOVERED": 105,
+      "CONTROL_ALERT": 60,
+      "NO_COVERAGE": 7,
+      "PARTIAL": 8
+    }
+  },
+  {
+    "split": "VALIDATION",
+    "variant": "ORIGINAL",
+    "targets": 300,
+    "trials": 900,
+    "A_qualified_targets": 15,
+    "B_repeat_targets": 3,
+    "both_Aqual_Brepeat_targets": 3,
+    "grid_holdout_status_counts": {
+      "CONTROL_ALERT": 288,
+      "PARTIAL": 56,
+      "NOT_RECOVERED": 507,
+      "NO_COVERAGE": 45,
+      "REPEATED": 3,
+      "CONTROL_UNCOVERED": 1
+    }
+  },
+  {
+    "split": "VALIDATION",
+    "variant": "NASA_ORBIT_SWAPPED",
+    "targets": 300,
+    "trials": 900,
+    "A_qualified_targets": 13,
+    "B_repeat_targets": 0,
+    "both_Aqual_Brepeat_targets": 0,
+    "grid_holdout_status_counts": {
+      "NOT_RECOVERED": 514,
+      "PARTIAL": 24,
+      "CONTROL_ALERT": 307,
+      "NO_COVERAGE": 52,
+      "CONTROL_UNCOVERED": 1,
+      "REPEATED": 1,
+      "ONE_EVENT": 1
+    }
+  },
+  {
+    "split": "ALL",
+    "variant": "ORIGINAL",
+    "targets": 360,
+    "trials": 1080,
+    "A_qualified_targets": 18,
+    "B_repeat_targets": 3,
+    "both_Aqual_Brepeat_targets": 3,
+    "grid_holdout_status_counts": {
+      "NOT_RECOVERED": 605,
+      "CONTROL_ALERT": 352,
+      "NO_COVERAGE": 57,
+      "PARTIAL": 62,
+      "REPEATED": 3,
+      "CONTROL_UNCOVERED": 1
+    }
+  },
+  {
+    "split": "ALL",
+    "variant": "NASA_ORBIT_SWAPPED",
+    "targets": 360,
+    "trials": 1080,
+    "A_qualified_targets": 16,
+    "B_repeat_targets": 0,
+    "both_Aqual_Brepeat_targets": 0,
+    "grid_holdout_status_counts": {
+      "NOT_RECOVERED": 619,
+      "CONTROL_ALERT": 367,
+      "NO_COVERAGE": 59,
+      "PARTIAL": 32,
+      "CONTROL_UNCOVERED": 1,
+      "REPEATED": 1,
+      "ONE_EVENT": 1
+    }
+  }
+]

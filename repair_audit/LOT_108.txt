@@ -1,0 +1,2 @@
+Lot 108: conservative catalog association and spectral novelty labels.
+Unresolved confirmed-host or TOI rows now require review instead of potential-new-signal classification. This deliberately includes genuinely distinct periods until association is resolved. No change to layout. Four-language unsupported novelty labels removed. No live catalog validation, Kotlin compilation or Android execution performed. Static checks only. Existing 5% period tolerance remains a screening heuristic; aliases, harmonics and ephemeris still need independent validation.

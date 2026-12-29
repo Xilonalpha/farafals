@@ -1,0 +1,1 @@
+LOT 86: SYN-576: refresh UI clock every 30s in composition, reset on sync changes; expiry inclusive at 24h; successful sync uses repository timestamp, not a second independently generated timestamp. Source: https://developer.android.com/develop/ui/compose/side-effects . Static review only; no APK, no GitHub. Remaining: runtime verification, full 610 semantic reconciliation.

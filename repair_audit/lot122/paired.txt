@@ -1,0 +1,17 @@
+refiltered 11
+null 3 selected 30
+controls 3 flagged 4 incomplete 3 retained 23 95% 0.1517 0.3249
+controls 7 flagged 5 incomplete 7 retained 19 95% 0.1184 0.2807
+null 4.0560455766475 selected 10
+controls 3 flagged 2 incomplete 1 retained 7 95% 0.0286 0.1389
+controls 7 flagged 2 incomplete 2 retained 6 95% 0.0223 0.126
+injected 3 selected 64
+controls 3 flagged 8 incomplete 0 retained 56 95% 0.4572 0.6592
+controls 7 flagged 13 incomplete 0 retained 51 95% 0.408 0.6114
+injected 4.0560455766475 selected 60
+controls 3 flagged 7 incomplete 0 retained 53 95% 0.4276 0.6306
+controls 7 flagged 9 incomplete 0 retained 51 95% 0.408 0.6114
+null seven lost 4 gain 0 exact paired p 0.125
+null higher lost 16 gain 0 exact paired p 3.0517578125e-05
+injected seven lost 5 gain 0 exact paired p 0.0625
+injected higher lost 3 gain 0 exact paired p 0.25

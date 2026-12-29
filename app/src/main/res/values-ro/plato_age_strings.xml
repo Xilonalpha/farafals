@@ -1,0 +1,4 @@
+<resources>
+    <string name="plato_age_proxy_value">Vârstă estimată (nu măsurată): %1$.2f Gyr</string>
+    <string name="plato_age_proxy_unavailable">Estimarea vârstei este indisponibilă: rezultat în afara domeniului modelului.</string>
+</resources>

@@ -1,0 +1,45 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+distinct+hostname%2Ctic_id%2Cra%2Cdec+from+pscomppars+where+tic_id+in+%28%27TIC+25155310%27%2C%27TIC+388104525%27%2C%27TIC+141913165%27%2C%27TIC+100100827%27%2C%27TIC+410214986%27%2C%27TIC+167418703%27%2C%27TIC+150428135%27%2C%27TIC+384159646%27%2C%27TIC+283722336%27%2C%27TIC+159159904%27%29&format=json",
+  "status": "200",
+  "bytes": 548,
+  "sha256": "40df29cc1537e6adfb7ef9c07b83db16a3f7c200897452b0318913bd444d4309",
+  "error": "",
+  "sample": [
+    {
+      "hostname": "WASP-126",
+      "tic_id": "TIC 25155310",
+      "ra": 63.374706,
+      "dec": -69.2265926
+    },
+    {
+      "hostname": "WASP-18",
+      "tic_id": "TIC 100100827",
+      "ra": 24.3544618,
+      "dec": -45.6777937
+    },
+    {
+      "hostname": "WASP-119",
+      "tic_id": "TIC 388104525",
+      "ra": 55.9336392,
+      "dec": -65.19378
+    },
+    {
+      "hostname": "DS Tuc A",
+      "tic_id": "TIC 410214986",
+      "ra": 354.9154673,
+      "dec": -69.196043
+    },
+    {
+      "hostname": "HD 219134",
+      "tic_id": "TIC 283722336",
+      "ra": 348.3372026,
+      "dec": 57.1696255
+    },
+    {
+      "hostname": "TOI-700",
+      "tic_id": "TIC 150428135",
+      "ra": 97.0957165,
+      "dec": -65.5786149
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[
+ {
+  "url": "https://mast.stsci.edu/api/v0.1/invoke?request=%7B%22service%22%3A%22Mast.Catalogs.Tic.Cone%22%2C%22params%22%3A%7B%22ra%22%3A97.0957%2C%22dec%22%3A-65.5786%2C%22radius%22%3A0.01%7D%2C%22format%22%3A%22json%22%2C%22pagesize%22%3A1%2C%22page%22%3A1%7D",
+  "key": "data",
+  "valid": false,
+  "status": 404,
+  "curl": 0
+ },
+ {
+  "url": "https://kauai.ccmc.gsfc.nasa.gov/DONKI/WS/get/FLR?startDate=2026-12-13&endDate=2026-12-18",
+  "key": "list",
+  "valid": false,
+  "status": 503,
+  "curl": 0
+ },
+ {
+  "url": "https://api.nasa.gov/neo/rest/v1/feed?start_date=2024-05-10&end_date=2024-05-11&api_key=DEMO_KEY",
+  "key": "near_earth_objects",
+  "valid": true,
+  "status": 200,
+  "curl": 0
+ },
+ {
+  "url": "https://api.weather.gov/alerts/active?limit=1",
+  "key": "features",
+  "valid": false,
+  "status": 403,
+  "curl": 0
+ },
+ {
+  "url": "https://simbad.cds.unistra.fr/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT%20TOP%201%20main_id%20FROM%20basic",
+  "key": "data",
+  "valid": false,
+  "status": 404,
+  "curl": 0
+ },
+ {
+  "url": "https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT%20TOP%201%20TIC%20FROM%20%22IV%2F39%2Ftic82%22",
+  "key": "data",
+  "valid": false,
+  "status": 503,
+  "curl": 0
+ }
+]

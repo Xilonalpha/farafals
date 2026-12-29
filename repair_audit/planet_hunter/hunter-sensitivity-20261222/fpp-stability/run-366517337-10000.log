@@ -1,0 +1,16 @@
+Status messages could not be retrieved
+/tmp/sint-fpp-stability/py/lightkurve/prf/__init__.py:7: UserWarning: Warning: the tpfmodel submodule is not available without oktopus installed, which requires a current version of autograd. See #1452 for details.
+  warnings.warn(
+/tmp/sint-fpp-stability/py/pytransit/contamination/contamination.py:34: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_filename
+WARNING: Checksum verification failed for HDU ('LIGHTCURVE', 1).
+ [astropy.io.fits.hdu.base]
+WARNING: Checksum verification failed for HDU ('APERTURE', 1).
+ [astropy.io.fits.hdu.base]
+WARNING: Checksum verification failed for HDU ('PIXELS', 1).
+ [astropy.io.fits.hdu.base]
+Gaia DR3: 1081 field stars toward the target (G < 21.0).
+Estimated missing stellar parameters for 53 of 104 stars from photometry. See the 'params_estimated' column of the .stars dataframe. 3 appear evolved and were assigned a nominal 1 M_Sun.
+INPUT 366517337 N 10000 native 14096 fold 3899 bins 100 TIC 104 Gaia 1081 aperture 17 target fraction 0.8845672852106428
+RESULT {"tic": 366517337, "N": 10000, "seed": 93731, "original_FPP": 1.0, "original_NFPP": 0.0, "logFPP": 0.0, "logPlanet": -12690515.881693855, "logNFPP": -Infinity, "FPP_stable": 1.0, "NFPP_stable": 0.0, "finite_evidence_underflow_count": 14, "zero_evidence_count": 0, "scenarios": 15, "seconds": 11.125446930999999, "mc_calls": 15}
+RESULT {"tic": 366517337, "N": 10000, "seed": 93732, "original_FPP": 1.0, "original_NFPP": 0.0, "logFPP": 0.0, "logPlanet": -12704630.43718298, "logNFPP": -Infinity, "FPP_stable": 1.0, "NFPP_stable": 0.0, "finite_evidence_underflow_count": 14, "zero_evidence_count": 0, "scenarios": 15, "seconds": 1.7612763989999962, "mc_calls": 15}

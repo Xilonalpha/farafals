@@ -1,0 +1,35 @@
+numpy 2.3.5 astropy 8.0.3 celerite2 0.3.2
+DENSE_INVERSE_WHITENING_PASS
+arm offset_min transfer_fraction real_depth_ppm conditional_sd_ppm
+white -30 0.696218 10376.9187 18.9097
+white -20 0.820036 9200.3102 18.9175
+white -10 0.939709 7877.7821 18.9252
+white -5 0.983000 7207.4329 18.9228
+white 0 1.000000 6537.9713 18.9202
+white 5 0.983064 5875.6460 18.9218
+white 10 0.939629 5214.7302 18.9277
+white 20 0.819095 3900.4935 18.9467
+white 30 0.694587 2598.4484 18.9639
+SHO -30 0.195979 6283.1645 40.1051
+SHO -20 0.446436 3708.7375 40.1115
+SHO -10 0.793488 1548.6939 40.1292
+SHO -5 0.939990 743.0804 40.1229
+SHO 0 1.000000 85.4948 40.1279
+SHO 5 0.939376 -439.1850 40.1474
+SHO 10 0.792823 -878.3864 40.1577
+SHO 20 0.446663 -1631.5338 40.1531
+SHO 30 0.196650 -2464.2373 40.1418
+BTJD=2087.846009 archive_minus_shadow_minutes=-49.6063
+BTJD=2112.323767 archive_minus_shadow_minutes=-51.1865
+archive (0.0, 0.02, 100.0)
+phase=0.0 depth_ppm=11032.0049 conditional_sd_ppm=18.9091 transfer_to_shadow=0.442845
+phase=0.125 depth_ppm=-919.8744 conditional_sd_ppm=18.9651 transfer_to_shadow=-0.077111
+phase=0.25 depth_ppm=-1250.2767 conditional_sd_ppm=19.1525 transfer_to_shadow=-0.075484
+phase=0.5 depth_ppm=-582.2175 conditional_sd_ppm=18.6559 transfer_to_shadow=-0.079982
+phase=0.75 depth_ppm=-1118.5316 conditional_sd_ppm=18.5900 transfer_to_shadow=-0.080537
+archive (400.0, 0.32, 0.0)
+phase=0.0 depth_ppm=7678.6447 conditional_sd_ppm=40.1051 transfer_to_shadow=-0.086008
+phase=0.125 depth_ppm=1097.7154 conditional_sd_ppm=40.1823 transfer_to_shadow=-0.094676
+phase=0.25 depth_ppm=-149.4165 conditional_sd_ppm=40.5854 transfer_to_shadow=-0.010631
+phase=0.5 depth_ppm=130.5571 conditional_sd_ppm=39.2735 transfer_to_shadow=-0.006301
+phase=0.75 depth_ppm=-107.0583 conditional_sd_ppm=39.3144 transfer_to_shadow=-0.006168

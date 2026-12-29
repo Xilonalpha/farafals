@@ -1,0 +1,11 @@
+{
+  "TIC_response_sha": "ccdb0d7f2a891d413200c4230f12562b8b7a7119253a0ff2373c33f18e0d9bd8",
+  "expected_kic_count": 30,
+  "maxrec": 1000,
+  "policy": "no reattempt on error; missing is unresolved; all 14 searched durations and positive finite thresholds/noise required for historical search metadata",
+  "query_sha256": {
+    "CUMULATIVE_KOI": "e3272cc4acf72598f2f39788cf5bf24bf322c8beb90e6022f495a4eecde73d9e",
+    "DR25_STELLAR": "4352e9497cfd6dd3f488aa9411a812f66cddb53b6cc90b1e6e4aedb4fee3aa7c"
+  },
+  "scope": "NOMINAL_PUBLIC_METADATA_NOT_NULL"
+}

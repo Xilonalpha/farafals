@@ -1,0 +1,1 @@
+Cosmology: ln1p/expm1 for tiny redshift; reject numerical overflow; remove unverified record claim. PhotometricModels: enforce single-event and candidate alias consistency. Cosmology isolated Kotlin tests 5/5 PASS; photometric model and Android not compiled.

@@ -1,0 +1,2 @@
+source_id,ra,dec,ref_epoch,pmra,pmdec,parallax,ruwe,non_single_star,phot_variable_flag,radial_velocity,radial_velocity_error,rv_nb_transits,rv_amplitude_robust
+5094154336332482176,60.387628904741106,-20.450555879276177,2016.0,-18.400393304729285,19.948367136662196,8.593427986751832,1.0372392,0,NOT_AVAILABLE,4.1452727,2.7121902,17,16.338726

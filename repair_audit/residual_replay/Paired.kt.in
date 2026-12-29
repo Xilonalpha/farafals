@@ -1,0 +1,27 @@
+// Audit only. Feed verified paths on stdin. Never used by Android.
+// Paired correction of historical seed 20261300 and global inversion.
+fun main() {
+    val pool = java.util.concurrent.Executors.newFixedThreadPool(4)
+    generateSequence(::readLine).forEach { path ->
+        pool.execute {
+            val engine = Engine()
+            val file = java.io.File(path)
+            val lc = requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
+            val rows = engine.detrendLightCurve(lc.times, lc.fluxes, lc.fluxErrors)
+            val start = rows.first().btjd
+            for (hours in listOf(12,0)) {
+                val rng = kotlin.random.Random(20261300 xor file.name.hashCode())
+                val signs = mutableMapOf<Long, Double>()
+                val transformed = rows.map { row ->
+                    val block = floor((row.btjd-start)*2.0).toLong()
+                    val sign = if (hours == 0) -1.0 else signs.getOrPut(block) { if (rng.nextBoolean()) 1.0 else -1.0 }
+                    row.copy(detrendedFlux = row.detrendedFlux * sign)
+                }
+                val first = engine.runBoxLeastSquares(transformed,0.5,minOf(30.0,0.9*(rows.last().btjd-start)))
+                val rest = engine.searchMaskedPeaks(transformed,first,0.5,30.0){}
+                println(listOf(file.name,hours,first.isSignificant,first.bestPeriodDays,first.sde,rest.size).joinToString("\t"))
+            }
+        }
+    }
+    pool.shutdown()
+}

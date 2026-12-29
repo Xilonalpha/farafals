@@ -1,0 +1,47 @@
+name: Prospective collateral V4b R2 approved metadata only
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/calibration-collateral-v4b-r2/LIVE-METADATA-APPROVAL.txt'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  approved-mocks:
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact approval and repeat frozen mock suite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: research/calibration-collateral-v4b-r2
+        run: |
+          printf '%s  %s\n' '50042d56157cbd96363aea123004f3de5515883f68c34a7b7760bac2197eb877' SHA256SUMS.txt '780bca86aa382d3650ac6803c8bba25224fe814c3ce364a85adf84e1948c5e18' guard_live.py '3a9b84be6f7763b1b4dc7ecf562b87a939b655c4ff17bbd8be97787bfb163cb6' test_guard_live.py '180f1980d19bd602dde0e039f208f8835152fa84547e5fb64ea651f5ad3ea0f9' run_hermetic_mocks.py | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+          (cd ../.. && python3 research/calibration-collateral-v4b-r2/guard_live.py)
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 run_hermetic_mocks.py
+  metadata-only:
+    needs: approved-mocks
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify frozen scope and inspect only the exact headers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: research/calibration-collateral-v4b-r2
+        run: |
+          printf '%s  %s\n' '50042d56157cbd96363aea123004f3de5515883f68c34a7b7760bac2197eb877' SHA256SUMS.txt '780bca86aa382d3650ac6803c8bba25224fe814c3ce364a85adf84e1948c5e18' guard_live.py '3a9b84be6f7763b1b4dc7ecf562b87a939b655c4ff17bbd8be97787bfb163cb6' test_guard_live.py '180f1980d19bd602dde0e039f208f8835152fa84547e5fb64ea651f5ad3ea0f9' run_hermetic_mocks.py | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+          (cd ../.. && python3 research/calibration-collateral-v4b-r2/guard_live.py)
+          env -u GH_TOKEN python3 stage1_metadata.py --metadata-only-live

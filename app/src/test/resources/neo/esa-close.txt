@@ -1,0 +1,5 @@
+Last Update: 2026-12-19 13:14 UTC
+           Object             |            |   Miss Distance             |     Diameter     |  H   | Max bright | Rel. vel | CAI index  |
+Num/des.           Name       | Date       |    km   |    au    |   LD   |   m    |  *=Yes  | mag  |   mag      | km/s     |            |
+AAAAAAAAAAAA AAAAAAAAAAAAAAAA | YYYY-MM-DD | DDDDDDD | D.DDDDDD | DD.DDD | NNNN   |   A     | DD.D |   DDD.D    | DD.D     | DDD.DDD    |
+2018FQ4                       | 2026-12-19 | 6411935 | 0.042861 | 16.680 |   13   |   *     | 27.2 |    22.7    | 10.4     |   4.183    |

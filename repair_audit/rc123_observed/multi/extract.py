@@ -1,0 +1,29 @@
+"""Generate a standalone JVM harness directly from the production Kotlin source."""
+from pathlib import Path
+src=Path('app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt').read_text()
+def take(a,b):
+    start=src.index(a)
+    return src[start:src.index(b,start)]
+Path('Bench.kt').write_text('import java.nio.*\nimport kotlin.math.*\n'+
+    take('data class RawFitsCadence','data class RealFitsBlsResult')+'class Engine {\n'+
+    take('    private data class FitsColumnDef','    private data class MastProductRef')+
+    take('    internal data class ParsedFitsTable','    internal data class OddEvenSecondaryStats')+
+    '}\n'+take('internal fun supportedEpochs','data class SectorCheck')+"""
+fun main(args:Array<String>) {
+ val engine=Engine()
+ for (file in args) {
+    val f=java.io.File(file)
+    val table=engine.parseTessFitsLightCurve(f.readBytes())
+    if(table==null){println(f.name+" INVALID");continue}
+    var rows=engine.detrendLightCurve(table.times,table.fluxes,table.fluxErrors)
+    for(i in 1..3){
+    val b=engine.runBoxLeastSquares(rows,0.5,min(30.0,(rows.last().btjd-rows.first().btjd)*0.9))
+    println(listOf(f.name,i,rows.size,table.headerTicId,table.sector,table.nativeCadenceSeconds,table.times.size,b.bestPeriodDays,b.sde,b.detectionStatus,b.distinctTransitEpochsCount).joinToString(" "))
+    if(!b.isSignificant)break
+    val next=engine.afterTransitMask(rows,b)
+    if(next.size<40 || next.size>=rows.size)break
+    rows=next
+    }
+ }
+}
+""")

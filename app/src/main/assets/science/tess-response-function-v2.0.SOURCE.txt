@@ -1,0 +1,8 @@
+TESS Instrument Response Function, Version 2.0, 2020/07/30.
+Source: Roland Vanderspek (POC, Kavli/MIT), public NASA HEASARC data:
+https://heasarc.gsfc.nasa.gov/docs/tess/data/tess-response-function-v2.0.csv
+SHA-256: 0751093d8e3384719ead1d1e82bc6423d97c52e602d80fa11176112d0b541928
+Instrument response only. No NASA pipeline source or statistical calibration
+is copied. Used for explicitly conditional blackbody photon-bandpass review.
+Asset normalized to LF line endings and an empty separator line (numeric values unchanged):
+SHA-256 f6493065e055cc5ea8074a085d32eecc7c9b33372ca0ea6a1d0be019e713f050

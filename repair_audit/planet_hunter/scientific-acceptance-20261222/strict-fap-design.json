@@ -1,0 +1,22 @@
+{
+  "1pct": {
+    "stage": "1pct",
+    "cap": 0.01,
+    "planned_operating_rank": 0.007,
+    "reference_targets": 10000,
+    "validation_targets": 12000,
+    "max_passing_events": 98,
+    "illustrative_power_at_operating_rate": 0.9409504812350344,
+    "zero_event_absolute_minimum": 368
+  },
+  "0p1pct": {
+    "stage": "0p1pct",
+    "cap": 0.001,
+    "planned_operating_rank": 0.0007,
+    "reference_targets": 100000,
+    "validation_targets": 120000,
+    "max_passing_events": 98,
+    "illustrative_power_at_operating_rate": 0.9403625175570489,
+    "zero_event_absolute_minimum": 3688
+  }
+}

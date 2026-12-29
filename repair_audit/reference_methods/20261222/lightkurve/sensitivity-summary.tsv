@@ -1,0 +1,12 @@
+cohort	method	mode	N	period	fit	A	B	full
+primary	original	STANDARD	19	5	5	3	4	3
+primary	original	union	19	8	7	5	4	3
+primary	lightkurve	STANDARD	19	5	5	3	4	3
+primary	lightkurve	union	19	8	7	5	4	3
+independent	original	STANDARD	4	1	1	1	0	0
+independent	original	union	4	4	3	2	0	0
+independent	lightkurve	STANDARD	4	1	1	1	0	0
+independent	lightkurve	union	4	4	3	2	1	1
+EB	original	0	[]
+EB	lightkurve	1	[('53847727', 'STANDARD', '1.5055593478955898')]
+DIFF	LHS 3844 b	True	True	True	False	False	True	True	True	True	True

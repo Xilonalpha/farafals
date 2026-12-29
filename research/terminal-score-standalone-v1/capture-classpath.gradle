@@ -1,0 +1,25 @@
+// Metadata only: use actual compile tasks already proven safe by d120b32.
+// No package, assembly, Android test or signing task is requested.
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(':app')
+    def main = app.tasks.named('compileDebugKotlin')
+    def unit = app.tasks.named('compileDebugUnitTestKotlin')
+    app.tasks.register('researchStandaloneClassPathV1') {
+        dependsOn unit
+        doLast {
+            def m = main.get()
+            def u = unit.get()
+            def dst = new File(System.getenv('RUNNER_TEMP'), 'terminal-standalone-classpath.json')
+            def data = [
+                mainClasses: m.destinationDirectory.get().asFile.canonicalPath,
+                unitClasses: u.destinationDirectory.get().asFile.canonicalPath,
+                compilerLibraries: u.libraries.files.collect { it.canonicalPath },
+                gradleUserHome: gradle.gradleUserHomeDir.canonicalPath
+            ]
+            if (!new File(data.mainClasses).isDirectory() || !new File(data.unitClasses).isDirectory() ||
+                data.compilerLibraries.isEmpty()) throw new GradleException('RESEARCH_COMPILED_CLASSPATH_UNAVAILABLE')
+            dst.setText(groovy.json.JsonOutput.toJson(data), 'UTF-8')
+            println('ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS')
+        }
+    }
+}

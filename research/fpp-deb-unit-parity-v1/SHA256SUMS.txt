@@ -1,0 +1,4 @@
+9906838903bddfee70510161f7eede827d277beee7725fbe8e6578ee1ab9df1c  research/fpp-deb-unit-parity-v1/PREREG.md
+1b7d26243548c629542db910110cc0e899383b3711f070bd36041e070ac0ccb5  research/fpp-deb-unit-parity-v1/deb_transform.py
+1c303961656d4defa4a5fcdc05f19556b6c83d2a95047d2bac3d481111695c81  research/fpp-deb-unit-parity-v1/run_deb_parity.py
+45e495268dca0f30df7f2187451eaf3898e3197ca3a016e70e496ddea2c499df  research/fpp-deb-unit-parity-v1/test_deb_transform.py

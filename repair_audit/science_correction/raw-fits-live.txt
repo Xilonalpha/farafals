@@ -1,0 +1,1 @@
+TIC=95846542 sector=46 raw=19542 valid=16907 FITS=fa8107854d5e2ed696cb0fd1898e0ba086fe2093031406c7138099af913ff97c primaryPaging=true status=NO_SIGNIFICANT_TRANSIT period=null residual=0 holdout=NOT_RUN

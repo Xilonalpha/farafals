@@ -1,0 +1,10 @@
+ESA Gaia TAP live GET (JSON), 2026-12-22:
+SELECT COUNT(*) AS source_count FROM gaiadr3.gaia_source WHERE source_id=0
+metadata: ["source_count"]; 1 data row
+SELECT TOP 1 source_id FROM gaiadr3.gaia_source
+metadata: ["source_id"]; 1 data row
+Unrestricted TOP 1 six-column query timed out, not an empty catalog.
+SELECT TOP 2 source_id, ra, dec, phot_g_mean_mag, ruwe, parallax FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',97.0967865903209,-65.5793115481931,0.0166666666666667)) ORDER BY source_id
+metadata: ["source_id","ra","dec","phot_g_mean_mag","ruwe","parallax"]; 2 data rows.
+Endpoint https://gea.esac.esa.int/tap-server/tap/sync.
+No claim of a complete Gaia roster or accurate PRF.

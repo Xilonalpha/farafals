@@ -1,0 +1,13 @@
+Lot 02: targeted static fixes on cumulative lot 01.
+SYN-114 empty NASA refresh retains stale state and cancellation propagates.
+SYN-163 missing/invalid ephemeris errors yield null, not zero.
+SYN-293–298 MAST coordinate/depth domain guards; existing Google cursor retained.
+SYN-138 GPS freshness/accuracy guards on all three paths.
+SYN-127 conservative screening when chi2 missing; BIC proxy remains, not a calibrated probability.
+No Android compilation or Kotlin tests in this lot.
+Changed files:
+app/src/main/java/com/synthesis/data/repository/exoplanet/ExoplanetCatalogRepository.kt
+app/src/main/java/com/synthesis/engine/exoplanet/RealTransitPlannerEngine.kt
+app/src/main/java/com/synthesis/service/worker/TessMastPollingWorker.kt
+app/src/main/java/com/synthesis/service/ArSkyTrackerService.kt
+app/src/main/java/com/synthesis/service/AgencyReportProtocolService.kt

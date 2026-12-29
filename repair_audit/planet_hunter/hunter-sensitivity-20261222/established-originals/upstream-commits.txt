@@ -1,0 +1,6 @@
+SHERLOCK 71eef1b56540c056bf6622777ff7009883ed3d92
+GERBLS ab7f3bc0ded2658b2c4c54f82f98379ba8ee2dcd
+?? build/
+?? src/gerbls.egg-info/
+?? src/gerbls/core.cpp
+Periodogram-Comparison-Optimize-Planet-Detection 7a78ae8a294a8d0d03863bd4733ed5ad360651e5

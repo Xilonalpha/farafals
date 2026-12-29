@@ -1,0 +1,26 @@
+{
+  "status": "only prepared; EXOFASTv2 not run",
+  "columns": [
+    "BJD_TDB",
+    "relative_flux",
+    "relative_flux_error"
+  ],
+  "records": {
+    "30": {
+      "product": "tess2020266004630-s0030-0000000259377017-0195-s_lc.fits",
+      "fits_sha256": "375c0a8330a7514bdf42bbbaa367820f2c06322e709fe62e7901b92838b04c81",
+      "rows": 16436,
+      "normalization": 9363.24267578125,
+      "output": "TOI-270.TESS.S30.120s.dat",
+      "table_sha256": "ffad0a1b3b95cf0155e67adb37c36ee3c6adff99e3900683ebf60714c71d22e6"
+    },
+    "32": {
+      "product": "tess2020324010417-s0032-0000000259377017-0200-s_lc.fits",
+      "fits_sha256": "0ab4d8d4d56821bc3b041a4aead705798846d43e7776fd89297aa441a12cf177",
+      "rows": 17608,
+      "normalization": 9538.6708984375,
+      "output": "TOI-270.TESS.S32.120s.dat",
+      "table_sha256": "272cfaa8573ee8f19b73101682a957420cf9289dc3567abfff335ee6c69c1b11"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+[
+{"pl_name": "TOI-1743 b",
+"pl_orbper": 4.26605530000,
+"pl_tranmid": 2459660.49421200,
+"pl_tranmiderr1": 0.00224290,
+"pl_tranmiderr2": -0.00224290,
+"pl_trandur": 0.6900000,
+"pl_trandep": 0.17000000,
+"pl_refname": "<a refstr=EXOFOP href=https://exofop.ipac.caltech.edu/tess/view_toi.php target=ref>ExoFOP</a>"},
+{"pl_name": "TOI-1743 b",
+"pl_orbper": 4.26604600000,
+"pl_tranmid": 2459575.17230000,
+"pl_tranmiderr1": 0.00027000,
+"pl_tranmiderr2": -0.00027000,
+"pl_trandur": 0.9235000,
+"pl_trandep": null,
+"pl_refname": "<a refstr=YALCINKAYA_ET_AL_2025 href=https://ui.adsabs.harvard.edu/abs/2025A&A...702A.209Y/abstract target=ref>Yal&ccedil;inkaya et al. 2025</a>"}
+]

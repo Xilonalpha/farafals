@@ -1,0 +1,8 @@
+LOT 73 (current production source)
+6/6 PASS
+LOT 74 (current production source)
+10 checks PASS
+LOT 75 (current production source)
+6/6 PASS
+LOT 76 (current production source)
+7/7 PASS

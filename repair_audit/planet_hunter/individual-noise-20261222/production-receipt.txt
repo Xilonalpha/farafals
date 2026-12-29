@@ -1,0 +1,6 @@
+Production compiled TessFitsLightCurveEngine + all new Kotlin helper classes
+are used directly by ProductionDiagnosticReplay.kt, with no network allowed
+by its MastPortalApi proxy. Identical 72 blind grid rows and 51 conditional
+fit rows to independently compiled exact numerical source extraction,
+verified using cmp. This is JVM execution of production classes, not
+instrumentation/device execution.

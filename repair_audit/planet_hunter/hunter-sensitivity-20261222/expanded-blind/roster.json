@@ -1,0 +1,57 @@
+{
+  "priorExcludedCount": 763,
+  "priorExclusionDigest": "db371e0c9886fb9c57200e0b19fc9e9af03db1ed48956613ae6115b19c5d4a6b",
+  "roster": [
+    {
+      "A": [
+        "tess2018292075959-s0004-0000000152561354-0124-s_lc.fits"
+      ],
+      "B": [
+        "tess2018319095959-s0005-0000000152561354-0125-s_lc.fits"
+      ],
+      "eligibleMetadata": 12847,
+      "pair": "SOUTH_3_30",
+      "shaRank": "000776e2a473f342c7b99dbb4b093bc7e03711508021e7a108aba2ebd4015814",
+      "tic": 152561354
+    },
+    {
+      "A": [
+        "tess2018263035959-s0003-0000000141974066-0123-s_lc.fits",
+        "tess2018292075959-s0004-0000000141974066-0124-s_lc.fits"
+      ],
+      "B": [
+        "tess2018319095959-s0005-0000000141974066-0125-s_lc.fits"
+      ],
+      "eligibleMetadata": 12847,
+      "pair": "SOUTH_3_30",
+      "shaRank": "000980d4c05b2ae9441301d5a45573ce8f33a86e853b0efd506c73acdeaaf4fa",
+      "tic": 141974066
+    },
+    {
+      "A": [
+        "tess2019085135100-s0010-0000000399841395-0140-s_lc.fits"
+      ],
+      "B": [
+        "tess2019112060037-s0011-0000000399841395-0143-s_lc.fits"
+      ],
+      "eligibleMetadata": 5948,
+      "pair": "SOUTH_9_12",
+      "shaRank": "0007a7a534748bbf2983621ee6c65185585e77e0aeff10a2eb3af49aa632f8f3",
+      "tic": 399841395
+    },
+    {
+      "A": [
+        "tess2019085135100-s0010-0000000307433518-0140-s_lc.fits"
+      ],
+      "B": [
+        "tess2019112060037-s0011-0000000307433518-0143-s_lc.fits"
+      ],
+      "eligibleMetadata": 5948,
+      "pair": "SOUTH_9_12",
+      "shaRank": "0013c44dcb511193e3251255d93d9bc4fc8d21188e39d0a4202fdab1c9024305",
+      "tic": 307433518
+    }
+  ],
+  "scope": "FROZEN_METADATA_ONLY_NOT_CATALOGUE_OR_FLUX_SELECTED",
+  "sourceDigest": "6f971a7d432228778ef64571270d2e30bccdbfe3427b4c9c4e2b541d7b2b2055"
+}

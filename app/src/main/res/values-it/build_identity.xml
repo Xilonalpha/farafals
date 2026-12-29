@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="build_identity_label">Versione %1$s (%2$d) • %3$s\nGit HEAD: %4$s\n%5$s</string>
+    <string name="build_source_clean">sorgenti non modificate</string>
+    <string name="build_source_dirty">sorgenti modificate (solo HEAD di base)</string>
+    <string name="build_source_ci_mismatch">HEAD CI discordante</string>
+    <string name="build_source_unknown">identità sorgenti non disponibile</string>
+    <string name="home_observatory_version">Osservatorio e Astrofisica Multi-Catalogo • v%1$s</string>
+    <string name="home_online_version">ONLINE • v%1$s</string>
+    <string name="home_standby_version">STANDBY • v%1$s</string>
+</resources>

@@ -1,0 +1,73 @@
+diff --git a/src/gerbls/cpp/ffafunc.cpp b/src/gerbls/cpp/ffafunc.cpp
+index f66993a..ba06a0c 100644
+--- a/src/gerbls/cpp/ffafunc.cpp
++++ b/src/gerbls/cpp/ffafunc.cpp
+@@ -312,6 +312,7 @@ std::vector<BLSResult<T>> periodogram(const T *__restrict mag,
+ 
+             for (size_t s = 0; s < rows_eval; ++s) {
+                 presult[s].P = tau * bins * bins / (bins - s / (rows - 1.0));
++                presult[s].tau = tau;
+                 presult[s].mag0 = favg * (presult[s].mag0 + 1);
+                 presult[s].dmag *= presult[s].mag0;
+                 presult[s].N_bins = bins;
+diff --git a/src/gerbls/cpp/ffafunc.hpp b/src/gerbls/cpp/ffafunc.hpp
+index 4f0419c..9d83028 100755
+--- a/src/gerbls/cpp/ffafunc.hpp
++++ b/src/gerbls/cpp/ffafunc.hpp
+@@ -15,6 +15,7 @@ namespace riptide {
+ 
+ template <typename T> struct BLSResult {
+     T P;
++    double tau; // Sampling interval (days) of this FFA stage.
+     size_t t0;
+     size_t dur;
+     T mag0;
+diff --git a/src/gerbls/cpp/model.cpp b/src/gerbls/cpp/model.cpp
+index 6586644..f1cc0f4 100755
+--- a/src/gerbls/cpp/model.cpp
++++ b/src/gerbls/cpp/model.cpp
+@@ -436,8 +436,10 @@ void BLSModel_FFA::process_results(std::vector<BLSResult<T>> &results, bool full
+             chi2_mag0[i] = pres->mag0;
+             chi2_dmag[i] = pres->dmag;
+             //chi2_dmag_err[i] = pres->dmag_err;
+-            chi2_t0[i] = fmod(rdata->rjd[0] + t_samp * (pres->t0 - 0.5), pres->P);
+-            chi2_dt[i] = t_samp * pres->dur;
++            // Downsampling integrates from the original first bin edge;
++            // only the bin index and width use the current stage cadence.
++            chi2_t0[i] = fmod(rdata->rjd[0] - 0.5 * t_samp + pres->tau * pres->t0, pres->P);
++            chi2_dt[i] = pres->tau * pres->dur;
+             N_bins[i] = pres->N_bins;
+             time_spent[i] = pres->time_spent;
+         }
+diff --git a/tests/test_stage_tau.py b/tests/test_stage_tau.py
+new file mode 100644
+index 0000000..337f4af
+--- /dev/null
++++ b/tests/test_stage_tau.py
+@@ -0,0 +1,26 @@
++import gerbls
++import numpy as np
++from numpy.testing import assert_allclose
++
++def test_stage_tau_outputs_physical_days():
++    dt = 1/720
++    period = 5.37
++    epoch = 2.34
++    duration = .08
++    time = np.arange(60000)*dt
++    phase = (time-epoch+period/2)%period-period/2
++    flux = 1-.01*(np.abs(phase)<duration/2)
++    phot=gerbls.pyDataContainer()
++    phot.store(time,flux,np.full_like(time,.001),convert_to_flux=False)
++    results=[]
++    for downsample in (False,True):
++        mdl=gerbls.pyFastBLS()
++        mdl.setup(phot,.6,6.,t_samp=dt,duration_mode='constant',
++                  durations=[duration],downsample=downsample,verbose=False)
++        mdl.run(verbose=False)
++        m=gerbls.pyBLSAnalyzer(mdl).generate_models(1)[0]
++        results.append((m.P,m.t0,m.dur))
++        assert abs(m.P-period)<.003
++        assert abs((m.t0-epoch+m.P/2)%m.P-m.P/2)<.01
++        assert abs(m.dur-duration)<.004
++    assert_allclose(results[0],results[1],atol=.01,rtol=0)

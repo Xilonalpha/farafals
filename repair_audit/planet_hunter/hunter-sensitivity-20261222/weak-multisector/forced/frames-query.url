@@ -1,0 +1,1 @@
+https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+pl_name%2Cpl_tranmid_systemref+from+pscomppars+where+pl_name+in+%28%27Kepler-1031+b%27%2C%27Kepler-1121+b%27%2C%27Kepler-1365+b%27%2C%27Kepler-381+b%27%2C%27Kepler-444+b%27%2C%27Kepler-444+c%27%2C%27Kepler-524+c%27%29&format=json

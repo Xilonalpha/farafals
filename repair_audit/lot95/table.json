@@ -1,0 +1,53 @@
+{
+  "url": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/150428135/table/?tce=1&sector=s0001-s0003",
+  "status": "200",
+  "bytes": 4266304,
+  "sha256": "30ae4dac7f3a4fb9f2ff5c955ee178b419e997105acde6173749dd6e8cc7a25b",
+  "error": "",
+  "sample": {
+    "fields": [
+      {
+        "colname": "PHASE              ",
+        "datatype": "real",
+        "description": " column title: Phase using period and epoch"
+      },
+      {
+        "colname": "LC_DETREND         ",
+        "datatype": "real",
+        "description": " column title: Initial median detrended time ser"
+      },
+      {
+        "colname": "MODEL_INIT         ",
+        "datatype": "real",
+        "description": " column title: Model light curve"
+      }
+    ],
+    "data": [
+      {
+        "PHASE": 1.2540544271469116,
+        "LC_DETREND": null,
+        "MODEL_INIT": 0.0
+      },
+      {
+        "PHASE": 1.2554433345794678,
+        "LC_DETREND": 0.00025275879306718707,
+        "MODEL_INIT": 0.0
+      },
+      {
+        "PHASE": 1.2568321228027344,
+        "LC_DETREND": -0.00033978710416704416,
+        "MODEL_INIT": 0.0
+      },
+      {
+        "PHASE": 1.2582210302352905,
+        "LC_DETREND": 0.00011527676542755216,
+        "MODEL_INIT": 0.0
+      },
+      {
+        "PHASE": 1.2596099376678467,
+        "LC_DETREND": -0.00046778630348853767,
+        "MODEL_INIT": 0.0
+      }
+    ]
+  }
+}

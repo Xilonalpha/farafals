@@ -1,0 +1,15 @@
+unique 976
+GROUP_ONLY	android_release_ui	58
+GROUP_ONLY	catalog_persistence_transport	65
+GROUP_ONLY	export_provenance	11
+GROUP_ONLY	hunter_detection	358
+GROUP_ONLY	manual_source_route	9
+GROUP_ONLY	observatory_safety	43
+GROUP_ONLY	science_models_and_ingest	18
+INDIVIDUAL	android_release_ui	15
+INDIVIDUAL	catalog_persistence_transport	64
+INDIVIDUAL	export_provenance	147
+INDIVIDUAL	hunter_detection	44
+INDIVIDUAL	manual_source_route	58
+INDIVIDUAL	observatory_safety	6
+INDIVIDUAL	science_models_and_ingest	80

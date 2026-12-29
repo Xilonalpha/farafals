@@ -1,0 +1,130 @@
+{
+  "calibrationEligible": false,
+  "counts": {
+    "actual": 3,
+    "all_matches": 12,
+    "counterfactual": 9,
+    "phase_windows": 48
+  },
+  "fap": null,
+  "kotlin_sha256": "a7980578ae988f4c86541ca0b35891447e60c7a6d3880803aab0ed1675c446d2",
+  "plan_sha256": "c79c1ead3ced4f71f96c18e0b48b724d77fc7baaeaecc3b471bebe67ad1865ea",
+  "protectedAccess": false,
+  "records": [
+    {
+      "actualCalls": 1,
+      "firstFailure": {
+        "actuallyReachedInOriginalPrefix": true,
+        "control": 0,
+        "controls": [
+          {
+            "covered": 7,
+            "hits": 0,
+            "percent": 25
+          },
+          {
+            "covered": 7,
+            "hits": 0,
+            "percent": 50
+          },
+          {
+            "covered": 7,
+            "hits": 0,
+            "percent": 75
+          }
+        ],
+        "covered": 7,
+        "epoch": 1574.5835514562043,
+        "offsetIndex": 1,
+        "passesRepeat": false,
+        "side": "FITS_A",
+        "status": "NOT_RECOVERED",
+        "supported": 0
+      },
+      "index": 0,
+      "lane": "COHERENT_DIRECT",
+      "originallyReached": true,
+      "tic": 15363900,
+      "workerResult": false
+    },
+    {
+      "actualCalls": 1,
+      "firstFailure": {
+        "actuallyReachedInOriginalPrefix": true,
+        "control": 1,
+        "controls": [
+          {
+            "covered": 20,
+            "hits": 0,
+            "percent": 25
+          },
+          {
+            "covered": 20,
+            "hits": 1,
+            "percent": 50
+          },
+          {
+            "covered": 17,
+            "hits": 0,
+            "percent": 75
+          }
+        ],
+        "covered": 17,
+        "epoch": 3938.0682363804062,
+        "offsetIndex": 1,
+        "passesRepeat": false,
+        "side": "FITS_A",
+        "status": "CONTROL_ALERT",
+        "supported": 0
+      },
+      "index": 1,
+      "lane": "STANDARD_DIRECT",
+      "originallyReached": true,
+      "tic": 231717326,
+      "workerResult": false
+    },
+    {
+      "index": 2,
+      "lane": "STANDARD_DIRECT",
+      "originallyReached": false,
+      "tic": 259377017
+    },
+    {
+      "actualCalls": 1,
+      "firstFailure": {
+        "actuallyReachedInOriginalPrefix": true,
+        "control": 0,
+        "controls": [
+          {
+            "covered": 8,
+            "hits": 0,
+            "percent": 25
+          },
+          {
+            "covered": 7,
+            "hits": 0,
+            "percent": 50
+          },
+          {
+            "covered": 7,
+            "hits": 0,
+            "percent": 75
+          }
+        ],
+        "covered": 8,
+        "epoch": 3938.6059250885055,
+        "offsetIndex": 1,
+        "passesRepeat": false,
+        "side": "FITS_A",
+        "status": "NOT_RECOVERED",
+        "supported": 0
+      },
+      "index": 3,
+      "lane": "COHERENT_DIRECT",
+      "originallyReached": true,
+      "tic": 259377017,
+      "workerResult": false
+    }
+  ],
+  "scope": "ACTUAL_THIRD_ALIAS_PREFIX_AND_SEPARATE_DIAGNOSTIC_NOT_CALIBRATION"
+}

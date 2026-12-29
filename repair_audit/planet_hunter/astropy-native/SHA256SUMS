@@ -1,0 +1,7 @@
+c278224544ab517de9089183779de5dec7e6e3137ad7d68ac1744be1cb3fda56  app/src/main/cpp/astropy/bls.c
+bbae9bdee55e6dd09ef0fe210ad8ec0c1e6e0c05fd30e60d894f4567b224ef86  app/src/main/cpp/astropy/bridge.c
+b741955e0d632eb2e300e19dcdd33f6827e08a62aec41987e70a6737cf3ea2d6  app/src/main/jniLibs/arm64-v8a/libastropy_bls.so
+1e9d5d5914631d98bfd79a87c114f1439b848b762508817b432e889085a40e66  app/src/main/jniLibs/armeabi-v7a/libastropy_bls.so
+1d086a411db2f6055d207a1d5c2516395946ddb469f59782220888b5effb68bc  app/src/main/jniLibs/x86/libastropy_bls.so
+4e6c0d77e64bb7b544d4ac34a5a671684905633d110522dcfbc2d90da788a31e  app/src/main/jniLibs/x86_64/libastropy_bls.so
+97d28d33c40cadc630cddfca53969fdd9dc44ede20faa2d892ba730933e9a20e  app/src/main/assets/licenses/Astropy-LICENSE.rst

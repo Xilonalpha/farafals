@@ -1,0 +1,4 @@
+STRICT_1e-5_PPM True worst_time -0.01034
+STRICT_1e-5_PPM True worst_time 0.055
+STRICT_1e-5_PPM False worst_time -0.05
+STRICT_1e-5_PPM False worst_time 0.07

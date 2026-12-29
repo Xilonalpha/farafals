@@ -1,0 +1,227 @@
+{
+  "scope": "Conditional forward prediction, no new nulls",
+  "dense_checks": 6,
+  "order": [
+    "original",
+    "with_signal",
+    "refit_A_with_signal"
+  ],
+  "cases": [
+    {
+      "tic": "25155310",
+      "external_clock": true,
+      "flags": 2,
+      "depth_A_ppm": [
+        6524.117688982763,
+        6889.012849897452
+      ],
+      "refit_boundary": false,
+      "measurements": [
+        {
+          "energy": 0.9077985022447163,
+          "log_density_per_df": 5.720184148972079,
+          "extreme": -5.7087155841503385,
+          "variance_inflation": 0.0,
+          "btjd": 1435.9889548877286,
+          "lag1": 0.01619981407187717
+        },
+        {
+          "energy": 0.6968284497295754,
+          "log_density_per_df": 5.825571574264611,
+          "extreme": -3.3660607855728437,
+          "variance_inflation": 0.7758586959075177,
+          "btjd": 1436.1070081191665,
+          "lag1": -0.25306258134054055
+        },
+        {
+          "energy": 1.0477142538510005,
+          "log_density_per_df": 5.961811132479109,
+          "extreme": -3.8403416308877003,
+          "variance_inflation": 0.8072758225017553,
+          "btjd": 1436.1070081191665,
+          "lag1": 0.015338333122175547
+        }
+      ]
+    },
+    {
+      "tic": "167549764",
+      "external_clock": false,
+      "flags": 2,
+      "depth_A_ppm": [
+        5658.388281929088,
+        5897.19499114845
+      ],
+      "refit_boundary": false,
+      "measurements": [
+        {
+          "energy": 0.8745501787513601,
+          "log_density_per_df": 3.8413846771213023,
+          "extreme": 12.335665289491399,
+          "variance_inflation": 0.0,
+          "btjd": 2146.8006687025,
+          "lag1": -0.06779818269333361
+        },
+        {
+          "energy": 0.8808590219968057,
+          "log_density_per_df": 3.838123156171092,
+          "extreme": 12.329155445005263,
+          "variance_inflation": 1.005576258166991,
+          "btjd": 2146.8006687025,
+          "lag1": -0.05403745126187264
+        },
+        {
+          "energy": 0.8927535307944416,
+          "log_density_per_df": 3.8414323914005997,
+          "extreme": 12.425524449618086,
+          "variance_inflation": 1.0067873782855377,
+          "btjd": 2146.8006687025,
+          "lag1": -0.043688342075822215
+        }
+      ]
+    },
+    {
+      "tic": "260371854",
+      "external_clock": false,
+      "flags": 0,
+      "depth_A_ppm": [
+        343.3947327316242,
+        343.3947327316242
+      ],
+      "refit_boundary": false,
+      "measurements": [
+        {
+          "energy": 1.0454361425276444,
+          "log_density_per_df": 6.3553881848117,
+          "extreme": 3.8543358704871857,
+          "variance_inflation": 0.0,
+          "btjd": 2168.8293673552203,
+          "lag1": -0.003982768069867514
+        },
+        {
+          "energy": 1.0501374569116444,
+          "log_density_per_df": 6.35291167626011,
+          "extreme": 3.8460866817375767,
+          "variance_inflation": 1.308061825671167,
+          "btjd": 2168.8293673552203,
+          "lag1": 0.0053992015895756055
+        },
+        {
+          "energy": 1.0501374569116444,
+          "log_density_per_df": 6.35291167626011,
+          "extreme": 3.8460866817375767,
+          "variance_inflation": 1.308061825671167,
+          "btjd": 2168.8293673552203,
+          "lag1": 0.0053992015895756055
+        }
+      ]
+    },
+    {
+      "tic": "279090383",
+      "external_clock": false,
+      "flags": 0,
+      "depth_A_ppm": [
+        252.20412139882384,
+        253.10565211689195
+      ],
+      "refit_boundary": false,
+      "measurements": [
+        {
+          "energy": 1.007043342859666,
+          "log_density_per_df": 5.951615433845324,
+          "extreme": 4.511928937450837,
+          "variance_inflation": 0.0,
+          "btjd": 1425.4504847063372,
+          "lag1": 0.0184061888755715
+        },
+        {
+          "energy": 1.0110558751661582,
+          "log_density_per_df": 5.949519416404087,
+          "extreme": 4.497777207680217,
+          "variance_inflation": 0.903845408508708,
+          "btjd": 1425.4504847063372,
+          "lag1": 0.025315939244933815
+        },
+        {
+          "energy": 1.0154117041075708,
+          "log_density_per_df": 5.949317365654338,
+          "extreme": 4.503981132051998,
+          "variance_inflation": 0.9042438993783676,
+          "btjd": 1425.4504847063372,
+          "lag1": 0.02919049335074986
+        }
+      ]
+    },
+    {
+      "tic": "350843855",
+      "external_clock": false,
+      "flags": 1,
+      "depth_A_ppm": [
+        92.7880800953915,
+        94.49256764565132
+      ],
+      "refit_boundary": false,
+      "measurements": [
+        {
+          "energy": 1.0897432359980064,
+          "log_density_per_df": 6.730525017290853,
+          "extreme": 4.06954833032591,
+          "variance_inflation": 0.0,
+          "btjd": 2164.7126981616702,
+          "lag1": -0.023933494120197425
+        },
+        {
+          "energy": 1.0867323501776742,
+          "log_density_per_df": 6.73191692085682,
+          "extreme": 4.054645980994229,
+          "variance_inflation": 1.1262405129618829,
+          "btjd": 2164.7126981616702,
+          "lag1": -0.026628621134281077
+        },
+        {
+          "energy": 1.091818939258728,
+          "log_density_per_df": 6.731396650234403,
+          "extreme": 4.070404656645657,
+          "variance_inflation": 1.1289445557430597,
+          "btjd": 2164.7126981616702,
+          "lag1": -0.02187129772318691
+        }
+      ]
+    },
+    {
+      "tic": "388104525",
+      "external_clock": true,
+      "flags": 2,
+      "depth_A_ppm": [
+        9418.15905248502,
+        11821.393720918768
+      ],
+      "refit_boundary": false,
+      "measurements": [
+        {
+          "energy": 0.8989121516464107,
+          "log_density_per_df": 5.076695920744411,
+          "extreme": 6.922262455599912,
+          "variance_inflation": 0.0,
+          "btjd": 1424.9590671233245,
+          "lag1": 0.11161932535633219
+        },
+        {
+          "energy": 0.7493823395192154,
+          "log_density_per_df": 5.151352889961638,
+          "extreme": 5.287829590039107,
+          "variance_inflation": 0.8770540661205936,
+          "btjd": 1424.9590671233245,
+          "lag1": -0.10941494335085698
+        },
+        {
+          "energy": 1.0111375263188176,
+          "log_density_per_df": 5.217327253298524,
+          "extreme": -6.634433828943272,
+          "variance_inflation": 0.8880595649552617,
+          "btjd": 1422.353563051559,
+          "lag1": 0.02159775092275354
+        }
+      ]
+    }
+  ]
+}

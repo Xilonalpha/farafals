@@ -1,0 +1,4 @@
+<resources>
+    <string name="plato_age_proxy_value">Età stimata (non misurata): %1$.2f Gyr</string>
+    <string name="plato_age_proxy_unavailable">Stima non disponibile: risultato fuori dal dominio del modello.</string>
+</resources>

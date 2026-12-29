@@ -1,0 +1,1 @@
+LOT 34: TessHeasarcValidationEngine: missing coordinates default unknown; secondary screening requires tested flag; finite physical depth/SNR; all screening checks required; geometric mismatch never corrects archive sector. Static inspection only; no Kotlin/Android tests executed. Geometry remains approximate; symmetry availability remains unresolved.

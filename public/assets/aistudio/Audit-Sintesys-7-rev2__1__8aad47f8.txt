@@ -1,0 +1,2271 @@
+SINTESYS 7.0 (70)  |  AUDIT TEHNIC ȘI ȘTIINȚIFIC  |  12.12.2026
+Revizia 2 • Raport TXT • com.syntesys.hlfpwi
+
+01   Verdict și acoperire
+=========================
+AMÂNAȚI LANSAREA. Principalele blocaje sunt integritatea imaginilor FITS, clasificarea
+obiectelor astronomice, proveniența seriilor și etichetarea timpului. Constatările nu presupun
+falsificare intenționată. O simulare etichetată corect este acceptabilă ca demonstrație.
+Arhivă originală: sintesys corect .zip
+SHA-256: 292808bec98da43041bd15265939404a13029ef74ee3ed2046eba8d5164f1aeb
+Modul Gradle: :app • 233 surse Kotlin • 63.412 linii • 84 adnotări @Test
+Fișiere principale / de test: 212 / 21
+Constatări grupate: {'P0': 8, 'P1': 8, 'P2': 2}
+Toate amprentele fișierelor .kt din inventarul inițial au fost comparate din nou cu arhiva
+ZIP. Analiza Tree-sitter nu a găsit noduri de eroare. Verificarea manuală este selectivă.
+Faptul că un fișier apare în registru nu certifică toate funcțiile sale.
+Comanda bash gradlew testDebugUnitTest lintRelease assembleRelease a eșuat la descărcarea
+Gradle 8.7 cu Network is unreachable. Wrapperul este o arhivă validă de 46.175 octeți, contrar
+vechiului REPAIR_REPORT.md. Nu am rulat compilarea până la capăt, testele JVM, instrumentarea
+Android sau tranzacții. Nicio modificare în cod. Rezultatele numerice sunt replici Python, nu
+execuție Kotlin.
+
+02   Verificări suplimentare și controale numerice
+==================================================
+Am transpus în Python bucla de căutare din PeriodicTransitAnalysisEngine.kt. Se utilizează
+mediana superioară, MAD × 1,4826 cu prag minim 0,000001, 121 perioade logaritmice, 60
+intervale de fază și ferestre de 1–6 intervale. Toate intrările de test sunt artificiale. SNR
+este scorul algoritmului, nu probabilitate de descoperire.
+
+Test periodic din proiect: SNR 122.8742 | P 1.5094890 zile | adâncime 10872.57 ppm | durată 2.4152 ore
+Test de control din proiect: SNR 1.3629 | P 0.5344031 zile | adâncime 206.19 ppm | durată 0.4275 ore
+Flux perfect constant: SNR 0.0000 | P 0.5000000 zile | adâncime 0.00 ppm | durată 0.0000 ore
+Un singur eveniment: SNR 19599.9596 | P 2.0015891 zile | adâncime 10000.00 ppm | durată 1.6013 ore
+Căutare restrânsă: SNR 23756.1873 | P 1.0479762 zile | adâncime 10000.00 ppm | durată 1.2576 ore
+
+1. PeriodicTransitAnalysisEngineTest.kt, liniile 23–74. Semnal de 1,5 zile, adâncime 12.000
+ppm, durată 2,4 ore și termen sinusoidal. Replica respectă limitele din test pentru perioadă,
+adâncime și SNR. Diferența în adâncime este circa −9,4%.
+2. Liniile 78–104. Controlul cu variație deterministă rămâne sub 7,1. Liniile 138–142 cer în
+mod explicit un rezultat pozitiv pe o scădere izolată. Se recomandă separarea caracterului
+periodic de detectarea unei scăderi.
+3–5. 101 puncte, t = 2460000 + 0,02 × i zile, flux unitar. În cazul 4, doar indicii 47–50 au
+flux 0,99 și intervalul cerut este 2–2,01 zile. Se obține o perioadă mai lungă decât seria,
+fără a observa o a doua scădere. În cazul 5, indicii 0,1,2,53,54,55 au flux 0,99 și intervalul
+cerut este 1–1,01 zile. Valoarea rezultată de 1,0479762 depășește maximul introdus.
+Alte probe din prima rundă: 20 de fluxuri unitare cu un singur punct la 0,99 dau SNR 5322,91
+în analyzePeriodicity. Minutele 1200 și 1201 sunt tratate ca zile BTJD, deci intervalul devine
+1440 de minute. O adâncime de 50% este convertită în 50 ppm în loc de 500.000 ppm. Acesta este
+un test de limită, nu un obiect identificat în arhivă.
+Verificări de consistență pe formulele din AstrophysicsConstants.kt, liniile 49–88. Pentru o
+masă solară și o perioadă de 365,25 zile, semiaxa rezultă 1 UA. Pentru R=1 rază solară, T=5772
+K, la 1 UA, luminozitatea și fluxul relativ sunt 1. Temperatura de echilibru pentru albedo
+0,30 este 254.59 K. Aceste controale sunt coerente cu formulele implementate.
+La 11,099 raze terestre ies 87.96 mase terestre, iar la 11,1 ies 317,83. În
+BlackHoleRelativityEngine.kt, liniile 72–93, pentru o masă solară și spin zero, orizontul este
+la 2,95325 km, iar ISCO la 8.85975 km, coerent cu raportul 3 la 1. Nu s-au verificat toate
+regimurile fizice.
+
+03   Constatări și remedii
+==========================
+P0 = blocaj recomandat la publicare. P1 = remediere prioritară. P2 = limite de model și
+claritate. Numerotarea 01–11 păstrează prima analiză. 12–18 sunt completări.
+
+01  P0 • Date generate prezentate drept serie publicată
+    AdvancedDiscoveryViewModel.kt • 1150–1185,1303
+    AdvancedDiscoveryScreen.kt • 654
+    AavsoEtdReportGenerator.kt • 62,161
+WASP-12 b este construit dintr-un trapez cu adâncimea 0,0138, o epocă fixă și eroarea 0,0008
+pentru toate punctele. isRealData=false separă sursa de importuri, dar interfața și raportul
+spun că seria e publicată. Parametrii citați nu dovedesc proveniența celor 61 de observații.
+Etichetați explicit model sintetic în fiecare limbă și blocați exportul observațional sau
+furnizați datele originale identificabile.
+
+02  P0 • Fals pozitiv transformat în candidat
+    ExoplanetCatalogRepository.kt • 273–301
+    XilonRepository.kt • 416–427
+    TessArchiveSurveyRepository.kt • 63
+În primele două căi se separă CP/KP de restul. Inclusiv FP și FA ajung PC sau candidat
+oficial. Pe toate cele trei căi lipsa statutului poate deveni PC. Păstrați codul original,
+marcați lipsa ca necunoscută și separați APC, FP, FA, PC, KP și CP. Nu includeți respingeri în
+lista de candidați.
+
+03  P0 • Planetă cunoscută atribuită unui semnal neverificat
+    XilonRepository.kt • 385–402,418–432
+    XilonTransitDetector.kt • 264–275
+Primul rând întors pentru stea este folosit fără identificarea planetei prin perioadă și
+epocă. După filtrele de binar, ramura de recuperare confirmată nu cere un semnal semnificativ.
+Testați o stea cu două planete, inversați rândurile și repetați cu flux constant. Separați
+existența în catalog de recuperarea fotometrică.
+
+04  P0 • Eroare de rețea interpretată drept absență
+    XilonRepository.kt • 407–410,439–442,539–576
+    TessArchiveSurveyRepository.kt • 80–84
+Excepțiile interogărilor pot duce la POTENTIAL_NEW_SIGNAL și mesajul UNRECORDED dacă lipsesc
+celelalte potriviri. Scanarea TESS poate raporta zero la eroare. Folosiți stările eroare,
+incomplet, fără rezultat și rezultat verificat. Indisponibilitatea unui catalog trebuie să
+blocheze afirmațiile despre noutate.
+
+05  P0 • Timpii observațiilor și unitățile
+    AdvancedDiscoveryViewModel.kt • 898–910,958,1115–1123,1141–1146
+    AavsoEtdReportGenerator.kt • 77,87,123,151,161
+    TransitSkyRadarEngine.kt • 29–30
+Ora procesării plus 69,184 s produce o aproximație JD TT. Lipsesc momentul median al expunerii
+și corecția baricentrică dependentă de direcție. La import, minutele pot deveni BTJD. Exportul
+scrie BJD_TDB fără validarea originii. Cereți scară, unitate, epocă și coordonate, păstrați
+timpul relativ separat și validați cu Astropy.
+
+06  P0 • Sector estimat prezentat ca validare HEASARC
+    NasaExoFopExporter.kt • 245–260
+    TessHeasarcValidationEngine.kt • 44–163,267–275
+Exportatorul poate substitui sectorul sugerat geometric și scrie HEASARC VALIDATED. Chiar și
+fără sugestie poate anunța o corecție. Păstrați sectorul original, separați estimarea și
+cereți identificatorul arhivei și antetul produsului înainte de confirmare.
+
+07  P1 • Semnal izolat declarat confirmat
+    PeriodicTransitAnalysisEngine.kt • 19–68,101–138,147–224
+    AdvancedDiscoveryViewModel.kt • 988
+    PhotometricModels.kt • 40–46
+O singură fereastră peste prag setează isTransitConfirmed chiar și cu perioadă zero. Câmpul
+alimentează isTransitDetected, iar modelul îl reutilizează drept isCandidate. Aceste etichete
+au sensuri diferite. Separați anomalie, eveniment unic, periodicitate și confirmare.
+Verificați recurența pe cicluri distincte, lacunele și rata alarmelor pe serii de control.
+
+08  P1 • Unități deduse după mărime
+    XilonRepository.kt • 390
+    RealTransitPlannerEngine.kt • 204–212,236
+    XilonTransitDetector.kt • 49–57,65–96
+pscomppars exprimă adâncimea în procente indiferent de amplitudine. Eliminați pragul 50 și
+validați domeniul. TOI este deja în ppm. PHASE exprimată în ore între −0,9 și +0,9 cade pe
+ramura fracțiilor orbitale. Citiți unitatea din metadate sau cereți explicit formatul.
+
+09  P1 • Acces PRO neverificat după expirare
+    SubscriptionManager.kt • 33,43,128,178–211
+    PlayBillingService.kt • 302–322
+Starea locală true oferă acces și restaurare înainte de interogarea magazinului. O listă goală
+și o eroare sunt confundate. Un produs necunoscut poate primi YEARLY. Verificați ID, stare și
+expirare la reluare, diferențiați eroarea temporară, revocați după expirare confirmată și
+testați restaurarea. Proba Sintesys este de șapte zile.
+
+10  P1 • Date FITS și export incomplet
+    TessFitsLightCurveEngine.kt • 382–405
+    AavsoEtdReportGenerator.kt • 140–161
+Filtrarea QUALITY funcționează dacă există coloana. Dacă lipsește, starea calității trebuie
+păstrată ca necunoscută. Exportul reduce filtrul la primul caracter și introduce V dacă
+lipsește. Nu exportați V fără dovadă. Verificați filtre multicaracter, CSV cu virgule și flux
+invalid.
+
+11  P2 • Modele care necesită limite explicite
+    TerraFrontierEngine.kt • 510–519,531–551
+    AtmosphericTsmEngine.kt • 82–84
+    AstrometryEngine.kt • 318–336
+Terra folosește referințe fixe și estimează aria expusă prin proporție cu topirea. O grosime
+medie produce un rezultat numit maxim. TSM singur nu demonstrează numărul de tranzite necesare
+pentru o detecție. Constelația atribuită centrului cel mai apropiat este aproximativă.
+Etichetați modelul și incertitudinea, evitați promisiunile de detecție și folosiți frontiere
+astronomice pentru clasificare exactă.
+
+12  P0 • Imagine FITS trunchiată acceptată
+    FitsImageParser.kt • 142–166,168–209
+    AdvancedDiscoveryViewModel.kt • 865
+Vectorul de pixeli este inițializat cu zero. La date insuficiente bucla se întrerupe și
+imaginea parțială este returnată. Pentru 2 × 2 pixeli pe 16 biți și un singur pixel egal cu
+100, ies [100, 0, 0, 0]. Trei valori lipsă devin intensități numerice. Verificați dimensiunea
+utilă înaintea alocării cu aritmetică Long și respingeți fișierele trunchiate.
+
+13  P0 • BITPIX=64 interpretat greșit
+    FitsImageParser.kt • 153–196
+Ramura -64 acoperă numere reale pe 64 de biți. Cazul +64, întreg cu semn, cade în else care
+citește short. Pentru doi pixeli 100 și 200 sunt citite primii patru octeți din primul pixel,
+cu rezultat [0, 0]. Implementați citirea Long și controlul preciziei sau refuzați tipul
+explicit.
+
+14  P1 • Limita superioară a perioadei este ignorată
+    PeriodicTransitAnalysisEngine.kt • 146–165,193–224
+Un maxim sub 110% din minim este ridicat automat la 110%. Exemplul de mai jos produce o
+soluție în afara domeniului. Respingeți limitele contradictorii și păstrați exact intervalele
+înguste valide.
+
+15  P1 • Perioadă de rezervă fără semnal
+    PeriodicTransitAnalysisEngine.kt • 154–160,219–226
+Pe seria constantă, bestPeriod rămâne egal cu minimul, iar epoca devine începutul seriei.
+Verdictul boolean rămâne corect negativ. Evitați afișarea numerelor inițiale drept măsurători.
+Folosiți câmpuri opționale.
+
+16  P1 • Centrul unei serii poate deveni epoca tranzitului
+    AdvancedDiscoveryViewModel.kt • 1200–1203,1258,1300
+    AavsoEtdReportGenerator.kt • 77
+Când nu se găsește o scădere, midBjd poate rămâne media timpilor. Funcția de export scrie
+câmpul MID_TRANSIT_BJD_TDB fără să verifice existența evenimentului. Exemplu pentru o serie
+constantă cu timpi simetrici în jurul lui 2460001.0, media este 2460001.0 dar epoca nu există.
+Exportați N/A sau opriți raportul. Riscul de afișare depinde de apelant.
+
+17  P1 • Antet FITS neverificat
+    FitsImageParser.kt • 62–114
+Câmpurile BITPIX și NAXIS pornesc de la 16 și 2, isSimple este returnat true și nu există
+condiție finală care să impună END. Respingeți un antet incomplet sau nesuportat înainte de
+extragerea fluxului.
+
+18  P2 • Salt în masa estimată
+    AstrophysicsConstants.kt • 143–153
+La 11,1 raze terestre se trece de la relația continuă anterioară la o masă nominală de
+Jupiter. Este o simplificare explicită, nu o măsurătoare. Propagați marcajul de estimare și
+incertitudinea spre toate rezultatele derivate.
+
+04   Validare înainte de distribuție
+====================================
+Reparați întâi clasificarea și proveniența. Introduceți teste automate pentru toate
+contraexemplele de mai sus. Comparați FITS cu un cititor independent, verificați metadatele și
+respingeți imagini incomplete. Refaceți importurile și exporturile pe cazuri de referință.
+Verificați referințele fixe, traducerile, senzorii, telescoapele, răspunsurile live și
+migrarea datelor. Rulați testDebugUnitTest, lintRelease și bundleRelease cu SDK 36. Verificați
+accesul după expirarea abonamentului pe un dispozitiv de test. Verdictul rămâne negativ până
+la demonstrarea remedierilor.
+
+Documentație consultată
+NASA TOI – dispoziții și ppm
+https://exoplanetarchive.ipac.caltech.edu/docs/API_TOI_columns.html
+NASA PS/PSCompPars – adâncime în procente
+https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html
+Astropy – corecția baricentrică
+https://docs.astropy.org/en/stable/time/index.html
+Astropy – tipurile FITS BITPIX
+https://docs.astropy.org/en/stable/io/fits/usage/image.html
+
+05   Registru individual al surselor Kotlin
+===========================================
+Semnalele de mai jos sunt căutări lexicale cu numerele liniilor. Pot include șiruri și cod de
+test. Nu se numără drept defecte. Un fișier fără constatări individuale rămâne necertificat.
+Metodele sunt extrase automat.
+
+[001] app/src/main/java/com/synthesis/MainActivity.kt
+81 linii | Scanare statică
+SHA-256 dcee89306c0937d657d588f97a766f145c5ac1511c3c8a58b777f5afb940053f
+Funcții identificate • attachBaseContext, onCreate, requestNotificationPermissions,
+startTrialTickLoop
+
+[002] app/src/main/java/com/synthesis/SynthesisApplication.kt
+29 linii | Scanare statică
+SHA-256 09d1137a282ddb8f79dc65cd0d2998ca3945b88c3a7eb4b97aa31303dd1e4ba7
+Funcții identificate • onCreate
+
+[003] app/src/main/java/com/synthesis/data/billing/PlayBillingService.kt
+357 linii | Constatări 9
+SHA-256 bf9689a2bb4b8f78292eb7b2c469805823e599ee1231c5b33b838c6bd0baa420
+Funcții identificate • isBillingClientReady, startConnection, onBillingSetupFinished,
+onBillingServiceDisconnected, querySubscriptionProducts, launchBillingFlow, handlePurchase,
+queryExistingPurchases, verifyPurchase, launchPurchaseFlow
+excepții • 129
+
+[004] app/src/main/java/com/synthesis/data/billing/SubscriptionManager.kt
+215 linii | Constatări 9
+SHA-256 01d12fdcffcdbd9128f90e0f7cf0d0a0834e95c5e4ceb5f764e6b5bcfca797a6
+Funcții identificate • observeExternalPurchases, ensureFirstLaunchInitialized, tickUsage,
+calculateRemainingSeconds, calculateRemainingDays, checkIfLocked, purchaseSubscription,
+activatePro, restorePurchases
+limitări • 111, 130, 131, 138
+operații numerice • 132, 138
+
+[005] app/src/main/java/com/synthesis/data/cloud/CloudSyncManager.kt
+87 linii | Scanare statică
+SHA-256 6df5bb4daf45492eaee662d1da9b78d46f256da366079119f21482a5c1eee71d
+Funcții identificate • createExportBackup, triggerCloudSync
+verdict • 48, 56, 77
+
+[006] app/src/main/java/com/synthesis/data/local/SynthesisDatabase.kt
+35 linii | Scanare statică
+SHA-256 58605669d3963586f2c102dbf63d5ac1be293e90ec84878911a1f5f6b5cf7af9
+Funcții identificate • investigationDao, observationDao, anomalyDao, hypothesisDao,
+evidenceNodeDao, xilonDiscoveryDao, cachedExoplanetDao, synthesizedResearchDao, discoveryDao,
+pureTicDao
+verdict • 15, 18, 30, 33
+
+[007] app/src/main/java/com/synthesis/data/local/UserApiKeysStore.kt
+100 linii | Scanare statică
+SHA-256 4fd97b3c13aed4e4822dec171a57dafbef98a99b6e2165be2b99d75eadff003b
+Funcții identificate • sanitizeKey, loadState, getGroqApiKey, getMistralApiKey, getNasaApiKey,
+isGroqConfigured, isMistralConfigured, isNasaConfigured, saveKeys, clearAllKeys
+date modelate • 45
+
+[008] app/src/main/java/com/synthesis/data/local/dao/AnomalyDao.kt
+17 linii | Scanare statică
+SHA-256 9721d1074c4d1f485cd36411e4143667989a7a386c2a2fb6b1af844cb328c903
+Funcții identificate • getByInvestigation, insert, insertAll
+
+[009] app/src/main/java/com/synthesis/data/local/dao/CachedExoplanetDao.kt
+26 linii | Scanare statică
+SHA-256 ab496baa58840a382be3207cc906e80d90f3592edba7f30aa92306ffac1ca933
+Funcții identificate • insertAll, getCachedCandidates, getCount, trimToMax500, clearAll
+verdict • 13, 16
+
+[010] app/src/main/java/com/synthesis/data/local/dao/DiscoveryDao.kt
+46 linii | Scanare statică
+SHA-256 9f3e2aca8f3d87e2b8a2f2f2322cb1e795f181aa2fa16821bbf5b6be03476471
+Funcții identificate • getAll, getByInvestigation, getById, getByType, insert, insertAll,
+update, delete, deleteById, deleteByInvestigation, getCount
+verdict • 12, 15, 18, 21, 23, 24, 27, 30, 33, 36
+
+[011] app/src/main/java/com/synthesis/data/local/dao/EvidenceNodeDao.kt
+17 linii | Scanare statică
+SHA-256 f9bd5e7615011c23a19c2ef64136042df5ba731b4f244c14d8f70b07c04ecd57
+Funcții identificate • getByInvestigation, insert, insertAll
+
+[012] app/src/main/java/com/synthesis/data/local/dao/HypothesisDao.kt
+21 linii | Scanare statică
+SHA-256 85674a82e53e9858955316178acfb40be35daf904e35d0ad19d293cd2e828fee
+Funcții identificate • getByInvestigation, insert, update, deleteByInvestigation
+
+[013] app/src/main/java/com/synthesis/data/local/dao/InvestigationDao.kt
+24 linii | Scanare statică
+SHA-256 c49e2ae0b6e5e779e0b4a9e12744e14901b86e4db54eb1282fd90473aaa34d23
+Funcții identificate • getAll, getById, insert, update, deleteById
+
+[014] app/src/main/java/com/synthesis/data/local/dao/ObservationDao.kt
+21 linii | Scanare statică
+SHA-256 53453444d8bc8a20475927b5d79956b9204ae19c1e1953ca646527324cdbe070
+Funcții identificate • getByInvestigation, insert, insertAll, deleteByInvestigation
+
+[015] app/src/main/java/com/synthesis/data/local/dao/PureTicDao.kt
+36 linii | Scanare statică
+SHA-256 55f581d02fccfd6250322cee9ad0f755e64a2b177c4e7c36167df65eb4a0e2fc
+Funcții identificate • observeAll, getAll, insertAll, insert, getByTicId, getCount,
+deleteOldestLive, clearAll
+verdict • 13, 16, 20, 23, 25, 28, 31, 34
+
+[016] app/src/main/java/com/synthesis/data/local/dao/SynthesizedResearchDao.kt
+54 linii | Scanare statică
+SHA-256 3dc8d21ae2cbc60e878918701edb524c1be3089c911bc04515920f18cbb678c6
+Funcții identificate • getAllResearch, getResearchById, getResearchByCategory,
+getBookmarkedResearch, searchResearch, insertResearch, insertAll, updateResearch,
+setBookmarkStatus, deleteResearch, deleteResearchById, clearAllResearch
+
+[017] app/src/main/java/com/synthesis/data/local/dao/XilonDiscoveryDao.kt
+24 linii | Scanare statică
+SHA-256 07b1149385fc6eb8b2f3b2a4d72a6f9c5c755424507f96b77650630780e079e4
+Funcții identificate • getAllDiscoveries, getDiscoveriesList, getByTicId, insertDiscovery,
+deleteById
+verdict • 8, 11, 14, 17, 20
+
+[018] app/src/main/java/com/synthesis/data/local/entity/AnomalyEntity.kt
+18 linii | Scanare statică
+SHA-256 3ef829acd4e468acc4949c78ce83c227e989e70c27cfd4e62f182baadbc94a9d
+
+[019] app/src/main/java/com/synthesis/data/local/entity/CachedExoplanetEntity.kt
+60 linii | Scanare statică
+SHA-256 1276ec4668be4becbddc5c0d270ecc9eb86e0b63e3724b1e8f629eb9cd450799
+Funcții identificate • toDomain
+excepții • 38, 39
+verdict • 31, 33, 35, 56, 58
+
+[020] app/src/main/java/com/synthesis/data/local/entity/DiscoveryEntity.kt
+31 linii | Scanare statică
+SHA-256 c4ee273fea6bd1a6a8e8ecf5a49e1404a0e68b35fab76a5ee393611fe4484f96
+verdict • 11, 17
+
+[021] app/src/main/java/com/synthesis/data/local/entity/EntityMappers.kt
+32 linii | Scanare statică
+SHA-256 fc385887a53c358ce05234f81a34d8f661f6924c4abab8aec4ea0b68457d8600
+Funcții identificate • toDomainModel, toDomainModel
+excepții • 10, 24
+verdict • 19, 20, 24
+
+[022] app/src/main/java/com/synthesis/data/local/entity/EvidenceNodeEntity.kt
+18 linii | Scanare statică
+SHA-256 db761556ea9ff8b27bff675cd6278671350df497dd37a21a97387c8e30649d8a
+
+[023] app/src/main/java/com/synthesis/data/local/entity/HypothesisEntity.kt
+17 linii | Scanare statică
+SHA-256 83de466eb3b9d0e80913e53e069d9921d836bf3cd5fe0267847bdd10eedcba75
+
+[024] app/src/main/java/com/synthesis/data/local/entity/InvestigationEntity.kt
+17 linii | Scanare statică
+SHA-256 65ee820ec9b2025799972efbc2a27eed29db8e67e4601d5c3c92d25541a02b23
+
+[025] app/src/main/java/com/synthesis/data/local/entity/ObservationEntity.kt
+25 linii | Scanare statică
+SHA-256 e0bf78b2b98d5b8d5034a2da1f2588b87f4e92cc7db35fbb9366b56f9e5e40dc
+
+[026] app/src/main/java/com/synthesis/data/local/entity/PureTicEntity.kt
+86 linii | Scanare statică
+SHA-256 004418631a57a2c180b20e75ff69e3d79f386adaccc500da0d43339834ea7491
+Funcții identificate • toDomainModel, fromDomainModel
+verdict • 7, 20, 33, 45, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
+77, 78, 79, 80, 81, 82, 83
+
+[027] app/src/main/java/com/synthesis/data/local/entity/SynthesizedResearchEntity.kt
+25 linii | Scanare statică
+SHA-256 d1c379ffb5dac8a92429f7604323136124dbe38e28e6cac0132ea00e84484ce0
+
+[028] app/src/main/java/com/synthesis/data/local/entity/XilonDiscoveryEntity.kt
+33 linii | Scanare statică
+SHA-256 7b7ed52b5198bba32a2ebd32985e293bc613c3063a82d29449607e94f864b4ff
+verdict • 7
+
+[029] app/src/main/java/com/synthesis/data/local/mapper/InvestigationMapper.kt
+194 linii | Scanare statică
+SHA-256 2f7dd687ff9dc1ede7aa575f4d76cfcab2f6693d7f7c92625f36d1911574be53
+Funcții identificate • toDomain, toEntity, toDomain, toEntity, toDomain, toEntity, toDomain,
+toEntity, toDomain, toEntity, toDomain, toEntity
+limitări • 185
+excepții • 90, 91, 116, 117, 164
+verdict • 160, 164, 176, 181
+
+[030] app/src/main/java/com/synthesis/data/remote/api/ArxivApi.kt
+18 linii | Scanare statică
+SHA-256 d2bb3fc4983c702ed796a1682d6b2e032b791f1790c2f48766e2e9a26d9053cb
+Funcții identificate • searchPapers
+
+[031] app/src/main/java/com/synthesis/data/remote/api/CernApi.kt
+18 linii | Scanare statică
+SHA-256 0163d2e577a410524ded5a15fc8df0093fb18aa1662341be0fdbfeaf842b8931
+Funcții identificate • searchRecords
+
+[032] app/src/main/java/com/synthesis/data/remote/api/ExoplanetArchiveApi.kt
+43 linii | Scanare statică
+SHA-256 81dbca4146c835d53563432a20c012789ce6f1930646173d7869507dfd1e54c2
+Funcții identificate • queryToiTable, queryKeplerTable, queryK2Table, queryConfirmedTable,
+queryStellarHostsTable
+verdict • 28, 32, 35
+
+[033] app/src/main/java/com/synthesis/data/remote/api/LiveScienceApis.kt
+84 linii | Scanare statică
+SHA-256 b2125b9c76db6bdfe8a6f4b67c15bdb4509837ee382dd8db31e09100abc989fe
+Funcții identificate • getPlanetaryKpIndex, getSolarWindPlasma, getSolarWindMag,
+getGoesXrayFlux, getSpaceWeatherAlerts, getOpenEvents, getMarineConditions,
+getCloseApproaches, searchWorks, searchWorks
+
+[034] app/src/main/java/com/synthesis/data/remote/api/MastExoApi.kt
+33 linii | Scanare statică
+SHA-256 1638faef13ef4a58ef2ebce9952d9594feda4b605785a7c5b3d4d6fcb4d3739f
+Funcții identificate • getDvData, getTces, getLightCurveTable, getDvInfo
+
+[035] app/src/main/java/com/synthesis/data/remote/api/MastPortalAndGaiaApis.kt
+37 linii | Scanare statică
+SHA-256 7fbd9fece7c75fb3223d25c939cc1d72b3f333c196ca264792e3c825559053dc
+Funcții identificate • queryGaiaTap, coneSearch, invokePortalQuery, invokeService
+
+[036] app/src/main/java/com/synthesis/data/remote/api/MissingScienceApis.kt
+111 linii | Scanare statică
+SHA-256 4207d149ac62b090ef75d771f9166febb812a0ae7aad22a69d559e0077c32600
+Funcții identificate • getNeoFeed, getDonkiSolarFlares, getDonkiGeomagneticStorms,
+getPointData, getEarthquakes, getActiveAlerts, searchProducts, searchOccurrences, getProducts,
+searchVirusData, getIndicator, getEphemeris
+
+[037] app/src/main/java/com/synthesis/data/remote/api/OpenMeteoApi.kt
+31 linii | Scanare statică
+SHA-256 1e3715cc9358895a047dc56f83783093f2e7c5fb942cedaf1d964a02ea39bef6
+Funcții identificate • getForecast, getHistoricalData
+
+[038] app/src/main/java/com/synthesis/data/remote/api/PubMedApi.kt
+28 linii | Scanare statică
+SHA-256 1f4c2d7eb448e7918beffb3b4a7a294dba6923ebd91f96de3f4f1264929a4985
+Funcții identificate • searchPubMed, getArticleSummaries
+
+[039] app/src/main/java/com/synthesis/data/remote/api/SimbadTapApi.kt
+15 linii | Scanare statică
+SHA-256 bf0c1cccc90a22403b2b594fdc8916b901d43c2ef22776795b2f39072e8bc30f
+Funcții identificate • querySimbadTap
+
+[040] app/src/main/java/com/synthesis/data/remote/api/VizieRTapApi.kt
+15 linii | Scanare statică
+SHA-256 d7f6431de58666738c7608620aa5fd759e65f68e6233d26f612442352d3ee3a0
+Funcții identificate • queryVizieRTap
+
+[041] app/src/main/java/com/synthesis/data/remote/dto/CernDto.kt
+58 linii | Scanare statică
+SHA-256 6983ce33413834b747a6ad3e31b5e1a6f6ffa0f124649ae648a4a5f62bcee272
+
+[042] app/src/main/java/com/synthesis/data/remote/dto/ExoplanetDtos.kt
+111 linii | Scanare statică
+SHA-256 03b22e37d66664ba8d6d7f59e50c348845c235abc57fee71abe8d24a45ad5453
+verdict • 45, 62, 67
+
+[043] app/src/main/java/com/synthesis/data/remote/dto/GbifDto.kt
+91 linii | Scanare statică
+SHA-256 326f414d8fddbda6b0e745311323e57cf81f5870b92e6ed72a8c03ab89e57653
+
+[044] app/src/main/java/com/synthesis/data/remote/dto/NasaPowerDto.kt
+43 linii | Scanare statică
+SHA-256 e9655b450fe12636c722b015af18b07b208f060437ca5837cc386999fab905b1
+
+[045] app/src/main/java/com/synthesis/data/remote/dto/NcbiVirusDto.kt
+66 linii | Scanare statică
+SHA-256 9bab51278caf84e37d7a2aec024f8c3adb2c85fc88966e7e161b8045efcdb2e8
+
+[046] app/src/main/java/com/synthesis/data/remote/dto/OpenMeteoDto.kt
+47 linii | Scanare statică
+SHA-256 db82107782320e6021f658bde139444be9dca1623cca7f0cc6a0733279e4850b
+unități temporale • 13
+
+[047] app/src/main/java/com/synthesis/data/remote/dto/SentinelDto.kt
+47 linii | Scanare statică
+SHA-256 cd08dcae97064a4314ff996e78f88ea780870238166b2013abbffa1fd39a5b90
+
+[048] app/src/main/java/com/synthesis/data/remote/dto/UsgsDto.kt
+64 linii | Scanare statică
+SHA-256 9f1aaffcae129fd23b5b68ff363291ba209aafde937e090d158ed0ec1284874c
+
+[049] app/src/main/java/com/synthesis/data/repository/SourceOrchestrator.kt
+226 linii | Scanare statică
+SHA-256 962f9409e7b14528049dff2acaf6ae1d09d5d937b8bedf496cbafc7d494e0319
+Funcții identificate • runHealthChecks, getOnlineSources, getSourceByType, checkNasaHealth,
+checkExoplanetArchiveHealth, checkMastExoHealth, checkMastPortalHealth, checkGaiaHealth,
+checkSimbadHealth, checkVizieRHealth, checkJplHealth, checkJplCadHealth, checkNoaaSwpcHealth,
+checkNasaEonetHealth, checkNasaPowerHealth, checkUsgsHealth, checkOpenMeteoHealth,
+checkOpenMeteoMarineHealth, checkNoaaHealth, checkCopernicusHealth, checkSentinelHealth,
+checkCernHealth, checkArxivHealth, checkPubMedHealth, checkCrossRefHealth,
+checkOpenAlexHealth, checkGbifHealth, checkNcbiVirusHealth, checkWorldBankHealth, safeCheck,
+toDataSource
+excepții • 138, 205, 207
+unități temporale • 131, 167
+verdict • 150
+operații numerice • 68, 73, 223
+resurse • 147, 185
+
+[050] app/src/main/java/com/synthesis/data/repository/SynthesisRepository.kt
+1194 linii | Scanare statică
+SHA-256 7fc9439b65ef129a1475bfbee040a56a88b86b557aff37e111a6e4f59ad340ca
+Funcții identificate • getAllInvestigations, getAllDiscoveries, getInvestigationById,
+createInvestigation, getObservations, getAnomalies, getHypotheses, getEvidenceNodes,
+getDiscoveries, updateInvestigationStatus, updateInvestigationStatus, fetchNasaNeoData,
+fetchUsgsData, fetchOpenMeteoData, fetchNasaPowerData, fetchPubMedPapers, fetchArxivPapers,
+fetchGaiaData, fetchCernData, fetchCopernicusData, fetchGbifData, fetchSentinelData,
+fetchNcbiVirusData, fetchWorldBankData, fetchJplEphemeris, fetchExoplanetArchiveData,
+fetchSimbadData, fetchVizieRData, fetchMastTceData, fetchNoaaSwpcSpaceWeather,
+fetchNasaEonetEvents, fetchOpenMeteoMarineData, fetchJplCloseApproaches, fetchCrossRefWorks,
+fetchOpenAlexWorks, fetchNasaDonkiFlares, saveObservations, saveObservationsDomain,
+saveAnomaly, saveAnomalyDomain, saveHypothesis, saveHypothesisDomain, saveDiscoveries,
+saveDiscoveriesDomain, saveEvidenceNode, saveEvidenceNodeDomain, updateInvestigationStats
+substituții numerice • 497, 930, 1041, 1078
+limitări • 362
+excepții • 817, 847, 880
+unități temporale • 245, 839
+verdict • 23, 53, 73, 74, 662, 664, 666, 1165, 1166, 1169, 1170
+operații numerice • 303, 531, 536, 558
+resurse • 326
+
+[051] app/src/main/java/com/synthesis/data/repository/SynthesizedResearchRepository.kt
+48 linii | Scanare statică
+SHA-256 ed938301459458ad64ac879cb36a8afe86adbf846ff7ea1e3418501f69e48605
+Funcții identificate • getResearchById, getResearchByCategory, searchResearch, saveResearch,
+saveAllResearch, updateResearch, toggleBookmark, deleteResearch, deleteResearchById, clearAll
+
+[052] app/src/main/java/com/synthesis/data/repository/exoplanet/AdvancedDiscoveryRepository.kt
+298 linii | Scanare statică
+SHA-256 bff4f43a6fc693b5d14fe70b1a9850c59c224711af0ad74da2cd713371c8fb37
+Funcții identificate • getCuratedPlatoAsteroseismicTargets, getCuratedJwstSpectra,
+getCuratedExomoons, getCuratedSpaceWeatherAssessments, getCuratedBiosignatures,
+getCuratedTechnosignatures, getCuratedDilutionRescues, getCuratedHarmonicStitches,
+simulateClimate, getCurrentBtjd, getCuratedLiveTransits, runCustomDilutionDeblend
+date modelate • 211, 216, 217
+unități temporale • 229
+verdict • 11, 78, 91, 142, 143, 154, 165, 168, 178, 180, 181, 193, 196, 236, 249, 262, 278,
+286, 287, 288
+operații numerice • 35, 168, 228
+
+[053] app/src/main/java/com/synthesis/data/repository/exoplanet/ExoplanetCatalogRepository.kt
+331 linii | Constatări 2
+SHA-256 aeb209370194c0a900021ec0beeab55422a95065774dcfe2df2a0f36af2fc412
+Funcții identificate • getCandidatesFlow, refreshAllData
+limitări • 292, 296
+excepții • 327
+verdict • 24, 25, 28, 46, 48, 50, 53, 55, 58, 76, 78, 82, 84, 105, 106, 107, 109, 111, 113,
+116, 134, 135, 136, 140, 142, 145, 163, 164, 165, 169, 171, 174, 192, 194, 199, 201, 204, 222,
+224, 228, 230, 233, 234, 251, 253, 257, 261, 263, 265, 267, 298, 301, 319, 321, 325
+operații numerice • 164, 287, 288, 292
+
+[054] app/src/main/java/com/synthesis/data/repository/exoplanet/PublicSpectralDatasetRegistry.kt
+116 linii | Scanare statică
+SHA-256 ee7789d0efc8e6622990b41efe3d0d4f99802a943bdd3115d654e052fbd09d0e
+Funcții identificate • getAllBenchmarks, getRegistryData, findBenchmarkById,
+findBestMatchingBaseline, findBenchmarkByTargetName
+verdict • 21, 23, 24, 25, 26, 41, 42, 43, 44, 45, 46, 62, 63, 64, 65, 67
+
+[055] app/src/main/java/com/synthesis/data/repository/exoplanet/TessArchiveSurveyRepository.kt
+87 linii | Constatări 2, 4
+SHA-256 c7da25d80b9df3eacd5dea03d2f0bba4d0dbf7b1a88bfe52f580c0600adb0347
+Funcții identificate • executeArchiveSurveyScan
+limitări • 55, 56, 61
+excepții • 83
+verdict • 16, 66
+operații numerice • 47, 51, 52, 53, 55, 57, 61, 62
+
+[056] app/src/main/java/com/synthesis/data/repository/exoplanet/UnvettedHuntRepository.kt
+395 linii | Scanare statică
+SHA-256 70ad444be4e14745e90644d5143e5a120fef64e4693a56e781bfeb6c2d9d5e64
+Funcții identificate • getCuratedMonoTransits, getCuratedTtvSystems,
+getTopAtmosphericTsmScores, getNeglectedJewels, analyzeCustomSingleTransit,
+fetchLiveConfirmedTsmScores, fetchLiveToiTsmScores, calculateCustomAtmosphericScore
+substituții numerice • 205, 217, 229
+excepții • 302, 369
+verdict • 28, 32, 45, 58, 71, 105, 127, 145, 156, 167, 178, 195, 198, 206, 210, 222, 230, 238,
+249, 252, 266, 269, 279, 289, 353, 356, 375, 385
+operații numerice • 58, 127, 210, 219
+
+[057] app/src/main/java/com/synthesis/data/repository/xilon/PureTicCatalogRepository.kt
+1004 linii | Scanare statică
+SHA-256 d1a9ae55a344e3012a8f4580519a9d00aef43c2555f6b672a90daf18d6891045
+Funcții identificate • sanitizeCandidateSector, getPureTicCatalog, getCandidateByTic,
+fetchNextLiveCandidate, fetchNextRealCandidateFromRemoteCatalogs,
+fetchUnseenCandidateFromExoFopCtoi, parseExoFopCtoiCsv, parseCsvRow,
+fetchUnseenCandidateFromNasaToi, fetchPureTicFromVizieRPhtCatalog, querySimbadMainIdForTic,
+queryVizieRTic82, savePolledCandidatesToRoom, toTargetStarCandidate, toExoplanetCandidate
+substituții numerice • 357, 371, 372, 436, 446, 548, 549, 550, 551, 552, 695, 696, 699, 715,
+722, 787, 788, 789, 801, 808
+limitări • 988
+excepții • 306, 329, 395, 427, 429, 438, 440, 448, 450, 532, 535, 536, 540, 541, 542, 544,
+545, 547, 548, 549, 550, 551, 552, 553, 554, 556, 557, 558, 559, 828, 830, 849, 851, 886, 888
+verdict • 53, 59, 62, 63, 75, 77, 79, 88, 90, 100, 101, 104, 113, 115, 125, 127, 129, 138,
+140, 150, 152, 154, 163, 165, 175, 177, 179, 190, 191, 193, 203, 204, 205, 207, 216, 218, 228,
+229, 230, 232, 241, 253, 254, 255, 257, 266, 278, 293, 294, 296, 303, 312, 319, 320, 323, 324,
+334, 335, 336, 338, 344, 347, 352, 355, 357, 358, 360, 361, 362, 363, 367, 369, 378, 380, 391,
+392, 402, 407, 425, 436, 457, 477, 495, 522, 575, 591, 597, 602, 604, 621, 627, 658, 688, 711,
+723, 724, 725, 736, 753, 797, 809, 810, 811, 822, 891, 908, 909, 910, 916, 917, 921, 924, 938,
+939, 956, 968, 970, 973, 991, 993, 995, 1000, 1001
+operații numerice • 66, 90, 105, 116, 141, 150, 165, 166, 176, 194, 203, 219, 244, 268, 269,
+565, 580, 609, 706, 728, 784, 928, 960, 963, 988
+resurse • 468
+
+[058] app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt
+715 linii | Constatări 2, 3, 4, 8
+SHA-256 b1abd4732f46a410efcc6c11d3cd9d393f1962a984cbb18b3bdc87cf968b68e5
+Funcții identificate • getPureTicCatalog, getPureTicCatalogFlow, fetchNextLiveCandidate,
+getSavedDiscoveries, resolveCoordinatesForTic, sanitizeSectorForResult, formatSectorLabel,
+resolveFallbackSectorForTid, saveDiscovery, deleteDiscovery, getCuratedTargets,
+runAutonomousDetection, crossMatchArchivalDatabases, fetchStarPropertiesMultiCatalog,
+fetchStarProperties
+substituții numerice • 347
+excepții • 263, 265, 274, 275, 303, 305, 321, 323, 363, 365, 407, 409, 439, 441, 565, 602,
+615, 633, 709, 711
+verdict • 35, 41, 43, 45, 46, 48, 50, 52, 55, 56, 63, 64, 106, 109, 110, 115, 139, 142, 143,
+146, 148, 150, 151, 155, 156, 157, 158, 162, 169, 170, 176, 190, 193, 197, 204, 207, 218, 221,
+253, 256, 327, 328, 345, 386, 387, 388, 389, 392, 394, 396, 397, 398, 421, 425, 427, 428, 429,
+435, 447, 449, 450, 451, 460, 462, 463, 464, 473, 475, 476, 477, 486, 488, 489, 490, 499, 502,
+503, 512, 514, 515, 516, 525, 527, 528, 529, 540, 546, 547, 548, 577, 578, 599, 620, 621, 650,
+651, 652, 653, 654
+operații numerice • 93, 152, 166, 178, 180, 184, 194, 208, 222, 391, 429, 448, 449, 451, 461,
+474, 475, 477, 500, 503, 563, 576, 642
+
+[059] app/src/main/java/com/synthesis/data/service/ai/AstrophysicsAiService.kt
+741 linii | Scanare statică
+SHA-256 2bebc65dd3c96d18264a775d01d21a76b6ffcd060a7fa64285fb7c0aaf3cd97a
+Funcții identificate • specFor, displayLabelFor, sanitizeModelId, isValidApiKey,
+getActiveModel, getActiveModelFlow, setActiveModel, getGroqApiKey, getMistralApiKey,
+isGroqConfigured, isMistralConfigured, isAiKeyConfigured, apiKeyFor, buildFailoverChain,
+analyzeCandidate, askAstrophysicist, generateScientificHypotheses, callWithFailover,
+formatShortError, discoverLiveProviderModels, executeChatCompletion,
+executePollinationsDirectFallback, buildCandidatePrompt, calculateDiagnosticConfidence,
+generateLocalDiagnosticSummary, parseHypothesesFromResponse
+date modelate • 196
+substituții numerice • 723
+limitări • 649, 651, 654, 723
+excepții • 305, 347, 383, 414, 448, 461, 512
+verdict • 278, 279, 394, 400, 622, 646, 647, 693, 696, 698
+operații numerice • 651
+resurse • 490, 547, 603
+
+[060] app/src/main/java/com/synthesis/di/AppModule.kt
+274 linii | Scanare statică
+SHA-256 2584fb4e4c241ae0c0152db25ee2eeb7875bc0ae4d76ade343856d3485f309a3
+Funcții identificate • provideSynthesisDatabase, provideInvestigationDao,
+provideObservationDao, provideAnomalyDao, provideHypothesisDao, provideEvidenceNodeDao,
+provideXilonDiscoveryDao, provideCachedExoplanetDao, provideSynthesizedResearchDao,
+provideDiscoveryDao, providePureTicDao, provideGson, provideOkHttpClient,
+provideExoplanetArchiveApi, provideOpenMeteoApi, provideCernApi, providePubMedApi,
+provideArxivApi, provideMastExoApi, provideMastPortalApi, provideGaiaApi, provideSimbadTapApi,
+provideVizieRTapApi, provideNasaApi, provideNasaPowerApi, provideUsgsApi, provideNoaaApi,
+provideCopernicusApi, provideGbifApi, provideSentinelApi, provideNcbiVirusApi,
+provideWorldBankApi, provideJplHorizonsApi, provideNoaaSwpcApi, provideNasaEonetApi,
+provideOpenMeteoMarineApi, provideJplCadApi, provideCrossRefApi, provideOpenAlexApi
+verdict • 53, 62
+
+[061] app/src/main/java/com/synthesis/domain/model/Correlation.kt
+20 linii | Scanare statică
+SHA-256 7f6239c1964c40afd94243e626a873923eab8bf1a463f2539e3231bfd88b52e0
+
+[062] app/src/main/java/com/synthesis/domain/model/DataSource.kt
+24 linii | Scanare statică
+SHA-256 a5a1aa2982c66efee39c1959fb8ff76d9b1cffe0c6ac0af274de21f3e3521609
+
+[063] app/src/main/java/com/synthesis/domain/model/Discovery.kt
+27 linii | Scanare statică
+SHA-256 eacd2ab92ff45eca6229742a234f7fddf239b69527148d2d8591184442f2415e
+verdict • 5, 6, 9, 13, 17
+
+[064] app/src/main/java/com/synthesis/domain/model/ExoplanetCandidate.kt
+66 linii | Scanare statică
+SHA-256 9aa4a42579a4c2153dc237476d477caf707d4e33dee7d014144bc5528bd19a54
+verdict • 3, 24, 26, 28, 29, 41, 48, 49, 59, 60, 64
+operații numerice • 62
+
+[065] app/src/main/java/com/synthesis/domain/model/Investigation.kt
+115 linii | Scanare statică
+SHA-256 6cc77c1a7e9e3298be387cd27d4679ff0df68b64574ed551634723526b97ef74
+verdict • 65, 98
+
+[066] app/src/main/java/com/synthesis/domain/model/Observation.kt
+33 linii | Scanare statică
+SHA-256 399ee772f72383b9ce530b475069cea4be1ceb597545c5a8815d4b261e77340c
+
+[067] app/src/main/java/com/synthesis/domain/model/PatternType.kt
+10 linii | Scanare statică
+SHA-256 ab9716f1337773e74fc012f770def1b54a4237533b1cc75b161342a9df66a9eb
+
+[068] app/src/main/java/com/synthesis/domain/model/Report.kt
+33 linii | Scanare statică
+SHA-256 f1d857233255ac7777747f049a1aa8603a00c22397dc6cb79c1b0d48865b5178
+
+[069] app/src/main/java/com/synthesis/domain/model/cosmology/CosmologyModels.kt
+26 linii | Scanare statică
+SHA-256 00a174ae1a52a287000bd38aec45870906dd35594064c88cf9e9759fc2972238
+verdict • 9
+
+[070] app/src/main/java/com/synthesis/domain/model/exoplanet/AdvancedAstroModels.kt
+287 linii | Scanare statică
+SHA-256 dd7abfced5f8f5f00030f8014f0b34f728a4b4ae696dfea1beaac4f13e58c699
+date modelate • 99
+verdict • 18, 19, 27, 33, 34, 47, 48, 75, 76, 83, 117, 210, 212, 253
+operații numerice • 140, 141, 142, 143, 145, 217, 255
+
+[071] app/src/main/java/com/synthesis/domain/model/exoplanet/ExtraterrestrialLifeModels.kt
+77 linii | Scanare statică
+SHA-256 dbeeb2822dde3e55489e0976d20dfc29ac2bffeb897de678f662b1d12cc48f16
+verdict • 25, 26, 27, 28, 54, 55, 57, 58, 76
+
+[072] app/src/main/java/com/synthesis/domain/model/exoplanet/MastBatchModels.kt
+46 linii | Scanare statică
+SHA-256 2374a55d18e9df4a0017a2c0cf3f9297ee58b4d834a6ba840014140a1daf361d
+verdict • 21, 22, 23, 24, 36
+
+[073] app/src/main/java/com/synthesis/domain/model/exoplanet/MastSyncModels.kt
+51 linii | Scanare statică
+SHA-256 92d9132069037228b1d1e7f5aba97d2732c9426ebdadfbdd524e7cfd641585a2
+operații numerice • 31
+
+[074] app/src/main/java/com/synthesis/domain/model/exoplanet/PhotometricModels.kt
+74 linii | Constatări 7
+SHA-256 52e60ae91293d43fc85e2b4e97b3e891cd68600307cb33160119d08b34d42f44
+unități temporale • 5
+verdict • 11, 36, 40, 44, 46
+
+[075] app/src/main/java/com/synthesis/domain/model/exoplanet/PhysicalUncertaintyQuantification.kt
+56 linii | Scanare statică
+SHA-256 ec4a5ddcedcfb6f0a2d5511ffa9caf9ed855fced1fc9cbc4e53b72844f8a4ecd
+Funcții identificate • formatRadiusWithSigma, formatSemiMajorAxisWithSigma,
+formatTemperatureWithSigma, formatPeriodWithSigma, formatDepthWithSigma, formatLatexString
+
+[076] app/src/main/java/com/synthesis/domain/model/exoplanet/PlanetarySpectralAnomalyModels.kt
+139 linii | Scanare statică
+SHA-256 5cdc461f9204f330d4115e22243efccb97108122b594c57a5b428c5c1319f9ef
+verdict • 16, 44, 84, 101, 134, 136
+operații numerice • 47, 71, 72, 73, 74, 76
+
+[077] app/src/main/java/com/synthesis/domain/model/exoplanet/RomanMicrolensingModels.kt
+44 linii | Scanare statică
+SHA-256 f77eb9f2a9c023fba484835dbfcdf1de314b9ac0b497f5ba3bcc8bcae590b4c6
+verdict • 19
+
+[078] app/src/main/java/com/synthesis/domain/model/exoplanet/StellarTemplateModels.kt
+81 linii | Scanare statică
+SHA-256 48ede1289122f513f0c233ffe3ae7f2d918d162a0e1f16f4d011bc76e628e6a7
+Funcții identificate • generateCurve
+operații numerice • 42, 43, 46, 65
+
+[079] app/src/main/java/com/synthesis/domain/model/exoplanet/TelescopeVisionModels.kt
+84 linii | Scanare statică
+SHA-256 677d95e97401ac0beb27854df9a00d0d9194964e397d77e02fe2d9322b15ad87
+unități temporale • 29
+verdict • 7, 66, 67, 68, 78
+operații numerice • 47, 48
+
+[080] app/src/main/java/com/synthesis/domain/model/exoplanet/TessSurveyModels.kt
+56 linii | Scanare statică
+SHA-256 5414270214459d6fe4c9b74b8760f2b4f4d993a1d20dc2133efc932fe9af83e6
+unități temporale • 52, 53
+verdict • 18
+operații numerice • 11, 48, 51, 52
+
+[081] app/src/main/java/com/synthesis/domain/model/exoplanet/TransitDipModels.kt
+99 linii | Scanare statică
+SHA-256 fc8e2234049594e0e68b0c267e0dde70f4a45cc9cc868d5053eab388c696bed0
+verdict • 34, 42, 45, 58, 86, 87, 88, 90
+operații numerice • 23, 67
+
+[082] app/src/main/java/com/synthesis/domain/model/exoplanet/UnvettedHuntModels.kt
+82 linii | Scanare statică
+SHA-256 3a1aafbfb471b1acd4a52cc1a642a0f40ddf11c277c220a799f0c83daff58b25
+unități temporale • 29
+verdict • 3, 5, 35, 54, 72
+
+[083] app/src/main/java/com/synthesis/domain/model/flight/FlightBenchmarkModels.kt
+98 linii | Scanare statică
+SHA-256 811557905bc1ee361e06acd2f2c873cdb04b9f7c1a8f9fde57a142a9a7b74670
+Funcții identificate • formatSummary
+verdict • 22, 54
+operații numerice • 85
+
+[084] app/src/main/java/com/synthesis/domain/model/spark/SparkModels.kt
+31 linii | Scanare statică
+SHA-256 8342d036a85ea197c4dbde3780bd1f1f3c5e9c312dec66c96a7c5618523f237c
+
+[085] app/src/main/java/com/synthesis/domain/model/terra/TerraModels.kt
+112 linii | Scanare statică
+SHA-256 a7ffcab3c4f84e3a1480974a57285176eccd1bec71a1248f1362650b996238b5
+date modelate • 106
+verdict • 22, 89
+operații numerice • 23, 58
+
+[086] app/src/main/java/com/synthesis/domain/model/terra/TerraPipelineModels.kt
+49 linii | Scanare statică
+SHA-256 24744e1601a600374a28bec10e767a22721210b7284d4b11ab630d05bedd3b80
+
+[087] app/src/main/java/com/synthesis/domain/model/validation/PreReportValidationDossier.kt
+30 linii | Scanare statică
+SHA-256 dcf548ff53472bea135ec5ccbef0160184fb187b4db3d8033924d3494ff52cec
+verdict • 20
+
+[088] app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt
+152 linii | Scanare statică
+SHA-256 2731264fb1f3cc8b692d52a8819cf6581d031c9541818543bb676fdb58298e63
+Funcții identificate • fromJson, generateTransitPoints, generateSymmetryPoints
+date modelate • 101
+excepții • 112
+verdict • 44, 85
+operații numerice • 7
+
+[089] app/src/main/java/com/synthesis/domain/model/xilon/Tic167418703Report.kt
+64 linii | Scanare statică
+SHA-256 138911f48b210b76e8a5001f53df3938ac94a479f60a401b37cf60d5b2ad6d4e
+Funcții identificate • generateTransitPoints, generateSymmetryPoints
+
+[090] app/src/main/java/com/synthesis/domain/model/xilon/XilonModels.kt
+167 linii | Scanare statică
+SHA-256 f71c7f7b83d4dc425505040ebff473f0c69c4bcfa9164e01c80fa9cfd714516c
+verdict • 27, 28, 29, 30, 32, 37, 38, 54, 55, 56, 62, 65, 91, 103, 113, 121, 122, 138, 152,
+159
+operații numerice • 33, 43, 44, 45, 46, 47, 48, 82, 86, 128
+
+[091] app/src/main/java/com/synthesis/engine/anomaly/AnomalyDetector.kt
+92 linii | Scanare statică
+SHA-256 fb30b244948fa0c0e5ac44c000a594e27e8e8e46144b4a0e261cda1301842785
+Funcții identificate • detectAnomalies, detectAnomaliesEntities
+limitări • 48
+operații numerice • 29, 30, 31, 38, 43, 48, 80, 81, 82, 86
+lipsă/NaN • 27, 35, 78, 85
+
+[092] app/src/main/java/com/synthesis/engine/astrometry/AstrometryEngine.kt
+395 linii | Constatări 11
+SHA-256 43f477db45db0b40d840a8652018e16bd89814a2b8a7e2cce69208b968941ce6
+Funcții identificate • hasValidIcrsCoordinates, resolveCanonicalIcrsCoordinatesOrNull,
+buildAstrometricDossier, equatorialToEcliptic, eclipticToEquatorial, equatorialToGalactic,
+formatSexagesimalRa, formatSexagesimalDec, unixMsToBjdTdb, getConstellationName
+limitări • 197, 218, 241, 271, 272, 320
+excepții • 109, 147, 153
+unități temporale • 17, 18, 41, 45, 46, 103, 119, 123, 124, 141, 142, 143, 164, 168, 169, 290,
+297, 311
+operații numerice • 77, 78, 79, 80, 82, 83, 88, 89, 103, 123, 124, 261, 262, 264, 265, 273,
+275, 276, 290, 291, 297, 308
+lipsă/NaN • 60
+
+[093] app/src/main/java/com/synthesis/engine/correlation/CorrelationEngine.kt
+265 linii | Scanare statică
+SHA-256 fb4f6e5a2df3358117e5e3fa7da914ad5e9ae2802cff23e9284c12b51582dd34
+Funcții identificate • findCorrelations, correlate, calculateTemporalCorrelation,
+calculateSpatialCorrelation, calculateStatisticalCorrelation, buildStatisticalResult,
+isSignificantDeviation, findCrossDomainAnomalyCorrelations, buildTemporalDescription,
+buildSpatialDescription
+limitări • 109, 130, 157, 182, 187, 188, 238
+unități temporale • 101, 144, 162, 229
+verdict • 246, 258, 263
+operații numerice • 109, 130, 145, 146, 150, 151, 152, 153, 155, 156, 157, 177, 178, 180, 181,
+182, 189, 196, 209, 238
+
+[094] app/src/main/java/com/synthesis/engine/cosmology/BigBangCosmologyEngine.kt
+219 linii | Scanare statică
+SHA-256 f1ef13f677efcced3b332d42d5eee654a6f7f74087c76ecb920edc70bc3f8495
+Funcții identificate • dimensionlessHubbleE, evaluateAtRedshift, computeExpansionCurve,
+integrateComovingDistanceMpc, integrateAgeGyr
+limitări • 113, 122, 136, 201
+verdict • 100
+operații numerice • 53, 54, 66, 73, 94, 114, 115, 116, 127, 128, 129, 133, 146, 169, 170, 180,
+182, 194, 196, 201, 203, 207, 208, 217
+
+[095] app/src/main/java/com/synthesis/engine/cosmology/BlackHoleRelativityEngine.kt
+153 linii | Scanare statică
+SHA-256 edca27b0631d6ba2934fe8c320ff5f51aae235a0a646679e64501702ce641302
+Funcții identificate • getBenchmarkBlackHoles, computeRelativisticProfile
+limitări • 72, 73, 74, 87, 102, 109, 111, 124, 126
+verdict • 47, 56, 65
+operații numerice • 78, 84, 85, 86, 87, 92, 97, 99, 102, 110, 111, 114, 115, 122, 125, 126,
+127, 130, 133
+
+[096] app/src/main/java/com/synthesis/engine/discovery/DiscoveryEngine.kt
+106 linii | Scanare statică
+SHA-256 acb896b180a6f77a73516e9f7e7f81699d4d9e8abf248f8f9e18fbc11bd314f5
+Funcții identificate • evaluateDiscoveries, generateDiscoveries
+limitări • 77, 78, 79
+verdict • 21, 45, 48, 81, 82, 83, 84, 85, 89, 92
+operații numerice • 31, 32, 33, 35, 59, 60, 61, 66, 77, 78, 79
+lipsă/NaN • 29, 35, 57, 65
+
+[097] app/src/main/java/com/synthesis/engine/discovery/PatternDetector.kt
+337 linii | Scanare statică
+SHA-256 fc84f74e5d35bbc9b82be76158287c719d79a7b338f8753f57f7ddb12e23d0b4
+Funcții identificate • detectHiddenPatterns, detectTemporalCoincidences,
+detectSpatialClusters, detectCrossDomainCorrelations, detectThresholdViolations,
+detectPredictiveSignals, detectEmergentProperties, isSignificantDeviation, pearsonCorrelation,
+computeLinearTrend
+substituții numerice • 312
+limitări • 69, 116, 150, 151, 190, 217, 227, 255, 256, 298, 331, 332
+unități temporale • 139, 180, 209, 245, 255
+verdict • 15, 24, 26, 39, 40, 71, 88, 89, 111, 113, 126, 127, 158, 160, 175, 176, 185, 201,
+202, 221, 238, 239, 257
+operații numerice • 69, 116, 140, 141, 146, 147, 152, 163, 164, 180, 190, 209, 217, 255, 256,
+279, 286, 287, 298, 316, 317, 330, 331, 333
+
+[098] app/src/main/java/com/synthesis/engine/exoplanet/AtmosphericTsmEngine.kt
+109 linii | Constatări 11
+SHA-256 221019191fd59726b4d688f2bcfc4e6e04edefe26f444eeb8a38dfa8575729d1
+Funcții identificate • calculateAtmosphericScore
+limitări • 25, 26, 27, 66, 89
+verdict • 11, 15, 92
+operații numerice • 46, 48, 57, 59, 66, 74, 79, 89
+lipsă/NaN • 53
+
+[099] app/src/main/java/com/synthesis/engine/exoplanet/BayesianUncertaintyEngine.kt
+131 linii | Scanare statică
+SHA-256 e17c9d0cfb1771068fcb33c5e66d92a199cdffdde1e7dc35595b76fb7365b008
+Funcții identificate • calculateUncertainty, estimatePosteriorUncertainty, erfcApprox
+limitări • 53, 58, 59, 64, 65, 70, 73, 74, 96, 99, 102, 104, 115, 116, 129
+operații numerice • 58, 59, 63, 69, 80, 86, 96, 98, 99, 102, 104, 127
+
+[100] app/src/main/java/com/synthesis/engine/exoplanet/BiosignatureTechnosignatureEngine.kt
+245 linii | Scanare statică
+SHA-256 25f679029a0ad1228aeae2e39bb7751438c560529596b6bc8c923bd34108be77
+Funcții identificate • evaluateBiosignatures, evaluateTechnosignatures
+substituții numerice • 69
+limitări • 69, 72, 73, 78, 80, 81, 86, 151, 182, 183, 193, 202, 206, 208, 210, 238
+verdict • 54, 95, 96, 99, 104, 108, 120, 121, 137, 140, 158, 175, 181, 187, 188, 232, 233
+operații numerice • 24, 26, 83, 84, 85, 87, 202, 206
+
+[101] app/src/main/java/com/synthesis/engine/exoplanet/EnergyBalanceClimateEngine.kt
+118 linii | Scanare statică
+SHA-256 eb4d352628084fcf1172be2922a95897a23660abc54c33277cf5baa809cd6ceb
+Funcții identificate • simulateClimate
+date modelate • 21, 28, 102
+limitări • 31, 32, 35, 37, 45, 59, 60, 70, 76, 77, 80
+operații numerice • 31, 32, 35, 37, 48, 51, 59, 60, 69, 70, 75, 76, 77, 78, 99
+
+[102] app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt
+892 linii | Scanare statică
+SHA-256 edd7b9ec797a4489b94f6a04e21f44d83013deedb92d6205f378a1144dbbff56
+Funcții identificate • rankCandidates, rankKeplerCandidates, rankK2Candidates,
+transformConfirmedPlanets, toTessCandidate, toKeplerCandidate, toK2Candidate,
+toConfirmedPlanet, calculateEarthSimilarityIndex, estimateMassFromRadius,
+detectAstrophysicalAnomaly, isHabitableZone, parseDisposition, daysSince,
+getPhlHabitableCatalog, getCheopsAndGaiaCatalog
+substituții numerice • 48, 109, 214
+limitări • 60, 65, 102, 108, 178, 199, 254, 258, 276, 383, 384, 386
+excepții • 456, 461
+verdict • 25, 28, 29, 34, 35, 40, 41, 46, 47, 51, 120, 124, 141, 143, 148, 155, 157, 159, 194,
+195, 196, 210, 214, 231, 233, 238, 244, 245, 247, 287, 308, 310, 315, 321, 322, 323, 337, 340,
+341, 358, 360, 361, 430, 431, 432, 435, 467, 469, 472, 490, 491, 492, 500, 503, 521, 522, 523,
+530, 533, 551, 552, 553, 559, 562, 580, 581, 582, 589, 592, 610, 611, 612, 618, 621, 639, 640,
+641, 643, 647, 650, 668, 669, 670, 676, 679, 697, 698, 699, 701, 702, 705, 708, 726, 727, 728,
+742, 744, 747, 765, 766, 767, 769, 773, 776, 795, 796, 802, 805, 824, 825, 831, 834, 853, 854,
+860, 863, 882, 883, 885, 886
+operații numerice • 60, 65, 102, 104, 108, 178, 199, 254, 258, 276, 383, 384, 584
+
+[103] app/src/main/java/com/synthesis/engine/exoplanet/JwstTransmissionSpectroscopyEngine.kt
+195 linii | Scanare statică
+SHA-256 359b478436cbbd6ab231518ef344be24ee9d357bbc39a3a7be806d9f06a76127
+Funcții identificate • synthesizeJwstSpectrum
+limitări • 39, 40, 41, 42, 43, 111, 162
+verdict • 189, 191
+operații numerice • 48, 52, 54, 59, 60, 63, 67, 76, 83, 111, 178
+
+[104] app/src/main/java/com/synthesis/engine/exoplanet/MissingExoplanetEngines.kt
+356 linii | Scanare statică
+SHA-256 de390e61ffcbc071e17abb2cec34d58cdd372b1385706159d2fa5e57f636daed
+Funcții identificate • deblendTransitDepth, deblendCandidate,
+solveStellarAndPlanetaryProperties, analyzeExomoonAndTidalOcean
+limitări • 55, 56, 66, 134, 135, 136, 137, 143, 144, 149, 152, 153, 158, 159, 242, 243, 244,
+245, 246, 247, 248, 256, 258, 270, 273, 284, 293, 294, 295, 302, 306, 318, 320
+verdict • 26, 27, 28, 45, 46, 54, 88, 89, 174
+operații numerice • 30, 63, 65, 66, 67, 139, 140, 141, 143, 144, 145, 148, 149, 152, 153, 156,
+157, 158, 220, 251, 252, 258, 262, 264, 268, 269, 270, 279, 281, 282, 283, 284, 294, 295, 299,
+300, 302, 303, 305, 306, 320, 332, 348
+
+[105] app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt
+118 linii | Scanare statică
+SHA-256 98bff630f391e5692574ebeca39be20cb37ed746cc1d400650b64e6bc65276b3
+Funcții identificate • analyzeSingleTransit
+limitări • 55, 56, 57, 67
+unități temporale • 64
+verdict • 23, 31, 42, 80, 95, 97
+operații numerice • 55, 57, 58, 59, 60, 63, 64, 67, 70, 71
+
+[106] app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt
+136 linii | Scanare statică
+SHA-256 d061e1682afb7ef94bac3fb108b7abc3297e6bd4ae33deab47e6c2c41db690f7
+Funcții identificate • getSectorCoverageWindows, stitchHarmonics
+limitări • 115
+unități temporale • 88
+verdict • 49, 59, 120, 121, 128
+operații numerice • 41, 43, 70, 115
+
+[107] app/src/main/java/com/synthesis/engine/exoplanet/PeriodicTransitAnalysisEngine.kt
+261 linii | Constatări 7, 14, 15
+SHA-256 2e0517a3e9e48757231da67c46b6d1464160a6802ce0f61f676a8642341dee28
+Funcții identificate • analyzePeriodicity, analyzeSamples, computeBoxChiSquaredNu, emptyResult
+substituții numerice • 146
+limitări • 29, 38, 48, 94, 98, 110, 120, 128, 146, 147, 171, 191, 217, 246
+unități temporale • 82, 83, 88
+verdict • 60, 63, 67, 134, 138, 220, 224, 251, 255
+operații numerice • 26, 27, 29, 38, 42, 46, 47, 49, 54, 90, 91, 94, 110, 114, 118, 119, 121,
+126, 147, 164, 165, 170, 187, 189, 190, 192, 193, 198, 199, 200, 210, 214, 217, 238, 243, 246
+lipsă/NaN • 20, 82
+
+[108] app/src/main/java/com/synthesis/engine/exoplanet/RealTransitPlannerEngine.kt
+321 linii | Constatări 8
+SHA-256 e588ea2e5d4f3eaeec7d713da5b76a4e55a37cde62a5480534f1ef47f027cca9
+Funcții identificate • computeUpcomingObservableTransits, fetchLiveTransitingEphemerides,
+unixMsToJd, jdToUnixMs, gmstDeg, altAzDeg, solarRaDecDeg, solarAltDeg, lunarCoordsAndPhase,
+angularSeparationDeg
+limitări • 152, 262, 264, 265, 279, 300, 309, 318
+excepții • 197, 199
+unități temporale • 129, 130
+operații numerice • 113, 117, 152, 243, 249, 250, 265
+resurse • 219
+
+[109] app/src/main/java/com/synthesis/engine/exoplanet/SpaceWeatherMagnetosphereEngine.kt
+156 linii | Scanare statică
+SHA-256 a2ebfd8e85c3d19964d8946015c114b86b0f4454f2c9e36353ceab8adc7e6d0d
+Funcții identificate • evaluateMagnetosphereAndShielding
+limitări • 50, 51, 52, 53, 54, 55, 56, 66, 68, 72, 95, 110
+operații numerice • 27, 65, 66, 68, 72, 75, 76, 77, 82, 83, 88, 93, 94, 104, 109, 110
+
+[110] app/src/main/java/com/synthesis/engine/exoplanet/TransitDipScannerUtility.kt
+279 linii | Scanare statică
+SHA-256 83ccc5e113480c609dfd52f040532f84ce1102cd9f69770dfc113ca437d84b6e
+Funcții identificate • scanTransitDips, scanForRecurringDips, scanNormalizedPoints
+substituții numerice • 110, 155, 252
+limitări • 115, 140, 142, 144, 149, 153, 154, 155, 157, 158, 167, 169, 171, 174, 226, 228,
+230, 232, 233
+excepții • 210
+unități temporale • 51, 52, 57, 58
+verdict • 97, 135, 176, 177, 178, 200, 270
+operații numerice • 110, 111, 115, 139, 143, 148, 154, 157, 158, 167, 174, 220, 221, 222, 226,
+228, 230, 232, 233, 234
+lipsă/NaN • 45, 51, 57, 64
+
+[111] app/src/main/java/com/synthesis/engine/exoplanet/TransitSkyRadarEngine.kt
+66 linii | Constatări 5
+SHA-256 8d73ef20f02f3e8e4fd3932b049743298cd52651161d4c987926b23d40bf2146
+Funcții identificate • computeNextTransit
+limitări • 32, 34, 37, 61
+unități temporale • 30
+verdict • 19, 52
+operații numerice • 30, 33, 38
+
+[112] app/src/main/java/com/synthesis/engine/exoplanet/TtvInversionEngine.kt
+192 linii | Scanare statică
+SHA-256 788dd832530bee7235c221b4aa452ac62732f16dc53c1a0b972161d66187fc77
+Funcții identificate • analyzeTtvResiduals
+substituții numerice • 74
+limitări • 50, 58, 63, 75, 77, 78, 123, 149, 150, 159
+verdict • 21, 31, 130, 177
+operații numerice • 48, 55, 62, 63, 69, 70, 85, 86, 87, 94, 107, 108, 110, 111, 149, 158
+lipsă/NaN • 122
+
+[113] app/src/main/java/com/synthesis/engine/flight/MissionFlightBenchmarkEngine.kt
+306 linii | Scanare statică
+SHA-256 6c68b86c49af9ef5e26f6fda991f33c88ce400e5690f0d329a7468995d1b1889
+Funcții identificate • evaluateFlightReadiness, runFullFlightQualificationSuite, pctErr,
+currentIsoUtc, sha256Short
+substituții numerice • 37, 40, 69, 77, 246
+limitări • 54, 73, 81, 234, 280
+excepții • 302
+unități temporale • 95, 97, 294
+verdict • 28, 84, 85, 101, 129, 146, 163, 180
+operații numerice • 51, 52, 53, 54, 66, 72, 80, 81, 146, 163, 176, 217, 234, 244, 245, 250,
+263, 289
+
+[114] app/src/main/java/com/synthesis/engine/hypothesis/HypothesisEngine.kt
+202 linii | Scanare statică
+SHA-256 c1d2b839f7ad2b701024ec8ef53b27dbb6153aa3ad60eddc9c8d01820991327f
+Funcții identificate • generateHypotheses, generateNextActions
+date modelate • 195
+substituții numerice • 180
+limitări • 43, 65, 67, 81, 124, 158
+unități temporale • 161
+operații numerice • 32, 67, 70, 108, 113, 148
+
+[115] app/src/main/java/com/synthesis/engine/hypothesis/ImpactIpEngine.kt
+309 linii | Scanare statică
+SHA-256 021ca34aa424de99e2194b9a2c0385d95ba8b38fc1aee11657fedab42c0ed931
+Funcții identificate • assessDiscovery, normalizeScore, normalizeConfidence,
+generateDiscoveryTitle, calculateNovelty, calculateCrossDomainBreadth, calculateDataQuality,
+calculateAnomalyImpact, calculateCorrelationImpact, calculateReproducibility,
+assessPatentPotential, assessPublicationPotential, calculateParadigmShiftScore,
+generateRecommendedActions, identifyRiskFactors
+substituții numerice • 131
+limitări • 123, 126, 149, 150, 156, 164, 172, 180, 186, 187, 188, 189, 203, 204, 205, 238,
+239, 261
+verdict • 21, 62, 70, 71, 95, 110, 128, 273
+operații numerice • 123, 126, 149, 156, 161, 162, 163, 170, 172, 180, 186, 187, 188, 204, 216,
+238, 239, 261
+
+[116] app/src/main/java/com/synthesis/engine/normalizer/DataNormalizer.kt
+87 linii | Scanare statică
+SHA-256 4758e97abc04312fbea59a0b2892e0f95a178d92dc52f2f188ad1d1c7176ff1f
+Funcții identificate • normalize, normalizeBatch, standardizeUnit, formatTimestamp,
+calculateDistance
+limitări • 82
+operații numerice • 29, 30, 79, 81, 83
+
+[117] app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt
+269 linii | Constatări 18
+SHA-256 243fb72b95264144d398d09fd1df0a3c258f7a163ba68920f1e8b3ab2665b13c
+Funcții identificate • earthRadiusFromTransitDepth, semiMajorAxisAu, equilibriumTempK,
+stellarLuminositySun, insolationEarthFlux, kopparapuHabitableZoneBoundsAu, isInHabitableZone,
+estimateMassEarthChenKipping2017, computeSchulzeMakuchEsi, term, planckSpectralRadiance,
+studentTTwoTailedPValue, logGamma, regularizedIncompleteBeta, betaContinuedFraction
+limitări • 70, 103, 104, 115, 116, 117, 118, 151, 170, 177, 199
+operații numerice • 19, 20, 22, 39, 51, 57, 58, 70, 71, 77, 88, 115, 116, 117, 118, 148, 150,
+151, 170, 171, 183, 187, 198, 199, 213, 217, 219, 227, 229, 230, 232, 244, 246, 250, 253, 255,
+257, 260, 262
+lipsă/NaN • 195
+
+[118] app/src/main/java/com/synthesis/engine/spark/SynthesisSparkEngine.kt
+308 linii | Scanare statică
+SHA-256 52cef7da8c7c5fa125d8f01a05aeb995833d5a8efc72fe86e87041059a36a0b2
+Funcții identificate • executeDistributedTransitSearch
+date modelate • 43
+substituții numerice • 53, 299
+limitări • 37, 64, 65, 69, 71, 90, 102, 103, 120, 137, 183, 189, 252, 258, 264, 274, 276, 281
+operații numerice • 37, 65, 69, 71, 88, 89, 101, 102, 120, 127, 137, 168, 189, 237, 238, 252,
+253, 264, 275, 277, 281
+
+[119] app/src/main/java/com/synthesis/engine/terra/TerraFrontierEngine.kt
+553 linii | Constatări 11
+SHA-256 e56adf3fb675c59f2abab154b9c0d4f4b578ee0ed5c25ede150aabc0bffd828c
+Funcții identificate • computeHadalPressure, computeMantleHydrationBudget,
+simulateGeomagneticDecayAndDrift, getHadalTrenchCatalog, getFrontierMysteries,
+getInitialPipelineStages, getRealtimeTelemetryFeeds, getFrontierProgressMetrics,
+computeSubglacialPressureAtm, getAntarcticSubglacialLakes, getAntarcticBedrockFeatures,
+getPolarAltimetryState, computeIsostaticRebound
+date modelate • 61, 529, 544
+limitări • 38, 62, 65, 66, 530
+verdict • 82, 167, 179, 191, 203, 215, 227, 239, 305, 466, 477, 488, 499
+operații numerice • 27, 30, 40, 41, 45, 52, 74, 78, 80, 84, 135, 144, 192, 239, 258, 265, 267,
+297, 312, 323, 358, 375, 376, 517, 519, 547, 548
+
+[120] app/src/main/java/com/synthesis/engine/validation/TessHeasarcValidationEngine.kt
+299 linii | Constatări 6
+SHA-256 f8ca2a3acb9df2f76338620dd7a92119a19b0f33f7ef823d8ff914b2ec747af7
+Funcții identificate • calculateObservedSectors, auditTessPointing,
+computeCoordinatesForSector, validateCandidate
+substituții numerice • 201, 202
+limitări • 195, 258
+verdict • 200, 210, 264, 279, 286, 290
+operații numerice • 37, 69, 74, 92, 140, 247
+
+[121] app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt
+278 linii | Scanare statică
+SHA-256 d02a8f2288bb6120e0bc6020e07b206469f3c109790249e545d017ff36dda7c2
+Funcții identificate • runFullVettingAudit, queryGaiaNeighborhood,
+computeSecondarySnrFromPhaseCurve
+substituții numerice • 155
+limitări • 273, 274, 276
+excepții • 255, 257
+verdict • 170
+operații numerice • 26, 56, 100, 114, 207, 234, 272, 273, 274, 275, 276
+
+[122] app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
+739 linii | Constatări 10
+SHA-256 c35b7ac375b4c5935aa723867bd20fbb7adb83c5ddf43bfa52430ba35f8cfef4
+Funcții identificate • downloadAndRunBls, discoverTessLightCurveProduct, mastFilter,
+downloadBoundedBytes, parseTessFitsLightCurve, parseTForm, fitsTypeSize, readFitsNumber,
+readFitsInt, detrendLightCurve, runBoxLeastSquares, computeOddEvenAndSecondary,
+buildPhaseFoldedCurve
+substituții numerice • 349, 350, 351, 352, 358, 364, 365, 366, 427
+limitări • 128, 134, 178, 465, 504, 550, 573, 603, 620, 621, 658, 682, 684, 685, 689, 693,
+696, 718, 723, 724
+excepții • 181, 183, 211, 231, 267
+unități temporale • 27, 128, 516, 537, 538, 666, 721
+verdict • 237, 238, 252, 255
+operații numerice • 152, 178, 360, 418, 465, 466, 482, 483, 505, 513, 514, 515, 540, 548, 549,
+550, 565, 593, 594, 595, 601, 602, 618, 619, 620, 621, 623, 625, 658, 666, 681, 682, 684, 685,
+687, 688, 689, 690, 693, 695, 696, 718, 721, 732, 733
+lipsă/NaN • 400, 447
+
+[123] app/src/main/java/com/synthesis/engine/xilon/XilonTransitDetector.kt
+432 linii | Constatări 3, 8
+SHA-256 cb945fcb107d690b06eda7c99b327f2a2c79db393ea37153f8c9521ec8819b93
+Funcții identificate • analyzePhotometricTimeSeries, evaluateTransitProfileSymmetry,
+downsampleLightCurve, fallbackNoDetection, estimateContinuousMassFromRadius
+date modelate • 43, 419
+substituții numerice • 72, 93, 242, 250, 253
+limitări • 70, 75, 86, 91, 96, 119, 126, 133, 162, 370, 371, 379
+unități temporale • 318
+verdict • 108, 111, 112, 122, 123, 130, 132, 149, 173, 175, 260, 266, 270, 271, 272, 274, 276,
+277, 278, 281, 282, 283, 284, 287, 288, 292, 293, 297, 299, 302, 414
+operații numerice • 68, 69, 86, 89, 90, 117, 118, 119, 124, 132, 134, 135, 161, 164, 225, 229,
+233, 267, 366, 367, 370, 371, 376
+
+[124] app/src/main/java/com/synthesis/service/AavsoEtdReportGenerator.kt
+187 linii | Constatări 1, 5, 10, 16
+SHA-256 5d952e7c38c592147833cc882cc33072abc9f4ef3c88e2f2511a9ed973ebe64e
+Funcții identificate • generateEtdReport, generateAavsoReport, calculateModelTransitFlux
+substituții numerice • 53
+limitări • 28, 32, 138, 145, 172, 178, 183
+unități temporale • 23, 24, 50, 87, 97, 151, 161
+verdict • 64, 131, 150
+operații numerice • 28, 29, 32, 34, 37, 132, 139, 145, 171, 177, 183
+
+[125] app/src/main/java/com/synthesis/service/AgencyReportProtocolService.kt
+279 linii | Scanare statică
+SHA-256 22729a115e85b96012a50e2f88c11654b9f118a8c2a40aae6209357e8ed559b8
+Funcții identificate • generateNasaTfopReport, generateVoTableXml, calculateModelTransitFlux,
+generateVoEventXml, escapeXml
+substituții numerice • 51, 71
+limitări • 32, 40, 49, 178, 184, 189, 214
+unități temporale • 28, 69, 113, 119, 128, 159, 165, 207, 249
+verdict • 81, 145, 151, 153, 264, 265, 266
+operații numerice • 32, 33, 40, 49, 52, 76, 96, 100, 107, 114, 177, 183, 189, 214
+
+[126] app/src/main/java/com/synthesis/service/AlpacaTelescopeService.kt
+170 linii | Scanare statică
+SHA-256 df23023dc984a4c59adc052e17ff0194ea9a1b7a679b4e0c14933416695a7edd
+Funcții identificate • nextTxId, getConnected, setConnected, getStatus, slewToCoordinates,
+abortSlew, abortPosition, parkMount, executeGet, executePut
+excepții • 69, 70, 71, 72, 85
+lipsă/NaN • 80, 81, 82, 83
+resurse • 142, 164
+
+[127] app/src/main/java/com/synthesis/service/ArSkyTrackerService.kt
+1412 linii | Scanare statică
+SHA-256 7c12d1b436d87a268a3767ae2551ed1e34ef422ccec0f49f95475b1be07007e1
+Funcții identificate • restoreSavedManualLocationIfAny, startTracking,
+refreshObserverLocationFromGps, stopTracking, setManualMode, setManualOrientation,
+slewCameraToTarget, setObserverCoordinates, setManualObserverCoordinates,
+computeMagneticDeclination, onSensorChanged, onAccuracyChanged, shortestAngleDelta,
+smoothCircularAngle, getFamousTargets, computeHorizontalCoordinates, computeProjectedTargets,
+computeSolarSystemPlanetCoords, computeSolarSystemPlanetState,
+eclipticVectorToEquatorialState, getFamousTargets, getMajorConstellations,
+computeHorizontalCoordinates, computeProjectedTargets, getBrightNavigationStars,
+computeProjectedBrightStars, computeProjectedConstellations, computeProjectedCardinalPoints
+limitări • 353, 382, 421, 438, 439, 459, 460, 527, 529, 541, 680, 681, 1107, 1110, 1111, 1186,
+1187
+excepții • 250, 264, 268, 271, 294, 298, 301, 317, 490
+unități temporale • 623, 1090
+verdict • 52, 236, 248, 704, 723, 733, 739, 742, 746, 761, 765, 780, 799, 809, 815, 818, 837,
+856, 875, 877, 894, 913, 923, 932, 948, 951, 970
+operații numerice • 417, 623, 680, 681, 697, 700, 704, 716, 719, 733, 739, 761, 782, 815, 820,
+915, 1090, 1110, 1171, 1172, 1174, 1175, 1179, 1183, 1184, 1189, 1190, 1191, 1274, 1275, 1294,
+1295, 1319, 1320, 1337, 1338, 1387, 1388, 1397, 1398
+lipsă/NaN • 196, 252, 282, 307, 437, 458
+
+[128] app/src/main/java/com/synthesis/service/CelestronNexStarDriverService.kt
+877 linii | Scanare statică
+SHA-256 dd7716e820a4a23413ed1624aa40cc2f493f45ef64305ba66e24ba62c898f707
+Funcții identificate • onReceive, createNotificationChannel, triggerUsbDetachedNotification,
+connectSimulation, connectUsbOtg, connectWifi, disconnect, slewToCoordinatesPrecise,
+syncCoordinates, setTrackingMode, setTrackRate, emergencyStop, pulseGuide,
+startTelemetryPolling, queryHandControllerVersion, queryHardwarePreciseCoords,
+parsePreciseCoordinates, sendRawNexStarCommand, sendRawNexStarBytes, sendCommandWithResponse,
+addLog, formatRaToHex32, formatDecToHex32, shortestRaDiffHours, decDegNormalize,
+formatHoursToRa, formatDegToDec, configureSerialUart
+date modelate • 38, 75, 212, 214, 217, 418, 440, 519, 600, 636, 755
+limitări • 423, 456, 511, 592, 599, 611, 692, 780, 786, 788, 801, 816, 818
+excepții • 160, 203, 205, 279, 339, 369, 382, 702, 729, 760, 869
+verdict • 558
+operații numerice • 37, 44, 325, 453, 602, 603, 608, 609, 639, 689, 690, 780, 788, 807, 809,
+810, 819, 820
+
+[129] app/src/main/java/com/synthesis/service/FitsImageParser.kt
+436 linii | Constatări 12, 13, 17
+SHA-256 05a08b6b89d796677c736e5432d16395a5ebb996532690ee785a09f2e33e80db
+Funcții identificate • getPixel, parseFitsHeader, parseFitsImage, applyAtmosphericSnrFilter,
+applySnrFilterToBuffer, computeAperturePhotometry, extractIntVal, extractDoubleVal,
+extractStringVal
+limitări • 96, 97, 149, 246, 247, 271, 280, 283, 314, 342, 343, 344, 345, 387, 388, 392
+operații numerice • 246, 247, 252, 253, 255, 256, 268, 269, 270, 271, 280, 283, 290, 306, 314,
+370, 375, 380, 395, 397
+
+[130] app/src/main/java/com/synthesis/service/FlightReadinessDossierExporter.kt
+123 linii | Scanare statică
+SHA-256 b52968dfab76edbb47c0af8990ebf92f403d3ba82e1fea8138867dfbaad293b2
+Funcții identificate • generateJsonDossier, generateMarkdownDossier, exportDossierFiles
+verdict • 69
+operații numerice • 46, 53
+
+[131] app/src/main/java/com/synthesis/service/GpsTransitNotifier.kt
+118 linii | Scanare statică
+SHA-256 58737bf8ecd396227e415ac208c279dab3c5aac55ab4fb94f0876c8b40faf8c9
+Funcții identificate • createNotificationChannel, sendGpsTransitAlert
+limitări • 67
+excepții • 109, 112
+verdict • 59, 81, 83
+
+[132] app/src/main/java/com/synthesis/service/NasaExoFopExporter.kt
+419 linii | Constatări 6
+SHA-256 ce5c672ac7e0fcaacb9caa424f60c6d9128064b6eca7dc2176cc1329b078de07
+Funcții identificate • exportAllDiscoveriesJson, exportAllDiscoveriesCsv,
+exportSingleDiscoveryJson, exportSingleDiscoveryCsv, exportDiscoveryByTicJson,
+exportDiscoveryByTicCsv, exportDetectionResultJson, exportDetectionResultCsv,
+saveReportToFile, convertEntityToCtoiRecord, buildCsvFromRecords,
+resolveIcrsCoordinatesOrNull, escapeCsv, getUtcTimestampIso
+substituții numerice • 209
+unități temporale • 222, 308, 311, 415
+verdict • 25, 83, 97, 102, 103, 113, 114, 119, 121, 131, 133, 139, 172, 208, 238, 388
+operații numerice • 74, 224, 225, 226, 304, 310
+
+[133] app/src/main/java/com/synthesis/service/PlanetarySpectralAnomalyService.kt
+564 linii | Scanare statică
+SHA-256 5402dd609eda62607da212e6897e4bccdc8a47ca35c0dee3b5ea6abba3ca4afb
+Funcții identificate • compareAgainstPublicRegistry, queryNasaArchiveForTarget,
+getCuratedRetrievedSpectra, findInterpolatedBaselinePoint, calculateNoveltyIndex,
+buildVerdictAndRecommendations, format
+limitări • 99, 237, 500, 519
+excepții • 325
+verdict • 109, 110, 118, 135, 153, 171, 189, 208, 230, 232, 296, 304, 306, 309, 311, 318, 320,
+322, 330, 332, 362, 364, 365, 366, 367, 369, 386, 387, 388, 389, 390, 391, 394, 410, 411, 412,
+413, 415, 441, 535, 544, 556
+operații numerice • 61, 72, 75, 98, 101, 106, 171, 189, 198, 238, 322, 468, 470, 500, 536
+
+[134] app/src/main/java/com/synthesis/service/RealSkyCutoutService.kt
+81 linii | Scanare statică
+SHA-256 3d69ea2c6d47c54cf114e802e550021ab8f4e1c7dc0ad0368178a85dd60ffd40
+Funcții identificate • fetchSkyCutout
+excepții • 75, 77
+resurse • 60
+
+[135] app/src/main/java/com/synthesis/service/RealVettingPdfExporter.kt
+298 linii | Scanare statică
+SHA-256 021115e37b41943def8ce29bdba887c3c8837f18221d0df00e0cfc5b0f0a0ca5
+Funcții identificate • exportVettingBundle, shareFile, writePdf, drawLightCurveBox, mapX,
+mapY, writeCsv
+substituții numerice • 234, 235
+unități temporale • 46, 101, 102, 108, 132, 287
+operații numerice • 226, 240, 241
+
+[136] app/src/main/java/com/synthesis/service/StellarTemplateLibraryService.kt
+537 linii | Scanare statică
+SHA-256 54d131376dca3388b30b8941712df7574fbdbd365b01583b9359b66376fb396d
+Funcții identificate • getAllTemplates, getTemplateById, matchObservedLightCurve,
+interpolateModelFlux, generateDiagnosticEvaluation, createPlanetaryTransitTemplate,
+createDetachedEclipsingBinaryTemplate, createContactBinaryTemplate,
+createGrazingBinaryTemplate, createStellarFlareTemplate, createStarspotModulationTemplate,
+createPulsatingVariableTemplate, createMicrolensingTemplate
+substituții numerice • 68, 70, 92, 93
+limitări • 74, 103, 107, 109, 110, 114, 116, 117, 164, 165, 168, 191, 192, 193, 212
+unități temporale • 92, 97, 99, 100, 106, 107, 109
+operații numerice • 68, 70, 74, 100, 104, 109, 111, 116, 118, 123, 127, 129, 144, 155, 165,
+167, 168, 174, 196, 228, 264, 349, 365, 367, 368, 390, 392, 422, 426, 429, 441, 444, 452, 489,
+491, 501, 528
+
+[137] app/src/main/java/com/synthesis/service/TelescopeMotorControlService.kt
+979 linii | Scanare statică
+SHA-256 3ccd8560464a3a687de64db933007ac8a7b6d53e4f609552bd03bce0705c4b81
+Funcții identificate • onReceive, createNotificationChannel, triggerUsbDetachedNotification,
+connectSimulation, connectUsbOtg, openAndConfigureDevice, startSerialReader, connectWifi,
+disconnect, setObserverLocation, ensureObserverLocationFromGps,
+computeHorizontalIfLocationAvailable, setMountProtocol, slewToTargetCoordinates, slewToTarget,
+pulseManualJog, emergencyStop, parkMount, toggleTracking, sendPhysicalBytes,
+sendPhysicalCommand, addLog, parseRaToHoursOrNull, parseDecToDegreesOrNull, formatMeadeRa,
+formatMeadeDec, formatHoursToRa, formatDegToDec, configureUsbSerialChip
+date modelate • 40, 207, 209, 212, 547, 661, 739
+substituții numerice • 849, 850, 867, 868
+limitări • 432, 433, 450, 451, 477, 496, 507, 508, 511, 512, 563, 567, 679, 886, 888, 905, 907
+excepții • 159, 202, 204, 272, 289, 364, 388, 402, 407, 446, 447, 802, 831, 848, 849, 850,
+853, 866, 867, 868, 871, 971
+verdict • 597
+operații numerice • 44, 45, 46, 507, 508, 511, 512, 560, 567, 670, 671, 751, 759, 851, 869,
+879, 880, 889, 890, 898, 899, 908, 909, 928
+lipsă/NaN • 431, 449, 852, 870
+
+[138] app/src/main/java/com/synthesis/service/TelescopeVisionPhotometryEngine.kt
+512 linii | Scanare statică
+SHA-256 9b38f85026b2684713eca0c5c16838694a1818623854b06077ee5c0806017ff4
+Funcții identificate • detectStars, computeStarDetails, trackStarCentroid,
+processFramePhotometry, invertTransitLightCurve, runPeriodicTransitAnalysis
+limitări • 39, 52, 53, 54, 135, 136, 137, 138, 144, 161, 168, 169, 181, 182, 183, 184, 206,
+208, 210, 211, 212, 254, 255, 256, 257, 276, 277, 278, 279, 280, 300, 370, 418, 428, 432
+unități temporale • 334, 379
+verdict • 33, 58, 83, 94, 98, 107, 129, 217, 236, 244, 335, 336, 410, 472, 479, 511
+operații numerice • 38, 50, 52, 53, 54, 153, 154, 168, 203, 206, 212, 213, 293, 298, 299, 300,
+351, 356, 360, 364, 368, 418, 422, 430, 437, 444, 448, 450, 462, 464, 465, 468, 469
+lipsă/NaN • 442, 447
+
+[139] app/src/main/java/com/synthesis/service/worker/CelestialSyncInfo.kt
+10 linii | Scanare statică
+SHA-256 91bcbe6af2311dd13acdf1dae3f4230dea3935019de701b28bc40da8c1d091a9
+
+[140] app/src/main/java/com/synthesis/service/worker/TessMastPollingWorkManager.kt
+107 linii | Scanare statică
+SHA-256 8c154716139c1eb111f50a2b9aa8729f747a9fa4817112c0a62e44518da21c0e
+Funcții identificate • schedulePeriodicPolling, triggerImmediatePoll, cancelPeriodicPolling,
+getPollingStatus
+limitări • 34
+verdict • 21, 88, 95
+
+[141] app/src/main/java/com/synthesis/service/worker/TessMastPollingWorker.kt
+223 linii | Scanare statică
+SHA-256 a4cad5f8878d682aff4f6c54665060d7a9f45863162f389a4d0042d9e0747dab
+Funcții identificate • doWork, postNotification, ensureNotificationChannelExists
+substituții numerice • 78, 79, 80, 81, 82
+excepții • 72, 74, 116, 118, 148, 151, 193
+verdict • 49, 56, 88, 100, 113, 114, 122, 123, 125, 129, 130, 131, 134, 136, 137, 139, 161,
+174, 175, 217
+
+[142] app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt
+188 linii | Scanare statică
+SHA-256 826534984c0d1221b77508fd2b7d207675ac5da152dca57eda3b598f077b2cb2
+Funcții identificate • doWork, postTransitAlertNotification, ensureNotificationChannelExists
+excepții • 83, 89, 145, 147
+verdict • 63, 100, 156
+
+[143] app/src/main/java/com/synthesis/service/worker/TessSurveyWorkManager.kt
+133 linii | Scanare statică
+SHA-256 0665d792460afb5e9b593f9f8e6d086d6bd0cbb8eb8582ec200cebe7fa8ec8ca
+Funcții identificate • schedulePeriodicSurvey, triggerImmediateSurvey, cancelPeriodicSurvey,
+getScoutStatus, saveCriteria, loadCriteria
+limitări • 32
+
+[144] app/src/main/java/com/synthesis/ui/components/ApiKeysSettingsDialog.kt
+211 linii | Scanare statică
+SHA-256 4fa103549593452554e2209b6bfd352424ad932982de81a17fed3207e669fd0d
+Funcții identificate • ApiKeysSettingsDialog, ApiKeyFieldSection
+date modelate • 84, 97, 110, 163, 195
+verdict • 143
+
+[145] app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEducationalCard.kt
+312 linii | Scanare statică
+SHA-256 373afd5cff2638c879ab4ba87705bc0fad16e650f880533a05162e9a966e6a34
+Funcții identificate • AtmosphericTsmEducationalCard, TsmFormulaTerm, TsmTierExplainer
+operații numerice • 133, 176
+
+[146] app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEnhancedView.kt
+458 linii | Scanare statică
+SHA-256 c8fae2bce4b43486b51ef4a3501f4b8e0966594454fc285f2b60cb824b8ed520
+Funcții identificate • AtmosphericTsmEnhancedView, AtmosphericTsmCard, TsmMetricChip
+date modelate • 41, 165, 184
+substituții numerice • 413
+verdict • 54, 267, 316
+operații numerice • 172
+
+[147] app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmSimulatorDialog.kt
+142 linii | Scanare statică
+SHA-256 7552f7859c0b0cf48ce7df1857ce57c3872411e9c5f701fb3eedbbe0194dd12f
+Funcții identificate • AtmosphericTsmSimulatorDialog
+date modelate • 21, 46
+verdict • 25, 60, 61, 124
+operații numerice • 53
+lipsă/NaN • 34, 35, 36, 37, 38, 39
+
+[148] app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt
+803 linii | Scanare statică
+SHA-256 ab88ff9aee1481b2ee7478f06cd4fa01096924899b435b76b6509a461764ca06
+Funcții identificate • ExtraterrestrialLifeView, RealTelescopeFleetHeroBanner,
+MarsDiscoveryContextCard, NasaColdScaleInteractiveExplainer, LiveNasaHabitableZoneSection,
+ExtraterrestrialTargetCard, SpectralTelemetryGraph
+substituții numerice • 750, 751
+limitări • 752, 764
+verdict • 85, 297, 346, 449, 475, 478, 554, 568, 570, 575, 603, 606, 612
+operații numerice • 156, 764, 765
+
+[149] app/src/main/java/com/synthesis/ui/components/exoplanet/MastBatchProcessingView.kt
+714 linii | Scanare statică
+SHA-256 0732b737042882c684b5458875dc28ca9226ea7d4a0ae47e2076b65dd1fd549e
+Funcții identificate • MastBatchProcessingView, StatTile, FilterTabChip, MastBatchJobCard
+date modelate • 411
+substituții numerice • 667, 674
+verdict • 60, 132, 270, 381, 447, 525, 545, 572, 579, 583, 647, 656, 665, 667
+operații numerice • 139
+
+[150] app/src/main/java/com/synthesis/ui/components/exoplanet/PeriodicTransitAnalysisCard.kt
+47 linii | Scanare statică
+SHA-256 c7cfca48209dc0442fdcc710c85990cdd5343c9409e7f88959b7e9a661ea7d44
+Funcții identificate • PeriodicTransitAnalysisCard
+verdict • 32
+
+[151] app/src/main/java/com/synthesis/ui/components/exoplanet/RechartsLightCurveSampleView.kt
+138 linii | Scanare statică
+SHA-256 8e373a63bf74a870e229c2fa59159fb5780cd1a9c107ff0ee119aa26728fd7ab
+Funcții identificate • RechartsLightCurveSampleView
+substituții numerice • 66, 67, 70, 71
+limitări • 68, 70, 71, 72, 75, 107, 118, 119
+operații numerice • 77, 79, 80, 107, 118, 119
+lipsă/NaN • 35
+
+[152] app/src/main/java/com/synthesis/ui/components/exoplanet/RechartsLightCurveView.kt
+214 linii | Scanare statică
+SHA-256 a732b833f6283e42daa4b13037207699d4b6fc22f574827c675053ea8aff01e1
+Funcții identificate • XilonDetectionRechartsView, onRenderProcessGone,
+buildHtmlFromXilonDetection
+substituții numerice • 84, 100
+operații numerice • 158, 159, 163
+
+[153] app/src/main/java/com/synthesis/ui/components/exoplanet/RomanMicrolensingView.kt
+532 linii | Scanare statică
+SHA-256 5219d0e7515ee54bcfcbb002743882d9d01174c6394567faf7ba8e19049ee94f
+Funcții identificate • RomanMicrolensingView, MicrolensStatBox
+limitări • 109, 121, 130, 329, 352, 353, 360
+excepții • 445
+verdict • 420
+operații numerice • 105, 109, 118, 122, 125, 133, 134, 135, 159, 185, 345, 346, 352, 353, 360,
+364, 385, 475
+resurse • 428
+
+[154] app/src/main/java/com/synthesis/ui/components/exoplanet/SmartScopeView.kt
+259 linii | Scanare statică
+SHA-256 aa65a23d0b453ca25d450aece8e3f40c4ffc41c01f3ccb4f8a31171b235df4e8
+Funcții identificate • SmartScopeView
+verdict • 235, 238
+operații numerice • 70
+
+[155] app/src/main/java/com/synthesis/ui/components/exoplanet/SpaceWeatherMagnetosphereView.kt
+221 linii | Scanare statică
+SHA-256 8688675263ad3094d84b0f3bc09fc3c329c839ad0112cd5f58f776d366dadf90
+Funcții identificate • SpaceWeatherMagnetosphereView
+
+[156] app/src/main/java/com/synthesis/ui/components/exoplanet/StellarTemplateBaselineCard.kt
+518 linii | Scanare statică
+SHA-256 dbeff5c4648812930ac068cfbbd25ace39a802281204ebbbc7386260121195e5
+Funcții identificate • StellarTemplateBaselineCard, TemplateParamItem, getTemplateIcon,
+parseHexColor
+limitări • 433
+excepții • 515
+operații numerice • 80, 235, 251, 433
+
+[157] app/src/main/java/com/synthesis/ui/components/exoplanet/Tic141913165RechartsHtmlBuilder.kt
+388 linii | Scanare statică
+SHA-256 955a554840a381358e8db2bed10612fe968222ce405b2e5aa13f939cd5fe599f
+Funcții identificate • buildHtml
+excepții • 377
+verdict • 359
+operații numerice • 240, 331, 355
+
+[158] app/src/main/java/com/synthesis/ui/components/exoplanet/Tic141913165RechartsView.kt
+880 linii | Scanare statică
+SHA-256 de84079916499094e72818a884fc1b44d3b8df2866ba21f586554951a601c14d
+Funcții identificate • Tic141913165RechartsView, onRenderProcessGone, onRenderProcessGone,
+TicMetricBox, Tic1419TransitCanvasChart, toX, toY, Tic1419SymmetryCanvasChart, toX, toY,
+LegendIndicator, Tic1419JsonCard
+limitări • 582, 611, 615, 758, 760
+operații numerice • 583, 617, 618, 762, 763
+
+[159] app/src/main/java/com/synthesis/ui/components/exoplanet/Tic167418703RechartsHtmlBuilder.kt
+333 linii | Scanare statică
+SHA-256 4875f858609d27c8438ba9571baae0cad3fcdd0e848f39735ead1248c99c2712
+Funcții identificate • buildHtml
+excepții • 322
+verdict • 213, 238, 287, 309
+operații numerice • 308, 309
+
+[160] app/src/main/java/com/synthesis/ui/components/exoplanet/Tic167418703RechartsView.kt
+361 linii | Scanare statică
+SHA-256 5a94365cd266082f375c5b95083a27abcb8f8e673ed17166074b15ec148e0651
+Funcții identificate • Tic167418703RechartsView, onRenderProcessGone, MetricChip1674,
+NativeTic1674Canvas
+limitări • 325, 326, 327, 330, 331, 332, 340, 344, 345, 346
+operații numerice • 89, 330, 331, 332, 344, 345, 346
+
+[161] app/src/main/java/com/synthesis/ui/components/exoplanet/TtvOrbitD3HtmlBuilder.kt
+366 linii | Scanare statică
+SHA-256 a5e0d044d56ab4c7b1ced3633e3670f6fba79b362ed4a87f691c188b294ade24
+Funcții identificate • buildHtml, escapeHtml, escapeJs
+limitări • 24, 25, 37, 38
+verdict • 57, 58, 142, 168
+operații numerice • 28, 29, 36, 37, 38, 194, 195, 317, 325, 326
+
+[162] app/src/main/java/com/synthesis/ui/components/exoplanet/TtvOrbitD3VisualizerView.kt
+434 linii | Scanare statică
+SHA-256 8bf80599265a4b676aef8429a43afafd2d6d6e2d60a1a437cbbdb21fef98d491
+Funcții identificate • TtvOrbitD3VisualizerView, onRenderProcessGone, OrbitMetricChip,
+NativeComposeOrbitCanvas
+limitări • 69, 70, 315, 331, 336, 343, 344, 346, 347, 352, 353
+excepții • 192
+operații numerice • 71, 101, 315, 326, 327, 332, 333, 338
+
+[163] app/src/main/java/com/synthesis/ui/components/terra/AntarcticaSubglacialDashboard.kt
+242 linii | Scanare statică
+SHA-256 74ff713fc6a2c1fdd3a370e32eb14249c5d065f88998f8078d58bea98e3fe681
+Funcții identificate • AntarcticaSubglacialDashboard
+date modelate • 34, 216
+limitări • 229
+verdict • 199
+operații numerice • 73, 216
+
+[164] app/src/main/java/com/synthesis/ui/components/terra/TerraDiscoveryPipelineDashboard.kt
+366 linii | Scanare statică
+SHA-256 001c210d438eb6828d67074fe2f15af4387a31a84c8656b97f053bb13b1e7319
+Funcții identificate • TerraDiscoveryPipelineDashboard
+limitări • 354
+verdict • 33, 68
+
+[165] app/src/main/java/com/synthesis/ui/i18n/AppLanguageManager.kt
+222 linii | Scanare statică
+SHA-256 984a6fcf34c703f17f1bfea40618351b2b247fd3bbf64bae674e638f9dd58e1e
+Funcții identificate • fromCode, init, setLanguage, getCurrentEffectiveLanguage,
+resolveEffective, wrapContext, LanguagePickerDialog
+verdict • 213
+
+[166] app/src/main/java/com/synthesis/ui/i18n/LocalizedText.kt
+124 linii | Scanare statică
+SHA-256 9577408ed5420459254adfea967587c772e0041b22c49f0dd7356a4be09fc30e
+Funcții identificate • tr, trNow, Text, Text
+
+[167] app/src/main/java/com/synthesis/ui/i18n/SynthesisTranslator.kt
+556 linii | Scanare statică
+SHA-256 054b77d927575634995cf76916feb385fb173a58f8859f9bd67bc5d4554d6deb
+Funcții identificate • forLanguage, translate, translateSingleSegment, applyPhraseGlossary,
+matchCase
+substituții numerice • 55, 64
+operații numerice • 118, 121, 122, 123, 124, 127, 130, 131, 132, 133
+
+[168] app/src/main/java/com/synthesis/ui/i18n/TranslationsCore.kt
+194 linii | Scanare statică
+SHA-256 4ca40036a511963f54c68c023f911c2bae3818af6b031ad44da8c1517118f5a6
+date modelate • 67
+verdict • 52, 155
+operații numerice • 45, 63, 65, 73, 99, 101, 102, 109, 150
+
+[169] app/src/main/java/com/synthesis/ui/i18n/TranslationsExoplanets.kt
+94 linii | Scanare statică
+SHA-256 05196551d26657a14fcb531857c376ac9d761085d3428c102e9e02552af07657
+verdict • 11, 39
+operații numerice • 46, 63, 68, 70, 86
+
+[170] app/src/main/java/com/synthesis/ui/i18n/TranslationsLabAndCosmology.kt
+143 linii | Scanare statică
+SHA-256 ffa7af8c29dd438f8d1b255b5f093dd8693457a4408980763bf5ddff731675e8
+verdict • 16, 37, 113, 121, 138
+
+[171] app/src/main/java/com/synthesis/ui/i18n/TranslationsObservatory.kt
+75 linii | Scanare statică
+SHA-256 3f4439fff0a5a5cf1ab916226e9b2d8725c9678fcd1aefe91fe293c3b304af91
+verdict • 6, 44, 45, 50
+operații numerice • 46, 64
+
+[172] app/src/main/java/com/synthesis/ui/navigation/SynthesisNavHost.kt
+325 linii | Scanare statică
+SHA-256 b3a76bbcd3cd60ac699f0cb7d7670f5a78b48df5a7230e613f82bef89ec5863f
+Funcții identificate • SynthesisNavHost
+excepții • 200
+verdict • 53, 138, 140, 142, 156, 164, 169, 170, 206, 221, 280, 317
+
+[173] app/src/main/java/com/synthesis/ui/screens/AdvancedDiscoveryScreen.kt
+2383 linii | Constatări 1
+SHA-256 977ac3f2121344fa5b4040df85b0a8ce6f7848b3d4ea422e0c422a56de4d1bab
+Funcții identificate • AdvancedDiscoveryScreen, TelescopeControlView, AstrobiologyView,
+FalsePositiveRescueView, HarmonicStitcherView, ClimateSimulatorView, SkyRadarView,
+AstroMetricItem, CustomDeblendDialog, AllModulesCatalogDialog, ModuleItemRow, MastSyncView
+date modelate • 380, 531, 533, 567, 978, 1495, 1731, 1732, 1733, 1751, 1757, 1768, 1778, 1788,
+2124
+substituții numerice • 631, 677
+limitări • 138, 139, 143, 450, 1083, 1084
+verdict • 66, 69, 132, 151, 172, 198, 254, 556, 571, 572, 573, 643, 744, 776, 816, 1269, 1291,
+1377, 1448, 1453, 1455, 1460, 1516, 1551, 1590, 1612, 1655, 1695, 1710, 1898, 2029, 2075,
+2084, 2235, 2325
+operații numerice • 138, 139, 143, 227, 493, 567, 716, 894, 930, 931, 1029, 1077, 1078, 1083,
+1084, 1109, 1535, 1679, 1707, 2319, 2325
+lipsă/NaN • 2013, 2014, 2015, 2016, 2017
+
+[174] app/src/main/java/com/synthesis/ui/screens/AnomaliesScreen.kt
+170 linii | Scanare statică
+SHA-256 bb75c6924ff7964887b1f93729a308ece01962feb5d60235c7e185e80bd859aa
+Funcții identificate • AnomaliesScreen, AnomalyDetailCard, SeverityBadge, ValueColumn
+limitări • 100
+
+[175] app/src/main/java/com/synthesis/ui/screens/ArSkyCameraScreen.kt
+1069 linii | Scanare statică
+SHA-256 44d1bde71330949ed4a5ec456c1b778d8989446e948ca3cead0cfc205dbd37a2
+Funcții identificate • ArSkyCameraScreen, checkCameraPermission, checkLocationPermission,
+triggerSlewTo
+verdict • 252
+operații numerice • 406, 638, 662, 691
+
+[176] app/src/main/java/com/synthesis/ui/screens/ArSkyComponents.kt
+748 linii | Scanare statică
+SHA-256 e94d3cbae820fe4a1f04a606345a2abb5a1c0cf4ff4a2cc615d366bb598f6266
+Funcții identificate • CameraHardwarePreview, closeCameraResources, applyCenterCropTransform,
+openCameraForTexture, onOpened, onConfigured, onConfigureFailed, onDisconnected, onError,
+onSurfaceTextureAvailable, onSurfaceTextureSizeChanged, onSurfaceTextureDestroyed,
+onSurfaceTextureUpdated, CosmicPlanetariumCanvas, ObserverLocationDialog,
+CentralTargetingCrosshair, ArMiniSkyRadar, TargetStatCard, compassHeading
+substituții numerice • 157, 430
+limitări • 161, 165, 352, 376, 647, 690
+excepții • 211, 232
+verdict • 550
+operații numerice • 120, 121, 126, 130, 161, 165, 307, 316, 333, 450, 460, 499, 589, 590, 640,
+647, 664, 690
+
+[177] app/src/main/java/com/synthesis/ui/screens/DeepHuntScreen.kt
+1073 linii | Scanare statică
+SHA-256 ed3d071b0b25d3f44fdfbd74338e01fe27689a499be7717307113a58624ff7a8
+Funcții identificate • DeepHuntScreen, MonoTransitsView, TtvInversionView,
+NeglectedJewelsView, MetricItem, SingleTransitSolverDialog, TessSurveyScoutView,
+TessSurveyCriteriaDialog
+date modelate • 59, 175, 220, 221, 222, 224
+substituții numerice • 905, 917
+verdict • 143, 145, 146, 147, 178, 204, 225, 242, 244, 271, 289, 295, 306, 310, 311, 313, 318,
+336, 337, 338, 344, 345, 346, 354, 365, 428, 468, 535, 536, 557, 711, 967, 1050
+operații numerice • 494, 967, 1046
+lipsă/NaN • 644, 645, 646, 647, 648, 988, 989, 990
+
+[178] app/src/main/java/com/synthesis/ui/screens/DiscoveriesScreen.kt
+176 linii | Scanare statică
+SHA-256 12ec3a814b2791d1e4708aef61ce3bb9e7e67c549729df30796eb3dd1cc84fa0
+Funcții identificate • DiscoveriesScreen, DiscoveryCard, DiscoveryScoreBadge, MetricColumn
+verdict • 60, 73, 83, 84, 86, 91, 92, 93, 98, 109, 112, 117, 126
+
+[179] app/src/main/java/com/synthesis/ui/screens/EvidenceGraphScreen.kt
+158 linii | Scanare statică
+SHA-256 2e6b8d8b6a9d9c5c4f40f8bf0f02d003073bec240e117b0051153268c035e061
+Funcții identificate • EvidenceGraphScreen, LegendItem
+limitări • 57, 69, 100
+verdict • 84, 116
+operații numerice • 64, 65, 76, 107
+
+[180] app/src/main/java/com/synthesis/ui/screens/ExomoonTidalOceanView.kt
+161 linii | Scanare statică
+SHA-256 439e33936bd6e5bfb0f9488aa0c6f3c698584493564ec7471ea89438fe89499c
+Funcții identificate • ExomoonTidalOceanView
+
+[181] app/src/main/java/com/synthesis/ui/screens/ExoplanetDashboardScreen.kt
+123 linii | Scanare statică
+SHA-256 600c89d372baab4f1bc7267cccc7b9030b654a82d96417c854ee5cb442bf8ca0
+Funcții identificate • ExoplanetDashboardScreen, onRenderProcessGone
+verdict • 49, 80, 89, 90
+
+[182] app/src/main/java/com/synthesis/ui/screens/ExoplanetScreen.kt
+646 linii | Scanare statică
+SHA-256 ca740fb3ad8454bd9e24f17b00d54a272922c763fcb0951d86c947b619088c33
+Funcții identificate • ExoplanetScreen, ExoplanetCandidateCard, DispositionBadge,
+spectralTypeEstimate
+date modelate • 212
+substituții numerice • 159, 435
+excepții • 580, 584
+verdict • 44, 64, 92, 128, 283, 286, 287, 289, 313, 325, 334, 346, 360, 361, 362, 363, 392,
+393, 412, 413, 419, 423, 424, 430, 435, 438, 443, 448, 455, 467, 470, 471, 479, 483, 484, 489,
+490, 510, 514, 519, 520, 538, 558, 563, 566, 569, 572, 578, 579, 580, 582, 583, 624, 626
+operații numerice • 472, 570
+
+[183] app/src/main/java/com/synthesis/ui/screens/FitsHeaderSummaryScreen.kt
+260 linii | Scanare statică
+SHA-256 8004957352f90e8a7f6cb092752838058fe2125df6cfadbb5c8dba04e423b913
+Funcții identificate • FitsHeaderSummaryScreen
+unități temporale • 237
+operații numerice • 54, 91, 138, 238
+resurse • 50
+
+[184] app/src/main/java/com/synthesis/ui/screens/HomeScreen.kt
+1246 linii | Scanare statică
+SHA-256 ea8153a388b878d1fb2b5aefd64797cafa12486442ee2339482e033b95aa6421
+Funcții identificate • HomeScreen, ExecutiveMissionControlCard, HeroQuickActionCard,
+DepartmentModuleCard, ResearchOverviewSection, ProMembershipBanner
+date modelate • 270, 271, 275, 658
+verdict • 75, 132, 142, 201, 574
+operații numerice • 173, 177, 253, 262, 266, 289, 421
+
+[185] app/src/main/java/com/synthesis/ui/screens/HypothesesScreen.kt
+219 linii | Scanare statică
+SHA-256 70bd6abcbbd4833842249cb3ca90dd446917cb25cc5987de2f10b22fd99917aa
+Funcții identificate • HypothesesScreen, InvestigationHypothesisCard
+limitări • 159
+verdict • 115
+operații numerice • 88
+
+[186] app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt
+336 linii | Scanare statică
+SHA-256 1864363ecb07cb0161f5acc8760a9e5b10c111d30c8ab30626e952cb8600ddc2
+Funcții identificate • InvestigationDetailScreen, SourceStatusRow, InvestigationHeader,
+ActionButtons, ActionButton, ObservationCard, AnomalyCard, HypothesisCard
+limitări • 309
+verdict • 124, 125
+
+[187] app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt
+878 linii | Scanare statică
+SHA-256 c4d0880d5f59d9bff631f99fd3658aadeb82624d4ea8fcfe9763676d2012264d
+Funcții identificate • JwstTransmissionSpectroscopyView,
+PlanetarySpectralAnomalyComparatorSection, JwstTransmissionModelsSection
+substituții numerice • 288
+limitări • 482
+verdict • 35, 121, 261, 387, 575, 604, 612, 645, 651, 813, 827
+operații numerice • 194, 261, 482
+
+[188] app/src/main/java/com/synthesis/ui/screens/LivePhotometryView.kt
+760 linii | Scanare statică
+SHA-256 9246772d75fdda90b2a67dbdfbc28a140189b5190fcbb452dda0d68e0d97ed39
+Funcții identificate • LivePhotometryView, mapX, mapY, RealDataImportDialog,
+RealObserverConfigDialog, PhotometryMetricItem
+date modelate • 556
+substituții numerice • 242, 243, 245, 246, 354
+limitări • 242, 243, 246, 344
+unități temporale • 305, 307, 532
+verdict • 114
+operații numerice • 249, 252, 264, 276, 344, 345, 468, 555, 652, 668
+
+[189] app/src/main/java/com/synthesis/ui/screens/NewInvestigationScreen.kt
+93 linii | Scanare statică
+SHA-256 a7459dc050b5ad84801ad8fa5c55a1ab05df0425beff610e6be8090008d1d4ab
+Funcții identificate • NewInvestigationScreen
+operații numerice • 66
+
+[190] app/src/main/java/com/synthesis/ui/screens/PlatoAsteroseismologyView.kt
+167 linii | Scanare statică
+SHA-256 48cff72a8cf2467577af7367ea23f20150c53c1886f3fb5b3d766f7ecb69e128
+Funcții identificate • PlatoAsteroseismologyView
+
+[191] app/src/main/java/com/synthesis/ui/screens/RechartsDashboardHtmlBuilder.kt
+555 linii | Scanare statică
+SHA-256 40111575109dd1d7982f2640e516ce82b5a41236e13b9172e503b8d20812ebf1
+Funcții identificate • buildHtml
+excepții • 544
+verdict • 10, 13, 31, 39, 41, 42, 209, 254, 272, 385, 393, 416, 518, 520
+operații numerice • 381, 439, 440, 443, 444, 517
+
+[192] app/src/main/java/com/synthesis/ui/screens/SynthesizedResearchScreen.kt
+796 linii | Scanare statică
+SHA-256 41495916f1a3dbf4556155874041840fbc2d118ea02778f16ac2c955df17a45c
+Funcții identificate • SynthesizedResearchScreen, SynthesizedResearchCard,
+SynthesizedDetailDialog, AddSynthesizedResearchDialog
+date modelate • 141
+verdict • 350, 657, 768
+
+[193] app/src/main/java/com/synthesis/ui/screens/TelescopeCameraVisionView.kt
+806 linii | Scanare statică
+SHA-256 824ef745c17ae1fa91804e2ffebf6c76fc2e1ed8fda3e1402716705c1432f7d8
+Funcții identificate • TelescopeCameraVisionView, MetricBadge
+limitări • 270, 271, 525, 542, 544, 769
+excepții • 81
+verdict • 274, 468, 471, 472
+operații numerice • 143, 159, 251, 252, 270, 271, 426, 506, 529, 530, 542, 544, 548
+resurse • 78
+
+[194] app/src/main/java/com/synthesis/ui/screens/billing/LockScreenPaywall.kt
+456 linii | Scanare statică
+SHA-256 55e61e65fba5ce93b801d0efb64d944622c0a9a55c075e7c35c8b6c53f284402
+Funcții identificate • LockScreenPaywall, ProBenefitRow
+operații numerice • 149, 176, 177, 246, 261, 320
+
+[195] app/src/main/java/com/synthesis/ui/screens/cosmology/BigBangUniverseScreen.kt
+473 linii | Scanare statică
+SHA-256 ab53239b7648641018ed6a0267e057a63b3c6337444cd5f73f033d95de2254a7
+Funcții identificate • BigBangUniverseScreen, formatCosmicAge, CosmoParamChip,
+CosmoMetricCard, CosmoDensityBar
+limitări • 48, 172, 294, 316, 317, 327, 328, 366, 457, 464
+operații numerice • 45, 80, 92, 172, 226, 233, 254, 304, 316, 327, 366
+
+[196] app/src/main/java/com/synthesis/ui/screens/cosmology/BlackHoleRelativityScreen.kt
+346 linii | Scanare statică
+SHA-256 0b7a2c793f5b91d644704f770d0581a883c39687b84824a0ccbfc82867c409aa
+Funcții identificate • BlackHoleRelativityScreen, BlackHoleAnatomyCanvas, LegendItem,
+BhMetric, formatLargeKm
+substituții numerice • 213
+limitări • 244, 245, 247, 248, 249, 250
+verdict • 224, 225
+operații numerice • 242, 245, 274, 279, 341, 342, 343
+
+[197] app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt
+834 linii | Scanare statică
+SHA-256 ffeeb87f78ab07332c17cf2fac969be5b9c0eca4fc83e820fafb8b6214cbe6fe
+Funcții identificate • TerraFrontierScreen, MysteryCard
+date modelate • 53, 72, 290, 497, 608
+verdict • 267, 791
+operații numerice • 517, 576, 585
+
+[198] app/src/main/java/com/synthesis/ui/screens/xilon/RealTransitPlannerPanel.kt
+331 linii | Scanare statică
+SHA-256 4d53928dea8cdbc0e45bc06b90b44046bc5b7e29b0b9e4fca210bb6f8e80bc9b
+Funcții identificate • RealTransitPlannerPanel, ObservableTransitCard, readLastKnownLocation
+substituții numerice • 57, 58
+excepții • 324, 328
+
+[199] app/src/main/java/com/synthesis/ui/screens/xilon/RealVettingAndFitsCards.kt
+671 linii | Scanare statică
+SHA-256 6da2f88b9e65ff687f7dbe1862091352d46dd7aa1caced22ec685010742af7a8
+Funcții identificate • RealFitsBlsCard, FitsMetricTile, RawFitsPhaseCanvas, xOf, yOf,
+RealVettingAndSkyCutoutCard, VettingCheckRow, TessApertureAndGaiaOverlay, statusBorderColor
+substituții numerice • 223, 224
+limitări • 226, 227, 233, 591, 653
+unități temporale • 171
+operații numerice • 229, 230, 570, 592, 593, 594
+
+[200] app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryComponents.kt
+2048 linii | Scanare statică
+SHA-256 02c70ade3c60b10ba154f061563f09a2ea6405ef088dddea380d408db12b74e5
+Funcții identificate • LightCurveVisualizerCard, phaseToX, AstrophysicalMetricsCard,
+PlanetaryInteriorPhysicsCard, AstrometryAndLiteratureCard, PipelineAuditCard, MetricItem,
+formatAiMarkdown, copyTextToClipboard, AiEvaluationCard, AiAstrophysicistChatCard,
+AiChatMessageBubble, AiFullscreenChatDialog, AiModelConfigDialog, SynthesisSparkEngineCard,
+DossierExportActionRow, ExoFopExportPreviewDialog, Trl9FlightReadinessDialog, binPhotometry,
+buildDiscoveryDossierText, buildNasaExoFopCtoiText
+date modelate • 1104, 1508
+substituții numerice • 2019, 2021
+limitări • 197, 200, 202, 203, 204, 206, 237, 251, 1963
+excepții • 552, 582
+unități temporale • 521
+verdict • 67, 70, 1026, 1671, 1842, 1934, 1981, 1986
+operații numerice • 206, 210, 237, 251, 380, 766, 772, 842, 1027, 1086, 1262, 1333, 1456,
+1462, 1568, 1614, 1964, 1972, 1973, 1974
+lipsă/NaN • 2019, 2021
+
+[201] app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryScreen.kt
+1967 linii | Scanare statică
+SHA-256 fc2e4616b09061d3b487725a731d51350065ef459866cd2bbfaa7c7417d5cf0c
+Funcții identificate • XilonDiscoveryScreen, LiveStreamMetricBox, LivePulseDot,
+PureTicCandidateCard, CandidateMiniMetric, CuratedTargetCard, CuratedTargetChip,
+SavedDiscoveriesCard, ScanningProgressCard, VerdictReportCard, TessHeasarcValidationCard,
+BenchmarkValidationCard
+date modelate • 961
+limitări • 1717
+verdict • 69, 98, 101, 238, 430, 574, 578, 668, 842, 848, 849, 855, 856, 869, 994, 1070, 1092,
+1128, 1131, 1142, 1150, 1260, 1261, 1375, 1381, 1387, 1393, 1418, 1459, 1487, 1561, 1580,
+1581, 1930, 1937, 1952, 1958
+operații numerice • 516, 673, 1717, 1917, 1919
+
+[202] app/src/main/java/com/synthesis/ui/theme/Color.kt
+16 linii | Scanare statică
+SHA-256 46346387c0af784b4cf66277ed6515eea6dd621e6614d34b21a0ad8ae5ae410f
+
+[203] app/src/main/java/com/synthesis/ui/theme/Theme.kt
+30 linii | Scanare statică
+SHA-256 8cc19a125c6a8c04c938b552ed771fd06994dc9221c88e9943f3339bab747fcb
+Funcții identificate • SynthesisTheme
+
+[204] app/src/main/java/com/synthesis/ui/theme/Type.kt
+83 linii | Scanare statică
+SHA-256 5168dde702778d1f938692b9cadb9f6d0b4dadb184bdab338f9fa4bd703cf63e
+
+[205] app/src/main/java/com/synthesis/viewmodel/HomeViewModel.kt
+153 linii | Scanare statică
+SHA-256 5b52162f3c16dcdb4ba659f1b442fe52f4019701a01617eb6b71c62942514a1b
+Funcții identificate • saveApiKeys, clearApiKeys, loadSyncInfo, createInvestigation,
+triggerLiveSync, computeCurrentGmstHours, formatUtcTimestamp
+unități temporale • 137, 149, 150
+verdict • 49
+operații numerice • 137, 139, 143, 145
+
+[206] app/src/main/java/com/synthesis/viewmodel/InvestigationViewModel.kt
+475 linii | Scanare statică
+SHA-256 2118606c4c161b63779b26883ec9b9130c2a0fa911375291523c8d54ae729715
+Funcții identificate • startAnalysis, generateEvidenceNodes
+substituții numerice • 400
+excepții • 114, 118, 128, 134, 140, 146, 156, 162, 172, 179, 193, 203, 215, 228, 235, 241,
+247, 261, 274, 285, 296, 309, 316, 323, 330
+unități temporale • 104, 107
+verdict • 33, 78, 344, 345, 346, 351, 352, 353, 358, 363, 371, 374, 375, 383, 393, 399, 427,
+443, 460
+operații numerice • 400
+
+[207] app/src/main/java/com/synthesis/viewmodel/SynthesizedResearchViewModel.kt
+125 linii | Scanare statică
+SHA-256 1085f324d26b1e9d1ec474b4788ef201758399d10cdd7672932a0b39150f5aed
+Funcții identificate • seedInitialResearch, onSearchQueryChanged, onCategorySelected,
+onToggleBookmarkFilter, toggleBookmark, deleteResearch, clearAllResearch,
+saveSynthesizedResearch
+limitări • 115
+excepții • 61
+
+[208] app/src/main/java/com/synthesis/viewmodel/exoplanet/AdvancedDiscoveryViewModel.kt
+1583 linii | Constatări 1, 5, 7, 12, 16
+SHA-256 44961343e0e61d6009fa659cf1ef5c875bf1fcf9b17e162b4a3a705b0c3dde61
+Funcții identificate • slewToCoordinates, refreshAllEngineData, fetchLiveSpaceWeather,
+populateRealAstrobiologyTargetsAndArchives, selectTab, triggerGpsTransitNotification,
+exportTargetFormat, updateClimate, refreshActiveModuleData,
+saveCurrentModuleToResearchArchive, saveCurrentModuleToResearchArchive,
+triggerLiveNasaAstrobiologySync, startBatchProcessing, pauseBatchProcessing,
+enqueueBatchCampaign, enqueueBulkByText, cancelBatchJob, clearBatchQueue,
+retryFailedBatchJobs, inspectBatchJobInLightCurve, updateBatchSummary, selectStellarTemplate,
+toggleTemplateOverlay, runStellarTemplateFit, syncMastData, startTelescopeVision,
+stopTelescopeVision, resetTelescopeVisionPhotometry, selectTelescopeVisionStar,
+ingestTelescopeFitsBytes, updateTelescopeApertureRadii, transferVisionDataToOfficialSession,
+runPeriodicBlsScanOnVision, updateSnrFilterThreshold, exportFitsSummaryPdf,
+shareFitsSummaryPdf, openFitsSummaryPdf, connectMountUsb, connectMountWifi, connectMountSim,
+disconnectMount, setMountProtocol, slewMountToTarget, jogMount, emergencyStopMount, parkMount,
+toggleMountTracking, importRealPhotometricFile, loadEmpiricalWasp12bDataset,
+updateSessionWithPhotometry, evaluateRun, updateObserverSettings, resetPhotometrySession,
+generateOfficialEtdReport, generateOfficialAavsoReport, generateOfficialNasaTfopReport,
+generateOfficialVoTableXml, runBlsAnalysisOnCurrentData, connectSmartScope,
+disconnectSmartScope, selectSmartScopeModel, slewSmartScopeToTarget, startSmartScopeSequence,
+stopSmartScopeSequence, selectRetrievedSpectrum, selectBenchmarkId,
+runSpectralAnomalyComparison, queryNasaArchiveForCurrentTarget, rescueCustomCandidate,
+dismissExportModal, clearAlertMessage
+date modelate • 54, 166, 167, 299, 540, 1029
+substituții numerice • 599, 601, 603, 605, 1136, 1283, 1504
+limitări • 597, 599, 601, 603, 605, 608, 611, 894, 896, 904, 941, 942, 943, 954, 960, 995,
+1131, 1226, 1256, 1259, 1279, 1287
+excepții • 313, 326, 334, 683, 930, 1038, 1064, 1111, 1417, 1419, 1448
+unități temporale • 534, 900, 905, 958, 1098, 1115, 1119, 1123, 1156, 1174, 1195, 1202, 1258,
+1278, 1389
+verdict • 77, 89, 90, 104, 139, 140, 142, 143, 145, 146, 392, 397, 398, 399, 400, 403, 404,
+428, 429, 430, 431, 434, 435, 444, 446, 457, 458, 459, 460, 461, 464, 465, 475, 488, 489, 491,
+492, 502, 516, 530, 554, 557, 573, 580, 581, 582, 583, 590, 656, 659, 662, 664, 666, 668, 669,
+670, 677, 682, 712, 781, 803, 847, 855, 988, 1044, 1048, 1292, 1513, 1536, 1537, 1546, 1562,
+1564, 1572
+operații numerice • 68, 353, 360, 368, 416, 431, 491, 597, 599, 601, 603, 605, 608, 611, 848,
+867, 868, 880, 885, 888, 894, 900, 904, 909, 910, 954, 959, 1103, 1121, 1132, 1134, 1136,
+1138, 1158, 1168, 1174, 1198, 1202, 1205, 1209, 1211, 1250, 1251, 1252, 1255, 1258, 1261,
+1262, 1265, 1266, 1268, 1273, 1279, 1284, 1287, 1459
+lipsă/NaN • 1111, 1112, 1136, 1138, 1197, 1283
+
+[209] app/src/main/java/com/synthesis/viewmodel/exoplanet/DeepHuntViewModel.kt
+293 linii | Scanare statică
+SHA-256 76e4eee0b219f6f52f168367de8e354fb7fcd57fa8b2cb7ef7df4f9ef4ac27e8
+Funcții identificate • selectTab, loadData, setTsmDataSource, setTsmTierFilter,
+setTsmSearchQuery, refreshTsmData, fetchLiveConfirmedTsm, fetchLiveToiTsm,
+simulateCustomAtmosphericTarget, clearCustomTsmScore, saveAtmosphericScoreToArchive,
+loadScoutStatus, triggerImmediateSurvey, updateSurveyCriteria, togglePeriodicScout,
+solveCustomSingleTransit, saveCandidateToResearchArchive
+date modelate • 162, 173
+limitări • 200
+verdict • 27, 47, 48, 67, 68, 112, 132, 136, 163, 173, 193, 194, 202, 238, 253, 265, 271, 275,
+276, 278, 279, 280, 281, 285
+operații numerice • 200
+
+[210] app/src/main/java/com/synthesis/viewmodel/exoplanet/ExoplanetViewModel.kt
+168 linii | Scanare statică
+SHA-256 4839765ad0d9c205ac3a276453b559a3b5340c0ddb345ba14e664dc85868f6d2
+Funcții identificate • formatSyncTimestamp, loadSyncInfo, loadCandidates, refreshCandidates,
+triggerEphemerisSync, setSearchQuery, setFilter, applyFilterAndSearch
+substituții numerice • 159
+excepții • 105, 107
+verdict • 18, 25, 36, 37, 38, 66, 87, 93, 96, 97, 98, 100, 101, 113, 125, 132, 144, 147, 150,
+157, 162
+operații numerice • 24
+
+[211] app/src/main/java/com/synthesis/viewmodel/terra/TerraFrontierViewModel.kt
+474 linii | Scanare statică
+SHA-256 35367c2f911f6fe07995241b3649f6667fb8451bb47f9271729c2cdea6803ea3
+Funcții identificate • loadGeophysicalModels, fetchLivePlanetaryFeeds,
+resolveTrenchCoordinates, fetchMarineForTrench, selectDomain, selectTrench,
+updateMantleWaterSlider, runGeomagneticSimulation, updateSimulationYear, selectSubglacialLake,
+selectBedrockFeature, updateIceMeltSlider, refreshData, triggerSynthesisScan
+date modelate • 91, 92, 151, 152, 171, 222, 439, 440, 443, 445, 446, 461
+substituții numerice • 240, 270
+limitări • 434, 444, 458
+excepții • 244, 257, 269, 277, 292
+
+[212] app/src/main/java/com/synthesis/viewmodel/xilon/XilonViewModel.kt
+782 linii | Scanare statică
+SHA-256 2d687ba196450d71682704a2294224680dd9f23abfc1338d32fd1705605e554e
+Funcții identificate • saveApiKeys, clearApiKeys, selectAiModel, runSparkAnalysis,
+runAiAnalysis, askAi, saveCurrentResult, deleteSaved, exportAllDiscoveriesExoFopJson,
+exportAllDiscoveriesExoFopCsv, exportSingleDiscoveryExoFopJson,
+exportSingleDiscoveryExoFopCsv, exportCurrentDetectionJson, exportCurrentDetectionCsv,
+validateCandidate, runScan, runDipScan, runDipScanInternal, selectDip, toggleDipHighlight,
+setDipSensitivity, resetToIdle, saveXilonToResearchArchive, toggleLiveStream,
+startLiveStreamJob, triggerManualSectorScan, setTicSearchQuery, setTicHabitableOnly,
+setTicTypeFilter, setTicSortOption, triggerMastPollNow, refreshWorkManagerStatus,
+runTrl9Qualification, exportTrl9DossierMarkdown, exportTrl9DossierJson, scanCustomTicTarget,
+scanPresetTarget, saveCurrentDetectionToDatabase, updateTicSearchQuery, deleteSavedDiscovery,
+deleteSavedDiscovery, sendChatMessage, runRawFitsBlsForCurrent, runRealVetting,
+selectSkySurvey, loadSkyCutoutFor, computeUpcomingTransits, exportAndShareVettingFile,
+onCleared
+limitări • 380, 393, 466, 538
+excepții • 514, 516, 542, 544
+verdict • 57, 63, 64, 65, 76, 77, 94, 150, 151, 274, 286, 337, 344, 350, 351, 355, 356, 440,
+459, 461, 464, 465, 466, 468, 469, 471, 472, 476, 477, 479, 480, 482, 483, 485, 513, 523, 541,
+549, 619, 624, 625, 753, 768, 773
+operații numerice • 393, 466, 510, 529
+
+[213] app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt
+108 linii | Scanare statică
+SHA-256 5e443a1d92ba2bdf1c22b8b5292536696fc0962813bc817ba7bdf921cfc254d2
+Funcții identificate • testEtdReportGeneration, testAavsoExtendedReportGeneration,
+testPeriodicTransitEngineSingleNightTransitRecovery
+unități temporale • 81, 88
+verdict • 25, 56, 104
+operații numerice • 81
+teste • 17, 49, 77
+
+[214] app/src/test/java/com/synthesis/AstrometryAndLiteratureTest.kt
+78 linii | Scanare statică
+SHA-256 1529cf04ab67c71fa179ce0b372a43a7e186ba332753c1853e4805ff474e86e9
+Funcții identificate • testNorthCelestialPoleGalacticCoordinates,
+testGalacticCenterCoordinates, testSexagesimalFormatting, testAstronomicalTimeBaselines,
+testAstrometricDossierUrlsAndCanonicalResolution,
+testUnknownTicWithoutCoordsReturnsNullAndMarksInvalid
+unități temporale • 43, 47, 48, 50
+teste • 11, 21, 30, 39, 54, 68
+
+[215] app/src/test/java/com/synthesis/AstronomicalSyncWorkerTest.kt
+44 linii | Scanare statică
+SHA-256 6a6dfa3cc36fd767a7ded5e379d4ee0440237766ec74ab49f5932203e55447ba
+Funcții identificate • testCelestialSyncInfoStateModel, testGmstCalculationFormula
+unități temporale • 36
+operații numerice • 36, 40
+teste • 9, 32
+
+[216] app/src/test/java/com/synthesis/CelestronNexStarDriverTest.kt
+76 linii | Scanare statică
+SHA-256 405f76fd2b544d2c921074b5aa479d769fbbf91fa63d3a02b6f44400f2912d19
+Funcții identificate • testNexStar16BitGoToHexEncoding, testNexStarNegativeDecHexEncoding,
+testNexStarStarSyncProtocol, testNexStarTrackingModesAndRates, testNexStarEmergencyHalt
+limitări • 18, 22, 39
+operații numerice • 18, 22, 39, 52, 53
+teste • 11, 34, 46, 61, 71
+
+[217] app/src/test/java/com/synthesis/DeepHuntEnginesTest.kt
+115 linii | Scanare statică
+SHA-256 4aaeb6a7f87df16f6e2219bccd6e4519d4143fad89c84ae6e5c1d8f172c47fa0
+Funcții identificate • testEarthSunMonoTransitInversion,
+testTtvGravitationalCompanionInversion, testAtmosphericTsmEsmEngine
+verdict • 14, 26, 68, 83, 93, 103
+teste • 19, 53, 88
+
+[218] app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt
+120 linii | Scanare statică
+SHA-256 db60d118109ae752dcd9b09484b13b4dbe0f0cf8fd10ae615347cc4bebed2f31
+Funcții identificate • testFitsHeaderAndPhotometry, testTessCoverageWindowsAndDownlinkGaps,
+testPlayBillingSkuDefinitionsAndResultModels
+verdict • 84, 96
+operații numerice • 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+teste • 18, 72, 100
+
+[219] app/src/test/java/com/synthesis/FitsReaderServiceTest.kt
+124 linii | Scanare statică
+SHA-256 e8104c129d1e1c28c6244cbd962e27b24c08eb1577f13b1dc5db54c902fadf88
+Funcții identificate • buildHeader, testFits16BitSignedWithBzeroAndAperturePhotometry,
+testFitsFloat32Parsing, testInvalidZeroDimensionFitsThrows
+operații numerice • 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 93, 94, 95, 96, 97, 98
+teste • 25, 87, 113
+
+[220] app/src/test/java/com/synthesis/FitsSnrFilterAndRechartsTest.kt
+101 linii | Scanare statică
+SHA-256 0ebf82ff3880c7ebd9791b17932f5a1b6e726ba0e98edb07970f5863be8a3d32
+Funcții identificate • setUp, testAtmosphericSnrFilter_suppressesLowSnrNoise,
+testAtmosphericSnrFilter_clipsCosmicRays,
+testTicRechartsHtmlBuilders_renderHonestNoTransitStateWhenDepthZero
+operații numerice • 31, 40
+teste • 21, 69, 89
+
+[221] app/src/test/java/com/synthesis/MastBatchProcessingEngineTest.kt
+90 linii | Scanare statică
+SHA-256 0d7e4f1230a111675c4decb57d9d2e9b35f98fabcf7c8d13c66da57e74525ad2
+Funcții identificate • testStellarTemplateLibraryProvidesAstrophysicalTemplates,
+testStellarTemplateMatchingRanksRealTransitLightCurve,
+testMastBatchModelsAndQueueSummaryInvariants
+unități temporale • 35, 40
+verdict • 68, 81, 87
+operații numerice • 35
+teste • 16, 30, 60
+
+[222] app/src/test/java/com/synthesis/MastDataSynchronizationServiceTest.kt
+123 linii | Scanare statică
+SHA-256 d691c6bfdc8a595b4f095dc8699d14f356ac61dee0dde095c9b6d1598f9c2aab
+Funcții identificate • testXilonDetectorMeasuresRealTransitDepthFromPhotometry,
+testXilonDetectorDistinguishesNoPhotometryFromFlatPhotometry,
+testCheopsAndBenchmarkMetadataHonesty
+verdict • 29, 31, 32, 33, 108, 112, 113
+teste • 41, 72, 106
+
+[223] app/src/test/java/com/synthesis/MultiCatalogExoplanetTest.kt
+67 linii | Scanare statică
+SHA-256 b469bb8b4f77bc27d69d11307e89cb5fd49144af5ba88a3d66f4b87ded785f5f
+Funcții identificate • setUp, testPhlHabitableCatalogContainsGoldStandardPlanets,
+testCheopsAndGaiaCatalog
+substituții numerice • 26, 33, 38, 43
+verdict • 11, 15, 21
+teste • 18, 50
+
+[224] app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt
+140 linii | Scanare statică
+SHA-256 f4bb980f343f1d9ebb6e26f069d5f8aed721279dbe97513c51ab055dbc1ec250
+Funcții identificate • testMultiDomainInvestigationPipeline
+verdict • 134, 135
+teste • 16
+
+[225] app/src/test/java/com/synthesis/PeriodicTransitAnalysisEngineTest.kt
+148 linii | Scanare statică
+SHA-256 5dd4ac1942b6cdbbf0b4afc756f72456b031615504cb9f31fa02c61113b10a71
+Funcții identificate • setUp, testPeriodicTransitDetection_knownPeriodAndDepth,
+testFlatLine_noPeriodicTransitDetected, testFramePhotometrySampleAnalysisViaTelescopeEngine,
+testUniformFluxArrayAnalysisAndEmptyBufferSafety
+unități temporale • 45, 87, 116
+verdict • 70, 71, 72, 79, 103, 132, 133, 142, 143
+operații numerice • 71
+teste • 23, 78, 106, 136
+
+[226] app/src/test/java/com/synthesis/RomanAndArEnginesTest.kt
+76 linii | Scanare statică
+SHA-256 b6555642f7ed932c16cd68dea96f1e7bff32cce61298248f3258cbd32f934f70
+Funcții identificate • paczynskiMagnification, testPaczynskiMagnificationAnalyticValues,
+testHorizontalCoordinateConversion, testArTargetScreenProjectionAlignment
+operații numerice • 12
+teste • 15, 30, 45
+
+[227] app/src/test/java/com/synthesis/ScientificIntegrityAuditTest.kt
+398 linii | Scanare statică
+SHA-256 128c9e3d2cd4c21a53c19e332aafb8307281ed78ab1fa10ba7e8caec843d5857
+Funcții identificate • testTessCycle7EclipticSectors91And92ExcludedFromSouthernCvz,
+testBayesianFapNoCatastrophicCancellationAndSingleTransitPeriodScaling,
+testHabitableZoneInsolationPrecedenceAndSchulzeMakuchEsi,
+testStellarTemplateLibraryDoesNotHallucinateOnFlatCurve,
+testSpectralAnomalyServiceDoesNotInflateNoveltyWithZeroDeviation,
+testMissionFlightBenchmarkRefusesRawTmagWithoutTeff,
+testCanonicalIcrsCoordinatesAreAccurateAndDisambiguated,
+testTtvOrbitBuilderDoesNotFabricateSolarHzWhenTeqUnknown,
+testPhlAndCheopsCatalogIdsAreVerified, testExoplanetCatalogRepositoryToi1895TmagAndTicIds,
+testUnvettedHuntToi2180ParametersMatchDalba2022,
+testAdvancedDiscoverySkyRadarToi1895AndToi1231Coordinates,
+testBigBangCosmology2026HighRedshiftBenchmarks
+date modelate • 161, 210
+substituții numerice • 330
+unități temporale • 115
+verdict • 91, 190, 191, 198, 199, 250, 270, 328, 330, 331, 332, 337, 362, 363
+operații numerice • 225, 226
+teste • 36, 54, 89, 109, 126, 158, 219, 247, 268, 279, 335, 361, 385
+
+[228] app/src/test/java/com/synthesis/TelescopeMotorControlTest.kt
+57 linii | Scanare statică
+SHA-256 07b4d01680a0c22e95255495754ce86cd8a1a620e3af80433be0bddae14ba7cb
+Funcții identificate • testMeadeLx200ProtocolFormatting, testEmergencyStopProtocol,
+testJogRatesAndDirections
+operații numerice • 18, 19
+teste • 11, 31, 38
+
+[229] app/src/test/java/com/synthesis/TerraFrontierEngineTest.kt
+65 linii | Scanare statică
+SHA-256 628ff00a88bd74d25b66f1bcfc1681b73237581b57c76783c855f1d92256d4a1
+Funcții identificate • setUp, testHadalPressureAtChallengerDeep,
+testMantleHydrationBudgetExceedsSurfaceOceans, testGeomagneticDecayAndPolarDrift,
+testHadalTrenchesCatalogCompleteness, testFrontierMysteriesContent
+date modelate • 35, 36
+verdict • 60
+teste • 17, 25, 33, 43, 54
+
+[230] app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt
+248 linii | Scanare statică
+SHA-256 0cc751b1c3f42256b9348ebc671521b967a1e760095560057db7ff0553f7e801
+Funcții identificate • testSector75PointingErrorDetectionForTic123891044,
+testValidPointingForContinuousViewingZoneTarget, testPreReportValidationCandidateDossier,
+testEclipsingBinaryFlagging, testTic167418703AndCycle8To9SouthernSectorAlignment,
+testPlanetMassContinuityAndUnverifiedTargetsHaveZeroFabricatedTransit
+unități temporale • 98, 99
+verdict • 51, 57, 89, 90, 91, 108, 109, 120, 126, 162, 170, 171, 182
+teste • 15, 37, 56, 129, 189, 217
+
+[231] app/src/test/java/com/synthesis/TessSurveyWorkManagerTest.kt
+93 linii | Scanare statică
+SHA-256 d9d28635e7868aaed12abafac73bcabebdd95952e89bd9fd0612e944857ac4e2
+Funcții identificate • testTessSurveyCriteriaDefaultsAndCustomization,
+testTessSurveyScoutStatusFormatting, testTessSurveyDiscoveryCreationAndIntegrity
+verdict • 71, 72, 83, 87, 88, 89, 90, 91
+teste • 11, 35, 70
+
+[232] app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt
+235 linii | Scanare statică
+SHA-256 b9de322e4145925f888db01428685732a87dd226749587ed9af1f3d1f3e15546
+Funcții identificate • setUp
+date modelate • 26, 30, 65, 69, 106, 110, 135, 145, 170, 174
+unități temporale • 144, 180, 213
+verdict • 196, 231
+operații numerice • 179, 180, 212, 213
+teste • 23, 62, 103, 133, 165, 200
+
+[233] app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt
+158 linii | Scanare statică
+SHA-256 d0da69bacbefbe93ef8566f3ab17477babc5b680bd5c66431ce50cc448788ba3
+Funcții identificate • setUp, testPlatoAsteroseismicSolarBenchmark,
+testJwstTransmissionSpectroscopyPhysics, testExomoonTidalOceanDissipation,
+testSpaceWeatherMagnetosphereShielding
+verdict • 82, 86, 87, 88
+operații numerice • 126
+teste • 34, 62, 98, 131
+
+SFÂRȘIT • 233 fișiere

@@ -1,0 +1,1047 @@
+{
+  "scope": "PUBLIC_KNOWN_TCE_RESTRICTED_ARCHIVE_FIXTURE_ACTUAL_RUNSURVEY_NOT_LIVE_SURVEY_NOT_CALIBRATION",
+  "exact_executed_commit": "fe2673cf12e34c375b8a0b7e0870a54b45ba7f59",
+  "workflow_run": 52347294161,
+  "job": 161905570142,
+  "artifact": 18071918422,
+  "artifact_sha256": "cec3f599f28d527463127e935f89907997e77f823d65b83a046ec22ea2673a32",
+  "protected_population_opened": false,
+  "result": {
+    "scope": "PUBLIC_KNOWN_TCE_RESTRICTED_ARCHIVE_FIXTURE_ACTUAL_RUNSURVEY_NOT_LIVE_SURVEY",
+    "result": "COMPLETE",
+    "calibrationEligible": false,
+    "fap": null,
+    "scienceStatus": "hunter1|A_BELOW_THRESHOLD",
+    "sourceCalls": [
+      "eb.csv",
+      "tess2025258001959-s0097-0000000231717326-0294-s_lc.fits",
+      "tess2025312202959-s0098-0000000231717326-0298-s_lc.fits",
+      "toi.json",
+      "confirmed.json",
+      "toi-count.json",
+      "confirmed-count.json",
+      "list.json",
+      "s0001-s0069-tce1.json",
+      "s0001-s0096-tce1.json",
+      "s0064-s0064-tce1.json",
+      "s0067-s0067-tce1.json",
+      "s0087-s0087-tce1.json",
+      "s0094-s0094-tce1.json",
+      "s0097-s0097-tce1.json",
+      "s0098-s0098-tce1.json",
+      "ctoi.pipe"
+    ],
+    "unavailableHosts": [
+      "mast.stsci.edu",
+      "mast.stsci.edu"
+    ],
+    "terminalReceiptSha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+    "manifestSha256": "34e6996f735d6bc8fc93c4aeadd6b2def27662a0b8b9157c6481e6af8bb28a46",
+    "gridCount": 2,
+    "passes": [
+      1,
+      2
+    ],
+    "residualExecuted": true,
+    "decision": "hunter1|A_BELOW_THRESHOLD",
+    "candidateCountBeforeHistory": 1,
+    "preHistoryAlertEligibleCount": 0,
+    "operationalEndpoint": {
+      "schema": "SINTESYS_HUNTER_OPERATIONAL_BINARY_ENDPOINT_V1",
+      "scope": "FIXED_OPERATIONAL_POLICY_PRE_HISTORY_NOT_RANKABLE_NOT_CALIBRATION",
+      "status": "INCOMPLETE",
+      "binaryDecision": null,
+      "preHistoryOperationalAlertEligibleCount": 0,
+      "unitIdentitySha256": null,
+      "attemptPlanIdentitySha256": null,
+      "adaptiveSelectedPlanBindingSha256": null,
+      "adaptiveScope": "FIXED_SEED_PLAN_ONLY",
+      "sourceManifestVerificationRequired": true,
+      "linkedReviewBytesVerificationRequired": true,
+      "reasons": [
+        "EXACT_CLEAN_BUILD_REQUIRED",
+        "SPATIAL_OR_EXTERNAL_PROVIDER_SCOPE_UNVERIFIED",
+        "PREHISTORY_RAW_CANDIDATE_VERIFICATION_UNAVAILABLE",
+        "REFIT_RANKS_NOT_ALL_OBSERVATIONALLY_COMPLETE",
+        "LINKED_REVIEW_CLOSURE_NOT_CERTIFIED"
+      ],
+      "rankableStatisticId": null,
+      "completeFamilyMaximum": null,
+      "calibrationEligible": false,
+      "fapStatus": "UNAVAILABLE_NOT_ESTIMATED"
+    },
+    "resumedWithoutAdditionalSourceCalls": true,
+    "fullWorkerRunnerExecuted": true,
+    "actualWorkManagerDeviceExecuted": false
+  },
+  "independent_custody": {
+    "scope": "ACTUAL_PUBLIC_SINGLE_TARGET_RAW_CUSTODY_RECONSTRUCTION_NOT_FAP",
+    "receipt": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+    "files": 34,
+    "bytes": 8639680,
+    "grids": [
+      {
+        "passNumber": 1,
+        "band": "STANDARD",
+        "periods": 4096,
+        "finiteWindows": 26045178,
+        "sde": 10.014789402908136,
+        "scoreArchive": "e321a29b7a766e2f139782e076cc35399cacfe9917a521377dbef9bc68770462",
+        "statusArchive": "f7f216a2712ded63beef416182df2dbbbd616800b67a330cd05fed418af23743",
+        "local_score_status": "MEASURED_POSITIVE_RAW_MAXIMUM",
+        "local_raw_maximum": 0.001758953701343759,
+        "positiveFiniteOrdinals": 4096,
+        "estimableZeroOrdinals": 0,
+        "noEstimableWindowOrdinals": 0
+      },
+      {
+        "passNumber": 2,
+        "band": "STANDARD",
+        "periods": 4096,
+        "finiteWindows": 26026929,
+        "sde": 3.615019094888868,
+        "scoreArchive": "cbb5f25e6c9f4db0582f293f0b2d04e061f848820856ddbb83d90381bf1fe4a3",
+        "statusArchive": "d74d6ba04ba13e7d6445cc6b04435089e56349bd27b2a92ea954416f87f29a49",
+        "local_score_status": "MEASURED_POSITIVE_RAW_MAXIMUM",
+        "local_raw_maximum": 0.00020505980283282597,
+        "positiveFiniteOrdinals": 4096,
+        "estimableZeroOrdinals": 0,
+        "noEstimableWindowOrdinals": 0
+      }
+    ],
+    "native": [
+      {
+        "requested": 12,
+        "measured": 12,
+        "unresolved": 0
+      },
+      {
+        "requested": 12,
+        "measured": 12,
+        "unresolved": 0
+      }
+    ],
+    "coherent": [],
+    "workerDecision": "hunter1|A_BELOW_THRESHOLD",
+    "terminalStatus": "UNRESOLVED",
+    "unresolvedLanes": 0,
+    "reasons": [
+      "LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED",
+      "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+      "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+    ],
+    "completeFamilyMaximum": null,
+    "calibrationEligible": false
+  },
+  "independent_raw": {
+    "scope": "INDEPENDENT_ORIGINAL_PUBLIC_FITS_RESIDUAL_MASK_GRID_NATIVE_FIXED_B_REPLAY_NOT_NULL_OR_FAP",
+    "grids": [
+      {
+        "pass_number": 1,
+        "periods": 4096,
+        "finite": 26045178,
+        "max_abs_error": 1.3118846287074604e-17,
+        "sde_abs_error": 1.7763568394002505e-14,
+        "prepared_input": "0f32281a0449b9c0e0aa009c0e8a8e03f54b8dd0c86e49a6fecbeee46c548593",
+        "tie": null
+      },
+      {
+        "pass_number": 2,
+        "periods": 4096,
+        "finite": 26026929,
+        "max_abs_error": 7.48099499014998e-18,
+        "sde_abs_error": 2.3803181647963356e-13,
+        "prepared_input": "6c9a80f21ee6715f6b08c45ed03ece9aadf953e17157bfa015c97b80a82afffe",
+        "tie": {
+          "archive_exact_tied_ordinals": [
+            287,
+            292,
+            297,
+            298,
+            302,
+            303,
+            308,
+            313,
+            318,
+            319,
+            324,
+            330,
+            336,
+            341,
+            342,
+            348
+          ],
+          "prefix_winner": 341,
+          "first_exact_order_winner": 287,
+          "all_tied_words_exact": true
+        }
+      }
+    ],
+    "native": [
+      {
+        "pass_number": 1,
+        "rank": 1,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 2,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 3,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 4,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 5,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 6,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 7,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 8,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 9,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 10,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 11,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 1,
+        "rank": 12,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 1,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 2,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 3,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 4,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 5,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 6,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 7,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 8,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 9,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 10,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 11,
+        "word_count": 7,
+        "exact": true
+      },
+      {
+        "pass_number": 2,
+        "rank": 12,
+        "word_count": 7,
+        "exact": true
+      }
+    ],
+    "mask": {
+      "source": "EXOMAST_TCE",
+      "event": "s0098-s0098:TCE_1",
+      "url": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/231717326/info/?tce=1&sector=s0098-s0098",
+      "periodDays": 2.3328333077899224,
+      "epochBtjd": 3988.607008095666,
+      "ephemerisTimingBasis": "BJD_TDB_MINUS_2457000",
+      "ephemerisUncertaintyStatus": "NOT_REPORTED_IN_EXOMAST_HEADER",
+      "durationHours": 2.6089127764133573,
+      "sha256": "584a112aab7981165b9005cf58529e3d0140229001c467bb632addba6519e6b4",
+      "multiple": 1,
+      "localPeriodIsLonger": false,
+      "relativePeriodError": 0.00014253976245801614,
+      "phaseErrorDays": 0.009235195231365623,
+      "phaseToleranceDays": 0.09079767429430498,
+      "predictedLongEvents": 47,
+      "atLeastTwoLongCyclesWithPairedTimingCoverage": true,
+      "fitLastSector": 98,
+      "firstHoldoutSector": 98,
+      "catalogFitPredatesHoldout": false,
+      "timingBasis": "EXOMAST_POINT_EPHEMERIS_REDETECTION_HEURISTIC",
+      "catalogTimingMarginDays": null
+    },
+    "retained": {
+      "1": [
+        3272,
+        3227
+      ],
+      "2": [
+        3084,
+        3011
+      ]
+    },
+    "candidate_disposition": "TCE_REDETECTED",
+    "alert_eligible": false,
+    "tce_matches": 8,
+    "independent_tce_associations": [
+      {
+        "event": "s0001-s0069:TCE_1",
+        "ratio": 1,
+        "covered_long_cycles": 34,
+        "catalog_fit_predates_holdout": true,
+        "maximum_phase_error": 0.010793580491282206,
+        "allowed_phase_error": 0.09158673484584384
+      },
+      {
+        "event": "s0001-s0096:TCE_1",
+        "ratio": 1,
+        "covered_long_cycles": 34,
+        "catalog_fit_predates_holdout": true,
+        "maximum_phase_error": 0.010079624534733433,
+        "allowed_phase_error": 0.09096942177934837
+      },
+      {
+        "event": "s0064-s0064:TCE_1",
+        "ratio": 1,
+        "covered_long_cycles": 34,
+        "catalog_fit_predates_holdout": true,
+        "maximum_phase_error": 0.03228756586365922,
+        "allowed_phase_error": 0.09135375411124695
+      },
+      {
+        "event": "s0067-s0067:TCE_1",
+        "ratio": 1,
+        "covered_long_cycles": 33,
+        "catalog_fit_predates_holdout": true,
+        "maximum_phase_error": 0.07058651037454489,
+        "allowed_phase_error": 0.09114209685362189
+      },
+      {
+        "event": "s0087-s0087:TCE_1",
+        "ratio": 1,
+        "covered_long_cycles": 34,
+        "catalog_fit_predates_holdout": true,
+        "maximum_phase_error": 0.02231059532971358,
+        "allowed_phase_error": 0.08974834924125967
+      },
+      {
+        "event": "s0094-s0094:TCE_1",
+        "ratio": 1,
+        "covered_long_cycles": 34,
+        "catalog_fit_predates_holdout": true,
+        "maximum_phase_error": 0.009033778205775889,
+        "allowed_phase_error": 0.09076607231523219
+      },
+      {
+        "event": "s0097-s0097:TCE_1",
+        "ratio": 1,
+        "covered_long_cycles": 34,
+        "catalog_fit_predates_holdout": true,
+        "maximum_phase_error": 0.008934417670342754,
+        "allowed_phase_error": 0.09048260960324539
+      },
+      {
+        "event": "s0098-s0098:TCE_1",
+        "ratio": 1,
+        "covered_long_cycles": 34,
+        "catalog_fit_predates_holdout": false,
+        "maximum_phase_error": 0.009235195231365623,
+        "allowed_phase_error": 0.09079767429430498
+      }
+    ],
+    "fixed_kotlin_ranks": 3,
+    "fixed_kotlin_windows": 19200,
+    "checks_B": [
+      {
+        "lane": "STANDARD",
+        "pass_number": 1,
+        "covered": 17,
+        "supported": 17,
+        "phase_control_counts": [
+          [
+            17,
+            0
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            15,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_1",
+        "pass_number": 1,
+        "covered": 17,
+        "supported": 17,
+        "phase_control_counts": [
+          [
+            17,
+            0
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_2",
+        "pass_number": 1,
+        "covered": 16,
+        "supported": 16,
+        "phase_control_counts": [
+          [
+            17,
+            0
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            15,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_3",
+        "pass_number": 1,
+        "covered": 17,
+        "supported": 11,
+        "phase_control_counts": [
+          [
+            16,
+            1
+          ],
+          [
+            14,
+            0
+          ],
+          [
+            16,
+            1
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_4",
+        "pass_number": 1,
+        "covered": 16,
+        "supported": 5,
+        "phase_control_counts": [
+          [
+            17,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            15,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_5",
+        "pass_number": 1,
+        "covered": 17,
+        "supported": 5,
+        "phase_control_counts": [
+          [
+            16,
+            1
+          ],
+          [
+            16,
+            1
+          ],
+          [
+            15,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_6",
+        "pass_number": 1,
+        "covered": 9,
+        "supported": 9,
+        "phase_control_counts": [
+          [
+            8,
+            0
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_7",
+        "pass_number": 1,
+        "covered": 9,
+        "supported": 9,
+        "phase_control_counts": [
+          [
+            7,
+            0
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_8",
+        "pass_number": 1,
+        "covered": 4,
+        "supported": 4,
+        "phase_control_counts": [
+          [
+            7,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_9",
+        "pass_number": 1,
+        "covered": 16,
+        "supported": 4,
+        "phase_control_counts": [
+          [
+            17,
+            0
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_10",
+        "pass_number": 1,
+        "covered": 4,
+        "supported": 4,
+        "phase_control_counts": [
+          [
+            7,
+            1
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_11",
+        "pass_number": 1,
+        "covered": 32,
+        "supported": 17,
+        "phase_control_counts": [
+          [
+            29,
+            0
+          ],
+          [
+            31,
+            0
+          ],
+          [
+            32,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_12",
+        "pass_number": 1,
+        "covered": 17,
+        "supported": 3,
+        "phase_control_counts": [
+          [
+            15,
+            1
+          ],
+          [
+            16,
+            1
+          ],
+          [
+            15,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_1",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 1,
+        "phase_control_counts": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_2",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_3",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_4",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_5",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_6",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_7",
+        "pass_number": 2,
+        "covered": 3,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_8",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_9",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_10",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_11",
+        "pass_number": 2,
+        "covered": 3,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "NATIVE_12",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "KOTLIN_ALT_1",
+        "pass_number": 2,
+        "covered": 3,
+        "supported": 0,
+        "phase_control_counts": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "KOTLIN_ALT_2",
+        "pass_number": 2,
+        "covered": 17,
+        "supported": 1,
+        "phase_control_counts": [
+          [
+            16,
+            2
+          ],
+          [
+            17,
+            0
+          ],
+          [
+            17,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "KOTLIN_ALT_3",
+        "pass_number": 2,
+        "covered": 9,
+        "supported": 2,
+        "phase_control_counts": [
+          [
+            9,
+            0
+          ],
+          [
+            9,
+            0
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      },
+      {
+        "lane": "RESIDUAL_STANDARD",
+        "pass_number": 2,
+        "covered": 4,
+        "supported": 1,
+        "phase_control_counts": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "fit_on_B": false
+      }
+    ],
+    "calibrationEligible": false
+  },
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_null_units_added": 0
+}

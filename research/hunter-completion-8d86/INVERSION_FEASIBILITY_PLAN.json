@@ -1,0 +1,11 @@
+{
+  "scope": "FIXED_PUBLIC_DEVELOPMENT_RECEIPTS_ONLY_NOT_NULL_CALIBRATION",
+  "source_public_receipts": ["52339825259", "52347294161", "52355857752"],
+  "predeclared_hypothesis": "Flux inversion before the relative median detrend is numerically distinct from sign reversal after detrend; a two-sector sign group has too few transformations for the original 1 percent cutoff.",
+  "references": ["https://arxiv.org/abs/2301.01900", "https://doi.org/10.1007/s11749-017-0571-1", "https://arxiv.org/abs/2607.23781"],
+  "input_transform": "Per-sector original PDCSAP accepted native values f -> 2*median(f)-f, keep same time/error; transformed values are artificial, not new observations.",
+  "native_and_grouped_pipeline": "Use exact prior independently checked replay preprocessing functions; keep all six products, including grouped legacy route. No new period search.",
+  "metrics": ["retained timestamp set change", "max and rms absolute difference from post-detrend sign reversal in ppm", "max fractional error-weight change", "number of contiguous accepted prepared blocks using exactly 0.25 d and 0.5 d gaps", "exact group-size resolution if each sign flip were independently invariant"],
+  "interpretation": "Only conditional group-size lower bound and numerical preprocessing effect; no assumption of independence, null truth or group invariance. Group size 2^k is an optimistic upper bound on distinct transform rows; repeated draws cannot improve exact group resolution without random rejection at group ties. No threshold change, no FAP, no promotion.",
+  "resource_limit": "Six existing public FITS; no downloads, no protected data and no new full search. Stop after all six products."
+}

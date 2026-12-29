@@ -1,0 +1,7 @@
+<resources>
+    <string name="privacy_button">Politica de confidențialitate (engleză)</string>
+    <string name="external_ai_notice">După activare, analizele automate, datele țintei, întrebările și conversațiile recente pot fi trimise la Groq, Mistral sau Pollinations. Evită datele confidențiale. Modificarea se salvează imediat.</string>
+    <string name="external_ai_switch">Permite IA externă</string>
+    <string name="external_ai_off">IA externă este oprită. O poți activa în setări. Sunt disponibile doar analize locale.</string>
+    <string name="sde_warning">SDE măsoară intensitatea vârfului. Probabilitatea de alarmă falsă este necalibrată. Semnalul necesită verificare independentă.</string>
+</resources>

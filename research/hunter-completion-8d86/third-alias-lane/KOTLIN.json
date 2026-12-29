@@ -1,0 +1,368 @@
+{
+  "fap": null,
+  "scope": "ACTUAL_THIRD_ALIAS_SHORT_CIRCUIT_AND_COUNTERFACTUAL_OFFSETS_NOT_FAP",
+  "rows": [
+    {
+      "result": false,
+      "tests": [
+        {
+          "side": "FITS_A",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": true,
+          "covered": 7,
+          "offsetIndex": 1,
+          "epoch": 1574.5835514562043,
+          "control": 0,
+          "passesRepeat": false,
+          "status": "NOT_RECOVERED",
+          "supported": 0
+        },
+        {
+          "side": "FITS_A",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": false,
+          "covered": 7,
+          "offsetIndex": 2,
+          "epoch": 1575.6160767133388,
+          "control": 0,
+          "passesRepeat": false,
+          "status": "NOT_RECOVERED",
+          "supported": 0
+        },
+        {
+          "side": "FITS_B",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 5,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 5,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 6,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": false,
+          "covered": 5,
+          "offsetIndex": 1,
+          "epoch": 1574.5835514562043,
+          "control": 0,
+          "passesRepeat": false,
+          "status": "NOT_RECOVERED",
+          "supported": 0
+        },
+        {
+          "side": "FITS_B",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 5,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 6,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 5,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": false,
+          "covered": 6,
+          "offsetIndex": 2,
+          "epoch": 1575.6160767133388,
+          "control": 0,
+          "passesRepeat": false,
+          "status": "NOT_RECOVERED",
+          "supported": 0
+        }
+      ],
+      "index": 0,
+      "actualOffsetCalls": 1
+    },
+    {
+      "result": false,
+      "tests": [
+        {
+          "side": "FITS_A",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 20,
+              "percent": 25
+            },
+            {
+              "hits": 1,
+              "covered": 20,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 17,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": true,
+          "covered": 17,
+          "offsetIndex": 1,
+          "epoch": 3938.0682363804062,
+          "control": 1,
+          "passesRepeat": false,
+          "status": "CONTROL_ALERT",
+          "supported": 0
+        },
+        {
+          "side": "FITS_A",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 17,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 15,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 18,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": false,
+          "covered": 20,
+          "offsetIndex": 2,
+          "epoch": 3938.845736642501,
+          "control": 0,
+          "passesRepeat": false,
+          "status": "NOT_RECOVERED",
+          "supported": 0
+        },
+        {
+          "side": "FITS_B",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 15,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 16,
+              "percent": 50
+            },
+            {
+              "hits": 1,
+              "covered": 16,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": false,
+          "covered": 16,
+          "offsetIndex": 1,
+          "epoch": 3938.0682363804062,
+          "control": 1,
+          "passesRepeat": false,
+          "status": "CONTROL_ALERT",
+          "supported": 0
+        },
+        {
+          "side": "FITS_B",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 16,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 13,
+              "percent": 50
+            },
+            {
+              "hits": 1,
+              "covered": 16,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": false,
+          "covered": 15,
+          "offsetIndex": 2,
+          "epoch": 3938.845736642501,
+          "control": 1,
+          "passesRepeat": false,
+          "status": "CONTROL_ALERT",
+          "supported": 0
+        }
+      ],
+      "index": 1,
+      "actualOffsetCalls": 1
+    },
+    {
+      "result": null,
+      "index": 2,
+      "status": "ORIGINAL_NOT_REACHED_NOT_REPLAYED"
+    },
+    {
+      "result": false,
+      "tests": [
+        {
+          "side": "FITS_A",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 8,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": true,
+          "covered": 8,
+          "offsetIndex": 1,
+          "epoch": 3938.6059250885055,
+          "control": 0,
+          "passesRepeat": false,
+          "status": "NOT_RECOVERED",
+          "supported": 0
+        },
+        {
+          "side": "FITS_A",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 8,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 8,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": false,
+          "covered": 8,
+          "offsetIndex": 2,
+          "epoch": 3940.492704034655,
+          "control": 0,
+          "passesRepeat": false,
+          "status": "NOT_RECOVERED",
+          "supported": 0
+        },
+        {
+          "side": "FITS_B",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 8,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 7,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 8,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": false,
+          "covered": 6,
+          "offsetIndex": 1,
+          "epoch": 3938.6059250885055,
+          "control": 0,
+          "passesRepeat": false,
+          "status": "NOT_RECOVERED",
+          "supported": 0
+        },
+        {
+          "side": "FITS_B",
+          "controls": [
+            {
+              "hits": 0,
+              "covered": 6,
+              "percent": 25
+            },
+            {
+              "hits": 0,
+              "covered": 9,
+              "percent": 50
+            },
+            {
+              "hits": 0,
+              "covered": 5,
+              "percent": 75
+            }
+          ],
+          "actuallyReachedInOriginalPrefix": false,
+          "covered": 8,
+          "offsetIndex": 2,
+          "epoch": 3940.492704034655,
+          "control": 0,
+          "passesRepeat": false,
+          "status": "NOT_RECOVERED",
+          "supported": 0
+        }
+      ],
+      "index": 3,
+      "actualOffsetCalls": 1
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+tess2019253231442-s0016-0000000305399325-0152-s_tp.fits
+EXTNAME = 'PRIMARY '           / name of extension                              
+TICID   =            305399325 / unique tess target identifier                  
+SECTOR  =                   16 / Observing sector                               
+NAXIS1  =                 2888 / length of first array dimension                
+NAXIS2  =                17765 / length of second array dimension               
+TFIELDS =                   11 / number of table fields                         
+TFORM5  = '143E    '           / column format: image of 32-bit floating point  
+TDIM5   = '(11,13) '           / column dimensions: pixel aperture array        
+EXTNAME = 'PIXELS  '           / name of extension                              
+TICID   =            305399325 / unique tess target identifier                  
+tess2019279210107-s0017-0000000305399325-0161-s_tp.fits
+EXTNAME = 'PRIMARY '           / name of extension                              
+TICID   =            305399325 / unique tess target identifier                  
+SECTOR  =                   17 / Observing sector                               
+NAXIS1  =                 2888 / length of first array dimension                
+NAXIS2  =                18012 / length of second array dimension               
+TFIELDS =                   11 / number of table fields                         
+TFORM5  = '143E    '           / column format: image of 32-bit floating point  
+TDIM5   = '(11,13) '           / column dimensions: pixel aperture array        
+EXTNAME = 'PIXELS  '           / name of extension                              
+TICID   =            305399325 / unique tess target identifier                  

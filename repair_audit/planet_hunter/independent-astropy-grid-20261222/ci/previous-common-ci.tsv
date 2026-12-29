@@ -1,0 +1,8 @@
+workflow	run	status	cause_or_scope
+Build Android APK	51028374501	SUCCESS	artifact and required checks on 1d4e7c8
+Hunter real MAST engineering replay	51028374446	SUCCESS	real FITS replay
+WASP-126 Kotlin regression	51028374608	SUCCESS	pinned real FITS regression
+RC123 Android instrumentation	51028374439	FAILURE	all seven API30-36: Compose host not resolved and stale translation assertion
+Hunter residual FITS regression	51028374513	FAILURE	JVM requireFitsHeap extraction missing; all seven Android jobs and unsigned AAB preflight passed
+Hunter real FITS on Android	51028374551	FAILURE	API30 TLS; API35 second instrumentation registration missing after verified live recovery; API36 passed
+International catalog earlier	157495168907	FAILURE	previous separate job SIMBAD unavailable and Exoplanet.eu staging missing; corrected Exoplanet.eu local real result four matches

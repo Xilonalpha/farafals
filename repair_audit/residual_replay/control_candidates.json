@@ -1,0 +1,34 @@
+{
+  "source": "Mullally et al. 2022, AJ 163:136, Table 3, DOI 10.3847/1538-3881/ac4bce",
+  "license": "CC BY 4.0",
+  "status": "PRESELECTION_ONLY",
+  "limitations": "No significant variability detected in study; not a transit-free null. TIC 27533327 has known low amplitude oscillations and must be excluded from initial quiet sample. Current catalog and FITS checks pending.",
+  "tic_ids": [
+    8591766,
+    27533327,
+    39464221,
+    128692445,
+    140282069,
+    147921014,
+    149505899,
+    165370459,
+    181240911,
+    219094190,
+    219015049,
+    219752116,
+    229945862,
+    229980646,
+    233067231,
+    233075513,
+    233205654,
+    247923021,
+    327587572,
+    365653206,
+    417544924,
+    471015233
+  ],
+  "excluded_initial": [
+    27533327
+  ],
+  "calibrated_fap": false
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+pl_name%2Cpl_orbper+from+pscomppars+where+hostname%3D%27TOI-700%27&format=json",
+  "utc": "2026-12-18T02:29:31.307332+00:00",
+  "periods_days": {
+    "TOI-700 b": 9.97722,
+    "TOI-700 c": 16.0511039,
+    "TOI-700 d": 37.423457,
+    "TOI-700 e": 27.810124
+  },
+  "sector3_peak_days": 16.060689594108553,
+  "match_within_one_percent": [
+    "TOI-700 c"
+  ]
+}

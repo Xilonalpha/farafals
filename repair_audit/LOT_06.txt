@@ -1,0 +1,5 @@
+LOT 06 — source changes after inspecting cumulative lot 05.
+XilonRepository: unknown initial phase; reject ambiguous Gaia match including missing/nonfinite separation (existing sorting, parallax SNR and band provenance preserved). SYN-307/311.
+PhysicalUncertaintyQuantification: enforce positive radius, axis, temperature, period and bounded depth; existing uncertainty and DOF checks preserved. SYN-355.
+TelescopeVisionPhotometryEngine: prevent dimension multiplication overflow; filter invalid comparison ensembles, sort and deduplicate timeMinutes (first retained), reject mixed differential modes; RMS formal errors only for complete error coverage, require complete errors for chi-square, finite detection statistics. Rolling-window SNR remains heuristic and does not account for search trials or correlated noise. No UI changes.
+Existing DAO ordering, cloud status and black-hole signed-spin corrections inspected and left intact.

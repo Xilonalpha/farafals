@@ -1,0 +1,1187 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 13,
+    "identityHash": "33bcb4f7870a0f6d6cd1a020a7fe8fe6",
+    "entities": [
+      {
+        "tableName": "investigations",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `query` TEXT NOT NULL, `status` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `sourcesConsulted` INTEGER NOT NULL, `anomaliesFound` INTEGER NOT NULL, `confidenceScore` REAL NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "query",
+            "columnName": "query",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourcesConsulted",
+            "columnName": "sourcesConsulted",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anomaliesFound",
+            "columnName": "anomaliesFound",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confidenceScore",
+            "columnName": "confidenceScore",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "observations",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `investigationId` TEXT NOT NULL, `sourceId` TEXT NOT NULL, `sourceName` TEXT NOT NULL, `entity` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `latitude` REAL, `longitude` REAL, `altitude` REAL, `value` REAL NOT NULL, `unit` TEXT NOT NULL, `expectedValue` REAL, `deviation` REAL, `rawData` TEXT NOT NULL, `normalizedData` TEXT NOT NULL, `uncertainty` REAL NOT NULL, `observationType` TEXT NOT NULL, `timeRole` TEXT, `coordinateFrame` TEXT, `reportedUncertainty` REAL, `retrievedAtMs` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "investigationId",
+            "columnName": "investigationId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceId",
+            "columnName": "sourceId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceName",
+            "columnName": "sourceName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entity",
+            "columnName": "entity",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timestamp",
+            "columnName": "timestamp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "altitude",
+            "columnName": "altitude",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "value",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unit",
+            "columnName": "unit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expectedValue",
+            "columnName": "expectedValue",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "deviation",
+            "columnName": "deviation",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "rawData",
+            "columnName": "rawData",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "normalizedData",
+            "columnName": "normalizedData",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uncertainty",
+            "columnName": "uncertainty",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observationType",
+            "columnName": "observationType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeRole",
+            "columnName": "timeRole",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "coordinateFrame",
+            "columnName": "coordinateFrame",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "reportedUncertainty",
+            "columnName": "reportedUncertainty",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "retrievedAtMs",
+            "columnName": "retrievedAtMs",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_observations_investigationId",
+            "unique": false,
+            "columnNames": [
+              "investigationId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_observations_investigationId` ON `${TABLE_NAME}` (`investigationId`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "anomalies",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `investigationId` TEXT NOT NULL, `observationId` TEXT NOT NULL, `expectedValue` REAL NOT NULL, `observedValue` REAL NOT NULL, `deviation` REAL NOT NULL, `deviationPercent` REAL, `anomalyScore` REAL NOT NULL, `possibleCauses` TEXT NOT NULL, `severity` TEXT NOT NULL, PRIMARY KEY(`investigationId`, `id`), FOREIGN KEY(`investigationId`) REFERENCES `investigations`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "investigationId",
+            "columnName": "investigationId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observationId",
+            "columnName": "observationId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expectedValue",
+            "columnName": "expectedValue",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observedValue",
+            "columnName": "observedValue",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviation",
+            "columnName": "deviation",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviationPercent",
+            "columnName": "deviationPercent",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "anomalyScore",
+            "columnName": "anomalyScore",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "possibleCauses",
+            "columnName": "possibleCauses",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "severity",
+            "columnName": "severity",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "investigationId",
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_anomalies_investigationId",
+            "unique": false,
+            "columnNames": [
+              "investigationId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_anomalies_investigationId` ON `${TABLE_NAME}` (`investigationId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "investigations",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "investigationId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "hypotheses",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `investigationId` TEXT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `evidenceCount` INTEGER NOT NULL, `contradictionCount` INTEGER NOT NULL, `confidence` REAL NOT NULL, `discriminatingTests` TEXT NOT NULL, `status` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "investigationId",
+            "columnName": "investigationId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "evidenceCount",
+            "columnName": "evidenceCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contradictionCount",
+            "columnName": "contradictionCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confidence",
+            "columnName": "confidence",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "discriminatingTests",
+            "columnName": "discriminatingTests",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "evidence_nodes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `investigationId` TEXT NOT NULL, `label` TEXT NOT NULL, `type` TEXT NOT NULL, `source` TEXT NOT NULL, `relationship` TEXT NOT NULL, `description` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `x` REAL NOT NULL, `y` REAL NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "investigationId",
+            "columnName": "investigationId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "label",
+            "columnName": "label",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "relationship",
+            "columnName": "relationship",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timestamp",
+            "columnName": "timestamp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "x",
+            "columnName": "x",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "y",
+            "columnName": "y",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "xilon_discoveries",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ticId` TEXT NOT NULL, `canonicalName` TEXT NOT NULL, `sector` TEXT NOT NULL, `verdict` TEXT NOT NULL, `verdictTitle` TEXT NOT NULL, `verdictSummary` TEXT NOT NULL, `periodDays` REAL NOT NULL, `depthPpm` REAL NOT NULL, `durationHours` REAL NOT NULL, `planetRadiusEarth` REAL, `planetMassEarth` REAL, `surfaceGravityG` REAL, `bulkDensityGcm3` REAL, `equilibriumTempK` REAL, `snr` REAL NOT NULL, `isHabitableZone` INTEGER NOT NULL, `archetype` TEXT, `archivalStatus` TEXT NOT NULL, `scannedAt` INTEGER NOT NULL, `notes` TEXT, `raDeg` REAL, `decDeg` REAL, `epochBjd` REAL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ticId",
+            "columnName": "ticId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "canonicalName",
+            "columnName": "canonicalName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sector",
+            "columnName": "sector",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "verdict",
+            "columnName": "verdict",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "verdictTitle",
+            "columnName": "verdictTitle",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "verdictSummary",
+            "columnName": "verdictSummary",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "periodDays",
+            "columnName": "periodDays",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "depthPpm",
+            "columnName": "depthPpm",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationHours",
+            "columnName": "durationHours",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "planetRadiusEarth",
+            "columnName": "planetRadiusEarth",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "planetMassEarth",
+            "columnName": "planetMassEarth",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "surfaceGravityG",
+            "columnName": "surfaceGravityG",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "bulkDensityGcm3",
+            "columnName": "bulkDensityGcm3",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "equilibriumTempK",
+            "columnName": "equilibriumTempK",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "snr",
+            "columnName": "snr",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isHabitableZone",
+            "columnName": "isHabitableZone",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "archetype",
+            "columnName": "archetype",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "archivalStatus",
+            "columnName": "archivalStatus",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scannedAt",
+            "columnName": "scannedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "raDeg",
+            "columnName": "raDeg",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "decDeg",
+            "columnName": "decDeg",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "epochBjd",
+            "columnName": "epochBjd",
+            "affinity": "REAL",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "cached_exoplanets",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`toiId` TEXT NOT NULL, `ticId` TEXT NOT NULL, `disposition` TEXT NOT NULL, `catalogSource` TEXT NOT NULL, `orbitalPeriodDays` REAL, `transitDurationHours` REAL, `transitDepthPpm` REAL, `planetRadiusEarth` REAL, `planetMassEarth` REAL, `insolationEarthFlux` REAL, `equilibriumTempK` REAL, `stellarTessMagnitude` REAL, `stellarDistancePc` REAL, `stellarEffTempK` REAL, `stellarRadiusSun` REAL, `createdDate` TEXT, `lastUpdated` TEXT, `worthInvestigatingScore` REAL NOT NULL, `earthSimilarityIndex` REAL, `isInHabitableZone` INTEGER NOT NULL, `isUnvettedCandidate` INTEGER NOT NULL, `anomalyType` TEXT, `discoveryMethod` TEXT, `cachedAt` INTEGER NOT NULL, PRIMARY KEY(`catalogSource`, `toiId`))",
+        "fields": [
+          {
+            "fieldPath": "toiId",
+            "columnName": "toiId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ticId",
+            "columnName": "ticId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "disposition",
+            "columnName": "disposition",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "catalogSource",
+            "columnName": "catalogSource",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "orbitalPeriodDays",
+            "columnName": "orbitalPeriodDays",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "transitDurationHours",
+            "columnName": "transitDurationHours",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "transitDepthPpm",
+            "columnName": "transitDepthPpm",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "planetRadiusEarth",
+            "columnName": "planetRadiusEarth",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "planetMassEarth",
+            "columnName": "planetMassEarth",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "insolationEarthFlux",
+            "columnName": "insolationEarthFlux",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "equilibriumTempK",
+            "columnName": "equilibriumTempK",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "stellarTessMagnitude",
+            "columnName": "stellarTessMagnitude",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "stellarDistancePc",
+            "columnName": "stellarDistancePc",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "stellarEffTempK",
+            "columnName": "stellarEffTempK",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "stellarRadiusSun",
+            "columnName": "stellarRadiusSun",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "createdDate",
+            "columnName": "createdDate",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "lastUpdated",
+            "columnName": "lastUpdated",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "worthInvestigatingScore",
+            "columnName": "worthInvestigatingScore",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "earthSimilarityIndex",
+            "columnName": "earthSimilarityIndex",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "isInHabitableZone",
+            "columnName": "isInHabitableZone",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isUnvettedCandidate",
+            "columnName": "isUnvettedCandidate",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anomalyType",
+            "columnName": "anomalyType",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "discoveryMethod",
+            "columnName": "discoveryMethod",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "cachedAt",
+            "columnName": "cachedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "catalogSource",
+            "toiId"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "synthesized_research",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `targetName` TEXT NOT NULL, `researchCategory` TEXT NOT NULL, `summary` TEXT NOT NULL, `synthesizedDataJson` TEXT NOT NULL, `confidenceScore` REAL NOT NULL, `sourceCount` INTEGER NOT NULL, `observerNotes` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `isVerified` INTEGER NOT NULL, `isBookmarked` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targetName",
+            "columnName": "targetName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "researchCategory",
+            "columnName": "researchCategory",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "summary",
+            "columnName": "summary",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "synthesizedDataJson",
+            "columnName": "synthesizedDataJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confidenceScore",
+            "columnName": "confidenceScore",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceCount",
+            "columnName": "sourceCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observerNotes",
+            "columnName": "observerNotes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timestamp",
+            "columnName": "timestamp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isVerified",
+            "columnName": "isVerified",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isBookmarked",
+            "columnName": "isBookmarked",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "discoveries",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `investigationId` TEXT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `discoveryType` TEXT NOT NULL, `noveltyScore` REAL NOT NULL, `confidenceScore` REAL NOT NULL, `impactScore` REAL NOT NULL, `commercialScore` REAL NOT NULL, `patentabilityScore` REAL NOT NULL, `estimatedValueUsd` INTEGER NOT NULL, `supportingEvidenceJson` TEXT NOT NULL, `domainsJson` TEXT NOT NULL, `sourceIdsJson` TEXT NOT NULL, `hiddenPatternJson` TEXT NOT NULL, `recommendedActionsJson` TEXT NOT NULL, `risksJson` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "investigationId",
+            "columnName": "investigationId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "discoveryType",
+            "columnName": "discoveryType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "noveltyScore",
+            "columnName": "noveltyScore",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confidenceScore",
+            "columnName": "confidenceScore",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "impactScore",
+            "columnName": "impactScore",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "commercialScore",
+            "columnName": "commercialScore",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "patentabilityScore",
+            "columnName": "patentabilityScore",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estimatedValueUsd",
+            "columnName": "estimatedValueUsd",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "supportingEvidenceJson",
+            "columnName": "supportingEvidenceJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "domainsJson",
+            "columnName": "domainsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceIdsJson",
+            "columnName": "sourceIdsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hiddenPatternJson",
+            "columnName": "hiddenPatternJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recommendedActionsJson",
+            "columnName": "recommendedActionsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "risksJson",
+            "columnName": "risksJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "pure_tic_candidates",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ticId` TEXT NOT NULL, `name` TEXT NOT NULL, `sector` TEXT NOT NULL, `apparentMag` REAL NOT NULL, `estimatedPeriodDays` REAL, `transitDurationHours` REAL NOT NULL, `transitDepthPpm` REAL NOT NULL, `stellarTeffK` REAL NOT NULL, `stellarRadiusSun` REAL NOT NULL, `stellarMassSun` REAL NOT NULL, `distancePc` REAL NOT NULL, `discoveryOrigin` TEXT NOT NULL, `whyNoToi` TEXT NOT NULL, `potentialPlanetaryType` TEXT NOT NULL, `isInHabitableZone` INTEGER NOT NULL, `scientificPriority` TEXT NOT NULL, `scientificNotes` TEXT NOT NULL, `isLiveIngested` INTEGER NOT NULL, `ingestionTimestamp` INTEGER NOT NULL, `snrSigma` REAL, `profileSymmetryDeltaSigma` REAL, `raDeg` REAL, `decDeg` REAL, `sourceKey` TEXT NOT NULL, `officialToiId` TEXT, `toiCatalogRadiusEarth` REAL, `toiCatalogTeqK` REAL, `toiCatalogInsolation` REAL, `toiCatalogRowUpdated` TEXT, PRIMARY KEY(`ticId`, `sector`, `name`, `sourceKey`))",
+        "fields": [
+          {
+            "fieldPath": "ticId",
+            "columnName": "ticId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sector",
+            "columnName": "sector",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "apparentMag",
+            "columnName": "apparentMag",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estimatedPeriodDays",
+            "columnName": "estimatedPeriodDays",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "transitDurationHours",
+            "columnName": "transitDurationHours",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "transitDepthPpm",
+            "columnName": "transitDepthPpm",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stellarTeffK",
+            "columnName": "stellarTeffK",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stellarRadiusSun",
+            "columnName": "stellarRadiusSun",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stellarMassSun",
+            "columnName": "stellarMassSun",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "distancePc",
+            "columnName": "distancePc",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "discoveryOrigin",
+            "columnName": "discoveryOrigin",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "whyNoToi",
+            "columnName": "whyNoToi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "potentialPlanetaryType",
+            "columnName": "potentialPlanetaryType",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isInHabitableZone",
+            "columnName": "isInHabitableZone",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scientificPriority",
+            "columnName": "scientificPriority",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scientificNotes",
+            "columnName": "scientificNotes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isLiveIngested",
+            "columnName": "isLiveIngested",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ingestionTimestamp",
+            "columnName": "ingestionTimestamp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "snrSigma",
+            "columnName": "snrSigma",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "profileSymmetryDeltaSigma",
+            "columnName": "profileSymmetryDeltaSigma",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "raDeg",
+            "columnName": "raDeg",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "decDeg",
+            "columnName": "decDeg",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "sourceKey",
+            "columnName": "sourceKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "officialToiId",
+            "columnName": "officialToiId",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "toiCatalogRadiusEarth",
+            "columnName": "toiCatalogRadiusEarth",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "toiCatalogTeqK",
+            "columnName": "toiCatalogTeqK",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "toiCatalogInsolation",
+            "columnName": "toiCatalogInsolation",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "toiCatalogRowUpdated",
+            "columnName": "toiCatalogRowUpdated",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "ticId",
+            "sector",
+            "name",
+            "sourceKey"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '33bcb4f7870a0f6d6cd1a020a7fe8fe6')"
+    ]
+  }
+}

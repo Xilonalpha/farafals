@@ -1,0 +1,33 @@
+# Native celerite2 SHO blind-search development pilot
+
+**Decision: do not activate**. No improvement in the matched observational endpoint. This is not a calibrated detector or complete implementation of nuance, and not a new independent validation population. It tests a finite, prespecified A-only GP-conditioned ranking strategy using the same two known planet admissions, three weak planets that previously failed, and two known EB numerical admissions from the reused 9+6 development panel. The A search does not use reference periods, class labels, B flux, or catalogue-seeded candidates. The manifest's prior interval bounds are reused. It is not a new estimate of completeness, reliability, or FAP.
+
+## Method
+
+Native celerite2 0.3.2 SHOTerm, C++ core factor and solve_lower (MIT/Eigen MPL2; see earlier native evidence). Independent model fit on A median-normalized raw PDCSAP flux with reported per-cadence errors plus fitted white jitter. One SHO plus jitter, optimized via original Python celerite2 likelihood with bounded L-BFGS-B; no correction for in-transit training, therefore signal absorption is possible. Original native C++ then whitens both flux and every box template, intercept and linear trend, fitting each with GLS. A-only event bank 20/40/80/160/320 minutes, epoch step 10 minutes, half-duration nominal local sampling coverage; finite frequency grid as recorded in prior manifest. Approximate event-fold ranking combines event numerators/denominators assuming their cross-event covariance negligible; not a claim that events are independent, and not the full published nuance consistency penalty. At all periods and phase positions, rank common-depth decrement with minimum 2 covered events. Exact GLS recomputation of the top 128 A-only candidates includes cross-event covariance and common nuisance projection, then freezes a single best A hypothesis. Conditional likelihood/SNR are ranking measures, not calibrated sigmas, FAP, or evidence of astrophysical origin. No threshold or production promotion changed. Freezing complete before B replay, all 14 SHA-verified FITS from same original manifest. Exact existing Kotlin parser and native group detrending, predictSector, passesRepeat, A/B odd-even and secondary morphology, thirdAliasConflict. No ephemeris change on B. Parser and runner verify TIC/sector/cadence, exact SHA, measured errors and data identities. The Kotlin heldout wrapper is the previous WotanBlind runner with original A preprocessing selected in place of Wotan (single changed line). It does not run the full Android worker or pixel/catalogue gates. No Android resource measurement.
+
+## Observations
+
+7/7 A nominations; 117,043 native cadences; 118,579 valid single-event GLS fits; 22,247 frequencies across targets and 111,235 frequency-duration pairs; 7 × 128 exact periodic GLS finalist fits. Total measured A runtime 38.51 s single-threaded host process (per-target 4.18–7.08 s), not phone runtime. Model fit includes data-dependent hyperparameters; no effective trials / calibration. A nominees sealed SHA-256 `6728e34cba4b79adc23a904154879a8dde67baf477f83ca5a5865f373d2ae43b`. B review completed 7/7 with no exceptions.
+
+| Target | Blind P d | B support/coverage | B repeat | Existing A/B morph and alias | Direct published P <1% |
+|---|---:|---:|---|---|---|
+| HAT-P-59 b | 4.143374 | 6/6 | PASS | PASS | yes |
+| WASP-58 b | 5.008416 | 5/5 | PASS | FAIL (A odd-even 3.31487) | yes |
+| Kepler-1365 b | 1.150934 | 0/23 | FAIL | PASS | no |
+| Kepler-381 b | 11.025092 | 0/2 | FAIL | FAIL | no |
+| Kepler-1911 b | 4.089060 | 0/7 | FAIL | PASS | no |
+| EB TIC178352046 | 5.782644 | 4/4 | PASS | PASS | n/a |
+| EB TIC294197236 | 0.967319 | 0/27 | CONTROL_ALERT | PASS | n/a (half-period alias) |
+
+Same selected panel baseline (previous exact Kotlin) recovered 2/5 correct direct planets, 2/5 complete matched numeric endpoint, 2/2 known EB numerical admissions. SHO pilot 2/5 direct, 2/5 repeat, **1/5 complete**, 1/2 known EB numeric admissions. All three weak planet periods still missed. Compared to previous Wotan+Astropy direct fits, HAT-P-59 b nominal conditional SHO depth 4443 ppm vs 9475 ppm; WASP-58 b 4703 vs 12654 ppm. That strong depth change is consistent with noise model absorbing transit-like structure (fit all A), not proof of cause or true transit depth; the B morphology failure is directly observed. A joint transit+GP refit may be useful for physical parameter estimation but is not a result of this experiment. No improvement justified; do not activate or tune retrospectively. Full nuance uses multiple kernels, event consistency terms and nonlinear parameters; this finite pilot only establishes practicability of native whitening as a building block. Finite grid/10-min step/top128 truncation limit recall; no exhaustive claim. No claim of independent negative control, FAP, or planet confirmation.
+
+## Reproduction
+
+Frozen exact script `run.py` refers to absolute paths under original host `/tmp`; reproduce in a clean matching layout or change only root paths (not data, protocol, numerical procedures). Use Python 3.12 with original wheel celerite2==0.3.2, numpy==2.5.5, scipy==1.17.0, astropy==8.0.3; see adjacent native C++ evidence folder for SHA-pinned official sdist/wheel and host build. Use `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` then run the attached script with exact manifest file and verified original FITS. Preserve the A output hash before reading B. For heldout wrapper compile `ShoHeldout.kt` against the existing exact `wotan-blind/runner.jar` and `classes` with Kotlin 2.0.21 `-Xfriend-paths=runner.jar` and stdlib; previous archived Wotan study explains how to build those from pinned production source. Example:
+
+```
+java -cp "heldout.jar:runner.jar:classes:kotlin-stdlib-2.0.21.jar" com.synthesis.engine.xilon.ShoHeldoutKt FITS_DIR manifest.tsv WORK_DIR nominees.tsv > heldout.tsv
+```
+
+The manifest is exact subset of prior 9+6 frozen manifest; reference labels used only for endpoint comparison after A freeze. Script currently strips all B/reference fields before sending selected rows to `run`; `nominees.tsv` includes wall time so output hash differs in independent reruns if time differs, compare numerical columns without `seconds`. No mobile JNI runtime claim; native kernel parity evidence and optional unexecuted NDK recipe separately archived. References: [celerite2 C++ official API](https://celerite2.readthedocs.io/en/latest/api/c%2B%2B/), [Foreman-Mackey et al. 2017](https://doi.org/10.3847/1538-3881/aa9332), [García et al. 2024](https://doi.org/10.3847/1538-3881/ad3cd6) and [nuance source](https://github.com/lgrcia/nuance).

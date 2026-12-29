@@ -1,0 +1,5 @@
+LOT 05 — 18 targeted replacements in four Kotlin files.
+ETD/AAVSO: invalid depth reported N/A, stable magnitude conversion, explicit detection required, finite epoch and chi-square, absolute JD lower bound, finite minute offsets. Existing observer-code and uncertainty checks preserved. SYN-477/479 partial: official protocol/time-scale conversion still needs validation.
+Astrometry: validate ICRS inputs in equatorial conversions and ecliptic latitude/finite longitude. DataNormalizer: reject out-of-range ICRS longitude. SYN-447/058 partial.
+PatternDetector: OLS grouped by source/type/unit/entity, distinct timestamps only, evidence list matches used observations. SYN-219/220 partial: duplicate policy retains first sample; autocorrelation and multiple testing remain open.
+Isolated Kotlin compilation of all four modified classes and real model dependencies succeeded using annotation-only Inject/Singleton stubs. Six coordinate regression checks passed. No Android build, ETD integration or OLS runtime tests performed.

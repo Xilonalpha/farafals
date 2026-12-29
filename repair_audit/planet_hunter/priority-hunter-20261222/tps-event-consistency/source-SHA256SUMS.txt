@@ -1,0 +1,9 @@
+9c5e36dd2cd7f92f377317128beffe625f376e6c073c46017bd0f82beb80aa1f  app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
+d8b9880c8f1f1855b12970ce80487bc442b6b23a69bf4989d49c29dfa4d1045f  app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt
+d8d2bcc304b4d456bbf53d1961408e024dd825ae92548352cba9a6040b037dd0  app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt
+c2e1ecaf32c22efb8ce563a9ab08b5ff64db5303892a668a1b90c362afb244cb  app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt
+3762016fd0f9231e3c21e5a08862f17dd7b8106d23d1a37e344d350a67dcefe1  app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt
+f7c0a69f1dd7f673d092401f1d199bd5c39131d6dcc15aaece6233521582c5a4  app/src/main/java/com/synthesis/engine/xilon/HunterThirdAlias.kt
+b2975213a75a6f436ae3b553081758b03cfae359be3083d954867b21dfbab6a2  app/src/main/java/com/synthesis/engine/xilon/HunterJointTransitDiagnostic.kt
+96b9be2ae6e64cb48fb74f9e3746c7d09256bde7cbac5f28c933ef6ec9edebdc  app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt
+3256618703419cbe4d9c8da824baa3a17a5fc20939ff335388d68ad4a76b5ea5  app/src/main/java/com/synthesis/engine/xilon/HunterNoiseEstimator.kt

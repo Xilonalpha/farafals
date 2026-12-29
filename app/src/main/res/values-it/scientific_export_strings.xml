@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scientific_export_saved">Esportazione salvata.</string>
+    <string name="scientific_export_write_failed">Impossibile salvare l’esportazione.</string>
+    <string name="scientific_export_prepare_failed">Impossibile esportare i dati.</string>
+</resources>

@@ -1,0 +1,9 @@
+LOT 81 — static corrections
+Unified optimistic HZ flux screening with existing Kopparapu 2014 constants; unknown remains unknown. Recompute cached ESI and HZ; update copied ESI alias and remove stale ESI reasoning in bundled snapshots. UI text corrected. No APK or GitHub. No Kotlin execution; static checks only. Historical cache mass/band provenance and snapshot data still need review.
+Sources: https://arxiv.org/abs/1404.5292 ; https://doi.org/10.3847/1538-4357/aeb5e4
+Files:
+app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt
+app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt
+app/src/main/java/com/synthesis/data/repository/exoplanet/ExoplanetCatalogRepository.kt
+app/src/main/java/com/synthesis/data/local/entity/CachedExoplanetEntity.kt
+app/src/main/java/com/synthesis/ui/screens/ExoplanetScreen.kt

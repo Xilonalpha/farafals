@@ -1,0 +1,72 @@
+{
+  "tap": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+  "sources": {
+    "Kepler-785 b.csv": {
+      "sha256": "551ddae375440bb17910d3670dc1da2575a99a897c738ee351ca7c6cea935bda",
+      "records": [
+        {
+          "pl_name": "Kepler-785 b",
+          "pl_orbper": "1.97376092600",
+          "pl_orbpererr1": "0.00000009700",
+          "pl_tranmid": "2455011.68937170",
+          "pl_tranmiderr1": "0.00003990",
+          "pl_tranmid_systemref": "JD",
+          "pl_trandur": "1.8291600",
+          "pl_trandep": "3.02224000",
+          "tic_id": "TIC 137402055"
+        }
+      ],
+      "table": "pscomppars"
+    },
+    "LHS 3844 b.csv": {
+      "sha256": "6df0eda99a3e1678246b7f4c2fb9aded6b1875fbd358c1bfe6599eff81390f96",
+      "records": [
+        {
+          "pl_name": "LHS 3844 b",
+          "pl_orbper": "0.46292970900",
+          "pl_orbpererr1": "0.00000004400",
+          "pl_tranmid": "2460178.83309000",
+          "pl_tranmiderr1": "0.00010000",
+          "pl_tranmid_systemref": "BJD",
+          "pl_trandur": "0.5242000",
+          "pl_trandep": "0.06960000",
+          "tic_id": "TIC 410153553"
+        }
+      ],
+      "table": "pscomppars"
+    },
+    "pi Men c.csv": {
+      "sha256": "5c1620bd910b9765de79b6480f8a4bedee46aa6852b02a7026ffbf440e915975",
+      "records": [
+        {
+          "pl_name": "pi Men c",
+          "pl_orbper": "6.26782300000",
+          "pl_orbpererr1": "0.00000100000",
+          "pl_tranmid": "2458325.50410000",
+          "pl_tranmiderr1": "0.00030000",
+          "pl_tranmid_systemref": "BJD",
+          "pl_trandur": "2.9690000",
+          "pl_trandep": "0.02675900",
+          "tic_id": "TIC 261136679"
+        }
+      ],
+      "table": "pscomppars"
+    },
+    "kepler785-dr24.csv": {
+      "sha256": "c754ecba0d9eeb12fa2e55ba8c327d9de5647a8e6c30f3286b95bc0c7a587898",
+      "records": [
+        {
+          "kepoi_name": "K01176.01",
+          "kepler_name": "Kepler-785 b",
+          "koi_period": "1.973760926",
+          "koi_time0bk": "178.6893717",
+          "koi_time0bk_err1": "3.99e-05",
+          "koi_duration": "1.82916",
+          "koi_depth": "33383.7",
+          "kepid": "3749365"
+        }
+      ],
+      "table": "q1_q17_dr24_koi"
+    }
+  }
+}

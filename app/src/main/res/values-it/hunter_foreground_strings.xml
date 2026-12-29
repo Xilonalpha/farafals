@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hunter_foreground_channel">Analisi Planet Hunter</string>
+    <string name="hunter_foreground_title">Planet Hunter sta elaborando le osservazioni</string>
+    <string name="hunter_foreground_body">Riprende dall’ultimo obiettivo salvato quando Android lo consente.</string>
+    <string name="hunter_foreground_stop">Interrompi la ricerca manuale</string>
+</resources>

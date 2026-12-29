@@ -1,0 +1,25 @@
+name: Research typed reference receipt overlay V1 (synthetic only)
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/reference-receipt-overlay-v1/**'
+      - '.github/workflows/research-reference-receipt-overlay-v1.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-only:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Pinned synthetic-only offline tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'cf2af12cf1d88b38a107ff443a4bf079689eda36656d517b5968c51613f4a36f  research/reference-receipt-overlay-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/reference-receipt-overlay-v1/SHA256SUMS.txt
+          PYTHONPATH=research/source-cohort-screen-v1 timeout 120s python3 -B research/reference-receipt-overlay-v1/run_synthetic.py

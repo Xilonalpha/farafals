@@ -1,0 +1,1 @@
+The binary scored spectra are retained in a portable text archive. Decode scores.tar.gz.b64 to scores.tar.gz (base64 -d scores.tar.gz.b64 > scores.tar.gz), verify sha256sum -c scores-archive.sha256, extract tar -xzf scores.tar.gz, then sha256sum -c SHA256SUMS.txt. The source report and original spectrum digests have not been edited.

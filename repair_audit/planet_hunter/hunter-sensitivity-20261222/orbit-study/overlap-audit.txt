@@ -1,0 +1,2 @@
+Overlapping scheduler batches (same frozen targets, never independent): 240,252,264,348
+720/720 final original FITS files match final product receipts in length and SHA-256. Overlap acquisition URLs may be one of the two official routes; bytes and logical FITS identity verified. Incomplete overwritten concurrent attempts not counted; final canonical results exactly one row per TIC, arm and band. No target replacement or count inflation.

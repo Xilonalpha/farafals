@@ -1,0 +1,20 @@
+test_0p1_adjudicated_requires_prior_external_reference (test_combined_fap.Checks.test_0p1_adjudicated_requires_prior_external_reference) ... ok
+test_0p1_prior_overlap_rejected (test_combined_fap.Checks.test_0p1_prior_overlap_rejected) ... ok
+test_artifact_tampering (test_combined_fap.Checks.test_artifact_tampering) ... ok
+test_conservative_rank_boundary_exhaustive_with_ties (test_combined_fap.Checks.test_conservative_rank_boundary_exhaustive_with_ties) ... ok
+test_correlated_or_counted_once_and_missing_conservative (test_combined_fap.Checks.test_correlated_or_counted_once_and_missing_conservative) ... ok
+test_invalid_frozen_rule_and_digest (test_combined_fap.Checks.test_invalid_frozen_rule_and_digest) ... ok
+test_leakage_and_missing_reference_rejected (test_combined_fap.Checks.test_leakage_and_missing_reference_rejected) ... ok
+test_malformed_pinned_json (test_combined_fap.Checks.test_malformed_pinned_json) ... ok
+test_no_label_transfer (test_combined_fap.Checks.test_no_label_transfer) ... ok
+test_no_shadow_promotion (test_combined_fap.Checks.test_no_shadow_promotion) ... ok
+test_policy_skip_explicit_and_unresolved_remains (test_combined_fap.Checks.test_policy_skip_explicit_and_unresolved_remains) ... ok
+test_rank_separate_training_and_ties (test_combined_fap.Checks.test_rank_separate_training_and_ties) ... ok
+test_reject_incomplete_claim_and_duplicate_invocation (test_combined_fap.Checks.test_reject_incomplete_claim_and_duplicate_invocation) ... ok
+test_split_overlap_or_reused_products_rejected (test_combined_fap.Checks.test_split_overlap_or_reused_products_rejected) ... ok
+test_wrong_worker_decision_unresolved (test_combined_fap.Checks.test_wrong_worker_decision_unresolved) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.252s
+
+OK

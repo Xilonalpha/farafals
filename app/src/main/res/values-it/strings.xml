@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Synthesis</string>
+
+    <!-- Navigazione e Comune -->
+
+    <!-- Schede Laboratorio Avanzato -->
+
+    <!-- Fotometria e Report -->
+
+    <!-- Abbonamenti e Paywall -->
+
+    <!-- Hardware Montatura Telescopio -->
+    <string name="notif_usb_detached_title">Telescopio Disconnesso Fisicamente</string>
+    <string name="notif_usb_detached_desc">Il cavo USB della montatura si è scollegato. L’arresto dei motori non è confermato. Se la montatura si muove, usa la pulsantiera fisica.</string>
+
+    <!-- Finestre Permessi Runtime -->
+    <string name="perm_camera_title">Autorizzazione Fotocamera Richiesta per AR</string>
+    <string name="perm_camera_desc">Synthesis utilizza la fotocamera e i sensori di orientamento per proiettare esopianeti e stelle ospiti direttamente sulla volta celeste visibile. Se rifiuti, puoi comunque esplorare usando il Simulatore Stellare.</string>
+    <string name="perm_btn_grant_camera">Consenti fotocamera</string>
+    <string name="perm_btn_stellar_sim">SIMULATORE STELLARE</string>
+    <string name="perm_gps_notif_title">Avvisi Transito GPS in Tempo Reale</string>
+    <string name="perm_gps_notif_desc">Per calcolare la finestra esatta di visibilità quando un esopianeta transita sopra la tua posizione e inviare avvisi sonori all\'inizio del transito (Ingress), Synthesis richiede le autorizzazioni per Notifiche e Posizione GPS.</string>
+    <string name="perm_btn_grant_gps_notif">CONSENTI NOTIFICHE E GPS</string>
+    <string name="perm_btn_use_estimated_coords">COORDINATE STIMATE</string>
+
+    <!-- Descrizioni Scientifiche e Modelli di Laboratorio -->
+    <string name="theory_kerr_title">Metrica di Kerr e Relatività Generale</string>
+    <string name="theory_kerr_desc">La soluzione esatta nel vuoto delle equazioni di campo di Einstein per un buco nero stazionario rotante. Determina il raggio dell\'orizzonte degli eventi, l\'ergosfera e l\'orbita circolare stabile più interna (ISCO).</string>
+    <string name="theory_jwst_wasp39_title">Spettroscopia di Trasmissione JWST — WASP-39 b</string>
+    <string name="theory_jwst_wasp39_desc">Il profilo di assorbimento atmosferico rivela anidride carbonica (CO₂ a 4.3 µm), vapore acqueo (H₂O) e anidride solforosa (SO₂) generati dalla fotochimica stellare su questo gigante gassoso caldo.</string>
+    <string name="exoplanet_temperature_effective_model">T_eff (modello)</string>
+    <string name="jwst_residual_large">Scostamento ampio dal riferimento</string>
+    <string name="jwst_residual_above_comparison_threshold">Scostamento oltre la soglia del confronto</string>
+    <string name="jwst_residual_moderate">Scostamento moderato</string>
+    <string name="jwst_residual_marginal">Scostamento marginale</string>
+    <string name="tic_filter_all">Tutti</string>
+    <string name="tic_filter_live">Importati</string>
+    <string name="tic_filter_hz">Zona abitabile</string>
+    <string name="tic_filter_unknown">Periodo sconosciuto</string>
+    <string name="tic_filter_count">Risultati: %1$d · Raggio da catalogo o stimato dalla profondità del transito</string>
+</resources>

@@ -1,0 +1,183 @@
+name: Research bounded physical ordinary DEB evidence comparison V1 no APK
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/deb-estimator-physical-comparison-v1/**'
+      - '.github/workflows/research-deb-estimator-physical-comparison-v1.yml'
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  NUMBA_NUM_THREADS: '1'
+  PYTHONNOUSERSITE: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  PIP_NO_INPUT: '1'
+jobs:
+  compatibility:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Verify frozen protocol and exact parity and synthetic evidence receipts
+        run: |
+          set -euo pipefail
+          echo '592fd9da620ba4f3f7cfeafbe179754ac1be763fadbd8e13ff81153f5bb1cc88  research/deb-estimator-physical-comparison-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/deb-estimator-physical-comparison-v1/SHA256SUMS.txt
+          echo '9b2ea3c75f3e39fc5c79f3cde208c6befd75f841f7ac3946dfaf34f0540a93e6  research/fpp-deb-unit-parity-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-deb-unit-parity-v1/SHA256SUMS.txt
+          echo 'dbdf70ee0f0eac7b1e27ddc54220a69595536259db20dbbba0736a5d0a9d3073  research/fpp-deb-unit-parity-results-20261225/RESULT.json' | sha256sum -c -
+          echo '14a7309c3d345857ab43e1a65e28f617840d499d36437701cf749221009bfe45  research/fpp-evidence-convergence-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-evidence-convergence-v1/SHA256SUMS.txt
+          echo '8ca3a137c3d9361c6c6dd6f71495d137628b4cd5103dd26171be18c9653c49a2  research/fpp-secondary-coverage-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
+          echo 'e0cbaf1fe2324b8e7f5f2fe278233ceeeba7737dff6733455c664a77714bb60b  research/deb-estimator-known-integral-benchmarks-20261225/SHA256SUMS.txt' | sha256sum -c -
+          (cd research/deb-estimator-known-integral-benchmarks-20261225 && sha256sum --status -c SHA256SUMS.txt)
+          echo '300cabd659ecf2383562b240202971f24a08a6f0a5ebbc40088cf9bc2ebd5ad6  research/deb-estimator-dynesty-known-integral-20261225/SHA256SUMS.txt' | sha256sum -c -
+          (cd research/deb-estimator-dynesty-known-integral-20261225 && sha256sum --status -c SHA256SUMS.txt)
+          python -B -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
+          PYTHONPATH=research/fpp-secondary-coverage-v1 python -B -c 'import run_pair; run_pair.validate_inputs()'
+      - name: Install pinned archived dependencies and verify exact modern dynesty wheel
+        run: |
+          set -euo pipefail
+          umask 077
+          D="$RUNNER_TEMP/physical-deb-wheels"
+          mkdir "$D"
+          python -B research/fpp-secondary-coverage-v1/prepare_deps.py "$D/requirements.txt"
+          timeout 90s python -m pip download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --dest "$D" 'triceratops==1.1.0' 'dynesty==3.2.0' >"$D/install.log" 2>&1 || { echo PINNED_WHEEL_UNAVAILABLE; exit 1; }
+          echo "94c090b149fdc9b82d4f93f3f3c497ae4a77ebf638128d7458f2bdd170015b39  $D/triceratops-1.1.0-py3-none-any.whl" | sha256sum -c -
+          echo "ff7d1e13d07c86d82a98bb3f3415cc593f32e6b9eada0bbb27c8fe6e7339311b  $D/dynesty-3.2.0-py3-none-any.whl" | sha256sum -c -
+          timeout 600s python -m pip install --index-url https://pypi.org/simple --no-deps --no-input -r "$D/requirements.txt" >>"$D/install.log" 2>&1 || { echo ARCHIVED_DEPENDENCIES_UNAVAILABLE; exit 1; }
+          timeout 60s python -m pip install --no-index --no-deps "$D/triceratops-1.1.0-py3-none-any.whl" >>"$D/install.log" 2>&1 || { echo PINNED_WHEEL_INSTALL_FAILED; exit 1; }
+          python -m pip check >>"$D/install.log" 2>&1 || { echo DEPENDENCY_CHECK_FAILED; exit 1; }
+      - name: Eight nonphysical compatibility contract tests before any comparison
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/physical-deb-wheels"
+          export DEB_DYNESTY_WHEEL="$D/dynesty-3.2.0-py3-none-any.whl"
+          timeout 120s python -B research/deb-estimator-physical-comparison-v1/test_estimators.py >"$D/contract.log" 2>&1 || { echo ESTIMATOR_CONTRACT_FAILED; exit 1; }
+          grep -Eq '^Ran 8 tests ' "$D/contract.log"
+          grep -Fxq 'OK' "$D/contract.log"
+          PYTHONPATH=research/deb-estimator-physical-comparison-v1 python -B -c 'import run_physical as r; r.verified_parity(); r.verified_known_integrals()'
+          echo ESTIMATOR_CONTRACT_8_OF_8_PASS
+  pairs:
+    needs: compatibility
+    if: github.run_attempt == 1 && needs.compatibility.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        method: [adaptive_defensive_is, smc, dynesty]
+        rep: [0, 1, 2, 3]
+    env:
+      METHOD: ${{ matrix.method }}
+      REP: ${{ matrix.rep }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Verify same frozen protocol and install pinned archived dependencies
+        run: |
+          set -euo pipefail
+          umask 077
+          echo '592fd9da620ba4f3f7cfeafbe179754ac1be763fadbd8e13ff81153f5bb1cc88  research/deb-estimator-physical-comparison-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/deb-estimator-physical-comparison-v1/SHA256SUMS.txt
+          echo '9b2ea3c75f3e39fc5c79f3cde208c6befd75f841f7ac3946dfaf34f0540a93e6  research/fpp-deb-unit-parity-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-deb-unit-parity-v1/SHA256SUMS.txt
+          echo '14a7309c3d345857ab43e1a65e28f617840d499d36437701cf749221009bfe45  research/fpp-evidence-convergence-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-evidence-convergence-v1/SHA256SUMS.txt
+          echo '8ca3a137c3d9361c6c6dd6f71495d137628b4cd5103dd26171be18c9653c49a2  research/fpp-secondary-coverage-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
+          D="$RUNNER_TEMP/physical-deb-wheels"
+          mkdir "$D"
+          python -B research/fpp-secondary-coverage-v1/prepare_deps.py "$D/requirements.txt"
+          timeout 90s python -m pip download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --dest "$D" 'triceratops==1.1.0' >"$D/install.log" 2>&1 || { echo ORIGINAL_WHEEL_UNAVAILABLE; exit 1; }
+          echo "94c090b149fdc9b82d4f93f3f3c497ae4a77ebf638128d7458f2bdd170015b39  $D/triceratops-1.1.0-py3-none-any.whl" | sha256sum -c -
+          if test "$METHOD" = dynesty; then
+            timeout 90s python -m pip download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --dest "$D" 'dynesty==3.2.0' >>"$D/install.log" 2>&1 || { echo DYNESTY_WHEEL_UNAVAILABLE; exit 1; }
+            echo "ff7d1e13d07c86d82a98bb3f3415cc593f32e6b9eada0bbb27c8fe6e7339311b  $D/dynesty-3.2.0-py3-none-any.whl" | sha256sum -c -
+          fi
+          timeout 600s python -m pip install --index-url https://pypi.org/simple --no-deps --no-input -r "$D/requirements.txt" >>"$D/install.log" 2>&1 || { echo ARCHIVED_DEPENDENCIES_UNAVAILABLE; exit 1; }
+          timeout 60s python -m pip install --no-index --no-deps "$D/triceratops-1.1.0-py3-none-any.whl" >>"$D/install.log" 2>&1 || { echo PINNED_WHEEL_INSTALL_FAILED; exit 1; }
+          python -m pip check >>"$D/install.log" 2>&1 || { echo DEPENDENCY_CHECK_FAILED; exit 1; }
+      - name: One fixed seed pair under identical row and wall limits
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/physical-deb-wheels"
+          mkdir "$RUNNER_TEMP/physical-deb-pair"
+          rc=0
+          timeout 540s python -B research/deb-estimator-physical-comparison-v1/run_physical.py "$METHOD" "$REP" "$D/dynesty-3.2.0-py3-none-any.whl" >"$D/result.json" 2>"$D/model.log" || rc=$?
+          python -B research/deb-estimator-physical-comparison-v1/pair_receipt.py "$METHOD" "$REP" "$GITHUB_SHA" "$rc" "$D/result.json" "$RUNNER_TEMP/physical-deb-pair"
+          sha256sum --status -c research/deb-estimator-physical-comparison-v1/SHA256SUMS.txt
+      - name: Preserve exact pair receipt and safe aggregate results only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: deb-physical-${{ matrix.method }}-${{ matrix.rep }}
+          path: ${{ runner.temp }}/physical-deb-pair/
+          if-no-files-found: warn
+          retention-days: 7
+  aggregate:
+    needs: [compatibility, pairs]
+    if: always() && github.run_attempt == 1 && needs.compatibility.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Prepare exact numerical aggregation only
+        run: |
+          set -euo pipefail
+          echo '592fd9da620ba4f3f7cfeafbe179754ac1be763fadbd8e13ff81153f5bb1cc88  research/deb-estimator-physical-comparison-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/deb-estimator-physical-comparison-v1/SHA256SUMS.txt
+          mkdir -p "$RUNNER_TEMP/physical-deb-aggregate/pairs"
+          timeout 120s python -m pip install --index-url https://pypi.org/simple --no-deps --no-input 'numpy==1.26.4' 'scipy==1.13.1' >"$RUNNER_TEMP/aggregate-deps.log" 2>&1 || { echo AGGREGATE_DEPENDENCY_UNAVAILABLE; exit 1; }
+      - name: Retrieve all exact bounded pair receipts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        continue-on-error: true
+        with:
+          pattern: deb-physical-*
+          path: ${{ runner.temp }}/physical-deb-aggregate/pairs
+          merge-multiple: false
+      - name: Complete-roster comparison with explicit missing and censored arms
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/physical-deb-aggregate"
+          timeout 60s python -B research/deb-estimator-physical-comparison-v1/aggregate_pairs.py "$D/pairs" "$GITHUB_SHA" "$D/SUMMARY.json"
+          sha256sum "$D/SUMMARY.json"
+          python -B - "$D/SUMMARY.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          assert r["expected_pairs"]==12 and r["missing_pair_artifacts"]==0, "MISSING_PAIR_ARTIFACTS_REPORTED"
+          assert r["calibrated_fap"] is None and r["calibrated_fpp"] is None and r["calibrated_nfpp"] is None
+          PY
+      - name: Preserve exact global aggregate only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: deb-physical-global-summary
+          path: ${{ runner.temp }}/physical-deb-aggregate/SUMMARY.json
+          if-no-files-found: warn
+          retention-days: 7

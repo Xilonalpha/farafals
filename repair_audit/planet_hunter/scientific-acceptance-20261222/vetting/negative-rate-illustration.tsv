@@ -1,0 +1,7 @@
+sample	method	numericalEBpasses	distinctEBs	oneSidedExact95UpperIfIID	evidence
+cross-trend	baseline/combined numeric	1	8	0.47067940860113155	cross-trend-review-20261222/summary.tsv
+secondary-physics	current numeric	0	8	0.3123439780663678	secondary-physics-20261222/REPORT.md
+third development	third-alias postfilter	0	6	0.39303776899708265	third-paired/README.md
+fourth holdout	third-alias postfilter	1	6	0.5818034092520259	third-paired/README.md
+fresh Astropy	current Kotlin morphology + third-alias	2	6	0.7286616274802475	independent-astropy-grid-20261222/REPORT.md
+fresh Astropy	full upstream grid morphology + third-alias; not production	1	6	0.5818034092520259	independent-astropy-grid-20261222/REPORT.md

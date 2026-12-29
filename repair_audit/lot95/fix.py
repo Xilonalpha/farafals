@@ -1,0 +1,6 @@
+from probe import *
+old=json.load(open('gaia_star.json'))['url']
+q=urllib.parse.parse_qs(urllib.parse.urlparse(old).query)['QUERY'][0]
+u.clear()
+u.update(gaia_join=tap('gea.esac.esa.int/tap-server/tap',q.replace("radius_gspphot","ap.radius_gspphot").replace("FROM gaiadr3.gaia_source WHERE","FROM gaiadr3.gaia_source AS g LEFT OUTER JOIN gaiadr3.astrophysical_parameters AS ap ON g.source_id=ap.source_id WHERE").replace('distance_gspphot','g.distance_gspphot').replace('teff_gspphot','g.teff_gspphot')),gaia_simple=tap('gea.esac.esa.int/tap-server/tap',q.replace("radius_gspphot","source_id")),checktoi=nasa("select top 150 toi,tid,tfopwg_disp,ra,dec,st_tmag,st_teff,st_rad,st_dist,pl_orbper,pl_trandurh,pl_trandep,pl_rade,pl_insol,pl_eqt,toi_created from toi where tfopwg_disp='PC' and pl_trandep > 0 and pl_orbper > 0 order by toi desc"),ps_exact=nasa("SELECT pl_name,hostname,hd_name,hip_name,tic_id,disc_year,disc_facility,pl_orbper,pl_trandur,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_eqt FROM pscomppars WHERE tic_id='TIC 150428135' OR tic_id='150428135'"),toc=nasa("select tid,toi,ra,dec from toi where tid in (141913165,167418703,384159646,159159904)"))
+with concurrent.futures.ThreadPoolExecutor(5) as pool:list(pool.map(get,u))

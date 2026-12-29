@@ -1,0 +1,1 @@
+PASS: diagnostic time scale, instrumental metadata, small uncertainty

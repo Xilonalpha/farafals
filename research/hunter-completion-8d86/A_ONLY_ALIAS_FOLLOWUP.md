@@ -1,0 +1,19 @@
+# A-only harmonic guard: follow-up to the TOI-270 nuisance result
+
+The previously public four-host development review panel in `repair_audit/planet_hunter/review-coverage-products.tsv` and `review-coverage-results.tsv` was the entire available follow-up frame. We selected all three remaining previously disclosed hosts, not new targets or protected lists. Prior plan `METADATA_PLAN.json` SHA 81cf9a8ce43bd9b3a2ec6e895eacd7f5eaae7b28c224841f529cf8ebb50a9bcd; after list-only enumeration, same-A-sector-only header plan was frozen before reading any header (SHA 8da22625db32a8eb46898c677df321252406346f8a25a3995fe525a11d2d2a58). This matches TOI-270's A-sector basis rather than retrospectively choosing among older fits. Three public TCE lists yielded 104, 51, 17 entries; seven same-A entries all HTTP 200, exact identity/BTJD/TDB metadata checked. No B catalogue, FITS or protected photometry accessed. Original public metadata bytes retained with exact SHA-256, not a null sample.
+
+Deduplicating BEFORE/AFTER rows gives three unique remaining CONTROL_ALERT cases. The actual original Kotlin `HunterTceMatcher.compare` (source SHA d8d2bcc304b4d456bbf53d1961408e024dd825ae92548352cba9a6040b037dd0, revision 80ad117cfcb0df0fa3791b165ec5a7b79ddfbaec) matched two as **2:1 candidate harmonics** over the official A-header interval (metadata-only heuristic; not paired-cadence or source confirmation).
+
+| Previously disclosed case | Candidate | A-only archive TCE1 | B support / control | 2:1 period ratio | Nominal half-phase center offset | A interval maximum phase error |
+|---|---:|---:|---:|---:|---:|---:|
+| Known multiplanet TIC 307210830 | 7.383756 d | 3.690891 d | 3/3 / 3 | 2.000535 | 2.30 min | 9.40 min |
+| Pulsating EB TIC 309658221 | 7.598038 d | 3.797425 d | 4/4 / 3 | 2.000839 | 0.23 min | 7.11 min |
+| Active star TIC 388857263 | 1.368833 d | no direct or simple metadata match | 0/15 / 2 | — | — | — |
+
+The first two are not additional independently recovered planetary signals: the existing review panel already has the dominant half-period solutions (known host 6/6, EB 7/7), and a phase-0.5 control for a doubled-period candidate coincides nominally with the shorter orbit. The binary contrast shows why automatically subtracting a catalog-associated harmonic could remove a physically useful discriminator. The active-star case has no primary support; absence of association is not a null label. This is a conservative metadata review, not final orbital adjudication or B coverage verification. No qualifying new non-harmonic A-only nuisance rescue in this particular three-case frame. Stop rather than repeat the light-curve experiments without a valid distinct-signal hypothesis.
+
+Consequently require an A-only distinction between same-signal/harmonic and physically distinct nuisance templates before evaluating any nuisance-control proposal. Preserve the existing binary/morphology/secondary/contamination and repeated-control protections. No claim that all control hits are real planets, no promotion, no change to frozen protocol, no equal-FAR claim. Valid testing still requires an independent, qualified control population and frozen complete terminal statistic.
+
+## Reproduction
+
+`PUBLIC_A_METADATA_ORIGINALS.json` contains exact public list/header source bytes (base64) and URL/hash. Decode into a clean folder and validate every SHA-256. Copy `A_HEADER_PLAN.json` and `A_HEADER_RECEIPT.json`; fetch the exact publicly committed `repair_audit/planet_hunter/review-coverage-results.tsv` (SHA bab9c792ce0319a9b808c68d7df7bfe889f0425651edb01666b7f3ddbd364552). Compile unmodified `HunterTceMatch.kt` and `ReviewAOnlyAliases.kt` (Kotlin 2.0.21, JVM17, org.json 20240303); run `com.synthesis.engine.xilon.ReviewAOnlyAliasesKt <folder>`. Actual execution succeeded. `ALIAS_RESULT.json` reports each A-only metadata match and explicitly leaves paired cadence coverage unverified. No FAP/FPP/NFPP estimate.

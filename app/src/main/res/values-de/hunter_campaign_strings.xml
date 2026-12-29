@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hunter_campaign_index">Indexierte Ziele</string>
+    <string name="hunter_campaign_no_events">Ohne Katalogereignis</string>
+    <string name="hunter_campaign_known">Bekannte Wirtssterne</string>
+    <string name="hunter_campaign_mono">Isolierte Einbrüche</string>
+    <string name="hunter_campaign_scope">Die Suche umfasst die ausgewählten SPOC-Produkte. Kataloge beweisen keine Neuheit.</string>
+    <string name="hunter_campaign_outside">Ziel liegt außerhalb der ausgewählten Kampagne.</string>
+    <string name="hunter_campaign_unverified">Katalogprüfung unvollständig. Kein Nachweis der Abwesenheit.</string>
+    <string name="hunter_campaign_harmonic">Mögliche Harmonische eines Archiv-Ereignisses. Prüfung erforderlich.</string>
+    <string name="hunter_campaign_unresolved">Wirtsstern ist katalogisiert, aber das Signal ist nicht identifiziert.</string>
+    <string name="hunter_campaign_mono_positive">Ein isolierter Einbruch zur Prüfung. Periode und FAP nicht verfügbar.</string>
+    <string name="hunter_campaign_mono_other">Kein einzelner isolierter Einbruch in den gewählten Produkten.</string>
+    <string name="hunter_campaign_ctoi">ExoFOP-Community-Kandidaten</string>
+    <string name="hunter_campaign_counts">Verarbeitete Ziele: %1$d · photometrisch geprüft: %2$d</string>
+</resources>

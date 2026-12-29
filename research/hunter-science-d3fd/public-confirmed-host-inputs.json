@@ -1,0 +1,242 @@
+{
+  "scope": "PUBLIC_CONFIRMED_HOST_REGRESSION_RESTRICTED_METADATA_NOT_LIVE_SURVEY_NOT_CALIBRATION",
+  "tic": 259377017,
+  "expected_pair": "SOUTH_97_98",
+  "campaign": "KNOWN_HOST_RESIDUALS",
+  "known_tce_count": 23,
+  "protected_access": false,
+  "independent_null_units": 0,
+  "unavailable_sources": [
+    {
+      "name": "ctoi.pipe",
+      "status": "UNAVAILABLE_NOT_NEGATIVE",
+      "reason": "NETWORK_ACCESS_DENIED_NO_RETRY"
+    }
+  ],
+  "indexes": [
+    {
+      "sector": 97,
+      "source_unique": 13000,
+      "fixture_rows": 1000,
+      "fixture_sha256": "4f994cfeae4ae72684d4e5de4affb9fbc4ac31786cdd03e707c753a8e5203bc2"
+    },
+    {
+      "sector": 98,
+      "source_unique": 12992,
+      "fixture_rows": 1000,
+      "fixture_sha256": "4be076625a8ab40370c151f6273dd1df6c58fa7731e1999a2951ece82f6d8c18"
+    }
+  ],
+  "source_rows": [
+    {
+      "name": "list.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/tces/",
+      "sha256": "68a8be84fbb61c0cc8221ab6251e7d765a01f333b34e43924304efc919128f0d",
+      "bytes": 469
+    },
+    {
+      "name": "toi.json",
+      "uri": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tid%2Ctoi%2Ctfopwg_disp+FROM+toi+WHERE+tid%3D259377017&format=json",
+      "sha256": "cca0896e2221ed5c22733e5eebf1857472402227abc28a6f82111f7987e9df69",
+      "bytes": 177
+    },
+    {
+      "name": "confirmed.json",
+      "uri": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+pl_name%2Chostname%2Ctic_id%2Cpl_orbper%2Cpl_orbpererr1%2Cpl_orbpererr2%2Cpl_orbper_reflink%2Cpl_tranmid%2Cpl_tranmiderr1%2Cpl_tranmiderr2%2Cpl_tranmid_systemref%2Cpl_tranmid_reflink%2Cpl_trandur%2Cpl_orbperlim%2Cpl_tranmidlim+FROM+pscomppars+WHERE+tic_id%3D%27TIC+259377017%27+OR+tic_id%3D%27259377017%27&format=json",
+      "sha256": "072ef7139a120e46dbbe099a56805de3c8ce3de51c926b880c0a4dd65fb18e98",
+      "bytes": 1984
+    },
+    {
+      "name": "toi-count.json",
+      "uri": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+toi+WHERE+tid%3D259377017&format=json",
+      "sha256": "a7ad0efc8b6b7601869effd906ffc6f4ed780956fabd2125be585ad97601bc28",
+      "bytes": 22
+    },
+    {
+      "name": "confirmed-count.json",
+      "uri": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+pscomppars+WHERE+tic_id%3D%27TIC+259377017%27+OR+tic_id%3D%27259377017%27&format=json",
+      "sha256": "a7ad0efc8b6b7601869effd906ffc6f4ed780956fabd2125be585ad97601bc28",
+      "bytes": 22
+    },
+    {
+      "name": "s0001-s0006-tce1.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0001-s0006",
+      "sha256": "deac445b9a661ff84a6d618466c639d2374eb552d74f672da7f0acf0c091595c",
+      "bytes": 2749
+    },
+    {
+      "name": "s0001-s0036-tce1.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0001-s0036",
+      "sha256": "e93d530fb3e95ca8f120378d186c766ef1720e12e4e9ead71d7ab3dcc1f0c9c2",
+      "bytes": 2685
+    },
+    {
+      "name": "s0003-s0003-tce1.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0003-s0003",
+      "sha256": "6da2b6d99795063f78a62e86d69a365e17e512c3e608306aeeeb433c37b03d96",
+      "bytes": 2752
+    },
+    {
+      "name": "s0004-s0004-tce1.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0004-s0004",
+      "sha256": "4d28d24b21b2c8f11f8921285f28eb09ce1c94210d72fdccb5f838b7869189ca",
+      "bytes": 2748
+    },
+    {
+      "name": "s0005-s0005-tce1.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0005-s0005",
+      "sha256": "801621af768a7c5d331c2263fe0f4f2411213acb73579605218404145b17f20e",
+      "bytes": 2751
+    },
+    {
+      "name": "s0030-s0030-tce1.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0030-s0030",
+      "sha256": "b3bb4b1afcbd1c4659e9a8d20570cb775804bea6a25cd8b2b8719c41f59f34fa",
+      "bytes": 2768
+    },
+    {
+      "name": "s0032-s0032-tce1.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0032-s0032",
+      "sha256": "24684d9c70d1fca72967bcccb97b787344dd1bb0eec631cdf8da94ba72965dad",
+      "bytes": 2772
+    },
+    {
+      "name": "s0097-s0097-tce1.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0097-s0097",
+      "sha256": "dff8024eabdffdd73057aee8c7c26d9850c1c35d49ae381cb4cb2065bd749258",
+      "bytes": 2724
+    },
+    {
+      "name": "s0098-s0098-tce1.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0098-s0098",
+      "sha256": "fcc2812192baed8175b1cb3021a7c29900d354b6246ba919142d78fa45ca52ec",
+      "bytes": 2729
+    },
+    {
+      "name": "s0001-s0006-tce2.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=2&sector=s0001-s0006",
+      "sha256": "08daa579eb57a68b02da73db851eb5f43412dde0104fc3cc0f8a1804854f1125",
+      "bytes": 2749
+    },
+    {
+      "name": "s0001-s0036-tce2.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=2&sector=s0001-s0036",
+      "sha256": "145c033168bf8d824bb73b329a853d47b4e14a178e76c9a5a141756bff43a140",
+      "bytes": 2670
+    },
+    {
+      "name": "s0003-s0003-tce2.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=2&sector=s0003-s0003",
+      "sha256": "c3ad8de3101f0bb2cae9ea27e31abc54fbc37b7f6308499b054bdd689092293a",
+      "bytes": 2669
+    },
+    {
+      "name": "s0004-s0004-tce2.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=2&sector=s0004-s0004",
+      "sha256": "117c0a7a2c4ff735b444b8eabb9cdd328bb2cfd22532d134e83c29a2b8e72895",
+      "bytes": 2700
+    },
+    {
+      "name": "s0005-s0005-tce2.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=2&sector=s0005-s0005",
+      "sha256": "166997dc33e9c7703c1312fa33861d3479e7afc7ad2a50c3c97201b5e78ed6d9",
+      "bytes": 2766
+    },
+    {
+      "name": "s0030-s0030-tce2.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=2&sector=s0030-s0030",
+      "sha256": "0834e7e6c74f90842f6bb166460fd62ad6fda0a148e5254a44eaabf85513bd06",
+      "bytes": 2756
+    },
+    {
+      "name": "s0097-s0097-tce2.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=2&sector=s0097-s0097",
+      "sha256": "b5a454a142067ce15b3da059201b1f78d2ca8ec722161f00b70e9ba46e7caa35",
+      "bytes": 2744
+    },
+    {
+      "name": "s0098-s0098-tce2.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=2&sector=s0098-s0098",
+      "sha256": "9aaaade7bf60e5f0afee62e6fe5aa41ad6f51e7fd84c7224fb8a807b23d67397",
+      "bytes": 2674
+    },
+    {
+      "name": "s0001-s0006-tce3.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=3&sector=s0001-s0006",
+      "sha256": "42d40b7da5a15ddd1746db964372049ecd173ec713ebdbf5cf814228d10cc2fe",
+      "bytes": 2740
+    },
+    {
+      "name": "s0001-s0036-tce3.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=3&sector=s0001-s0036",
+      "sha256": "dc491ad2f3510afe8555837bb94545bafbbcdc5e835a86a84c87a904b1bb555f",
+      "bytes": 2685
+    },
+    {
+      "name": "s0003-s0003-tce3.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=3&sector=s0003-s0003",
+      "sha256": "26a63555eb09f3045525d9c2dd34866b6e08671129b0937183f7cd77c1ebdbae",
+      "bytes": 2750
+    },
+    {
+      "name": "s0005-s0005-tce3.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=3&sector=s0005-s0005",
+      "sha256": "7fe0d31eb559cfed0766608bd9442500a54dfe20b91fb2f625ea4660828fa9f5",
+      "bytes": 2767
+    },
+    {
+      "name": "s0097-s0097-tce3.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=3&sector=s0097-s0097",
+      "sha256": "2b800ba24de4032926205868804e2123a7716c0215c5513c92665bef3f26fa6d",
+      "bytes": 2729
+    },
+    {
+      "name": "s0098-s0098-tce3.json",
+      "uri": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=3&sector=s0098-s0098",
+      "sha256": "8e684b6b72eddb0c382e8a947ce1ad4970a9d957322f47251608466e7a572301",
+      "bytes": 2728
+    },
+    {
+      "name": "tess2025258001959-s0097-0000000259377017-0294-s_lc.fits",
+      "uri": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025258001959-s0097-0000000259377017-0294-s_lc.fits",
+      "sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "bytes": 3962880
+    },
+    {
+      "name": "tess2025312202959-s0098-0000000259377017-0298-s_lc.fits",
+      "uri": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025312202959-s0098-0000000259377017-0298-s_lc.fits",
+      "sha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "bytes": 4164480
+    },
+    {
+      "name": "sector-97.sh",
+      "uri": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_97_lc.sh",
+      "sha256": "5302154092858f40f99833f3c2af5d161e956649787fc24db3007b87e1dd7344",
+      "bytes": 2561010
+    },
+    {
+      "name": "sector-98.sh",
+      "uri": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_98_lc.sh",
+      "sha256": "cf74aecffe43df81b9c4ac7dab1ec70be65ff24741c8f66910987ef0c427c1b9",
+      "bytes": 2559434
+    },
+    {
+      "name": "eb.csv",
+      "uri": "https://archive.stsci.edu/hlsps/tess-ebs/hlsp_tess-ebs_tess_lcf-ffi_s0001-s0026_tess_v1.0_cat.csv",
+      "sha256": "97e81f6c01716a431379ab6bd37d1182b611a485107110e0eba830f817ba7a8f",
+      "bytes": 1898138
+    },
+    {
+      "name": "fixture-sector-97.txt",
+      "uri": null,
+      "sha256": "4f994cfeae4ae72684d4e5de4affb9fbc4ac31786cdd03e707c753a8e5203bc2",
+      "bytes": 56000
+    },
+    {
+      "name": "fixture-sector-98.txt",
+      "uri": null,
+      "sha256": "4be076625a8ab40370c151f6273dd1df6c58fa7731e1999a2951ece82f6d8c18",
+      "bytes": 56000
+    }
+  ]
+}

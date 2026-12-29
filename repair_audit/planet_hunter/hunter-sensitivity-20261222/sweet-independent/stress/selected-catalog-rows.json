@@ -1,0 +1,41 @@
+{
+  "NASA_PSCompPars_selected": [
+    {
+      "pl_name": "WASP-33 b",
+      "tic_id": "TIC 129979528",
+      "pl_orbper": 1.21987,
+      "pl_trandep": 1.21601096,
+      "st_teff": 7430.0,
+      "st_logg": 4.25,
+      "sy_tmag": 7.87611
+    },
+    {
+      "pl_name": "KELT-9 b",
+      "tic_id": "TIC 16740101",
+      "pl_orbper": 1.4811235,
+      "pl_trandep": 0.67885145,
+      "st_teff": 9270.0,
+      "st_logg": 4.037,
+      "sy_tmag": 7.58204
+    },
+    {
+      "pl_name": "WASP-121 b",
+      "tic_id": "TIC 22529346",
+      "pl_orbper": 1.27492504,
+      "pl_trandep": 1.5018,
+      "st_teff": 6628.0,
+      "st_logg": 4.251,
+      "sy_tmag": 10.056
+    },
+    {
+      "pl_name": "HAT-P-11 b",
+      "tic_id": "TIC 28230919",
+      "pl_orbper": 4.888,
+      "pl_trandep": 0.43421,
+      "st_teff": 4653.0,
+      "st_logg": 4.663,
+      "sy_tmag": 8.5077
+    }
+  ],
+  "MAST_TESS_EBs_v1_signal1_selected": []
+}

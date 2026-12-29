@@ -1,0 +1,4 @@
+<resources>
+    <string name="plato_age_proxy_value">Age estimate (not measured): %1$.2f Gyr</string>
+    <string name="plato_age_proxy_unavailable">Age estimate unavailable: model outside reportable range.</string>
+</resources>

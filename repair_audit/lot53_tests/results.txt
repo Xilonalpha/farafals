@@ -1,0 +1,6 @@
+scaled precision PASS
+second pixel PASS
+blank PASS
+overflow PASS
+unknown exposure PASS
+truncated header PASS

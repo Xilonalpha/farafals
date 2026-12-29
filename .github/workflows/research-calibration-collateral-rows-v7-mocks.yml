@@ -1,0 +1,31 @@
+name: Prospective collateral V7 detector-only paired row mocks
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-calibration-collateral-rows-v7-mocks.yml'
+      - 'research/calibration-collateral-rows-v7/paired_rows.py'
+      - 'research/calibration-collateral-rows-v7/test_paired_rows.py'
+      - 'research/calibration-collateral-rows-v7/guard_live.py'
+      - 'research/calibration-collateral-rows-v7/test_guard_live.py'
+      - 'research/calibration-collateral-rows-v7/run_hermetic_mocks.py'
+      - 'research/calibration-collateral-rows-v7/SOURCE-SHA256SUMS.txt'
+      - 'research/calibration-collateral-rows-v7/PREREG-ROWS-V7.md'
+      - 'research/calibration-collateral-rows-v7/PRIOR-METADATA-BINDING.json'
+jobs:
+  mocks:
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify frozen source bytes and run mock-only suite
+        working-directory: research/calibration-collateral-rows-v7
+        run: |
+          printf '%s  %s\n' 'fbeedcfe7ba85f3066b2c06f07be85a2cb98e03a657daa7f5a422be9f3ccfa80' SOURCE-SHA256SUMS.txt 'b02d8d86db11b668a6aebfbcd1ece5a4d13b231094ee635bc6d05be5d3165775' guard_live.py '3a9b84be6f7763b1b4dc7ecf562b87a939b655c4ff17bbd8be97787bfb163cb6' test_guard_live.py | sha256sum -c -
+          sha256sum -c SOURCE-SHA256SUMS.txt
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 run_hermetic_mocks.py

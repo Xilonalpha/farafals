@@ -1,0 +1,10 @@
+mode=dip cadences=15617 iterations=12 score=4.3015220332478075 median_ms=26.900137 max_ms=37.863279 cpu_total_ms=1040.0 peak_process_RSS=180136 kB
+mode=spark cadences=15617 iterations=12 score=15.17387734300393 median_ms=5.6939265 max_ms=16.487026 cpu_total_ms=310.0 peak_process_RSS=149344 kB
+JUnit version 4.13.2
+.TIC_S46_BLS native=15617 period=15.799497574532372 epoch_btjd=2559.0927740894126 depth_ppm=8627.93293387222 sde=4.170356253678038 epochs=2 status=SIGNIFICANT_TRANSIT
+
+Time: 1.461
+
+OK (1 test)
+
+host JVM wall=1.729s cpu=2.960s rss_kib=111524

@@ -1,0 +1,2 @@
+/tmp/tls-qats-audit/python/transitleastsquares/grid.py:196: UserWarning: period_grid defaults to R_star=1 and M_star=1 as given density yielded grid with too few values
+  warnings.warn(

@@ -1,0 +1,29 @@
+test_frozen_roster_rejects_reuse_or_unreviewed (test_fap_cohort_bundle.BundleTests.test_frozen_roster_rejects_reuse_or_unreviewed) ... ok
+test_multiple_products_are_one_target_maximum (test_fap_cohort_bundle.BundleTests.test_multiple_products_are_one_target_maximum) ... ok
+test_no_missing_split_colliding_block_or_reused_review (test_fap_cohort_bundle.BundleTests.test_no_missing_split_colliding_block_or_reused_review) ... ok
+test_omissions_status_mismatch_and_wrong_pipeline_fail (test_fap_cohort_bundle.BundleTests.test_omissions_status_mismatch_and_wrong_pipeline_fail) ... ok
+test_payload_and_review_tampering (test_fap_cohort_bundle.BundleTests.test_payload_and_review_tampering) ... ok
+test_fixed_tic_and_sector_separation (test_fap_method_pilot.MethodProbeTests.test_fixed_tic_and_sector_separation) ... ok
+test_public_pilot_targets_are_excluded_from_release (test_fap_method_pilot.MethodProbeTests.test_public_pilot_targets_are_excluded_from_release) ... ok
+test_unreplayed_or_duplicated_transformation_is_rejected (test_fap_method_pilot.MethodProbeTests.test_unreplayed_or_duplicated_transformation_is_rejected) ... ok
+test_disjoint_targets (test_fap_tools.AuditTests.test_disjoint_targets) ... ok
+test_duplicate_trial (test_fap_tools.AuditTests.test_duplicate_trial) ... ok
+test_gap (test_fap_tools.AuditTests.test_gap) ... ok
+test_invalid_noise (test_fap_tools.AuditTests.test_invalid_noise) ... ok
+test_no_catalog_only_labels (test_fap_tools.AuditTests.test_no_catalog_only_labels) ... ok
+test_tic_prefix_in_archive (test_fap_tools.AuditTests.test_tic_prefix_in_archive) ... ok
+test_uncensored_and_missing (test_fap_tools.AuditTests.test_uncensored_and_missing) ... ok
+test_design_power_independent_binomial_fixtures (test_heldout_fap_gate.HeldoutFapGateTests.test_design_power_independent_binomial_fixtures) ... ok
+test_exact_fixtures (test_heldout_fap_gate.HeldoutFapGateTests.test_exact_fixtures) ... ok
+test_holm_scaled_step_down_and_input_order (test_heldout_fap_gate.HeldoutFapGateTests.test_holm_scaled_step_down_and_input_order) ... ok
+test_missing_and_inadequate_evidence_remains_unavailable (test_heldout_fap_gate.HeldoutFapGateTests.test_missing_and_inadequate_evidence_remains_unavailable) ... ok
+test_overlap_nonfinite_unknown_endpoint (test_heldout_fap_gate.HeldoutFapGateTests.test_overlap_nonfinite_unknown_endpoint) ... ok
+test_validation_is_conditional_and_does_not_publish (test_heldout_fap_gate.HeldoutFapGateTests.test_validation_is_conditional_and_does_not_publish) ... ok
+test_exact_cap_design_against_independent_binomial_fixtures (test_strict_fap_stages.StrictStageTests.test_exact_cap_design_against_independent_binomial_fixtures) ... ok
+test_incomplete_overlap_and_nan_fail_closed (test_strict_fap_stages.StrictStageTests.test_incomplete_overlap_and_nan_fail_closed) ... ok
+test_strict_boundary_and_failure_do_not_publish (test_strict_fap_stages.StrictStageTests.test_strict_boundary_and_failure_do_not_publish) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.292s
+
+OK

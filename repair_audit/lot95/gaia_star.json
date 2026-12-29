@@ -1,0 +1,8 @@
+{
+  "url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+5+ra%2C+dec%2C+distance_gspphot%2C+parallax%2C+parallax_over_error%2C+phot_rp_mean_mag%2C+phot_g_mean_mag%2C+teff_gspphot%2C+radius_gspphot%2C+DISTANCE%28POINT%28%27ICRS%27%2C+ra%2C+dec%29%2C+POINT%28%27ICRS%27%2C+97.0957165%2C+-65.5786149%29%29+AS+sep_deg+FROM+gaiadr3.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2C+ra%2C+dec%29%2C+CIRCLE%28%27ICRS%27%2C+97.0957165%2C+-65.5786149%2C+0.005%29%29+ORDER+BY+sep_deg+ASC",
+  "status": "400",
+  "bytes": 785,
+  "sha256": "f0b70d88c57faef9616783ed2df1d1479187a2221d8a880b539651b776048a3a",
+  "error": "",
+  "prefix": "<VOTABLE version=\"1.2\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.2\">\n<RESOURCE type=\"results\">\n<INFO name=\"QUERY_STATUS\" value=\"ERROR\">\nCannot parse query 'SELECT TOP 5 ra, dec, distance_gspphot, parallax, parallax_over_error, phot_rp_mean_mag, phot_g_mean_mag, teff_gspphot, radius_gspphot, DISTANCE(POINT('ICRS', ra, dec), POINT('ICRS', 97.0957165,"
+}

@@ -1,0 +1,4181 @@
+[
+  {
+    "path": "app/src/androidTest/java/com/synthesis/ArchiveRecordLayoutTest.kt",
+    "blob": "2f9e62386e219dc40db2b4ff3438e8e656c82b70",
+    "sha256": "6315a327967146bdd8a4291802f12592ce78f0c7662f018eb48fa28e34440055",
+    "bytes": 7959,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/ArchiveRefreshStatusTest.kt",
+    "blob": "c591168663b2c766ffcb3831ac54fb375c1cba7f",
+    "sha256": "9d94f390330afc973039dd70815493719106ec7e3abcdbdb86b98e7ca4619405",
+    "bytes": 2116,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/AstropyBackendTest.kt",
+    "blob": "8471477b7c0e241df11d46c80b131263a2722caf",
+    "sha256": "12d5d6425b39731bacc0b4269b231f01f0d6e5579a489ead6d01c5af0178fca0",
+    "bytes": 1555,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/HunterLanguageNavigationTest.kt",
+    "blob": "11e49a8b04d7e64f0c1181d174af80d67c14aa37",
+    "sha256": "01731c87b6148bf5adaa2a8f12824593f1111e576d70a5e226a94fda2a93a474",
+    "bytes": 6490,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/HunterRealFitsManualTest.kt",
+    "blob": "2b7208c1eb68a5e47321b8d3c0e56885b68d685a",
+    "sha256": "b24845111403ae9178f863dcc4d2d3925c7ad16e7717e4a7209d98b204e8637b",
+    "bytes": 21832,
+    "verified": "REMOTE_FETCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/HunterResidualDeviceTest.kt",
+    "blob": "58bbc5fa21e285fafd56cc9c1b5bda32b711e1b2",
+    "sha256": "830b3947afa11f487750f98e1e6582fb9dcf0ccd0a79fa4ab66634908bfecbea",
+    "bytes": 8348,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/RealBundleDeviceTest.kt",
+    "blob": "74d131155adcb617194aaea5ff2a40cac186f541",
+    "sha256": "88ee9c2e23ceb7be3b97e58be259eb0ed62d30b339fd16b3ac81a356a6b8f70c",
+    "bytes": 7094,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/ReleaseNavigationTest.kt",
+    "blob": "ee1e4145133ce6bb1fec8be217fd9c83049b5be7",
+    "sha256": "6d977279204d099cc51d140e4b7364f63f9c3468c0396251f62400e81aeb3449",
+    "bytes": 8404,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/ReleaseRouteAndOfflineTest.kt",
+    "blob": "22d172728715fcd7d7c99248cb1dfc1c19dee1c3",
+    "sha256": "096fa3f17682ae3ebaa7c98cc0c714263e458ba918b6780c6aa4034ffc40ff58",
+    "bytes": 20473,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/ReleaseScienceTest.kt",
+    "blob": "ad63b1be92146ee4647dafd5e782506b2365c59f",
+    "sha256": "187781a5f50a45eaa519b4738df64a57a3ba23a4897332f11206e5628c3614ab",
+    "bytes": 3581,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt",
+    "blob": "f042257cf05ec7c61cccc0818b44b9db3f561160",
+    "sha256": "099f6b097b8c003289ba1df2e424dc0f2ff850e6889967675e3a51bcd5fcd465",
+    "bytes": 61643,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/VisualSkyCutoutDeviceTest.kt",
+    "blob": "e33551822a184b5be888e2e7c96cf6cec52c88ef",
+    "sha256": "90ab8a518472aa6940a2d7191d7e5815081f3e5c4653b828feb333245df0bb44",
+    "bytes": 1912,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/engine/xilon/HunterBlindWideRegression.kt",
+    "blob": "8e135b1c0712fde8674114d3cfe5ad25d064af3b",
+    "sha256": "9ad125ebc377a20be69bb9d5ea02072f24d34c92baa5a74772d0b1cb39a62db5",
+    "bytes": 7618,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/engine/xilon/HunterResidualRegression.kt",
+    "blob": "231561a498141242a09b4f857032044d8294b0db",
+    "sha256": "4afb02e1aaa9f9f9d44b0b93a1defae7838c6944b6170f4b42e32690776bfff5",
+    "bytes": 13197,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/androidTest/java/com/synthesis/service/FitsSummaryPdfInstrumentedTest.kt",
+    "blob": "b635b4449d1eee224d4e2a6750c39ccc2b040c9a",
+    "sha256": "0c97f6b64b9b87686a339e270649e541e991857bf9345f11da2e5b34cf4970de",
+    "bytes": 1516,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/cpp/astropy/bls.c",
+    "blob": "16bd0ed655a418185be116290dd740474b44761d",
+    "sha256": "c278224544ab517de9089183779de5dec7e6e3137ad7d68ac1744be1cb3fda56",
+    "bytes": 8520,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/cpp/astropy/bridge.c",
+    "blob": "a5ec2dc96fbf1b3e9a3e1b58644b5e020c8fa724",
+    "sha256": "bbae9bdee55e6dd09ef0fe210ad8ec0c1e6e0c05fd30e60d894f4567b224ef86",
+    "bytes": 1403,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/AppBuildIdentity.kt",
+    "blob": "74e55ce384a3130be1c9582cf0d6f20851c888a5",
+    "sha256": "a0eed19c4089bc722254c41644b1944a1e1df8bceedc83a0a44c3d71fa7b1c55",
+    "bytes": 1332,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/MainActivity.kt",
+    "blob": "4cec51619040444060b24ff340cf5670695279dd",
+    "sha256": "2f3d063f47a6ea04dc9862bea27950c3ab117a5e8064b66dffdf5a60d3d473d8",
+    "bytes": 3258,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/SynthesisApplication.kt",
+    "blob": "6ba96db51d8aab6c5fba8a708a99ffec40260f38",
+    "sha256": "337e579a7d037817c085e001fa215703619f01ed00a72da6f4c443f1c95769a2",
+    "bytes": 1032,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/billing/PlayBillingService.kt",
+    "blob": "c4b697d2bc34ae0aff5878563261510963530e33",
+    "sha256": "e4987e665d65c3db4dd8c601cd73a62c1e99fa03785a667be8e2ed7df00457f2",
+    "bytes": 34610,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/billing/SubscriptionManager.kt",
+    "blob": "1f3e4334bd2ddab8f3653c795ade543677efb6c9",
+    "sha256": "105c4d4adb8e4c7beea9ebb6b7f7ba6a3722e0a4fbc83cf91b9ce71901f3fe84",
+    "bytes": 16704,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/cloud/CloudSyncManager.kt",
+    "blob": "9c7117ea0ed435a431b6d10d36e39eff1cdd923f",
+    "sha256": "db76ca9b66e3e7c84693d219edbdde4acd3f42e80ad4af9b21a90bc01e433e4e",
+    "bytes": 6978,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/gwosc/GwoscExplorer.kt",
+    "blob": "145553cb7ad688619bf1358f953ff4aef47245f9",
+    "sha256": "498a9d1f7915ce70a79be00d172cb74e57d6aa1581777f02b6009b107a3ebf0f",
+    "bytes": 10087,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/SynthesisDatabase.kt",
+    "blob": "333de7df7f1d245b1056348323269ec5fd79115a",
+    "sha256": "a678e0538718df048de74e99ddb6500314c1d6d64720e0f61c927c11a8f91508",
+    "bytes": 18172,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/UserApiKeysStore.kt",
+    "blob": "23d42ffe550d211dbbb6f9e640c7ab4a4ade6362",
+    "sha256": "7187302bbf2f53f7eb2cfbacea053a62a3c00c16b1f563a6de9a9716ea4a5970",
+    "bytes": 9624,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/AnomalyDao.kt",
+    "blob": "2b19ed593b2d28488e0c98205003a1fea3a129a7",
+    "sha256": "be5fc5946f658c9a44c0c381c55b0cb6b2375911374f0f725768ebbe8b4413be",
+    "bytes": 470,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/CachedExoplanetDao.kt",
+    "blob": "10b4893a7851c6251497fd78a8f16a072f432584",
+    "sha256": "4a805ca42af050165ccb065ebf623cbaad604a402e97f97c44e1d38b99647902",
+    "bytes": 1690,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/DiscoveryDao.kt",
+    "blob": "5827cd3932e2a0a4741120bb1f7b1893d6bb596a",
+    "sha256": "31211acc1ba79c9485d3690ffa05dadb8a1f15d6b9f3bc54a0d51c08e066ef56",
+    "bytes": 1549,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/EvidenceNodeDao.kt",
+    "blob": "2445775af7ac526bf959ee61b05d5e8a44dd3d70",
+    "sha256": "02739058b059d7d1e57d440bcb90ee62ed743649a05944359022fe818f96705b",
+    "bytes": 493,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/HypothesisDao.kt",
+    "blob": "5015f05d820f366e04db2043e8cd7130f9b11bfe",
+    "sha256": "295cacf425190e749203eb257ab425d81a8a636682090dab6f6e7f334fb1309f",
+    "bytes": 624,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/InvestigationDao.kt",
+    "blob": "0ed9c37cd0a69e3b8e3eedc3f8f7d3769e8090f6",
+    "sha256": "dc6c385b306d1fedde9c6df373e7c4aab1200bfd4b2c94be3ddfaa2f9bc199c0",
+    "bytes": 1308,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/ObservationDao.kt",
+    "blob": "c275c94c86672eb5419f13eb7c9011e66bbe0e23",
+    "sha256": "690a95aaeff1f950d8c867ce9607facea628dd47b76548cd85588e8b5b11a227",
+    "bytes": 669,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/PureTicDao.kt",
+    "blob": "8501ff9d37380df8da3e396a4163d74c60bc02fb",
+    "sha256": "45ea0499dc59d1bddcbbd72176b78b4de84d245937a6cbf8aa6f9eb8217ae51f",
+    "bytes": 2419,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/SynthesizedResearchDao.kt",
+    "blob": "0f4feaaf91e5fb78a6377f38ea6cd80856e4058a",
+    "sha256": "f6a70585ee681a697892c079520bdaf37dece821c02ba9e40a0c564784991406",
+    "bytes": 6578,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/dao/XilonDiscoveryDao.kt",
+    "blob": "5994b41c39b88cce9bf3ccc5c749be46f0d8ea90",
+    "sha256": "677b8f4f35622b0ba7128bb68ab1a6c1e348ed0d0b243ce122b3e54d09ce52c1",
+    "bytes": 1393,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/AnomalyEntity.kt",
+    "blob": "79cb81966abe7e62c03a785dbfe90e0c4e209a9e",
+    "sha256": "b04930ed5e43a94bed069823447c6b699c4cbb75ce4701207f1a135b31979a19",
+    "bytes": 819,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/CachedExoplanetEntity.kt",
+    "blob": "5ffac6bbf2bbeec673ea6a353b1d283bee6755be",
+    "sha256": "40eec58a74365f1138be2871882d90ba060da23560f1b71dd0e0c81b96578df1",
+    "bytes": 3442,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/DiscoveryEntity.kt",
+    "blob": "303ce3c03563b5c1ec7881a76c7ba85d9e4a5d54",
+    "sha256": "c4ee273fea6bd1a6a8e8ecf5a49e1404a0e68b35fab76a5ee393611fe4484f96",
+    "bytes": 886,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/EntityMappers.kt",
+    "blob": "d493cf8066c4acd21540676d37edfac81718d2e5",
+    "sha256": "8ab6dd94dca5498fe6c8772411ba0a4d70fbc1d4ca09225a7a08dcde95da6f0b",
+    "bytes": 381,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/EvidenceNodeEntity.kt",
+    "blob": "6a90035edf604c427317046d2524c3d26492406f",
+    "sha256": "db761556ea9ff8b27bff675cd6278671350df497dd37a21a97387c8e30649d8a",
+    "bytes": 426,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/HypothesisEntity.kt",
+    "blob": "e57d2d6ff4f73f554c0ea2b0b9d84a7e2df18ec4",
+    "sha256": "83de466eb3b9d0e80913e53e069d9921d836bf3cd5fe0267847bdd10eedcba75",
+    "bytes": 432,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/InvestigationEntity.kt",
+    "blob": "8de6f8350640ca744c695b674718df6ce425cd19",
+    "sha256": "65ee820ec9b2025799972efbc2a27eed29db8e67e4601d5c3c92d25541a02b23",
+    "bytes": 417,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/ObservationEntity.kt",
+    "blob": "a8981457c75d69c70f73fe9e2fd00eb692a112e1",
+    "sha256": "75480bc69a5cc69bb16e54c7ac8d5bdb8b7225f85e427926397f72621179261d",
+    "bytes": 929,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/PureTicEntity.kt",
+    "blob": "4769ad8bfa17643a0943aad44025014baa8f1961",
+    "sha256": "a31d7f17d7f8906cb0f94a1ec0ea7f278cafdc78d5305fb18829d8019caf761e",
+    "bytes": 6614,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/SynthesizedResearchEntity.kt",
+    "blob": "a24e558af9d82f84635d5b0417d26c76635618cb",
+    "sha256": "d1c379ffb5dac8a92429f7604323136124dbe38e28e6cac0132ea00e84484ce0",
+    "bytes": 783,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/entity/XilonDiscoveryEntity.kt",
+    "blob": "73ebc50eef81c0163eddfb4c7135cf91d6feaca8",
+    "sha256": "7b7ed52b5198bba32a2ebd32985e293bc613c3063a82d29449607e94f864b4ff",
+    "bytes": 955,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/local/mapper/InvestigationMapper.kt",
+    "blob": "af520c94ffcde1d9a0ffa908a5ac4ac37245d5c5",
+    "sha256": "edc5c8e23ce0fa8ec229c9b1c340889207c0bb7df64974911c67b8230e8552aa",
+    "bytes": 9211,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/neo/OfficialNeoFeeds.kt",
+    "blob": "ead6c7b0ba4a4329a26b1c2d352092f9fae5e32a",
+    "sha256": "62750710e128e84590199f1c6b8f635662805086c99a19f56f5f06468d405475",
+    "bytes": 8912,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/ArxivApi.kt",
+    "blob": "9db7bf5e3c2e06b73cbea562c8dc6eb386119562",
+    "sha256": "d2bb3fc4983c702ed796a1682d6b2e032b791f1790c2f48766e2e9a26d9053cb",
+    "bytes": 601,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/CernApi.kt",
+    "blob": "2e7d0cbbc10affbc0ec50c34eed63c899385bb10",
+    "sha256": "0163d2e577a410524ded5a15fc8df0093fb18aa1662341be0fdbfeaf842b8931",
+    "bytes": 535,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/ExoplanetArchiveApi.kt",
+    "blob": "cbc531704e0d12e52caa388842abd463da10f4f6",
+    "sha256": "1fd4cf1a9de38599837f330bd8599cacc20614b5501d218aaf267ff7435e06eb",
+    "bytes": 1469,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/HealthPayload.kt",
+    "blob": "253f50c34b37ca6eb6de0d9ca34923b984940042",
+    "sha256": "cdc8d524280aad0d7e660bd7bbefc9e3a747fbcefa53989d8a8e007641df93eb",
+    "bytes": 2679,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/LiveScienceApis.kt",
+    "blob": "2898cf62dc614616f08061117762ce4f1c188b1c",
+    "sha256": "42042381381ff0b7370e9f5476e775fd5d907f708538353d6833846a4f07587b",
+    "bytes": 3167,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/MastExoApi.kt",
+    "blob": "e14794791a07df935edd5ad95cf6da59e05e1cd5",
+    "sha256": "1638faef13ef4a58ef2ebce9952d9594feda4b605785a7c5b3d4d6fcb4d3739f",
+    "bytes": 892,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/MastPortalAndGaiaApis.kt",
+    "blob": "d2da85a5d8f582b95100345dea95aba1e16b1df6",
+    "sha256": "647ff02ee8878249b5bd21c705f50292b031ed9809c0f4cf2daa6881e2dc713e",
+    "bytes": 1009,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/MissingScienceApis.kt",
+    "blob": "2cee01bf34f3a7cc15ce19d66f1126ebb96dc4db",
+    "sha256": "024eb8d0d775475566a8ccd035d56d3c1fd63bb55e779b0df449db72387aca3a",
+    "bytes": 4830,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/NasaArchivePopulationApi.kt",
+    "blob": "d02a8b1486c47a0ac6d434064ea76a6e30114eee",
+    "sha256": "887924037c564396a9d13103d9a1fd49913d108ef4a773386ad1541b2f79ba80",
+    "bytes": 901,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/OpenMeteoApi.kt",
+    "blob": "64aa7d00247b413ec74fc3698e7a9ce33a7a643b",
+    "sha256": "9ea16f8d89518c69f296dc41319d29f77f5d27bc42cb9c691c945b95f595ef59",
+    "bytes": 1684,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/PubMedApi.kt",
+    "blob": "231b578f6baf7831f4895bc0795cc8838ea61bc5",
+    "sha256": "607bbca222e0575a35e844e6b5417878bcc59e8e536089d1e3900c7f705e3003",
+    "bytes": 1073,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/RomanWfiArchive.kt",
+    "blob": "9a3a8ff0c61ace1fb04679c2e6c7312637841432",
+    "sha256": "ea4d87e0b2bfa53eed761fa4fafc5943103afffc3cc02d696b7208be40a4a535",
+    "bytes": 7770,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/RomanWfiMetadataCache.kt",
+    "blob": "302bc5ae740a3c38256378006c76e17cfb79bed3",
+    "sha256": "b3693fbfe62154b391ad1f3aed3ddaf3b565c5533e0e91449e4eb621666df4d4",
+    "bytes": 3417,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/RomanWfiProductDownload.kt",
+    "blob": "1697997e246e5ae297c5b3a55a1267737d361dcf",
+    "sha256": "d98bb2996338d20ce7cab37510c8c600caee5cd240309c49163e49a5d8b9d22d",
+    "bytes": 9652,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/SimbadTapApi.kt",
+    "blob": "97b7f624512cd032f1a964040d99328b6bdcddf5",
+    "sha256": "3f6e353e5441e3114301cee2c4ca3534ba5646f2f682b9d825725c28fa5be3ff",
+    "bytes": 860,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/TapResponseValidation.kt",
+    "blob": "a71331465d6c4b233dc3134ea5a52d00a9882d05",
+    "sha256": "ac0a0607df69e8963c592939b009e1a8f10036cb5f5fdde1f4e5562eaab6be75",
+    "bytes": 1715,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/api/VizieRTapApi.kt",
+    "blob": "70a1965002df88af2f0cbcadfc305c69c405236b",
+    "sha256": "d7f6431de58666738c7608620aa5fd759e65f68e6233d26f612442352d3ee3a0",
+    "bytes": 425,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/dto/CernDto.kt",
+    "blob": "166216cf4d64cdb0a8316d2fac7fb07d21714abb",
+    "sha256": "6983ce33413834b747a6ad3e31b5e1a6f6ffa0f124649ae648a4a5f62bcee272",
+    "bytes": 1873,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/dto/ExoplanetDtos.kt",
+    "blob": "317d25c007439d824561baa4e9c96a3942c0d40e",
+    "sha256": "fa968660c1bb4dbad764db1902717849df40f57d103dc03b36043a3b955484ef",
+    "bytes": 8984,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/dto/GbifDto.kt",
+    "blob": "6df6a61054f4dedc3a288aff585363887d00f28d",
+    "sha256": "48b44031caa1694e93569d0f97c99e581a6e69fa848963e3250edeb1351176de",
+    "bytes": 4667,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/dto/NasaPowerDto.kt",
+    "blob": "0714b0759e122a0fd785c378a1a7182ea836e8d5",
+    "sha256": "e9655b450fe12636c722b015af18b07b208f060437ca5837cc386999fab905b1",
+    "bytes": 1529,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/dto/NcbiVirusDto.kt",
+    "blob": "8393f8b986af0188195647a7ec8b012351e64110",
+    "sha256": "9bab51278caf84e37d7a2aec024f8c3adb2c85fc88966e7e161b8045efcdb2e8",
+    "bytes": 2413,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/dto/OpenMeteoDto.kt",
+    "blob": "2f3f1e709eea5d772e8f6516f71bcde537e730e8",
+    "sha256": "db82107782320e6021f658bde139444be9dca1623cca7f0cc6a0733279e4850b",
+    "bytes": 2229,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/dto/SentinelDto.kt",
+    "blob": "8665677bab0cb03c0cabd3045375b28f8e75f50b",
+    "sha256": "b453b0f2ec4a49649d15274386ed69c2901f33d3e787878d8c6adcd6a167debf",
+    "bytes": 4387,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/remote/dto/UsgsDto.kt",
+    "blob": "ddfcdd4ec99a4a4a4647567c19e59639b0572d18",
+    "sha256": "9f1aaffcae129fd23b5b68ff363291ba209aafde937e090d158ed0ec1284874c",
+    "bytes": 2473,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/CancellationSafeResult.kt",
+    "blob": "cd176cf16c90c21b9d70ac68984021ca3f2a68bf",
+    "sha256": "866518828ccd990b93c25dbba26e4600d76ef7989ac54c400483bb110d698f5f",
+    "bytes": 307,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/ExoMastTceLabels.kt",
+    "blob": "4a2cbd74cc32f87500c493fc6d85c5050910624a",
+    "sha256": "fe31e1ade9336bad91371e17db5ffe6bab075553f17891533c03fdf471905227",
+    "bytes": 635,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/InvestigationArchiveCoverage.kt",
+    "blob": "7bca2e8cbbb0c856f815d36da403ecf2d589f700",
+    "sha256": "ab1df56f778125a7669404219411647eaf7fd41ec2dbac50d75ffc2eebb46754",
+    "bytes": 517,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/InvestigationArchiveWriter.kt",
+    "blob": "71f952d63f3c785b419a1cd3be3abbe8e7f5fd97",
+    "sha256": "0c7117ceb51ef3c3b3453098ec2eef0ecb952e758e0f0c60f9679abe219e7eb4",
+    "bytes": 6042,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/InvestigationCatalogPaging.kt",
+    "blob": "de4349de7fe0bc03daffd9563d5fa692bf193428",
+    "sha256": "7e4dcb8225eb7fb4c0ef5d6f560cd26392e120f8510f913039a62ed1afb78a8a",
+    "bytes": 14900,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/InvestigationEonetWindow.kt",
+    "blob": "35b4ec445e06b07a9430a4b6d7fd886735d6296a",
+    "sha256": "0ffa4a3f489a3839736bc20ed5a5212fecba58abb83a27da55ed4777dc4ffc11",
+    "bytes": 3495,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/InvestigationGaiaCheckpoint.kt",
+    "blob": "2e51686b580587f9a52e8aa0979cf808d938a9ce",
+    "sha256": "ac7a3c4c3e378203a61fd0a8d35aae12d70cda1afe076b47cf6d871c69d0d9d9",
+    "bytes": 4884,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/InvestigationHorizonsResume.kt",
+    "blob": "57cd697008c6aabadfbed205acdbf8212f756c56",
+    "sha256": "e8e4d96cb0ee21740ba731256bf984e4018e70af6e05159b820c4448f86433e9",
+    "bytes": 11842,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/InvestigationHorizonsTable.kt",
+    "blob": "bcd4fd923ab0cd64d3ed70174ad034e059ecb080",
+    "sha256": "4e49eca90ac50a4c0e371cb8ad1a95ac8fdf0002493b65ecf051e005fc3e06f8",
+    "bytes": 5664,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/InvestigationSentinelPaging.kt",
+    "blob": "fc0b2fd56a2da8cba8a95bc8c6a118421d5d12bd",
+    "sha256": "2482401eb69978fb34f0b5422082ffc18b744ad02455c53a96f0bda7e0b8f783",
+    "bytes": 3833,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/InvestigationSesame.kt",
+    "blob": "d5102cc3bc01954ac99c90d318e044f78077071a",
+    "sha256": "b48212f6ea4351572df020990e43f67283df0d62714cd6bb9e27bc5c86aef491",
+    "bytes": 2736,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/ScholarlyIdentity.kt",
+    "blob": "f8268e2e0b4655eeaf0bd3fae96c94bbdc73ec45",
+    "sha256": "fbc92696f4e7e1b76b5c71701e294b445fec582cebf2e3128d62ab48712f59ab",
+    "bytes": 1053,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/SourceOrchestrator.kt",
+    "blob": "a72e2f9a2b566087eebea146dc56a3eb5b964464",
+    "sha256": "d638b3af89418f58ab49dac23032fda49920bf837e5a8bf598800989ced4d7bc",
+    "bytes": 17624,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/SynthesisRepository.kt",
+    "blob": "9dea88353b66085b9464dd86449f3c674c1d5db3",
+    "sha256": "da84fc37a4e97c5734cb2ae2f9eab5bfa51d8411fc92ae74259e5b0060d45407",
+    "bytes": 100992,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/SynthesizedResearchRepository.kt",
+    "blob": "272c390143dc764451198656768ed06ab7c7e1fc",
+    "sha256": "2cd30a83a835fe0ccc10aea546162c43efe90d1240484c778c4a6ee790d3f2bb",
+    "bytes": 2365,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/AdvancedDiscoveryRepository.kt",
+    "blob": "3dea7b0ed7cf22e2fc6544c9a97486b341d41530",
+    "sha256": "4fdc7d6e5f0559728598362c270f819061371183e4cee6914585b8ecac96f4bc",
+    "bytes": 17640,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/AtmosphereDecoderCatalog.kt",
+    "blob": "06c88c6932bda5a03bf5bbbe0a582cda7c09711c",
+    "sha256": "73295b58277cebb0b62dc1bd00f73fde87b001c4968a95b603289fb0c8c73625",
+    "bytes": 2124,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/ExoplanetCatalogRepository.kt",
+    "blob": "6dc98483f43e2f05a74e94544c3f7df83e52c384",
+    "sha256": "0994fec4940705e3a0603c7ec93d327563fd787c718bab0f4d7da8afbfe076c1",
+    "bytes": 41816,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/MixedCatalogDiskJoin.kt",
+    "blob": "9c07f6b75673cfe367a51520a3588fc82ade9947",
+    "sha256": "aa334cf38b36d3cae748f1fd79e168b5f404b1c3b2da05fc323f6bc7bc3210d3",
+    "bytes": 6535,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveCatalogIngest.kt",
+    "blob": "560341049cb9a9e767610ac1829e730fa68c4c57",
+    "sha256": "7a8f70c5940caf46de0023be43b74145346e6f348705402e1f64cc4b6bb1b9f5",
+    "bytes": 19578,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveDiskSnapshot.kt",
+    "blob": "71e8284d9443586a9e0f93140d58e08926e37b7f",
+    "sha256": "c1c43f4b4a893eb2a4513eb8c01f5b28a0e770695e4bd6183742acd805e1ed98",
+    "bytes": 23190,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveDiskSpool.kt",
+    "blob": "7d575ec119a17697456b408e35f906cd519d7736",
+    "sha256": "7564ecbe7ff172d7c86ef135ab9c09278d3e8d5cd37f8828bb52c65c15fda13a",
+    "bytes": 9521,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveIndexedMerge.kt",
+    "blob": "40ab5da9ddcb12a5616014d048c272d01c4e4d0e",
+    "sha256": "5a1ca116373fc2b351d05108bbef443d69ecd3a6df3901a1efb6cf3e119c5933",
+    "bytes": 2760,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveSeekIndex.kt",
+    "blob": "d9e5bfe901e6ba9dc5804e0bfa77fcad347c696d",
+    "sha256": "c1f9763d87fb94b41127c8acefec086e4a475a882cf952c0d505bf15fd32cab7",
+    "bytes": 8343,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/NasaSqliteMergeIndex.kt",
+    "blob": "96ea959085025051bad9b92b105fba8f820c8df9",
+    "sha256": "beba80bab379df0198406aee73c898a58bfccf9717bdf144e3e79eebaa7b5183",
+    "bytes": 4326,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/PublicSpectralDatasetRegistry.kt",
+    "blob": "f5be37aa30c7622a4f8597dbdd165052cd0ecfc9",
+    "sha256": "341c422053c291b23b09b06eec217a3b7625d2cca985d00a8d44860f91fe5e1c",
+    "bytes": 5919,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/PublishedWasp39Transmission.kt",
+    "blob": "b2aa42eefc1d88e1d5ecb4247198d7eb72cb05d4",
+    "sha256": "5c0cd0cbfb3333fd16be9ed763053f59e53a1a6b605b018ee20f64f38abddb93",
+    "bytes": 2864,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/TessArchiveSurveyRepository.kt",
+    "blob": "f3551268b37d822d3e82eac799e87497e81bed99",
+    "sha256": "ea8578f05f275edc08a494e89503a4f0bf90bae05b5321da48d5f18061ae6e23",
+    "bytes": 11564,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/TessToiSurveyPage.kt",
+    "blob": "0de2933f962a99dcdb199d514db04a1fd397757f",
+    "sha256": "e2f46b6e784b04efdd6de1410b5c2fb4a1c6f51031ce594ee7481f1da2bf783d",
+    "bytes": 4600,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/exoplanet/UnvettedHuntRepository.kt",
+    "blob": "147be6bdda85fb7241107a8bba8dad27e8654f02",
+    "sha256": "40719730a60bff50e5720b71a36babb8ef579fd5d1acaba7f2f4ac3167dcbd1f",
+    "bytes": 16188,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/terra/TerraFeedFiles.kt",
+    "blob": "de483dc461113df9b745b9b467123f58d8b46e41",
+    "sha256": "5516e6ecf01e7dcd31e58170cd360dc750345e534f144d870d0467cdc63b3c55",
+    "bytes": 2472,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/terra/TerraFeedParser.kt",
+    "blob": "9830556a951fa254cf9db6a6a8cb1d453f91b571",
+    "sha256": "14f51d35ac32a5873a7c5d8fb8b9a31daa0e7cb1e1f3332d61f665e099c7d5b4",
+    "bytes": 13864,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/terra/TerraInvestigationFeeds.kt",
+    "blob": "478849a4f4c51139165bf4d9e9e87de2968eafaf",
+    "sha256": "54966884bfc760fa73be099b5e2ac7877351a47aaecc7b7c13a13f0d2c9343c8",
+    "bytes": 4255,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/terra/TerraTelemetryRepository.kt",
+    "blob": "744952392ac94ab9b15ffb995924a61e6c9326b1",
+    "sha256": "b76e43ada4d4ac8a91ad49d85cea6d91e619a1fe0c0d4ed005267f43d28ac19e",
+    "bytes": 6748,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/xilon/MastArchiveEventSelection.kt",
+    "blob": "4083242a1697e447e25a958023b85132d4cc8915",
+    "sha256": "a7700ed01199aeade13bec393c3e3f2a428cf5fb73b281ef495b5bef959d5b8f",
+    "bytes": 2325,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/xilon/PureTicCatalogRepository.kt",
+    "blob": "f22ce4f4a5eea010d1ec0797d8aefbb17153480c",
+    "sha256": "685b53888a7b855c6a459ecde45fc6c309615f8f0f3de46ff3d83de82ca52f50",
+    "bytes": 56528,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/xilon/PureTicPage.kt",
+    "blob": "10fd5f8964a1865c0db434a0dec01bc5777320a2",
+    "sha256": "bb48d13cb26722d141561d76b57dccef6d099ab8e48a84c1d23611eb5b4e4534",
+    "bytes": 5139,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/xilon/PureTicRoomRoster.kt",
+    "blob": "25e04011968dbd2bc4aae709617b57021d5f3b0d",
+    "sha256": "2cadf4ec9a6ff88c49563f6d0d52d122ab728e921bf6416a060983f0a004519c",
+    "bytes": 6423,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/xilon/PureTicToiPaging.kt",
+    "blob": "4400a83961e06df75d1092693dc5b0f8656a56cf",
+    "sha256": "2566d667a9982ee07ce654a4eb0c1ae9c69fd17429423fa109c2b9ded3bf31e1",
+    "bytes": 2512,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/xilon/XilonDiagnostic.kt",
+    "blob": "bf1231fe201d8fb53775170434d3a40945b8ca40",
+    "sha256": "4a320bd3f1fddc9244e9e12907512d82513b9a874b2dda11c7f7ec78ab101d3c",
+    "bytes": 1790,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/xilon/XilonDvtPhotometryDecoder.kt",
+    "blob": "8cb89795e557e7200ea3881fbe1ff10f0e679d3e",
+    "sha256": "d0f9dfba71775b7bf27a917a1bcb7a81bcb17c2563b95c9cda73b711913369f4",
+    "bytes": 4934,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt",
+    "blob": "5a2bc064cb12939fe8f2f90272201ea4f1a7d563",
+    "sha256": "5a10ac3a3e988e379605e22d048ea91c116d64306e1a96af8d12593ac0d3d53c",
+    "bytes": 48615,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/data/service/ai/AstrophysicsAiService.kt",
+    "blob": "4bca6beba8c056e3917478881ffdbe58fb97721f",
+    "sha256": "5c1e8e6e9b48977d1cf3bc439346b5a95e2a296bcd3499c2c5991d3290fa617d",
+    "bytes": 54715,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/di/AppModule.kt",
+    "blob": "3ee9d39b87fe2f7724cb227f96941c95acc1d1ff",
+    "sha256": "98999dba2b869c83b90bc67f6631c6b0cf9875393a36dac72cfc6adcaa7c019d",
+    "bytes": 12105,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/ArchivePopulationFlags.kt",
+    "blob": "b27a279645e998f7c36eef3eda384cd274058108",
+    "sha256": "a6bfe5d56c78bdbc13f10f654c52f1e50238099e1bc8c0c66d320efd6f835ffc",
+    "bytes": 3947,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/Correlation.kt",
+    "blob": "8b592c20dafebe64053285a121331681a90e71d1",
+    "sha256": "7f6239c1964c40afd94243e626a873923eab8bf1a463f2539e3231bfd88b52e0",
+    "bytes": 439,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/DataSource.kt",
+    "blob": "1b04c6d18cbc64670e296e8d12a2d2e662219a6b",
+    "sha256": "a5a1aa2982c66efee39c1959fb8ff76d9b1cffe0c6ac0af274de21f3e3521609",
+    "bytes": 621,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/Discovery.kt",
+    "blob": "5c448a8972219d034fc3a68bffeea7e42290db4e",
+    "sha256": "9e2a4f811e46ec6585adfc6b83fc2a2d54cebf0133f534d6d0e574f5827be731",
+    "bytes": 1020,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/ExoplanetCandidate.kt",
+    "blob": "aa20e13ef918cb96f76151e8610e40a9df7a56cb",
+    "sha256": "1d97040b235311d065d1b58342391d375a77e8312a3d79523700829d14c81230",
+    "bytes": 3977,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/Investigation.kt",
+    "blob": "c660df3990f3d48a2ed515562c0fdac47ebe1489",
+    "sha256": "820e65e3775464c66ca883fa331c83b3bb08d1ba271659a8c11e59b5953b85d6",
+    "bytes": 2647,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/Observation.kt",
+    "blob": "16ae67f4d571e2535667b11524cdd0346a945491",
+    "sha256": "9013f8bb6ee40e33711731c7ded7bd8caab666d6d0afb4aab637699bbcfab8cb",
+    "bytes": 2023,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/PatternType.kt",
+    "blob": "2c1a86851c152ee9265b29c3041eaa6d1d076577",
+    "sha256": "7e828cd4cbf99ad35c858c9ab597abfa123879771849615f7403ead3701e0a7b",
+    "bytes": 322,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/Report.kt",
+    "blob": "a761dd56e80b646247d2b24a287f1bf90f7bd7cc",
+    "sha256": "f1d857233255ac7777747f049a1aa8603a00c22397dc6cb79c1b0d48865b5178",
+    "bytes": 978,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/cosmology/CosmologyModels.kt",
+    "blob": "3669c025bf043d105d1c3d154eb98763a43a52de",
+    "sha256": "df48733a165d0fab725e45ef4424158197ae0d377073bb561297716b7bc814a8",
+    "bytes": 2167,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/AdvancedAstroModels.kt",
+    "blob": "253daa028a5814dfb1ae69da18cb22e5fb11bacc",
+    "sha256": "8a4e35a58ebb21afc9d36d27bf41a756024f0ee32872b4b9e518f0d64f4ebdcb",
+    "bytes": 17220,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/ExtraterrestrialLifeModels.kt",
+    "blob": "972da89db8cd95743f065750233a228976d7b17c",
+    "sha256": "186b651778a30c1db00460a8832dab83f9b57fb4000101b4717e192c6a4a5d94",
+    "bytes": 3431,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/MastBatchModels.kt",
+    "blob": "5e010dd7694b7c3f9473c0a33c0c44ecc9ca3b51",
+    "sha256": "6758d3a37cf108d201e32e75ef760b813ce6c782e62b61f01272b36b8fa77a8c",
+    "bytes": 2356,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/MastSyncModels.kt",
+    "blob": "bb75705b1f2a064d708a9d5d2d834cde1b3b619b",
+    "sha256": "34e9a69b1135e891bd09da3ddabf080e1375c6df7a9d8a83327e0198369adf85",
+    "bytes": 2179,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/PhotometricModels.kt",
+    "blob": "1d35bce30f2a0eff53cb6c9e4a8b8c02393d21ef",
+    "sha256": "7c4c850f13d3ff46f962e7b5168b5627b2b6f645430a21e479622867f5e41972",
+    "bytes": 8591,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/PhysicalUncertaintyQuantification.kt",
+    "blob": "d162416952ce02a7beca11967706b20befa98c02",
+    "sha256": "042110baecefe9bc19d9e96a82676bb1f016b2ca635e3064d57ff11bab257ab8",
+    "bytes": 3678,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/PlanetarySpectralAnomalyModels.kt",
+    "blob": "2a293769b86d66fbbe6e53acedcf7cbd7c4cd2b9",
+    "sha256": "219c1a003daec383d661ac15838f8b8bcc8705178f293ed4967b8aa02c060877",
+    "bytes": 7229,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/PointLensMagnification.kt",
+    "blob": "963bc23e485ee74ec04c6eab0849595ed5c7ffd4",
+    "sha256": "a3d1d7b7df801db4104f388db5990026a86add739664d602212a1c8879b6c865",
+    "bytes": 1139,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/RomanMicrolensingModels.kt",
+    "blob": "4cb43e34f3c5740c4c496740472639a52da076fc",
+    "sha256": "f77eb9f2a9c023fba484835dbfcdf1de314b9ac0b497f5ba3bcc8bcae590b4c6",
+    "bytes": 1281,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/StellarTemplateModels.kt",
+    "blob": "97eb1217e8031b6a1a8f58a687876ca794946637",
+    "sha256": "aa78ccdee83aa35d7b4dd7e74416abff893431cbd4e83bd849afb65e1b072462",
+    "bytes": 9998,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/TelescopeVisionModels.kt",
+    "blob": "4f283ed5d27dbec5ec0299e7385aa919f0bf7136",
+    "sha256": "201b071f7f8f2cae561c63e9fa73a7d09833639342f7da5a5da34cce5b223e7e",
+    "bytes": 4071,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/TessSurveyModels.kt",
+    "blob": "9c2142d948d4a654a3cd43ecce0aad548cfad028",
+    "sha256": "1cef04a245e2e0748d8d2774050258dd080ea332b9ad14204d970c1e9d170fb6",
+    "bytes": 3298,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/TransitDipModels.kt",
+    "blob": "a4be50c0f8f093445523c142a22a90ef536ded36",
+    "sha256": "7e3685d242b3a722f5bb63366b6e97a07a2d65fc5a1f47c9db78562f97e80e74",
+    "bytes": 3560,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/exoplanet/UnvettedHuntModels.kt",
+    "blob": "4a8530fa7e5c93489f39ad6a5446f7393b1c4241",
+    "sha256": "52a3cef0fd2c1abc0d5587d9930be6cf3af2aa7a454477777b8bd56b76a030ea",
+    "bytes": 4596,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/flight/FlightBenchmarkModels.kt",
+    "blob": "d3a1aec795c4d1b0369e12202cc103a259eb8164",
+    "sha256": "24fcfcb51a8758c9607ffcc2b2563d064bd141a9c56266a142011561d6834c7d",
+    "bytes": 4223,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/spark/SparkModels.kt",
+    "blob": "f2849088340d514a7994f90c4c7f7ebfc410c96c",
+    "sha256": "d9fb499ccca3884d2de874309697dc6aebb7612e17a450a37365295962c56e84",
+    "bytes": 1247,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/terra/TerraFeedModels.kt",
+    "blob": "446da6d8ff1b6461dc1121ca007e8ec714d1786f",
+    "sha256": "2a5bdc0fb7d31d86f642b933b39e6293aa7f6d348767a831ebc18c4f8429f55c",
+    "bytes": 2348,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/terra/TerraModels.kt",
+    "blob": "4829645d6b222ad2577d41bf92b84d0289eeaaa9",
+    "sha256": "b8e375ed147bcd7019bc34df68fc4fea3c9970061cd37beaa107287e2c461991",
+    "bytes": 5199,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/terra/TerraPipelineModels.kt",
+    "blob": "7e000adf45995c7c3098c0715f2a50dcf01671a0",
+    "sha256": "24744e1601a600374a28bec10e767a22721210b7284d4b11ab630d05bedd3b80",
+    "bytes": 1194,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/validation/PreReportValidationDossier.kt",
+    "blob": "6f7dbee5db9898604b6c7c825e2435f99ad84beb",
+    "sha256": "514d31c64751e7d3a9e55fd851a205b3509c44f4c13fc49e64b47efd459968a8",
+    "bytes": 882,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt",
+    "blob": "b5c2d1f2af326eb896550bd5d2095f4fd683d57f",
+    "sha256": "f75b0c21ff1395261af1c839049501df64509697c70275e75b7bdf5a82b27240",
+    "bytes": 13918,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/xilon/Tic167418703Report.kt",
+    "blob": "ddc7057e165c1adf136be11f2301cbdc7d1aa3e6",
+    "sha256": "a9f0ad8ee118a0b7849f84bfe44455cf5aedb09e8bc443843039aaaccd8519d5",
+    "bytes": 2368,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/domain/model/xilon/XilonModels.kt",
+    "blob": "8d243bd1cff867e470240dabca5c21d5f182be5b",
+    "sha256": "d3a98a21da7b852a879d4bce4206086a88af562e74b2d881dd1948b7acc2a9d9",
+    "bytes": 12801,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/anomaly/AnomalyDetector.kt",
+    "blob": "a8cb32d56ca389e8ceeb496660fb87450324e1ed",
+    "sha256": "783124d95695a603b3f2d03a179ddeff58c873fdbbde1eded996fd310d99f292",
+    "bytes": 8907,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/astrometry/AstrometryEngine.kt",
+    "blob": "91826405895a5d961c4a431ecbdfc53226495438",
+    "sha256": "05f72d772879fcc98cb44cf13891245f284a93066ea9dd2edd507ebb1552e3a9",
+    "bytes": 26675,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/correlation/CorrelationEngine.kt",
+    "blob": "a64bee30a30878ee85b6d63b0ced4cf3b4169b7e",
+    "sha256": "14a0b4fe5ed89846b6832945c9f6a1d56d7d1967324fe13ade8e5ecd648391f8",
+    "bytes": 18278,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/cosmology/BigBangCosmologyEngine.kt",
+    "blob": "de7f1b9488936ba02c4a8058a5217491b49e6845",
+    "sha256": "81dda06e3160de326b975ba6d0f6a132277295ad796f02bcc005cc3e8fbde0f6",
+    "bytes": 10177,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/cosmology/BlackHoleRelativityEngine.kt",
+    "blob": "496d71674d4f9ceebe97977be5c546122cf1a39f",
+    "sha256": "985b6d3015c3a6db6cf175334dda2c8c2bed8a9d9e19178ae1b336d73f3e94f7",
+    "bytes": 12735,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/discovery/DiscoveryEngine.kt",
+    "blob": "afe57d420447ea35777cb55cbe5b035a8fd1708b",
+    "sha256": "bf6a051a66cce2e22bb027a0f116057c6629e4748ebc6e85e18b1d1641377e37",
+    "bytes": 6740,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/discovery/PatternDetector.kt",
+    "blob": "4340258f9a4a16f47504b2d6d61cb072297de2f3",
+    "sha256": "580130de33ed28885ba3e6250fe7bd0490d914c5e109cf51304faacf181a9c5c",
+    "bytes": 22223,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/AtmosphericTsmEngine.kt",
+    "blob": "4c7de81e22111224af660f689860913ae143f3b1",
+    "sha256": "cda9bf46f46da2a79f0e1a451cc42a254f823d9c7f0c296dd4faa25fd4497dc7",
+    "bytes": 8897,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/BayesianUncertaintyEngine.kt",
+    "blob": "10278d2cc6a6a8f4410db4899468a91a4cf505ac",
+    "sha256": "e25c4f912094c4554e4732cd21db279ef5818f0734185544005175fc58443617",
+    "bytes": 9049,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/BiosignatureTechnosignatureEngine.kt",
+    "blob": "ba8e8021aeb925872d2bb92798fe17baf93dbcf3",
+    "sha256": "48fb8033f048e70838dad81bf85767bb37afbd06dc0983cd280af0193b6714a6",
+    "bytes": 17203,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/EnergyBalanceClimateEngine.kt",
+    "blob": "b7353e934a17fa43e09fdfeb2366d918678ae56a",
+    "sha256": "bc3bd9e1d24bbeb7d0a90fab40588332b8d7f1dcd7a57dbe0aeaab9a4eb6378b",
+    "bytes": 13425,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt",
+    "blob": "e2b06d5467dcf7236e2178940a46fa90ccdee014",
+    "sha256": "bc4f7bedff73efd9417fb0d8ad0d56351fe7c1170d1639944fdf7364a3e18987",
+    "bytes": 42353,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/GaussianTailDiagnostic.kt",
+    "blob": "8db84622fb9df8b7e6ee19864abdb8b586709734",
+    "sha256": "07d2cfa1a214b8b98b5b1bde491d767072fdd2632a2e343fde07e5f910a6ae86",
+    "bytes": 1513,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/JwstTransmissionSpectroscopyEngine.kt",
+    "blob": "6d31390b9f10feaec7eb081ae60fbcd5a1d7ff77",
+    "sha256": "9039557ee947af4859facefc05578d7b5cc59e0a338f8cf673e686eb9161b2c4",
+    "bytes": 13349,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/MissingExoplanetEngines.kt",
+    "blob": "5dd5a1c7e171f95a86132857449132374b122401",
+    "sha256": "8fc2a74c970df0bc7c427c7d14bd05bde12ac79ce2f8bbfddbf62d105987f3f0",
+    "bytes": 21342,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt",
+    "blob": "a56bd8cea8e284c13059070981133df4d9d959fb",
+    "sha256": "6dc16358bce945f11e4314e697c0b644224ef4361ba76905f6c169d399554cae",
+    "bytes": 10280,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt",
+    "blob": "7ef4f9cc3ed06e515c3b6bd08ba079629d8ef45c",
+    "sha256": "4f553fc81a39617ddbdf31082d41abb6bf95802cf4929d3548e725893e53926d",
+    "bytes": 10752,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/PeriodicTransitAnalysisEngine.kt",
+    "blob": "276bf1ac345a25934ecf4e91b80c75c6b84a4813",
+    "sha256": "46efb4fd02b8b2faa872c02d1ff052c35a65343cc764264a7b78d43c150083a3",
+    "bytes": 24275,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/PublishedKepler9Timing.kt",
+    "blob": "ca4c9cbc543d98e942ef713b17fa27811ca788b1",
+    "sha256": "1d9812130cc83a30d72f207d54fae0c36f08891c6a3972dfdbb7aaf7e711e7b6",
+    "bytes": 7457,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/PublishedMonoTransitInputs.kt",
+    "blob": "b9e9035361117dedfa7281f984eea37750e247e3",
+    "sha256": "0c61e566906798807bee0a88ecb69779a2fb7fd36dd9884b9202b9c17b9db5d3",
+    "bytes": 1027,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/RealTransitPlannerEngine.kt",
+    "blob": "9c5d9da347773c6a7f1e84a98eb6cb9e1a48198e",
+    "sha256": "6d319173e1df81b2a9bc00ecddb10b60996debe6e7df8ad98902bb3dd9085b6e",
+    "bytes": 18562,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/SpaceWeatherMagnetosphereEngine.kt",
+    "blob": "565a9e610b85519e1b49475fb8ee0b39812adab5",
+    "sha256": "42bd9e03d41638904a526aee847e56e4cbfde90e4c96667f2f099d976d9a28ad",
+    "bytes": 11509,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/TransitDipScannerUtility.kt",
+    "blob": "0907b78e589e364cfb71149e719ef867c1d6e422",
+    "sha256": "43af1bb6e685766bb878a0eb9a4cf600469bb1d9955acb6c5ffe6bafd2f23465",
+    "bytes": 16258,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/TransitEpochRange.kt",
+    "blob": "38a2ef9243d54b7aadda21fd810a9a068684a1e0",
+    "sha256": "8cfdc43a869dc0e00e87154fedd4096b30a6a2da8dd8353bd5753eff998a4016",
+    "bytes": 851,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/TransitObserverClock.kt",
+    "blob": "db43979341172914a852391c6935936ab900d6ba",
+    "sha256": "83d86ae9800aefa852bd2c31fa6c287d783a6ae1f57ea38278fa7763603d85ba",
+    "bytes": 2818,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/TransitPlannerFilter.kt",
+    "blob": "c7d47a15c00c34811f43825c10a42c61cc7e0da4",
+    "sha256": "59cfc2094ae7fa339d83f13d9a4ced81f8b74e138e2d3998d40f8e50e836fcb4",
+    "bytes": 2928,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/TransitSkyRadarEngine.kt",
+    "blob": "25c3b7324a03c100ac6b4a610b1b66f290645114",
+    "sha256": "cc1ab44f2e27d43d6e342388717907ca5a79c14d0709bc063c4b31a6aabf8de7",
+    "bytes": 8644,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/exoplanet/TtvInversionEngine.kt",
+    "blob": "39ff1817ff86205f1d8bfeef151757d76ccde140",
+    "sha256": "2eebd2100dae161a2738b035b65cc0d0269ffc2e34f997fa3a5d3609a336486b",
+    "bytes": 11215,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/flight/MissionFlightBenchmarkEngine.kt",
+    "blob": "2af67b53bf062b35ce6427a0249c8c03a3721883",
+    "sha256": "1f1bc2d611550526f83a1361f828555c26e347a7af595185122d1bf1595004ea",
+    "bytes": 19994,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/flight/ProtocolSchemaValidator.kt",
+    "blob": "11be1c0fe52e9c9d3597424417f2b9a465875aa7",
+    "sha256": "dddfe6faa34c98f992421bc0eef51c385727351164bf1f117b92007f108f7aaf",
+    "bytes": 16385,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/hypothesis/HypothesisEngine.kt",
+    "blob": "1c8377d0d907bdb0f74752aef60151e08ef9ca30",
+    "sha256": "df97a6e28a58a44f57060b7c2dbe9ec193665663959ef0195b3fa97fcc14d227",
+    "bytes": 10817,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/hypothesis/ImpactIpEngine.kt",
+    "blob": "8ca887b4a29b3f026ba8874d55386e2ac5c94931",
+    "sha256": "0ec2c5b4da6edd0e08eecb0bae5de271616a5f3df1d8a0b57fa071b6db6e9ed3",
+    "bytes": 18055,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/normalizer/DataNormalizer.kt",
+    "blob": "18a64e5534fcf29ec1e646dc81635fc5a540fd2d",
+    "sha256": "5b4f492445973b3c198c4cd1062ca7b3967f4f0edc26dde3460507e95effba1c",
+    "bytes": 7224,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt",
+    "blob": "752f7d7481118cafb1412b31e22aed9a67d6f6c7",
+    "sha256": "29565c70188aaec18a4ecd5a472c2b797453474c643991034a16bfb6cc156b94",
+    "bytes": 19372,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/roman/RomanCgiDownload.kt",
+    "blob": "24d36a024022c58c7711d3bb37acdfc232ec879f",
+    "sha256": "6f3d12a03c70b72b782e17e7f5f12c470b05ec6b56ca4a7049ae46b5eb6d2997",
+    "bytes": 4525,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/roman/RomanCgiFitsPreview.kt",
+    "blob": "5b39b0e2870cca77d8a191cd091a4dda8171bb89",
+    "sha256": "6407ab7cb6e57bfecca74815a479eb8a70eb7c2ac0e15156fdd89939b50bd0b5",
+    "bytes": 11960,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/roman/RomanCgiVerifiedCache.kt",
+    "blob": "f8e137d8c2bdfe5475dd0611272e8c6a00e127b0",
+    "sha256": "8ca1a7c1cfa3b0a14842a6bfd2090f6206aa85490bfa7cc0cd47886a756c1126",
+    "bytes": 5942,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/spark/SynthesisSparkEngine.kt",
+    "blob": "887b1e529f8b5bb5c60933137082f632f3b3ac24",
+    "sha256": "a99b5acd2a83cc7d184b265a87f37d678aad3ac003ce94c4240e00e29a60bead",
+    "bytes": 8190,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/terra/TerraFrontierEngine.kt",
+    "blob": "2ef441694fd2f1721f079cb12be61fb89015ba1e",
+    "sha256": "7c5a903e7434f923f9f6a5138e97372f42f7be0d7e010feb83d18b204e0880b6",
+    "bytes": 31274,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/terra/TerraHydrostatic.kt",
+    "blob": "0c1617bc908d465783ae70a144a0a940ebc2dda3",
+    "sha256": "b9b01a04e28ce72dec610f468d9e5ea0215e75b289da5cadc91931c21fa8e95a",
+    "bytes": 2869,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/validation/TessHeasarcValidationEngine.kt",
+    "blob": "a66541cacff52a0c28cc84fda3ac236d4260ef26",
+    "sha256": "fd4543b3c6acda95f07b396f5fc3d5bb9edb73c5dd77239cc2f067c174dd2b80",
+    "bytes": 22884,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/validation/TessSpocDvBootstrapImporter.kt",
+    "blob": "ec5fcfdd688d7b2eb21231c3422d864fa21840f7",
+    "sha256": "27e86800e23f137260f3356bebc33018b231249917928199dc110940e2039f93",
+    "bytes": 12226,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/validation/TessSpocDvrTransport.kt",
+    "blob": "787fe4b9085b97058d60b9c516e9b26f97471ae4",
+    "sha256": "3b1bc1fc6b825a66ca14d91d812dad74915b82ec75c91a9895d28d229cd603bf",
+    "bytes": 4559,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/validation/TessSpocEvidenceExport.kt",
+    "blob": "d47ba86a111fd629d28e85b255be17906bae9515",
+    "sha256": "791569dc86b90db1262faca7b70e153f8fc058eca0051d56d80a596669809a99",
+    "bytes": 3526,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/AstropyBls.kt",
+    "blob": "ce9ee004e85a8ac8ca4c21a848c92319fea677b0",
+    "sha256": "537f61cef9f338796b945e925a2139a2cb24040f7712e64ea0ce5694672d008e",
+    "bytes": 2608,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt",
+    "blob": "4de2fcf5f647e32819d0eedd11c36ec7f7d29ae9",
+    "sha256": "fa04ffad3a4c8e07f54a2b9373aee8ab7c2a249169a2bf36b4f4dc5e41ed3260",
+    "bytes": 3493,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt",
+    "blob": "672fd0617acce4ab3966974cac06fae3c0596dec",
+    "sha256": "8edeaa7d60be0278b3b6f3878e8ce130ce03272dfaf41b181e07e6f7370b64f0",
+    "bytes": 4670,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt",
+    "blob": "bf6ced6ac695eda5d700f5fe7604f59742c274d8",
+    "sha256": "8a7ea95d82587c377611265bb4e80ad968ec1509af8bb15f2d66e06f78353f82",
+    "bytes": 5882,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalWindows.kt",
+    "blob": "c38a15bdc4e3764774a6171aa588bed94238be3f",
+    "sha256": "bbc817e8849365d96f46bd93eb65ddaf0b3747b300876fe27b1564af20ef853b",
+    "bytes": 2251,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt",
+    "blob": "7a84174501c10358681491890486ec77e0bce6ea",
+    "sha256": "ad2dd334591b52a1c3f486c90663d7330dfa3fa9f3bfa588340976b8890e90ea",
+    "bytes": 8517,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterConditionalReview.kt",
+    "blob": "551bf88b4b8d78f02e83dc9b8b05a84bf072418c",
+    "sha256": "d4ebdf702802860599e594ab803ad09bc091f77920f57b2f3e2f0bd4b1742bec",
+    "bytes": 3012,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt",
+    "blob": "a2fcab8f09289056bdee9677b89fd2b52058f9b0",
+    "sha256": "96b9be2ae6e64cb48fb74f9e3746c7d09256bde7cbac5f28c933ef6ec9edebdc",
+    "bytes": 9187,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterCrossTrendReview.kt",
+    "blob": "7565a6d95fac9e33d975b496a837fef043c94bed",
+    "sha256": "18e56125f7ec8c79e99517ba946bb3e9a64357df7ca28fcc32fb012487213430",
+    "bytes": 5495,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterErrorSelection.kt",
+    "blob": "6c037cb2c7a74be5f72e1bdab391e619aa4f36dd",
+    "sha256": "990c024fe0227f01772592bb199c343e704d9ca4e41787840efa70a9b5a38218",
+    "bytes": 1239,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt",
+    "blob": "39e040e13d4dfdebfd69aa35dd884bbbcfba2118",
+    "sha256": "743982772f6d4dfea31b2a1020e6d179db5e9ea5b6ad946cbaf2cfeb8865ad43",
+    "bytes": 7537,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterFixedBoxHarmonicReview.kt",
+    "blob": "dc6f6ccca4bd7c3c3494deb8f9c8ad6dd0a1cca3",
+    "sha256": "1e52c0626fecebee01bece4815f265999bcc0bec376e54aa4d65e8fa6da940ec",
+    "bytes": 6207,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterHeldoutStack.kt",
+    "blob": "7e53a50d3ade90216ec3871f16680a56972c875a",
+    "sha256": "efb0e7bdadb0a1c3985daff53e0182871b997221cdc925b5df798a0a77f6dce6",
+    "bytes": 1720,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterJointTransitDiagnostic.kt",
+    "blob": "4e39771963b7b5e67193feaa27e5cc38840cd3c8",
+    "sha256": "b2975213a75a6f436ae3b553081758b03cfae359be3083d954867b21dfbab6a2",
+    "bytes": 5446,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterMaskedHoldout.kt",
+    "blob": "08526f231935665c251e588dfe3cbc6c8c1ab634",
+    "sha256": "bd25227b57812547657deaf300b334e137500bebff7cce3247eacfda2bbcca9e",
+    "bytes": 7007,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterNoiseEstimator.kt",
+    "blob": "0fd24cf079268c61ab89c79f431e2f6b68e8966b",
+    "sha256": "3256618703419cbe4d9c8da824baa3a17a5fc20939ff335388d68ad4a76b5ea5",
+    "bytes": 8864,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterOccultationPhysics.kt",
+    "blob": "916cf7ac873de5cd764ecdc5953f9b01fa5e7802",
+    "sha256": "eb4bf59f34705c7c5a0cdb640029ce7cd4150f790da66b72f8631406613482d6",
+    "bytes": 5586,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterPhysicalTransitProfile.kt",
+    "blob": "5c0c92af0961c900fa36b645dfea2fa7df2ebf58",
+    "sha256": "fdf2c0e3df5374d8015fbf7c25d24a85fd67d6838c66e95f6edf5eab00a245f9",
+    "bytes": 6412,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterReferenceTrend.kt",
+    "blob": "8037edf2015f197d53aa9078a5aff95ebbbab157",
+    "sha256": "2537f939e07533c649becb0f92de7bc2c6b0c6454ac4ecae5370f3418eb9c158",
+    "bytes": 5182,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt",
+    "blob": "e94b76080cdf751decc0d36d5fc045b41ad92e56",
+    "sha256": "d8b9880c8f1f1855b12970ce80487bc442b6b23a69bf4989d49c29dfa4d1045f",
+    "bytes": 11715,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterSecondaryModelShift.kt",
+    "blob": "415fc8be138277b5ba41d9fddf5fd106524c8397",
+    "sha256": "05abde21370a31aa5be63910001ee8b69d86c7211c9ce656961e88760a356ccf",
+    "bytes": 4778,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt",
+    "blob": "cdea3fef7c0963993ce460b036cec7168fae31a9",
+    "sha256": "6bf59dcaa43865896046f3e3f9f68520e0739e6e69516028533353a3255c8e14",
+    "bytes": 9888,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterSurveyCoverage.kt",
+    "blob": "1d2b903d8f8f64599b130791bf365040194e3101",
+    "sha256": "2f6358a0e3ace4207bb7987f29989e99d975873ae3c8439b0442df85dcc589c9",
+    "bytes": 2214,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterSweetReview.kt",
+    "blob": "6a30f169528594a94912169204ff5c19b81eae66",
+    "sha256": "bcb5d6c6307042091fa540785e7afa5e4c3a4d67da0fbbb2c2a18ba3cc896bdb",
+    "bytes": 4080,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt",
+    "blob": "d7078aec6bbab238d564238210d6b308e6048957",
+    "sha256": "d8d2bcc304b4d456bbf53d1961408e024dd825ae92548352cba9a6040b037dd0",
+    "bytes": 4789,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterThirdAlias.kt",
+    "blob": "24501b9457225f40ede013129dc1470a8540f396",
+    "sha256": "f7c0a69f1dd7f673d092401f1d199bd5c39131d6dcc15aaece6233521582c5a4",
+    "bytes": 1001,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterWindowEvidence.kt",
+    "blob": "a988ed3a2b49c19d4ab92501bde7e9f64730a22a",
+    "sha256": "48ca41f1e4480bf26519a5c4acc03d6aaa1a65ee8675d642649c608b0b06d609",
+    "bytes": 6290,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/HunterWotanReviewInput.kt",
+    "blob": "921280f98605ab736a11e033ad8d4ef492d9f654",
+    "sha256": "3b30a14c15e41de8c26f67847a82ef4e1a1e2b3bce67304e9743712aea1b1660",
+    "bytes": 3463,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt",
+    "blob": "4fe0884aa58c40b33c5a895ae140507aba602a78",
+    "sha256": "d802cb484efdad616268561ba144ef9789dc2f35e16d89aa3e580cc8be9201d4",
+    "bytes": 37663,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/InternationalPageJournal.kt",
+    "blob": "795b00b85d8461b1c5ef1bb1adea0f81b1f95a37",
+    "sha256": "5ce5cde93da53af8ce69cb4516ec1f42f93a8e4cf61ab6ebf6a262e34451d73b",
+    "bytes": 6591,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/MastPagedRows.kt",
+    "blob": "98412260a3f4abd72fb7fd91350ae0ddb70ccd10",
+    "sha256": "d3f523b0d85445b4c19a6c969030f5898c6a94833c4a2b94a97b85e6a104eab5",
+    "bytes": 2816,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt",
+    "blob": "c5cbf52838c77ea2b7f78c9f315fa9b28d814aa8",
+    "sha256": "c2e1ecaf32c22efb8ce563a9ab08b5ff64db5303892a668a1b90c362afb244cb",
+    "bytes": 5418,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt",
+    "blob": "1b2813c4714ce106985bcc3e330a41695fba0b3b",
+    "sha256": "15b397a1f0990b9ec1c782d47154cf859d5bd2667eacd475e3c51a7f6b54bc21",
+    "bytes": 30549,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/RomanPointLens.kt",
+    "blob": "d423c5b7ed66718828cc74085056f03e72ed8dc8",
+    "sha256": "feaa9e33cef21adcac57b3a8be340fce58bb4cd7ad84ccef07f5e58d98c08b46",
+    "bytes": 13284,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/SapDilutionPolicy.kt",
+    "blob": "9ca929a454b0974387074ce2d47a2ff51cb8372d",
+    "sha256": "ec4ad9a49fdac1e185b81489ef58123dba49ff4a079af1ff2e165d1302d19a5e",
+    "bytes": 487,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/TessApertureContamination.kt",
+    "blob": "dc50668944aab5d08c7ddaa08356d80ed0d0ea80",
+    "sha256": "018f25a93106425876966ae89791d80bddb74f57f2800cfdb859decbb46a95e6",
+    "bytes": 4505,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/TessArchivePhotometry.kt",
+    "blob": "66c94926b508e689e431e920be44857885b06d39",
+    "sha256": "eb9c40fb1aad02162bbfa48d1bb7df0874ba02164fd537cd31e2d610b949712f",
+    "bytes": 1846,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/TessEbSnapshot.kt",
+    "blob": "f3efea0977804343aecbd1a9df13fe056aa489e7",
+    "sha256": "193e2f071b2118043427345a05ba2809965e403936bbf0d13ebdfb3ea5d8efed",
+    "bytes": 45897,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt",
+    "blob": "b365ef85fd6d3ffa2de61789d4664b05b9d2b0d5",
+    "sha256": "09139cca8c28d9702354f36cbd67378f9256aa65457b1c792f1acf415802e6d4",
+    "bytes": 126022,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt",
+    "blob": "70dc8f58be0049db0a82c5caf0566937e852fe90",
+    "sha256": "d4b7afd038789289fe6a13bf5f4268c0d26c5be2339ba97af76dd93df70d6bbc",
+    "bytes": 18054,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/TessPixelCompanion.kt",
+    "blob": "e1d3591d127ced3d86bc4d4ef14a6b2fd9ca6da2",
+    "sha256": "74f433dbcc0e06348729440cf9accd113209eba87947a347e24899cb258076df",
+    "bytes": 664,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/TessProductIndex.kt",
+    "blob": "c7439f3ef70dfff6200be0e8dc78c3077f91cf19",
+    "sha256": "c4783bd608586512e05019e67c552a6ba2aa83cbe001e90503cb2baea9059c9e",
+    "bytes": 1678,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt",
+    "blob": "325d7841f1b8358905bfb99edd4c8d2a358a8c20",
+    "sha256": "3762016fd0f9231e3c21e5a08862f17dd7b8106d23d1a37e344d350a67dcefe1",
+    "bytes": 4017,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/WotanBiweight.java",
+    "blob": "04a7faf2410d68bf19c6f51812a46244e4d8bedf",
+    "sha256": "c361965fdd190dd087820f107d9fd4b5e105f190f7086076cc7c04fbe775457f",
+    "bytes": 3248,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/engine/xilon/XilonTransitDetector.kt",
+    "blob": "ae029c34f55119576b5c7aa1fbd6942fc82772b4",
+    "sha256": "2cf695f2a8f8d7ca2965eea549b70db4908936dfe70e3ed77e5cc444ae02c90e",
+    "bytes": 37500,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/AavsoEtdReportGenerator.kt",
+    "blob": "a5ebb535349ba38fa72f2014f837c780cc1e1590",
+    "sha256": "5f65201c92f5536579ea809b07f309365fb0a6865432c658c589814886b12ab3",
+    "bytes": 19112,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/AavsoExoplanetExporter.kt",
+    "blob": "4b67005e40c175ccccaec4f44837140ec878d1f7",
+    "sha256": "fefe13dfd589e11c5982bfa603272d974648290501aeafa11db8b16c352acd73",
+    "bytes": 3233,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/AgencyReportProtocolService.kt",
+    "blob": "f214da64de6bfd24858914fed991b60b34499a46",
+    "sha256": "576ec010e59aa614184d670ced9a397bc6eac766a7119776ce09c4165bd0e4ce",
+    "bytes": 25337,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/AlpacaTelescopeService.kt",
+    "blob": "d7c13b6a8ab0ba729a8c5d332437d506fea5f7b5",
+    "sha256": "d5699c6c132da84bb4629f641c69baae796118ebe0622f067edb0ea21504e832",
+    "bytes": 16209,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/ArSkyTrackerService.kt",
+    "blob": "42bd2e8a36cd3c59295f75d7175aad11a92ff435",
+    "sha256": "7f7ddb9a1097c564260eb0a20cf01d72b5dd9e44a0ed5198c2edd966945ede88",
+    "bytes": 76428,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/CelestronNexStarDriverService.kt",
+    "blob": "30956adbec20b46268aac4847a009c04cf9ff595",
+    "sha256": "ce6dd70b80655b6ab05413e0b8545e5059c5d91764d378c861a89377b5c1717a",
+    "bytes": 52867,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/FitsImageParser.kt",
+    "blob": "fab2399ec746e178562a06c8087d0707c14816d4",
+    "sha256": "533e757b08ad2346aa558df4f8727a27a43c48e7654be56c39f24f620dcfa166",
+    "bytes": 33681,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/FitsSummaryPdf.kt",
+    "blob": "e9c757955e3c54c1b65795b7687f815a56c81ba7",
+    "sha256": "812334854278d0354e5db8575b9a14d89bb85b2fd9697cd1c341c23bae80c4c8",
+    "bytes": 3016,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/FlightReadinessDossierExporter.kt",
+    "blob": "4e715290ed97a837a4142ea3c92c14c680062261",
+    "sha256": "2be58a46479961ac8deb0368bdcae802b6b13639f3c1c3a58128b514525b1e15",
+    "bytes": 10723,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/GaiaHost.kt",
+    "blob": "d026d14c2d4d9dc370dab9fb1b0248ddc0cbaab7",
+    "sha256": "411d4425adaa00c41d0b854a3c2845f15017125430bcf707e54b6fac3efc3d93",
+    "bytes": 5171,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/GpsTransitNotifier.kt",
+    "blob": "16b7ccdf6a342678a9fa7e2dbf733ec450d3d072",
+    "sha256": "1513054ebf965f46467ba1848e79c60f7fc8bb56b287ed2e52054557ef8f493b",
+    "bytes": 9065,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/MountCoordinateSafety.kt",
+    "blob": "8118e8e905d1859ee02ce4a9ffca9b21346fe387",
+    "sha256": "6e824c003d9204439ef9eb723b68d3d24a6c0191c404716637b4c5aadc504df8",
+    "bytes": 1944,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/NasaExoFopExporter.kt",
+    "blob": "303a9bcff1ddc32103c99350b842558da101a5de",
+    "sha256": "d4003c6bb6984197bfd90202f4db4d2a24b1e3c87e2667759512dba585252dbc",
+    "bytes": 24734,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/PlanetarySpectralAnomalyService.kt",
+    "blob": "262f1399dfb8831684c1c8b3561e4130a9a0e843",
+    "sha256": "f990fd1e1cdc8da8ebee15f290bddd21978227040a513881b8e47def679d4ecf",
+    "bytes": 31238,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/RealSkyCutoutService.kt",
+    "blob": "8fe739589a860e5a91e3c9ff889c441f96183239",
+    "sha256": "0d86aae3cf12e2197e738afaa776d373f453dd3736184882c9fad06eec003798",
+    "bytes": 5759,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/RealVettingPdfExporter.kt",
+    "blob": "d1231ccc1a0569409d200f773872751e02a8929a",
+    "sha256": "85a5f0afc6ab9ef3fa2a464e76cc131361b4be331c6531d76d640d6e520967d7",
+    "bytes": 38143,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/RomanEvidenceExport.kt",
+    "blob": "bb3373e427cfe78ea9257f13013f45d8e85e89f4",
+    "sha256": "efda5fbfb87c49fd65c0713399c4533a0f2785aea7e6dbfb76d6fef210573df8",
+    "bytes": 5135,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/SkyHorizons.kt",
+    "blob": "d2a3f51e14a2c0d8dbe6663e112ba8398aa5c712",
+    "sha256": "5c4176343a86d04fd755007aa0829cf99dac003bcf9ecb19369ad1d2619bcee7",
+    "bytes": 4137,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/StellarTemplateLibraryService.kt",
+    "blob": "ab2c2254df493009a8c31a56884d310dfcc48f9b",
+    "sha256": "20bc051d52922660d712a10027d7ee937c11675e15a35832c87149b6dd773227",
+    "bytes": 34920,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/TelescopeMotorControlService.kt",
+    "blob": "e9280ce08573646c53650bc480aae5e8e3a49357",
+    "sha256": "6e7403fde55e5463590a5a6d5937467a3886050e201de8749798e0256183144c",
+    "bytes": 54967,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/TelescopeVisionPhotometryEngine.kt",
+    "blob": "d9efc2d61534da802842b1a49672fa9a522deeb0",
+    "sha256": "720b7f0f1bcd063fbe8b549a4afd7547326cfff7e9475a1749f5fab675127499",
+    "bytes": 29421,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/TransitAlertPolicy.kt",
+    "blob": "dc8943068e0fa3eb1d3caf1a710f950d8a644ac5",
+    "sha256": "d0bf07ce8dd1229e58415b837bcf9d56ee66933b02302b3c16e64f2142664f04",
+    "bytes": 1223,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/VettingEvidence.kt",
+    "blob": "b79f67ef62477639ad4fd727e4f7af1b87675c96",
+    "sha256": "31bcdb30c15bf6de09e012ab65489f0d7c48d5fa9c68938a334f41f20b84ef9d",
+    "bytes": 4524,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/VisualSkyJpeg.kt",
+    "blob": "e41f1fda63fa2867962872e3f7a9b34d8fda77dd",
+    "sha256": "2f63829a7d694105c35a305d137d77d009082e21121b5089eb691b6ee43f40b3",
+    "bytes": 1813,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterSettings.kt",
+    "blob": "da12c1bad2b05cb2e052a05b4585838ca8a43afa",
+    "sha256": "f9fdc2810f423af43b120e505143f41ba50eca081243edcf9eff3abaa09c21a5",
+    "bytes": 15906,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterWorker.kt",
+    "blob": "d1b0804eb2de658937ff12d566c82a524bdab0e0",
+    "sha256": "95f235de406fe22e032601fbd4eea9841fdeafc005895b4fb987ab379374e172",
+    "bytes": 3105,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/CelestialSyncInfo.kt",
+    "blob": "36f018977aa3d79279ee81ee9870e69f6ac2907d",
+    "sha256": "5e6275f1341028aab7725f0751b90cdce042176dd14ba168f09825ed740d05e8",
+    "bytes": 547,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt",
+    "blob": "453e9c4864c4ff8e81673a438c593133995769eb",
+    "sha256": "e9391b3f280e01c6fc7320a739e98024e20fdc5b2b52fd69050c4e84e96b84b4",
+    "bytes": 7711,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt",
+    "blob": "b4c9eabf374fda7d4fcfc2488f0ade89d10fb69f",
+    "sha256": "910d789dd3621826fcc3fb4aa509c5523a7b3264ab07a3aed412f78a96fb8f82",
+    "bytes": 17035,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterBatchRoster.kt",
+    "blob": "fc634c6492e1bf011007139baa31b86e139d448a",
+    "sha256": "ea592ac5e585b557e803a9487d74571a57a17b7f585b61fa4ec1f13be9caa0ed",
+    "bytes": 2034,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt",
+    "blob": "c0b332091871808c352fadfc8381643d4e2a8317",
+    "sha256": "18a8de968f92493fcf641f5c8de09108d2bb29098047a8b7204438cec9090536",
+    "bytes": 5620,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterEclipseReviewScope.kt",
+    "blob": "8813df1916e2e13f703e28788a8407fcd5f07cc4",
+    "sha256": "ada9f86c624b120d371a8251c6948f3aca0e6c45fa721ad8d89fe44ecaba836f",
+    "bytes": 1036,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterEvidenceIdentity.kt",
+    "blob": "ce5650bee3acda061ac707c54c77c60115c8c16e",
+    "sha256": "56eebd7c1db3259c173c14f9c144ae5ee215259d3989a6e1d6251abe5dd2cf06",
+    "bytes": 14004,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterExecution.kt",
+    "blob": "0ff8fd254fd049f0c9e22ffb7f94f178de0e8719",
+    "sha256": "0be4a6abced48fb7a0dc9fa3e2a111f2047fe3f015a7a863fc6b70692b5363c1",
+    "bytes": 1673,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterExoMast.kt",
+    "blob": "964a08bcfe0eebc772b0512568d7387468a9752a",
+    "sha256": "4fb5cf5f85cb928af79666da7f7e37f25ba61f3a82378b81932a3813c3dc2e04",
+    "bytes": 2625,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterForegroundService.kt",
+    "blob": "f582b4d3509a372d9079fbc67c1cdbce506253db",
+    "sha256": "56b0a8fb1aae4126c0796631725089cfb899b3ca09b2b0f21a89a57d161b1681",
+    "bytes": 6595,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterMastArchiveRoute.kt",
+    "blob": "eba0c704996b7c2688a40ea11dc8cf2b52aef9cb",
+    "sha256": "4ba648d9203fbfbb2f84872126a8924c659f7f4a347b0819bf2adaecb44bcfea",
+    "bytes": 2114,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterMastIndexCache.kt",
+    "blob": "2fa972bcf5a6bce90ab453480827da6f518becae",
+    "sha256": "805fdef5ce3c8fe8ae03a30597f8b5f7bfaf696c8a6a8052a60f2b6e8c897dd0",
+    "bytes": 6521,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterMonoReceipt.kt",
+    "blob": "51130f155e1758e0b5246739fd668b2a9a0291a3",
+    "sha256": "27c0adc612a698859b43914d5fd86de3a7e97891805c3d17930fb617938db1f3",
+    "bytes": 2393,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterResumableTransport.kt",
+    "blob": "d512934f10c6f80667084780af71c999035b244c",
+    "sha256": "a49f7d31a44213f8229fc59daeeccba8d6131e92ba7b6098421cc8b7e99d7fc7",
+    "bytes": 18448,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterSignalHistory.kt",
+    "blob": "1e6088924dc30fc1bfb08a008a3373f84671c121",
+    "sha256": "50d6a8df0a7561f7e918999f80e79d1bb2261ef673a35f306a0a3fb1ea4c2812",
+    "bytes": 10697,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterStatus.kt",
+    "blob": "a518ba45d9944b0fcc904d1428b1a5e84ddc7cb3",
+    "sha256": "bf16cf2d8ec3f19378611f98900403b7fa2f824c4665da5d2a527c2c390c2587",
+    "bytes": 5427,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt",
+    "blob": "5d9195d001aa15525c8b700bf8e83d0ca2c83a43",
+    "sha256": "2dd7ddd0577a351097f0ecf2854b5c88cc25f14edad283a8921fa74f126817ce",
+    "bytes": 137551,
+    "verified": "REMOTE_FETCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt",
+    "blob": "1d60b08e8d15aeb3b6328b7aa6f847bb9055b6fc",
+    "sha256": "323732339b420386ab95e6445359c3b22267151147b78a27eb943aca2066591c",
+    "bytes": 6951,
+    "verified": "REMOTE_FETCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/HunterTransportAcceptance.kt",
+    "blob": "daef44ab39515d9093da440c5b4b37fc9c93c818",
+    "sha256": "35dcf0af6ec50c119fe99e26b9ed1803773fa0c517e9ce7eaf4a17befb7d6d7e",
+    "bytes": 299,
+    "verified": "REMOTE_FETCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt",
+    "blob": "f75b3cd2d857b4dd55746a0540164554c3aa7935",
+    "sha256": "bc5d2b6bb3ff1f62593ea047409d03494155b6aea427fd5a695ac37bbe67e321",
+    "bytes": 17955,
+    "verified": "REMOTE_FETCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/PlanetHunterRunResume.kt",
+    "blob": "3678e2ce3ff7eceeb6947be6db8fb399c97d4e58",
+    "sha256": "54b776226cd46bc5f182156f453ee2b780fbe5820a6cab7aa6e26c0d278ee621",
+    "bytes": 546,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/TessMastPollingWorkManager.kt",
+    "blob": "ccdbbe6403312e7fa029380a0db0c3a26faed3d6",
+    "sha256": "0289903b29fce9a3e5a40014019c7c95f8ade2550869fed4d70a9d232eb6ad2f",
+    "bytes": 8283,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/TessMastPollingWorker.kt",
+    "blob": "bc84e05295bf6971774ac191634857dcdd5d9cc4",
+    "sha256": "f9ddcc6e51aa208cdf04b8a1eed30121633d47db699d599fd63740bb290a6336",
+    "bytes": 17376,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt",
+    "blob": "ad886dd5d5097f1754a78083e3cf4e5b7f1e44bd",
+    "sha256": "56078c4c2e67821c950dc9c8de5a32fb1d3bfdb5ffcaa93918625eded469c4a0",
+    "bytes": 14203,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/service/worker/TessSurveyWorkManager.kt",
+    "blob": "a633c973881c8384b197507661d2a450beec3425",
+    "sha256": "a74d5e176faf7978bdef69bc73a86731f7b9127c5d761d245a29eff51e16a0f4",
+    "bytes": 11943,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/ApiKeysSettingsDialog.kt",
+    "blob": "8113ad194a547824fa45d94f4b4e282c4831222d",
+    "sha256": "282bf18be78449373e37607dea66c9cc163c9de2a09ae17f370723e444420125",
+    "bytes": 11996,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/ResponsiveScientificLayout.kt",
+    "blob": "4c0ef4dcf294118038f270074ee73fab736101ec",
+    "sha256": "89ca3054e9df5cd543e1ce65fef0593f4cf6335a9ca0f0e9f8ceb66e0ed07b9d",
+    "bytes": 3623,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/ScientificDocumentWrite.kt",
+    "blob": "275a5dd426667db23b4570ae000bacb825cebd10",
+    "sha256": "166602a613f03e668b6603714a2c2ff0a3e08d0cc43fab7ba07006cdfa34ac36",
+    "bytes": 2130,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/ScientificExportButton.kt",
+    "blob": "1059a65ff30aa625a03facf394cacd727a06b531",
+    "sha256": "afd62900dbd5b6a4e3d82ea3ebf7fd70ab4647c205729a0117dc97a1d0ee2206",
+    "bytes": 5698,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEducationalCard.kt",
+    "blob": "4c9014f63d8bb695395e5212858746699d97b8a4",
+    "sha256": "02169c33012acef1645fee13638f6d53e40e5dc62be9595cfe82d7a46dc242e8",
+    "bytes": 15047,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEnhancedView.kt",
+    "blob": "2195027ee21692e6736f879064f536ff784f7600",
+    "sha256": "a2bcacdc2db24395a2d5c24c868b16db1dd319b7f892d8ff55effa7602fc02a4",
+    "bytes": 24312,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmSimulatorDialog.kt",
+    "blob": "cf29df7ac6822de60edf63972f7b87b32630bf85",
+    "sha256": "48716785c6e9c02ee160b6a665796d139a459c72b6efb0152029d58e20135383",
+    "bytes": 6630,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt",
+    "blob": "ecbc107f0c76d6f6d53ff34517c4d42ccec496f7",
+    "sha256": "639fe8224317b44e2acee7f8fdbf6782573c0fe6b36dbc838040bbb73f07b3e8",
+    "bytes": 37804,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/MastBatchProcessingView.kt",
+    "blob": "f3c0f0ff0a8b05154bd59b69cd23b71ebc3782ae",
+    "sha256": "548cb5d03cba1199b4f1708fe3615e6ef00e3f1f5c050d86653f977afdadc532",
+    "bytes": 39541,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/PeriodicTransitAnalysisCard.kt",
+    "blob": "cb5601cfcb5ad73c7e45dd78fcd51491c1b857c6",
+    "sha256": "6f61e7183213bcd1cd6a1337bd5fac7b397b7c3801bf202a6ec450471004a3d5",
+    "bytes": 3646,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/RechartsLightCurveSampleView.kt",
+    "blob": "e7bde8a0997dc0932f25b9fc86d386be2f8a1379",
+    "sha256": "2dd70078100c789f6034ad69a2dca51daeb3c08197d8e8acd6e46330a176a815",
+    "bytes": 6695,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/RechartsLightCurveView.kt",
+    "blob": "15a9a807fce78c7944b61c11d26f7bd99dfcac88",
+    "sha256": "16b1923835a05a0a06cf90980259b089c143573707bac0c0a41a84c92d5fd8fb",
+    "bytes": 13118,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/RomanMicrolensingView.kt",
+    "blob": "bc57408672e6716cf2d0ff3ab64e5ca0e933301f",
+    "sha256": "cbff0ec8259d5cd225189f979686575c0638580ea1849da7f817d2a1d0a00150",
+    "bytes": 30989,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/SmartScopeView.kt",
+    "blob": "1f06e2d72f2a16cab32ade4c58de424178482750",
+    "sha256": "0022a40285daf82ba8c57db7c59e56f715b7ad0685706fcc55ae396a72360b88",
+    "bytes": 14702,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/SpaceWeatherMagnetosphereView.kt",
+    "blob": "236e35b4885ea7910a64b843ede72a658443824a",
+    "sha256": "8322793c1b75942f5e1390db9f929598397cf515599a634b1f3783f5fc8b77eb",
+    "bytes": 12290,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/StellarTemplateBaselineCard.kt",
+    "blob": "1aafc0c4b419632f191de3fa2e9148c88cd101aa",
+    "sha256": "d3be93ac30a1b3700328ae472ab1128765ddc3a4ea771a87554790f79bdbf4d7",
+    "bytes": 25678,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/Tic141913165RechartsHtmlBuilder.kt",
+    "blob": "7c6a1e845f379ca7cef9f77f49f832b0cc33e9c5",
+    "sha256": "2732041f3ae794a2ac926a4866a7af89866fae554f7f34de7d6e8ece0a93d466",
+    "bytes": 26654,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/Tic141913165RechartsView.kt",
+    "blob": "4006a73e24b294a0d424a9574f26ae1d6eb2043a",
+    "sha256": "087d5625e3921482b912d20ace7c88c24681787ddfb5debf9b1650acdb1e711c",
+    "bytes": 42964,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/Tic167418703RechartsHtmlBuilder.kt",
+    "blob": "016c5f2c75463d99ddd4ffafcbc91349ec34df59",
+    "sha256": "3a7e86daa43b6e6930335dd26ff1b99c1259ef3030abc59461d3689cd9d1f3dc",
+    "bytes": 22938,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/Tic167418703RechartsView.kt",
+    "blob": "24759b759725c67b44d6adde50a5d94626315dc2",
+    "sha256": "a6f7d8607f506a700c3d39342ccf972ee734e8b2cffe88653a890f419fb6b0d3",
+    "bytes": 18999,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/TtvOrbitD3HtmlBuilder.kt",
+    "blob": "bc75d031fa0bbe30aea1f2e10f791f2cb0d48c04",
+    "sha256": "48f4eb3c9ceab0f55bfc3a22b2f18a9c4fc28037d0e9530d92e3fcb0dc06f830",
+    "bytes": 20515,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/TtvOrbitD3VisualizerView.kt",
+    "blob": "d54cea1ce9ddf19a23f0d22891687b6e82ee2ed3",
+    "sha256": "18575c260ef4e2aee426e6efec74efd8124233b4f20640b049e77e48d9142dbf",
+    "bytes": 19230,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/exoplanet/XilonChartHtmlText.kt",
+    "blob": "d1d2d6fff9d38bbf56c2e86bde714bce661eeec7",
+    "sha256": "00a0a84957801648a573359523f90cc36be5e8d1ee2be249cb8c535f73eccadd",
+    "bytes": 392,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/terra/AntarcticaSubglacialDashboard.kt",
+    "blob": "182a2b10b6d4895d2141b93b1db854abefd871b3",
+    "sha256": "5f4a928fab701f2e0c6a91c9dbec6caf9415c36f4b8a8a1b9058ce3913200435",
+    "bytes": 15363,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/terra/TerraDiscoveryPipelineDashboard.kt",
+    "blob": "5b0b8b0c08509f1999ad54b1528111a9712818d7",
+    "sha256": "5f88ac529e51bf0afdbe90b2426ce50fce150079707b8b64a4e5b654d1f558a4",
+    "bytes": 25733,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/components/terra/TerraPresentation.kt",
+    "blob": "859e56907ae88f72be1c2bc1481105a175b626ed",
+    "sha256": "5d8626ad1ddc615ffcbc676f79ac22f63b36550c6c61a31bc84ccdc9d869c0ae",
+    "bytes": 872,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/AppLanguageManager.kt",
+    "blob": "64879a01195811fb9f486bf1eb61c84b5c38a3dc",
+    "sha256": "19539951895b8a4d562e90c70fe6d2a70408cbd571c93741f0b950fad3e1d683",
+    "bytes": 10595,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/LocalizedAppContext.kt",
+    "blob": "110788903303201027ada46c1bfef30b39f7eefe",
+    "sha256": "afc0a7e71fc60c4b70c43befd2512ced4d267eed93eed93403621c0f4054c31f",
+    "bytes": 698,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/LocalizedText.kt",
+    "blob": "65a2e87615672bfaabf50d8947137990fd303184",
+    "sha256": "dde70b6214beb03be6d290540a54fe5a7eec1202ae78b86c625ab5fefe2a84db",
+    "bytes": 4261,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/ModuleAuditFormat.kt",
+    "blob": "3c44cda67a9f8f95f9914c587e3c091de9ff3364",
+    "sha256": "4e0dac547fec13861123f7a32345105d576f1be862c99a4efad84f2baccebb3b",
+    "bytes": 591,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/NeoModuleText.kt",
+    "blob": "4322124cd4ab9a0daf3c4bd9d6774eb31e722627",
+    "sha256": "d5d04589b22b7067ee3e052029c090a3053d26c9534fc12a55a05f3fc5e5e42a",
+    "bytes": 1671,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/SynthesisDynamicRulesCoreAndExo.kt",
+    "blob": "d3da523b53f1487365eb628fb0a25506dc024da6",
+    "sha256": "e30229795eecec5931c25558e5377c5c77e0eb43d1eee8fba1a3c7e2a8c29a0c",
+    "bytes": 69337,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/SynthesisDynamicRulesLabAndXilon.kt",
+    "blob": "aed5128934dc1997b6bd18b0cc25e0f36c11a3a7",
+    "sha256": "754a85971ab6ebc8c9b729f3f29240fb5cbc1fb42ce17e98a6b2ce158c3c618a",
+    "bytes": 62574,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/SynthesisTranslator.kt",
+    "blob": "86a4093e7c0cbdc8fe38925bc733d5263e0f6aa4",
+    "sha256": "b9fa2398ed7a0c7d845c20354566c7cdfb7ab1bef6c5daa3c2196246dde9775f",
+    "bytes": 12606,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/TranslationsCore.kt",
+    "blob": "9a7175c72b4e81e40e1be079fefac29245a9a2a4",
+    "sha256": "6379e51f4a5cc32d56f24d9a6466b8f838e91ddae2e98f0b971e18bb94fc7b37",
+    "bytes": 91613,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/TranslationsDiscoveryAndObservatory.kt",
+    "blob": "aaa70ee833a2ef923e77b287ba1c2fc089bcfb8e",
+    "sha256": "de698c6823f8fce3afd4e10079cabfbeb2a5ca4ca6a2d59f65c9dae9863bba7d",
+    "bytes": 46692,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/TranslationsEnumsAndDialogs.kt",
+    "blob": "09475d50b58eca9deaa725240cd9072740f7072f",
+    "sha256": "41450a014837fe59bad1e0176c73debd999521189ba8a13ba9aec5b7aa939fac",
+    "bytes": 47638,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/TranslationsExoplanets.kt",
+    "blob": "a4568da8e74cd6347093be085aca224d2d65a004",
+    "sha256": "e176ee6583939c731975198154d193a869e807918a16b3cc22797837f8c5428b",
+    "bytes": 29503,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/TranslationsLabAndCosmology.kt",
+    "blob": "c32b65155c6810551a12e521e35871424ed9b69f",
+    "sha256": "ffa7af8c29dd438f8d1b255b5f093dd8693457a4408980763bf5ddff731675e8",
+    "bytes": 13433,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/TranslationsModuleAudit.kt",
+    "blob": "cfcd3c1e7a7b8097cf6c057ebd883addb8db6f2c",
+    "sha256": "489c1f01a2074ffa9b25e1f5b8318ac86eca78a7df6fbbb677fbf811bb8a289f",
+    "bytes": 7287,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/TranslationsObservatory.kt",
+    "blob": "f3be8282244ad778aa9c6ab26a18fa0d3fedc498",
+    "sha256": "16473588da9800904b7a044a96729daf0193f9ec6dd13852f8d4c03cc116f664",
+    "bytes": 12347,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/TranslationsScienceAndTerra.kt",
+    "blob": "945a8a6443140aea33bf29d24a959d5af78574f1",
+    "sha256": "be9560dddcd4a8ebfd4766c8b7d6f08693d8a4679d62813f172dd8c9d3070020",
+    "bytes": 59389,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/i18n/TranslationsXilonAndVetting.kt",
+    "blob": "970a73c33d4e76e2b4df91a51b6d117b61a1dc5f",
+    "sha256": "4ce9a6efb3e83b8c29beb68ca5131621dcc54a8ecd01fb1dd778322d2c3b5dec",
+    "bytes": 45048,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/navigation/ScoutNotificationRoute.kt",
+    "blob": "5d5e042a2435b6ab50a01a4d2e6d188756b66e6a",
+    "sha256": "e868a7d180b79817a30de6237b7552decc12e38a59180014fe91e94b6c71aa75",
+    "bytes": 430,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/navigation/SynthesisNavHost.kt",
+    "blob": "d8acfb01198a1bf546afce97a579639517928ed9",
+    "sha256": "a5ae280d4131f2f9fb83135e6d0618b65527d56e0eef0a6cd4a5669931aea999",
+    "bytes": 14286,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/AdvancedDiscoveryScreen.kt",
+    "blob": "dc01d83571ef5f071f64c6f7781eaac6968cf9ae",
+    "sha256": "1410906e69e5b5574b2030409383a8c24e2da31c152f18697ce2ad1620160439",
+    "bytes": 133657,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/AnomaliesScreen.kt",
+    "blob": "fe668a85760d14fdac94df84d66cbac9339661bb",
+    "sha256": "16602e6acbb33c9975ff456cd7bbc10e4a321a74e9f4e4abfec3d775b7f96a12",
+    "bytes": 7682,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/ArSkyCameraScreen.kt",
+    "blob": "69fb911027c752de1b00a59c5bd4a329f04a9a13",
+    "sha256": "d541e6e14914861b03b14f071140e4922bc06913ed81ec1bc524c766e3a3868d",
+    "bytes": 61799,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/ArSkyComponents.kt",
+    "blob": "564b9e01babee734976c982bcf89f5889accfa9c",
+    "sha256": "a25041121993e60b564a05ebfde95d0718ee10abb1e2a33268efc81687b2bfbe",
+    "bytes": 40825,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/ArchiveRadiusPresentation.kt",
+    "blob": "7613221f1c2dc192ad5c30d12672132fc17f07db",
+    "sha256": "31cff00d6260d5a8ecabafb8b81d74eb9d52b114edffe58ec98c9067e9acf9da",
+    "bytes": 2429,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/DeepHuntScreen.kt",
+    "blob": "d84eb0c489e1ef0477520fdbe78cf380e989f08e",
+    "sha256": "ad3b4e7058bac1da46983d6644197e5957fc2881b6c6f701d87b7aff3d331e72",
+    "bytes": 61691,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/DiscoveriesScreen.kt",
+    "blob": "de9d9272233b00749e0be09ac7340965e0b42082",
+    "sha256": "13f816b0834a6bc8f11c74dbd57af8073530038f2b5a9e895355c229d82b28b3",
+    "bytes": 7494,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/EvidenceGraphScreen.kt",
+    "blob": "eb2d5add4b7f4a3c3467ad5177d8f3feb8fdaac6",
+    "sha256": "25d9a505628b50f5662573e75d6e871b5d8a5de7ca3db22b8b47a92b4cbc240d",
+    "bytes": 8810,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/ExomoonTidalOceanView.kt",
+    "blob": "a5edd91d45052f157533f4f4f0b959a59ee34105",
+    "sha256": "8cf90b2504d958631e54a2ebf329c89dd19aca3f0bc67c96d9c17897b1813261",
+    "bytes": 9792,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/ExoplanetDashboardScreen.kt",
+    "blob": "ec81928ecc5daa580fc76c3fdebef0270108d273",
+    "sha256": "99301b9efd3319f0b88eaf388796fbd873fbc9446d06e353f6cc9db1b93a5ce5",
+    "bytes": 19542,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/ExoplanetScreen.kt",
+    "blob": "da91406906004d000581d7266b74f1c5ddea0d4b",
+    "sha256": "13ca999a46cd3afe15afa1c0ea56ab5e005eff719d7b997361eab96044f552d1",
+    "bytes": 61386,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/FitsHeaderSummaryScreen.kt",
+    "blob": "c77eeb4161e0835a753fb30164031bab52ad390e",
+    "sha256": "b9d86a5e1336d98dc0c81ec44cd495996bb0f00db25ffdd293a9a4760cb5e43e",
+    "bytes": 20240,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/HomeCatalogLabels.kt",
+    "blob": "02a83366754de49508864fae1b67cbb237a6277b",
+    "sha256": "e090e6bc459072fe5831643e68cf0511142e2a3f51fcceeb90db80918e70ea4f",
+    "bytes": 10230,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/HomeScreen.kt",
+    "blob": "aa30eda1306d1b2909e878f7313e0d826d1483c5",
+    "sha256": "26357e2348ed003aff7b4726c108fc924786c7ba66152f3c24260ac1d39d82db",
+    "bytes": 65303,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/HypothesesScreen.kt",
+    "blob": "53a81423139321511f845b69241b43a4009fdac0",
+    "sha256": "710372072e57913b5ef34dbb1cfeb04adabc804dbb3ca3c38c29adce3ffbfc76",
+    "bytes": 9878,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt",
+    "blob": "6422d07cf0e5a013965a8f829f7dfaefab27dc47",
+    "sha256": "dc77a2a82e4b1c3e670af277061c018a47e724c2646228b1cd4ba951e1b52892",
+    "bytes": 20457,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt",
+    "blob": "10786a70bd73bea252ac64a3d868c39e1e085604",
+    "sha256": "12e7f42a7119a6a5de6179780aeef5d5db2d784a61cc8d68eea5a419fbb7a192",
+    "bytes": 63398,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/LivePhotometryView.kt",
+    "blob": "720aafe7f1bb17b4d7deec40fc8b805c3b15b779",
+    "sha256": "09d7fa14fb8809e9a491829613d9c6c8180302667ab325614459f5928492a5c8",
+    "bytes": 49041,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/MixedDashboardDiskChart.kt",
+    "blob": "7afe9ea944407c2ccc2df5c7c9bc4106de0bb94d",
+    "sha256": "7bc4a3ccfc0ff34c60de32bc73fe411e9b3a895cee871caaf458268620112b92",
+    "bytes": 14433,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/NewInvestigationScreen.kt",
+    "blob": "8c4ed321de70f2a9d53c0c17660eca312a43d81f",
+    "sha256": "21d67397120e729b7f1dda7160f2ef82e14074100602bd949c0133edd1348e89",
+    "bytes": 5407,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/PlatoAsteroseismologyView.kt",
+    "blob": "23359617aa16a08ec68e15ca9fec4c89281df7fa",
+    "sha256": "6b3d32f3af7866c4f97d39a3e8b321556c1a6fbe410d955d09bd6df5040127df",
+    "bytes": 12495,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/PublishedKepler9TimingCard.kt",
+    "blob": "62a6862a49c17968b004974d7a875fe853300288",
+    "sha256": "81b25b4e2608d0b4956cd598ad300a4857dd4d0356d85911f518d35bef3cd9e0",
+    "bytes": 5812,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/RechartsDashboardHtmlBuilder.kt",
+    "blob": "0656b4a49335b2a1e4db75b0cc08217c28fc1fdc",
+    "sha256": "0a5bf91138a3d6febfe35abb8b03df9cd7992e750d0461e796c0e597e74fc0c2",
+    "bytes": 33153,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/SynthesizedResearchScreen.kt",
+    "blob": "2c921828e8970709ae24294e634c9e2df6d24365",
+    "sha256": "2d4a1ce5aa10bb5e58f9a5c175f19235a284a33f592078069d8dc7f232ba63c4",
+    "bytes": 42401,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/TelescopeCameraVisionView.kt",
+    "blob": "058f3f742784fba3d056b3aff6b7f0d6458a2102",
+    "sha256": "d9c49b7ecef88a6a1d3b8a2d4e6cc3a03c4632c3e93f2e657dff2599e54c5fa7",
+    "bytes": 45214,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/billing/LockScreenPaywall.kt",
+    "blob": "bb75817f87bd6004d19187dafc7cc6e3491a069e",
+    "sha256": "f82a0a8457b172da445102fa7bb9801931c517fbf86cf3e82261e9d02b3e314e",
+    "bytes": 24926,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/cosmology/BigBangUniverseScreen.kt",
+    "blob": "2f74ad9b58360b264d4d162db59ddc7ff3833757",
+    "sha256": "f6bf1a069d933948671274e9d40060a98199018320a69c3ce56e4030528762d9",
+    "bytes": 26737,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/cosmology/BlackHoleRelativityScreen.kt",
+    "blob": "e64d0d71680148fbbdc9c5ed6eeeb78802432cf0",
+    "sha256": "0aedaf4d83a49690bb39b1d0b525ce3e0c69e0cb20fca3810c1c05f49e0f9d3c",
+    "bytes": 17925,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/terra/OfficialGravitationalWaveCard.kt",
+    "blob": "f91cf3b24ad75efe465e93e829352c43fc7f0ffe",
+    "sha256": "8d2f1a65b2fbcaf9c31a4ee97ab05de3bd8eec9e5c2251d8448fa4b4d0d6315e",
+    "bytes": 10584,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/terra/OfficialNearEarthObjectsCard.kt",
+    "blob": "7dc366b669764c38c7559da8b083c5a77fa827e4",
+    "sha256": "a7f38835cdecd2c183874349de752f564f31647250d1fe9a1447bb10519ff489",
+    "bytes": 8200,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/terra/OfficialNeoEphemerisCard.kt",
+    "blob": "5926cc9cfdf63defbceff75f5f8de8c511952666",
+    "sha256": "6b346545a0eaf5327564bf8d53d1dafb058cfb2d9715f73de12bf7db7a32d08c",
+    "bytes": 13670,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt",
+    "blob": "497339444a83c318f1b89b18bb48fb2cade8b76b",
+    "sha256": "c20c5c682d5c87f6eef4712dc853bd9f90552df08b0bba220477d723a8de5ade",
+    "bytes": 52125,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/AutonomousPlanetHunterCard.kt",
+    "blob": "ca86fb43d8a1893f6b9d40fc525dabcde0854dd9",
+    "sha256": "c13c51568f4a26decfdba9247963dfd2ec4cbf7d9974a4050b48e3889b5a55f2",
+    "bytes": 18838,
+    "verified": "REMOTE_FETCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/HunterLiveTelemetry.kt",
+    "blob": "113924d5326477f091377bde576e803fa66bc099",
+    "sha256": "14de7ed6c44e4bb8a9163580d17cdd9b54acc6c28dfdddf7b294563d40b879f7",
+    "bytes": 8787,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/HunterStatusText.kt",
+    "blob": "de6bc0006805c19b5f7cfa4a23a305e436384448",
+    "sha256": "e4aa49484acd78eadd6281d35eb74e7945c72ebe4d687f900f30fb55f6fb62f6",
+    "bytes": 3772,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/OfficialRomanCgiCard.kt",
+    "blob": "3655f19012708907aed87e4461b1b09ded1562ce",
+    "sha256": "5d5b544b06c79ba28e7f76e214741be0caec05b70ecd775ba423fa4954973808",
+    "bytes": 6457,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/OfficialRomanDiscoveryCard.kt",
+    "blob": "714d33ac4caae89e886cc1942c5651a6f8073a02",
+    "sha256": "a12cb7efd7c2b6edb90588fe0572736505142f151de7fadef3a896dc3d1d6b2f",
+    "bytes": 15222,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/OfficialSpocDvCard.kt",
+    "blob": "c915a22be5bf9fc974cbff132c54d87942b1300e",
+    "sha256": "55858f2f4b1e7e2110eb26cbfe7daa3a2e3b2b4312c65c363b35374783318963",
+    "bytes": 11042,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/RealTransitPlannerPanel.kt",
+    "blob": "8dd16b0e6eb7499ae97f69f8191a98e7f9fff8e1",
+    "sha256": "bd94a33e4c4941ddc81e450a1c5624509f0c8e801e6382cdcca5248fe132d8ff",
+    "bytes": 27928,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/RealVettingAndFitsCards.kt",
+    "blob": "706cf805dd90eaf9ce5cfecf1eef3fb229e8476a",
+    "sha256": "ee08e30f4ffc4ebbd9eebd5c8320c43961257b715dc0980ff29397dae7f4470f",
+    "bytes": 41111,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryComponents.kt",
+    "blob": "aa205519f448c1a5b876c0658f81b6d9e6884609",
+    "sha256": "2d5882bfb767570e0f27e6cf9931280953217e09fc4d552af0c2a9f5c1d43d1b",
+    "bytes": 96391,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryScreen.kt",
+    "blob": "df0bf41a3dd7976b6725cbb4e3dd270d06da5ae9",
+    "sha256": "45b1826df59121ba24174e11d701317177995a736811eecf4306b4324f89120a",
+    "bytes": 102286,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/theme/Color.kt",
+    "blob": "a4278f762b3cfd00dfbc5bfe06d9e56cd6bc3f43",
+    "sha256": "46346387c0af784b4cf66277ed6515eea6dd621e6614d34b21a0ad8ae5ae410f",
+    "bytes": 518,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/theme/Theme.kt",
+    "blob": "2c4dfb880fe0d2cbc6aabbc466122cf6c91724c1",
+    "sha256": "fa73a12a52694f053cd94ad1df538822430127ad701e3756910c16be90a9a8ce",
+    "bytes": 656,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/ui/theme/Type.kt",
+    "blob": "bbf24f479cf6e6b5416d77773041f42ec7100c75",
+    "sha256": "5168dde702778d1f938692b9cadb9f6d0b4dadb184bdab338f9fa4bd703cf63e",
+    "bytes": 2372,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/HomeViewModel.kt",
+    "blob": "8cd973c8450b50de70f7536eaef1bca9abab1969",
+    "sha256": "f5c95a3597beffb19aed023b1df436fad59c6e9af56e5cf3374b2d094c775fc6",
+    "bytes": 8769,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/InvestigationViewModel.kt",
+    "blob": "b734feba66f66ff15459a0b8b5e8e1277207a603",
+    "sha256": "6e9d8e705d789819cd0c5f32e03557b9c3f65d0b26df2770e432dde2b8236f5c",
+    "bytes": 30905,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/SynthesizedResearchViewModel.kt",
+    "blob": "8f9876d8204277ac1293fa14c80602bc745b9f28",
+    "sha256": "8c13fb83287d08aaf0d7e13aec3af3598344ee6a2b86012517b86e47fe4fe368",
+    "bytes": 8189,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/exoplanet/AdvancedDiscoveryViewModel.kt",
+    "blob": "14ce7559b5d55e9cb783d2f9aab1b239453d2741",
+    "sha256": "73f32a48273063d1445a98e2573979d3ac2eae5930c9ec7b5885aeb5cd0ede20",
+    "bytes": 136289,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/exoplanet/AdvancedTab.kt",
+    "blob": "d6c9a2a3908e95f85c9cb6f8584fa86b1ca10f45",
+    "sha256": "7244a748d3214aeb10f3583935f5d1ab12537745604764feb843658dd4410916",
+    "bytes": 2597,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/exoplanet/DeepHuntViewModel.kt",
+    "blob": "bc63a82d5056870e1c0aa606236313655fab0fd7",
+    "sha256": "6ef2732aed033911ad2b701975ef066d3b9c2913ac6b68665632f8ed3e751b28",
+    "bytes": 20072,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/exoplanet/ExoplanetViewModel.kt",
+    "blob": "00c731940855196a07f97b275a477e37905d6240",
+    "sha256": "7bab19388055392bd0ffccc71570ad2a8e7e51e897312d0d701243ca35d64f1e",
+    "bytes": 16984,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewer.kt",
+    "blob": "5322396a086b7c08a268fa5639f0ad678a1e72d0",
+    "sha256": "4ea01974b7bf2f83471a3ead4c9d8926ceef6605bcd3617a75e4635dd63a1c4b",
+    "bytes": 6853,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/terra/TerraFrontierViewModel.kt",
+    "blob": "79543ad844ff9901edd822b73a9e7f7981ef3ec3",
+    "sha256": "d171569442b49aaa3e7c0c1d4cafbb0d3cccfbf7ef3df0dc3ba60f73bd663681",
+    "bytes": 19199,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/xilon/XilonPhotometryFence.kt",
+    "blob": "a7bbf98a4a729ee610607c2d910212e806e04e09",
+    "sha256": "05d0c0bc85619db70d61f480883b5670e690432f3bfbdb9fd62135faaa8e0285",
+    "bytes": 431,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/main/java/com/synthesis/viewmodel/xilon/XilonViewModel.kt",
+    "blob": "2c1793553945e1bf281a361092b8f4027bc34703",
+    "sha256": "b992a5eb00fe5c9c0ebd7e75117f58a8551f65f9a1780fa5e7dd094b85243d6d",
+    "bytes": 44567,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt",
+    "blob": "99d2660726e0a7c94fdffa746f2ba6eef57f909e",
+    "sha256": "a1e7650e88f851549206ce699b16dc1e6eab9084ae84dc0e7b3bbe8474343385",
+    "bytes": 10549,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AdvancedEngineIdentitiesTest.kt",
+    "blob": "b7b1ee55d6c6434626602b0839c29481e3d05b54",
+    "sha256": "39aa2b2cbe2912045903a59dcc57e85ba53ce723c47259e2c86feee18616ef29",
+    "bytes": 3333,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AdvancedEvidenceBoundaryTest.kt",
+    "blob": "13acebf68d240c9472fd917dc58070226d22b236",
+    "sha256": "fa86889497fd90eeee677527a065fa914d4996e6ff891c230fb0b62781d45203",
+    "bytes": 1365,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AdvancedModuleRegistryTest.kt",
+    "blob": "32823ccc0b1e4003651ac396c3d19670fae8e833",
+    "sha256": "9f3d09b457207ee9938fc184db37f37ee3c3473dfa0bc6c143e755cb63c905c2",
+    "bytes": 1756,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AgencyReportFapRegressionTest.kt",
+    "blob": "f5a46a2360d1c48055d4a2ed49392a87e4e52a3c",
+    "sha256": "cdf4347304833869aab66644189316cc383248982465de2153126164357edcff",
+    "bytes": 1773,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AirlessClimateReferenceTest.kt",
+    "blob": "627d581a67c1bf55704a506e4573816c0a7387f3",
+    "sha256": "81168d61dc21a611ee375b607d47d1d474f662cb939cbf31437b215d2c7a9b7c",
+    "bytes": 1454,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AlpacaTransportLoopbackTest.kt",
+    "blob": "cc5dad9119c31d1b5d80cd0d87c772ee8edc4581",
+    "sha256": "055184bb43ddbcb11873a0138b66c28dc1c9d8844a1c653a052941f86d570e51",
+    "bytes": 5219,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AppBuildIdentityTest.kt",
+    "blob": "e6f70760dbf1b4c994758dec0d8652ad628a1ccf",
+    "sha256": "2023a146991a482c76c443bfa9ba268efb391265af991543c1a44922663db088",
+    "bytes": 2010,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ArchiveGenerationSelectionTest.kt",
+    "blob": "3562f7c1f1fd4633ffa6f160824300c0110f1c28",
+    "sha256": "70e317157fcb050407eab8671eaaeaa7dec89653bc4c08bfe830cf3470235503",
+    "bytes": 1059,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ArchivePopulationFlagsTest.kt",
+    "blob": "0fc3abed7c0fc3eb7a7b1e7a83ac5ba4bb87bdbc",
+    "sha256": "fd7704276dc8fe4b0cd61cf4d249a5e744161d67540dd5e234b8694ca21d7ba9",
+    "bytes": 4404,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ArchivePresentationTest.kt",
+    "blob": "890a60202182169b8cbdc1c1d85d295c98ef0588",
+    "sha256": "7df28cdc46aabe3b42f5583f9c73c55acae6a4c2923abb0004f6edd5e38a07f4",
+    "bytes": 11690,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AstrometryAndLiteratureTest.kt",
+    "blob": "2cfff9eccae724eb666184e220341e1f4caae7f7",
+    "sha256": "21cb4ca2dbff131444d49b2b6aba1975436bb07a796d0ed449e1f6a7977d5054",
+    "bytes": 4740,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AstronomicalSyncWorkerTest.kt",
+    "blob": "d327b2321076e8566dbab828fb39e4828d1fcbd5",
+    "sha256": "b75aff7455799789da5c0e71e9767f58f0550fe3c7e7801bfb89da4470099570",
+    "bytes": 2471,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AstrophysicsNumericalDomainTest.kt",
+    "blob": "a499e23e235b87934680d7e80f4e9d1cc9b69810",
+    "sha256": "56d6e46b73f6099d5f4aef86b5e58bf07cfc20bb7de1c6180d3a86800db48df2",
+    "bytes": 3585,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/Atmosphere99Test.kt",
+    "blob": "5546cd7c80a92896b5dab73db0390fcc6a02eb0f",
+    "sha256": "cb5b51156790d87fe72154d8482558eda11e03f2610b27a34e851d2ba4409d2c",
+    "bytes": 2050,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AtmosphereDecoderCatalogTest.kt",
+    "blob": "d1bb533f0823af28b41c8cd79df0ef8947fd9d04",
+    "sha256": "ef39496a2f3983a452a8f1f7d17af753b9cc4105864e2035fc2873616b9da5bf",
+    "bytes": 1549,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AuditRev2ComplianceTest.kt",
+    "blob": "eb2c8cf4636aa2be2988d43d18cf2faf9ce7eccf",
+    "sha256": "783f24810387fbada64087c6557bb86196ce4e39bc5c324155c36a18516d1790",
+    "bytes": 40803,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AuditV21RegressionTest.kt",
+    "blob": "b6ed5fd45d0852c74e5ce783ceb5da5aa71fa881",
+    "sha256": "30f836829a9bdb04f0389b9a6cbf7bd01e55bd728cc64978bdea45c0c33b32c5",
+    "bytes": 41337,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt",
+    "blob": "41612fd7cc79c890de313496c2931046e1fa69fd",
+    "sha256": "9335658036397fa50992ef25d87f895ac4405e9b7457aa0a82183b2a1d825562",
+    "bytes": 14141,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt",
+    "blob": "2ab5918d5c6dfd249acf6740ca4327e91a68cb2b",
+    "sha256": "f7a5815da410935ddaf3a56bdf591b78e6c21ce33d13c537fa6f3e4ba67adfb8",
+    "bytes": 13206,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AuditV36Lots54To55AndRoomV9Test.kt",
+    "blob": "b90eca0c4c0fb5a268aeb29a55e8333be2002093",
+    "sha256": "c3bd6db45299d97bcce7d1985a132756c4e2d26679a127b9a80d4b925e2eb6aa",
+    "bytes": 37926,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AuditV38Lots56To57Test.kt",
+    "blob": "53a5a603af92723ce6c32e6a9d61c3131ac08cee",
+    "sha256": "fbad1e1703b7c4fcde3f346887d502a64e5bda0dffead2b5efd0a4397cde1380",
+    "bytes": 32993,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AuditV49Lots58To63Test.kt",
+    "blob": "d4838e11a18b3ba619518091abcd1350063634e7",
+    "sha256": "11f0e30bed768382e3270a70c1fe094e76a3be9b588c789dcbb8deef5ec33cb6",
+    "bytes": 40293,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/AutonomousPlanetHunterPolicyTest.kt",
+    "blob": "df40a9595047183a07fb057c50fad28bbefc586e",
+    "sha256": "3c946c285c87f2a5dfdd463dd5c7d37125af566704c28b54bdd1648b092027b3",
+    "bytes": 3724,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/CandidateRecommendationIntegrityTest.kt",
+    "blob": "9bf268ceea6d205ce851e22374a24a7168807b17",
+    "sha256": "aad4f61ae4efcd6ac6d3c17cd3d9bc17bdd2ee4c0a77e20319ad15cded644221",
+    "bytes": 900,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/CelestronNexStarDriverTest.kt",
+    "blob": "3d04e3f8f09263a843382da895bc76677c3967de",
+    "sha256": "405f76fd2b544d2c921074b5aa479d769fbbf91fa63d3a02b6f44400f2912d19",
+    "bytes": 3005,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/CosmologyScopeRegressionTest.kt",
+    "blob": "a9318101d9584c12395c3582f63c3021480139af",
+    "sha256": "e5d4ee1c6f041aaa61510e107c1b5e70192d0c88822c3c6ec7f2b34846a1ec72",
+    "bytes": 3203,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/DeepHuntEnginesTest.kt",
+    "blob": "025ad123e6d7682ca6de785c3dcefb40c9362def",
+    "sha256": "1b807b206d904479c6dc8ceeff5b8dfd60b4f356d653baba58ea07b8e4df5a2b",
+    "bytes": 6425,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ExomoonEvidenceLabelsTest.kt",
+    "blob": "9e112216d38e76c66fb851ebb783173b126a3df3",
+    "sha256": "3a25be2e2449de142caeb4b72457072f0eaf84a27e948c2920c614773e67e8ff",
+    "bytes": 671,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ExoplanetCandidateClassificationTest.kt",
+    "blob": "54e3f0247e0bccd8d1fb58b7cad52f27e08a9997",
+    "sha256": "18c5f70c4941a77b8307c001b8fe2d21e0312fab307130c1e4c8504ef2ff9887",
+    "bytes": 4903,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt",
+    "blob": "4df743a70cf2a7a22365bf4146d1d9129788a040",
+    "sha256": "ce1af9672e096818dcb84a061855d0b1aff7358b30bb5ab2374ea011255a6875",
+    "bytes": 10404,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/FitsReaderServiceTest.kt",
+    "blob": "39c8cfeeb36e79c00ddf1c1a42cb3dc6ee0c5e54",
+    "sha256": "f0cf87cf5c1f71acb61082773839c68497a1987bd4fdf2309b550d62ec6889c8",
+    "bytes": 4910,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/FitsSnrFilterAndRechartsTest.kt",
+    "blob": "da41696e63652a32b2d4b07444e45d706c59504f",
+    "sha256": "5364fd373feb5d96d9963c41b00a5960611f295168d466a2e9670b739ca4004d",
+    "bytes": 3759,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/FlightReportIntegrityTest.kt",
+    "blob": "3e798d6e1fd0d12b177dc4b9c1d465fffb786add",
+    "sha256": "a28605df6f555986b5b9f83db3d9727fd5babc25ed9a6c1c26baf00b9aadbe46",
+    "bytes": 1959,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/GaiaGeometry106Test.kt",
+    "blob": "b6a99c61e690e1a224704a16f4b2dca55def28ef",
+    "sha256": "8d458448ac14905f15a2b3cec17873ec3e33c603a69a40edf93248e45ac8e6a1",
+    "bytes": 490,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/GroundObservationExportTest.kt",
+    "blob": "a07fa95689b718b27e06c589f9ba102a188b99dc",
+    "sha256": "392bc3a01d79f2d3fae250c6615726fdd78d47f89b8ca609ba9c15f65dfde1d8",
+    "bytes": 4339,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/GwoscExplorerTest.kt",
+    "blob": "f41209be70ba7fe8857b91bd75e7daef8598ec43",
+    "sha256": "d4d661f7e40709526e72b2cb3d47b3cfe06e5697de1202be9b138b37aa95d6ac",
+    "bytes": 2750,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/HarmonicAliasPageTest.kt",
+    "blob": "a63742b39ad21ca44464912f42a83a51f27904e0",
+    "sha256": "de852bb4acee33644f15fee207a5c0f2944c7d5879b5fe87acd74abf117b9311",
+    "bytes": 4004,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/HealthPayloadTest.kt",
+    "blob": "c675d99388fd62c8ca3a9fabf2d6b3c318b067a8",
+    "sha256": "0b2294da97f3f553bab7d05c7fb5bf0bdd036a9a32c40195f484550eb2398eb6",
+    "bytes": 1674,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/HunterEclipseReviewScopeTest.kt",
+    "blob": "4d42984d2e5e19b94cd8f4537b2f3b3e57c5cec3",
+    "sha256": "ee8449e1a69f5109dac2cde6cd1903cbe26e3cca47d9ad266a9c96fe86251bc8",
+    "bytes": 1492,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/HunterExecutionPolicyTest.kt",
+    "blob": "6bbb76df3883dc0abbea68b5c1b1941e4a0dc8d0",
+    "sha256": "fca7c5bf3e32486cda38c1c8807327bd7fbde31968c95bb289b15a7ba4b87415",
+    "bytes": 952,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/HunterMastArchiveRouteTest.kt",
+    "blob": "49c48846d7c86a1001baf9327f40ca26bd314b4f",
+    "sha256": "02c0100a4d8024fd884b9f610537c63b93da96c47fdfb7b9eb3ed5d46cc720c1",
+    "bytes": 7132,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/HunterOccultationResumeIdentityTest.kt",
+    "blob": "5fe44a14a13a5009658f2c107ed2325e72cc3fe1",
+    "sha256": "f9f96671cc3f2414e62ea978508591bd2efa7b221f2f4a45b820f67bc10acc3c",
+    "bytes": 1263,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/HunterResumableTransportTest.kt",
+    "blob": "7d2a2a1683055c99842a846cdb69e67c3fa74274",
+    "sha256": "72b0b2cc81c1284b1216a87a295aec3d401fc05f0ec4df1230f8c70866462cf9",
+    "bytes": 18666,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/HunterStatusTest.kt",
+    "blob": "2a4421d0ece50b25e83d7228781c137633139e46",
+    "sha256": "b5666a6d9a6f64eb2f18e1ae390fedbebc801b62c23383a768fa032fccbe3b08",
+    "bytes": 1798,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/HunterVettingReceiptTest.kt",
+    "blob": "545f3eeb157d42d5934720812c15b126550e95eb",
+    "sha256": "e9cfe2e59839be7a539fb150c7816c9c54e8ae72008e349946adee802e2e55d6",
+    "bytes": 1856,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/InvestigationObservationProvenanceTest.kt",
+    "blob": "27ed49ad1a6557cdaae2653c203df0472ff3a62d",
+    "sha256": "230ea36cac4a7807e622c27f54c5ffaf5ab6d1ca9417853216b91ee4c0fa9a4b",
+    "bytes": 2933,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/LocalFitsDiskTest.kt",
+    "blob": "edc5265087ac78c974acb7bf9282ec532d888c20",
+    "sha256": "969e8e0939ab4809ec03ff739091c3e28b8d0c123f60c02e5cf52252affb2191",
+    "bytes": 1744,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MagnetosphereDimensionalReferenceTest.kt",
+    "blob": "c428d8b10d099eab1f544dcc6b05dfa57a203851",
+    "sha256": "c304cfb35a03fab155cdeab589447e80072e4108015e535062eef8c5d62804d6",
+    "bytes": 1932,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MagnetosphereProvenanceTest.kt",
+    "blob": "46b0539aa1aebe22745f0dc1a4ae1a309b126d0c",
+    "sha256": "b0057ed48a9a5a54ae1ecfb2d77446a1ca8933234b11a7bc73ce608d27fbeab6",
+    "bytes": 1690,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MassAndPhotometryAuditTest.kt",
+    "blob": "b780ebf4ea8f9d4389cdcfc20c98e33cef53d2b4",
+    "sha256": "77b57d50fb1cda50923090b066806f08fa3a6265e57db5f1dda0c453ed735eb2",
+    "bytes": 4070,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MastBatchProcessingEngineTest.kt",
+    "blob": "1b48f390300b5119786972554efbe3403447535f",
+    "sha256": "03594054c976327b4d3e473352481cc4ca76c1fe40481c055afa800c843ee974",
+    "bytes": 4703,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MastDataSynchronizationServiceTest.kt",
+    "blob": "74f04a4f6627d1869029d7c938a7eacdd87219d2",
+    "sha256": "b2a1607a6f12778acbe78bc57863610aaa30a7efeb3540fd6a51315af8c6544e",
+    "bytes": 4805,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MastDiskLightCurveTest.kt",
+    "blob": "df4b6e128d3a36071687c96d90af8c5e0a226c2f",
+    "sha256": "805323f276e39b335f394f4638e4225ebaa99a65684ad672f77f5b143940782c",
+    "bytes": 4574,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MastExplicitEventIdentityTest.kt",
+    "blob": "deb29bff764a63d3fc798af7a5cc05fec382c490",
+    "sha256": "fab906ab89708bb2c722e7f12426e8aaf6e32249340ec1bb6a78ed758df69070",
+    "bytes": 2843,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MastFallback120Test.kt",
+    "blob": "c998f9b91212b02598d784bb8437dcca4de49b6b",
+    "sha256": "06b5850861d8d5ed8adf8440c6f95652cc15cfe589a57d48eca4d81d3aeb076b",
+    "bytes": 1984,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MastFitsTransportCancellationTest.kt",
+    "blob": "554b227ad8a0167b183c7f3e0cf9d41935d1bac7",
+    "sha256": "c95b4a79aa98c2088360d019ac71e167a635b0b497d0af479a98dfd1bee72a80",
+    "bytes": 1593,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MastPeriodSelectionTest.kt",
+    "blob": "489c56aa0b53bb2d85156088f62d37336bd6a62e",
+    "sha256": "f03e0f4409b95792506ba3b2bbdbad0fcfaaa1e92afd74dbef6aa0163a799629",
+    "bytes": 1805,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MastRecovery121Test.kt",
+    "blob": "a3d3257c2b4d5465dc8b0dd869573a9399e16d6a",
+    "sha256": "da3b988db8a5e84746f0eb49cd59b234a82f201ff8064470589438967f42dc08",
+    "bytes": 2708,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MixedCatalogDiskJoinTest.kt",
+    "blob": "999377f335dadf55a9f597aa6a030284cdfcf0ee",
+    "sha256": "b0b2ed9f1d7b7aa152ab4a5e7a9b3f3357f87d7ce7288e258acb98d79b67ecb8",
+    "bytes": 5609,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ModuleAuditTranslationsTest.kt",
+    "blob": "78c3da66b356ebf70b694808ec900ead70f07cd3",
+    "sha256": "0a011833f890e3046b2315b6b0b05980d8051ca52cf7dc0af60f91d367462161",
+    "bytes": 3508,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MonoTransitScientificTest.kt",
+    "blob": "20378734350493105b31d98b45a8aed943ee8858",
+    "sha256": "be7b117ffce494a71c4372817ce1ffa6c10d9db898e472ebeca226de329ca034",
+    "bytes": 3499,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MountSafetyReceiptTest.kt",
+    "blob": "5762b6c2e1d323be9d93cc1dd06b79e8f6fcf6a4",
+    "sha256": "0d6ba13292cd0d9d217b88928ea146726b48bc32c48bb63cd2e297166e31981f",
+    "bytes": 3118,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MultiCatalogExoplanetTest.kt",
+    "blob": "540a982cf2039a8c3226402d1ce273bf7230a3d4",
+    "sha256": "ca5468fd03a6ab43ab94ce4de2b38a8ac8acf7a42465b3893c2a71084f4322be",
+    "bytes": 3713,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt",
+    "blob": "dad3ad9c97584a35732f559b5f4f48f977187cf1",
+    "sha256": "b5f57e0e6b82c47a59856cc7c8c03f6e6b009d96fe6b3f97123f7f92b47fc3f9",
+    "bytes": 9820,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/MultiSector119Test.kt",
+    "blob": "a2f1c877d6656c0b1c4b4efbb99cf53256b71a40",
+    "sha256": "2461eff7487dd701138683304a31ab6571b8ada7f30d80347cdb43011cb3f977",
+    "bytes": 1715,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt",
+    "blob": "05c9313e4164d97d17ee36a13855491fa121f517",
+    "sha256": "920d11ff931d0ff6dc251278c464cb0a7384e58d5ab9341d3699799eaa1aa8ee",
+    "bytes": 13172,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/NasaArchiveDiskIndexedTest.kt",
+    "blob": "866288124b9173ecd6e88816b99d09e9232408ca",
+    "sha256": "4edcbb9b2adf945c8e75029dd0877165dc2c73fef54b796ec1f4ce66cbc996df",
+    "bytes": 5240,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt",
+    "blob": "90ed8fac6772f78585ad8b9bbc2018db4eca2b41",
+    "sha256": "d44a5e07fba8209cea9df3ed68771a6be33d4b8e3c8d6fdacd2636cc57df2812",
+    "bytes": 18780,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/NasaArchiveIndexedMergeTest.kt",
+    "blob": "473bb49367cb5f13357154738d702df2787ce5c8",
+    "sha256": "9ec8f6740bf2241a32f74e36e5a699d3dcad7efad6d997ba023ecd41547841b9",
+    "bytes": 3035,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/NasaArchiveMergeRecoveryTest.kt",
+    "blob": "a70979e88755f4193f9f77be11ee8533d3eb296c",
+    "sha256": "04582ecbb558cc5c04af603f4d9ecf668df9394214f39b9fcfc37dadb53fc719",
+    "bytes": 2777,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/OfficialNeoFeedsTest.kt",
+    "blob": "b154ddc85428005b099f805b354f9abe8de28abf",
+    "sha256": "f85a7cac71e005370caf16a715abfc35496099426309cada6271136cc93a45ee",
+    "bytes": 2780,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt",
+    "blob": "e17dbd579bbdccf116914800a56a23d2c9a83973",
+    "sha256": "c2d17bbd0e7170b98e41af682d848ea8fb5d5a02072bd638867aa7520f589986",
+    "bytes": 12082,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/PeriodicTransitAnalysisEngineTest.kt",
+    "blob": "3481e862548796b60d3f1df1a03e9ab3d027d1e6",
+    "sha256": "eadc093747bf5f6a50badbbaa949cdbd6cc211826986ee7cf352ff9fe5080704",
+    "bytes": 6842,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/PhaseCoverage122Test.kt",
+    "blob": "aba07f71df91a6ef2f701da6542b4f653f5c8793",
+    "sha256": "50550f88dfa8128419d2b17473d88579cc97897127126b56a70b55969bc86e3a",
+    "bytes": 1592,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/PixelShape108Test.kt",
+    "blob": "75b8ff1c7fc9368b8320de0ba76f0ed9bbdb4052",
+    "sha256": "03b7d6e985678d26bf1e43c81d829d10474695d8c0ef730b8d1b4908dbe883be",
+    "bytes": 1426,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/PlanetHunterEvidenceLifecycleTest.kt",
+    "blob": "1bdff512f3aef9610c5ce3ad9b533cf418eda202",
+    "sha256": "fa7dcf94eb54f08428a2f41b1877f7baf0ca8cbdcb6c5da6f862b1f79716dc5a",
+    "bytes": 7755,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/PublishedKepler9TimingTest.kt",
+    "blob": "2887b824e8aa0cee52857a595a195e8ef9bdd44f",
+    "sha256": "fb9796c3038784a68129024fe2a07f1647b6baca1f071e6c8f5e091882aa9131",
+    "bytes": 5145,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/PureTicOfficialToiTest.kt",
+    "blob": "c7df3fa5fc17cb774b523f365824bd74966011e9",
+    "sha256": "109d23a15c068cf9693b823e4d86600456ec962ed53dcb160c775703a19c4651",
+    "bytes": 1351,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt",
+    "blob": "43e1dffc249cc1713ce3aff2e299cd729033e6c0",
+    "sha256": "08c9499ca72f5473fb94379c3bca0a31ece6e3a54d239ad85dd9beb497710117",
+    "bytes": 27139,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/RealExportRegressionTest.kt",
+    "blob": "a335c6c823e0d990f19cf70000d827a6dad266f7",
+    "sha256": "90a91d6f94118e7cbe4f5ab990a9c787f477f389926e68df9084cb0cf3c53bfe",
+    "bytes": 4672,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/RelativityAndTemporalReferenceTest.kt",
+    "blob": "5ec48995d8b65158645f231cc52996ecd15ab429",
+    "sha256": "2dae80251e8117e4ff634d4b082720549bb196270f508249a2a746aa7c4b0f61",
+    "bytes": 5276,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ReviewPhysicsTest.kt",
+    "blob": "d87d73e497349b38fc1f5b95a8945a9c38b3a43e",
+    "sha256": "9221df9bb93f458fae649d7e455f07889c3d5bed1b86ab072d9a49aaf1362ddf",
+    "bytes": 1662,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/RomanAndArEnginesTest.kt",
+    "blob": "5d72695d29a097c0917bbb0c6c60a6c4386dc5d0",
+    "sha256": "c1f4b0a8fd30360e6bffdb2b2ef6ca7865cfdc527abfa08ccd97f25074431200",
+    "bytes": 5835,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/RomanPointLensCheckpointEvidenceTest.kt",
+    "blob": "02f02e4d5f8f66d9cd10b9ae30867313102d2501",
+    "sha256": "3ab04737f2cfe4d5ea381cb39fd3b2951b9ab52bcfb673b4fc6c36cf49f87f5e",
+    "bytes": 1405,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/RoomMigrationAndHardwareTransportTest.kt",
+    "blob": "e56f814d031057667a27df637c999135c368134a",
+    "sha256": "4813a288628ab0e8ad0a74ec0ceaf6b94d6ffda260dc5fafa50dcd760de9ee53",
+    "bytes": 25144,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ScientificIntegrityAuditTest.kt",
+    "blob": "dbafcb79de58a6e2d3b55149a85e4db693199cc5",
+    "sha256": "434a829222ee3c5aa07b39ac39150bcdf1fd9fe53db99884c9fd4820cb5149ff",
+    "bytes": 21434,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ScientificScopeControlsTest.kt",
+    "blob": "27fe10cda677a8472b318eba5c94fd9509384216",
+    "sha256": "45efa590831917f143cae65b6f73b545fd7b8ca532b50c2f5cf1e3bf11d7af32",
+    "bytes": 5670,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ScoutNotificationRouteTest.kt",
+    "blob": "1d1c9c988dd2fc7240d19b62dfabd50fe5948634",
+    "sha256": "4ad5ddd360f917a4f532a30beadfab312b97606996a432cb514f1ed360a4b687",
+    "bytes": 574,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/StatisticalDiagnosticsAuditTest.kt",
+    "blob": "56d9a1b181e6416e39b35fd64ea773dacb869228",
+    "sha256": "6ffa063fa37560614b4768f6677c0987d06f64b0c6a73d08bd445ec37587e3fc",
+    "bytes": 5202,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/SynthesizedResearchRoomTest.kt",
+    "blob": "b03cc78123e18f377933ce914a9b00de240600fb",
+    "sha256": "2a3515e4a3ffc064d46ccce6fa3117a59762900e4ea5e2b638575e90b1348a86",
+    "bytes": 6686,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/Tap105Test.kt",
+    "blob": "351837d87d0d2ccb34afdba72f2fc7c46cbadbaa",
+    "sha256": "c9db49564f79bb9f49276d2d71b4ea23ed72554241f1f699a02591cfa7c82064",
+    "bytes": 1986,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TargetStarCoordinateSemanticsTest.kt",
+    "blob": "7800dadf9fb3b45a4ea9588983fe1d2becbea8f9",
+    "sha256": "7a11a1ab9267a9479bbe173e4c4ddfadf6bb6c71b6aa1cdc04ee148bbf619451",
+    "bytes": 800,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TelescopeMotorControlTest.kt",
+    "blob": "b46e74ef287b7c6cd2bbc4214e46401270e69e57",
+    "sha256": "07b4d01680a0c22e95255495754ce86cd8a1a620e3af80433be0bddae14ba7cb",
+    "bytes": 2059,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TerraFeedContractsTest.kt",
+    "blob": "73a4be03ce7bbe2acc9615d488d51dac62d970ca",
+    "sha256": "f8a9c7793147049778cd16e507a740de011e59feb690c23fc78b6fc212eab119",
+    "bytes": 11871,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TerraFrontierEngineTest.kt",
+    "blob": "09c853093bd22e2bb09000cec8a1bd2b8e707395",
+    "sha256": "92ed6f4fb5cac3330bced20b4edd19bfb0b2ce7a9424dfbc25c0378c31408205",
+    "bytes": 8053,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TerraPresentationTest.kt",
+    "blob": "e811501ad83ecb6db170990280fe381bd09a384c",
+    "sha256": "0c72ca0afbcff48731825260627e8239c94d0a0ac971f476bc14b95ab9fb46ed",
+    "bytes": 1321,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/Tess101Test.kt",
+    "blob": "824560ffa3064bcd9abe4f698eef6a1bf2383c9b",
+    "sha256": "a46035221575b6166c44b234f1c4ad87108cc3c0305c832487d7b066d57fe6d0",
+    "bytes": 7112,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TessEb105Test.kt",
+    "blob": "b3884febe2165d5e91d81e35009832aacfd12089",
+    "sha256": "0b8fe996b3abec7df4df1bd6156377908f284c527f8ca02e98ffe95782efb509",
+    "bytes": 499,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt",
+    "blob": "140beaaa7faf6b40c330a4bd6ace98b48cbd6895",
+    "sha256": "ac9fd882060ffe99b368476fa1a2b03a9c57c08d6c9ac16ebcdd6d7f62d644da",
+    "bytes": 17751,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TessIndex120Test.kt",
+    "blob": "15d6bfa57222d1704ef66ea6c1ef44058f8aae86",
+    "sha256": "a6be9365b3e4256ac19c1f33b6e3a8d1566e856234bbdfee3b015c5d26824def",
+    "bytes": 1061,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TessPixelControlTest.kt",
+    "blob": "fee9628cb3a45a9215b7e0d75a08a74403a3807f",
+    "sha256": "09432fb47bc342c9ad29472776f94041f533a3cd932d8738c493801866d238c5",
+    "bytes": 2358,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TessRectangularPixelTest.kt",
+    "blob": "9649eb925482d55de6af16548770a0f0b1bdc672",
+    "sha256": "fb459b8040ea4799fa61f366b0e13248ebe2c0d7093786d7a85ef147971983a3",
+    "bytes": 2643,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TessSurveyWorkManagerTest.kt",
+    "blob": "bf61e0c7cc67a4856553ae979d7896da1dff811b",
+    "sha256": "9f701c8786d7ed3a422db12a481748c92009fd06b8c1eb79b1aeb5c7118922d9",
+    "bytes": 7413,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TessToiCountedSubdivisionTest.kt",
+    "blob": "e6123c4cf843144c2768200faab478e5ad8af4b5",
+    "sha256": "ee126593fc9bf21bbce68998bc1854528ef95f0a82a57e29c03933cb79353d34",
+    "bytes": 2108,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TessToiSurveyPageTest.kt",
+    "blob": "533463f01a0e72548d3ccfeedaf0a7172e97a119",
+    "sha256": "6dfb5830bf8f9d17bc9beb56fe4881260788338beba6c84406f2d9cccfb4bc8a",
+    "bytes": 2306,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TestApiKeyCipher.kt",
+    "blob": "5900fa3b5fce572e484594c506057bd1c7c8e6d0",
+    "sha256": "30eb88b83eb61a82d91ca058de7b74954b86a32857475714b7922291a948a997",
+    "bytes": 1170,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TicCatalogueEvidenceStateTest.kt",
+    "blob": "f566251b01bd91a775e2a4493c5c41760f158bd7",
+    "sha256": "3ab378b7f5e68784e33cfb5316775b7ed15d679f5030da465be1da15a9bcc199",
+    "bytes": 3028,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/Transit100Test.kt",
+    "blob": "834926be4f9e9750cace08be63e039f74ec27c0f",
+    "sha256": "e046a8f5685964d6e5f9467a3ef815caf6ae49858a56d27df097e475c17470cd",
+    "bytes": 1411,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt",
+    "blob": "925268eb6d5cee7ef17044a3c93638f6c5f3da83",
+    "sha256": "3697603d26a0938a40c980a733e00e5eda4da3c22c924684aa68a76690cc515e",
+    "bytes": 9600,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TransitEphemerisTimeStandardTest.kt",
+    "blob": "935efb6ae45f62193d67f5237e9a4f65738cbb9c",
+    "sha256": "f41c5f9b6629161d316998aa434d00da2ec911927af8ec86f2172ceb41f59995",
+    "bytes": 1081,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TransitEpochRangeTest.kt",
+    "blob": "78a773ac682e601ad5ae4f321cdd2f911b183365",
+    "sha256": "b7f9d227967bc59dcb36297afe120291651173300952f93e5b39f95949601455",
+    "bytes": 898,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TransitEvidence118Test.kt",
+    "blob": "2e0b93e282efa737f871dd81fa42b4ca8796ac57",
+    "sha256": "d41bb26ebf7e6d83c803dcd8859ffa50d4e0499fd8f4795c16e841367f39cfef",
+    "bytes": 3330,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TransitObserverClockTest.kt",
+    "blob": "7a669057144a0c40d8e3d884b8955afbcfd0381e",
+    "sha256": "6093e2eaba4451ee916efe37b79cf9ed0a21800c3cc6d98ff51debee766bb966",
+    "bytes": 3900,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TransitPlannerFilterTest.kt",
+    "blob": "79a423d5e9917abe7864b3cfdba0aaa770f9c4ac",
+    "sha256": "e749afcec454f3b88fc2785c0b76e9c82f42d6c2ee7059afa3712c3524a184a8",
+    "bytes": 2521,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TransitPlannerSnapshotTest.kt",
+    "blob": "d0f24af7577cffeff9f675c76677b7142976c978",
+    "sha256": "735f5714ce7f03a3cc4036109027da739986e5596ec8d6156c1f881682ec69c3",
+    "bytes": 2751,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TransitWindow96Test.kt",
+    "blob": "98d8d76a270f230dd6cf55ef057be314ef45cc91",
+    "sha256": "a8cb067275765e3dc3d207d1cd5fc5e55a7a3ac6ee837018549be7f34b3c53dc",
+    "bytes": 974,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/TtvJointRegressionTest.kt",
+    "blob": "aacba845186cb232fe1c33a24b0d2359a4549d91",
+    "sha256": "f6692a391d54f1480fd659e2a86a7ea103c8e7e92e697fa48cc9b11f8643d47a",
+    "bytes": 1213,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/VettingIdentity98Test.kt",
+    "blob": "fd93eac93b13281fff1a3e0286ead276398f21d9",
+    "sha256": "b30a9384d35fdcbff1e525d013854dfd6519c5162cc9c9aeb57c951e235aa259",
+    "bytes": 451,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/XilonDiagnosticTest.kt",
+    "blob": "0d936b16295c1a75f871fc6c32bf939cdd2662cb",
+    "sha256": "2dd76a3b6343c269337764f65ab3262b2ea6d16ba143e6466a429b98d4f6936a",
+    "bytes": 1151,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/XilonPhotometryResolutionTest.kt",
+    "blob": "792816c3cd06ddc409e0cb6e0d07f1b002a3ee71",
+    "sha256": "981d4efce91ce812c455ea1c44d577b1b187f15d6fe88aa44aebab0ecb12845d",
+    "bytes": 8983,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt",
+    "blob": "52699b636d6d5b07d0292b693dad58d8abdf2443",
+    "sha256": "5720de57710b2a0144b77c81f6bc1de9f16c423101deff88d2bef9d86a832157",
+    "bytes": 11009,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/remote/api/RomanWfiArchiveTest.kt",
+    "blob": "471ff84f2672a47b5478ddf508b4e5fb3cc78d64",
+    "sha256": "02b14a83752a802a8178b87555db89d4a2dd648e0281065bf0badf7913da3b2c",
+    "bytes": 5209,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/ExoMastTceLabelsTest.kt",
+    "blob": "b38929d7af42561df5d147ba46bfc863102eee65",
+    "sha256": "f91a1a780730df5220313edb09e85ff9ea8a631874356509a606ff3fa523f501",
+    "bytes": 1058,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/InvestigationArchiveProcessingTest.kt",
+    "blob": "bd519eb0a0e09f8e7de970f63f2cd62ecf1e6af6",
+    "sha256": "e03da2da9ec2825e7465eba5acddbbf827d3dc5feb162efacbaa02f6b686dc66",
+    "bytes": 5902,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/InvestigationCatalogPagingTest.kt",
+    "blob": "8c8c3b6d86b9ffe18255287dc153c647dc81f128",
+    "sha256": "5a87d3c24e1b629d575894351539244fa4aae672012c35688c48b3021959e8b6",
+    "bytes": 6836,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/InvestigationEonetWindowTest.kt",
+    "blob": "ed7dea62808ea8ede98bd2f6f7dbf437e8ac0cc0",
+    "sha256": "a8a5a37ba296c2028fba890253c6edd49a13416b435168a57da4626c590f10e1",
+    "bytes": 1820,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/InvestigationGaiaCheckpointTest.kt",
+    "blob": "29b2d579ff23f8094de243921102ce05159f76d5",
+    "sha256": "7a76a9949545f1306c1ca03d922938f67b98143ed9a1aaad4ef7d2c1aee15637",
+    "bytes": 5304,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/InvestigationHorizonsResumeTest.kt",
+    "blob": "d73a24bc8c7ad7fb79d79c8cde86009298b8d81f",
+    "sha256": "460bac105b8c4375c486bcb77cc50db1a93634c975e37bc870b4ec7b5a88654e",
+    "bytes": 7990,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/InvestigationHorizonsTableTest.kt",
+    "blob": "99c80a2224afc2fcd06038a48f3482fb4f67ed56",
+    "sha256": "8837ce04f00bc3c2a80d0ef0ec35505b5ab1592e62209610db39e82c4bfb8ff5",
+    "bytes": 2211,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/InvestigationSentinelPagingTest.kt",
+    "blob": "59e852997ed12f0de957f177e3c30ead4378afe7",
+    "sha256": "61e04415aac54ee54c9fd995338c53a2e300c41b942331da8891a598e227e30a",
+    "bytes": 1904,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/InvestigationSimbadArchiveTest.kt",
+    "blob": "8f5875174aa3d6841b5c531d1708f7750cf39d05",
+    "sha256": "878b83bea0319b10627ab06349ef0e61e3996de14e222ed33430dd1a84d723b7",
+    "bytes": 6593,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/exoplanet/PublishedWasp39TransmissionTest.kt",
+    "blob": "9b4f392e064a4dcded34477caed2d06f92dcea9b",
+    "sha256": "67e0f8321e3c62d679df473433ac2f87f790a0d20c1e1a4cfd9f62795d34df57",
+    "bytes": 1156,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/exoplanet/SpectralBibliographyTest.kt",
+    "blob": "34158326a60b21486adab53d470e1647150e6929",
+    "sha256": "d71aede858e0011d88fee9c6036a468f33a925b587e660b1088db972055b0cac",
+    "bytes": 1013,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/terra/AdvancedNoaaGoesTest.kt",
+    "blob": "a9e9ea6f0447b7610e2c246f58c823c87a02fa35",
+    "sha256": "6c08a561e17496fd3b71d24e0718426904e085453c275af7b9ee9cdbb79174da",
+    "bytes": 1078,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/terra/TerraInvestigationFeedsTest.kt",
+    "blob": "7cfe98f5c9aa744e9c35dc5e67bb765272a4bd2c",
+    "sha256": "60d8510e9566ccf953cb90a5ab036cc97bbe47798693a19c7df53a8bd89289cc",
+    "bytes": 2703,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/xilon/PureTicToiPagingTest.kt",
+    "blob": "ad7326c0d20eefb4287d8a344c0507ad1f70b5de",
+    "sha256": "cf11cf23c240f301202ae2a14fd7e86221777abd858075a5bb64db64176df60a",
+    "bytes": 3279,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/data/repository/xilon/XilonDvtRowCustodyTest.kt",
+    "blob": "e88220d4904b2c89f3fd672024b3de506d37f5ea",
+    "sha256": "5e5bebaee6bf7ba781aee158eaf05ec09427e4b61d1a8ea5ed093171b9bc0d5c",
+    "bytes": 2320,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/roman/RomanCgiPreviewTest.kt",
+    "blob": "5ffeea023503079144213cc96454c85a66db0f1e",
+    "sha256": "362fe7aa3794ec5c7e7d5c477f0f6a3776ca320b0bf8d9e7da5b8516cc2141a4",
+    "bytes": 4292,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/validation/TessSpocDvrTransportTest.kt",
+    "blob": "c8c7c0e67e96f965026bdfbc32cb77f2e61a886f",
+    "sha256": "9ee47d76a45b27b078cf76c2aa5cbe28e4f3803373d69d64a22e954afc2fc370",
+    "bytes": 3556,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/validation/TessSpocEvidenceExportTest.kt",
+    "blob": "9e00bc5ca26f9f7b86dfcd3285c31a67abd8bb3c",
+    "sha256": "a5d6bc52e79eee939fd91a69c191f55b3e7dde93371af573ba67fe6dd71d3332",
+    "bytes": 4802,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt",
+    "blob": "a808caf219c6bb4ea2c62df5160ee013c5b8c27c",
+    "sha256": "725ecde362379390824a6332a71e7e90f2d3a2cfcf43f2718e385e29a7d162ad",
+    "bytes": 11140,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/EsoUwsTransportTest.kt",
+    "blob": "ab758eed9907c50a3dd4d181db4b57b7fc78052b",
+    "sha256": "2fb181e0809360d2fbce58a9d4be6a9101da40b2f111274961c3519895b2b1c1",
+    "bytes": 6695,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/FixedBlsShadowTest.kt",
+    "blob": "b502be83df798e5236e6fbd491ca05256df88ea0",
+    "sha256": "f2d19e1039ecb80203925e3fa0d9794a2fa62ebdc7747828b8ed5aada7d8f172",
+    "bytes": 4435,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/GaiaRosterDigestTest.kt",
+    "blob": "65a255b36415da4384eed90474ca01a47a4490f9",
+    "sha256": "3f88226e327984f734b96be59b389d4f47e540bb9ae2358293168ec160805169",
+    "bytes": 761,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterBlsCheckpointTest.kt",
+    "blob": "e76feb95879745bf0ae08538034370aeb150eb10",
+    "sha256": "ff9aacf88b3fac4406aa94122acbf6339e27802a1ac3950b869e1da060b6fbd9",
+    "bytes": 13216,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterBoundarySplitTest.kt",
+    "blob": "0168e3a04197e8889fc4f8cccf9515e44d0c5e47",
+    "sha256": "3c219b22ca9eb341b95529ee63d6092c366c6c518de3642a72cf05e374538e29",
+    "bytes": 1257,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterChronologicalSpaceTest.kt",
+    "blob": "87515139659e1313151de54755db5adb4366fbb7",
+    "sha256": "70eedb6557eed3adb5b0ef090f9af865bc57b63309429bfd27c78cfb691495d6",
+    "bytes": 4479,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterCoherentShadowTest.kt",
+    "blob": "bec801da3fdf5bb8952578f7f9ab74189d9469f3",
+    "sha256": "33624f97be956e0e83619a3917b06dd46c71e70c0908db74d05bb9fcad0c1cec",
+    "bytes": 1546,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterConditionalReviewTest.kt",
+    "blob": "ecedfcd1fbfa690f2b043df012ff314c31b650bc",
+    "sha256": "f5ec34e6cd73f57546fb79c9d7578bc34254d01006e9812b9be8c432877a6c45",
+    "bytes": 1200,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnosticTest.kt",
+    "blob": "37805b6f30b0d93e64e7efc4cebe1410ff70916c",
+    "sha256": "5c95547cfed882b7a3c0c5077f17236f07c6e09e6275c32eb5ff11b10b216f61",
+    "bytes": 4370,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterCrossTrendReviewTest.kt",
+    "blob": "454cafe6e035d4e65d450b65b9fb740625e3ff5a",
+    "sha256": "5054a8119fe119ac51c9cf88132b233696d11365eac4dd3a776b18d7d758d9f4",
+    "bytes": 3821,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterErrorSelectionTest.kt",
+    "blob": "e8f796dcbee52df4eab4540df7f47e2f43e8663e",
+    "sha256": "84ca726180a35cee8767bbbd2f00a2a1f2c107dff108f229e120bab35f0bc219",
+    "bytes": 1605,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterFixedBoxHarmonicReviewTest.kt",
+    "blob": "3f9f5bb0f90f54e5c70e10ddb724082059173c19",
+    "sha256": "00813f33b89d1013d4f05e3fb0339e721d63c007209b9eb7bb83c6c1d584bd9d",
+    "bytes": 3047,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterHeldoutStackTest.kt",
+    "blob": "d083aed64e337253a9614cc26a07378a40ec1ba3",
+    "sha256": "ad80f4ba0bfd08666a98848243914be47a6a3480e40c215bccecc4e0a61aec95",
+    "bytes": 1056,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterHoldoutChronologyTest.kt",
+    "blob": "45f9158594549739c0a8e2adcd0a4fa2ee989f48",
+    "sha256": "db52972f2cbb456a7ed4b6b1400971d8cd4975fa01caabb30b2bee35d36de8f6",
+    "bytes": 1145,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterJointTransitDiagnosticTest.kt",
+    "blob": "10b5cd11b5840a98cbec8d6fe128120789781090",
+    "sha256": "af049df53c190794b5b73274715fe2af104798c56090d7526af7ea45e3f593ca",
+    "bytes": 3313,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterMaskedHoldoutTest.kt",
+    "blob": "599f0852d32183b96d36de0b9dbf927085f26eb7",
+    "sha256": "17e58faabe7b26e7cd3c646803c2babdedda39de231e3dc38fb5ffbaee6ffc63",
+    "bytes": 2579,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterMetadataIdentityTest.kt",
+    "blob": "632f885007494cc255c81cf79248b3886dedfe31",
+    "sha256": "f8cb9add37785cbccea4fc05538c5f412dbf3f44bbed4c5933c9b60fe354cb07",
+    "bytes": 1744,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterNoiseEstimatorTest.kt",
+    "blob": "d2f77a08e051293d645e6c159f4b56fc950faa30",
+    "sha256": "5a066a8ff739adf4dded0f0ec19ce4a2b0d8065be9d6d1210087e10d95671b71",
+    "bytes": 2454,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterOccultationPhysicsTest.kt",
+    "blob": "3af65c9e58181b2fad27c565bd825dc16a739977",
+    "sha256": "f074caa2ab6649966fb78dcfca3e78f8cf76bfbbb6da934dcad50f46f77c8083",
+    "bytes": 2338,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterOrbitalAssociationTest.kt",
+    "blob": "6faadd793452e6a5bfeda3ba76fddad467fa8d9b",
+    "sha256": "5914aaba7562995a1d86555ba4dd14166c940915cb4f7b4fe930f1e8af6cc58b",
+    "bytes": 2144,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterPairedTimingCoverageTest.kt",
+    "blob": "36d22bbc24a9524733afac0924ebadb4e14e97bf",
+    "sha256": "475d9a964280bde8b407d72490f4b27c479047035f7e7e890f1adaed24645cec",
+    "bytes": 1139,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterQuadraticTransitProfileTest.kt",
+    "blob": "ee06c1058fb8a12ab829a0551fcc34af786c5d72",
+    "sha256": "e5a8483dd7e0362fc4f1f43b6a325080fd0accf87ba110039a4885516a64a2b5",
+    "bytes": 1747,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterResidualsTest.kt",
+    "blob": "0c762ee7767b84c520dbce071055ed1f4bc89b32",
+    "sha256": "b0db590624ee48c615e646a7c69b778466e0997c84e9e49801b5dc178a93fafa",
+    "bytes": 8697,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterSectorPlannerTest.kt",
+    "blob": "1f1fedd72c2881c62f39332a25fb00dd20b1628c",
+    "sha256": "906872b3024471a341e4e597936ab2092376268c79120014447a40380d41075e",
+    "bytes": 4972,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterSurveyCoverageTest.kt",
+    "blob": "eb5428540f3d65015b73c3be00369b216bb3288d",
+    "sha256": "1fff7d927a21ff85427bb4c0470f3b8f223983e5e9e45ef23f0d513ad18a71ef",
+    "bytes": 1640,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterSweetReviewTest.kt",
+    "blob": "3b6e49ddaf7ce7c24e2c9d9ee391a5f8e7b1e327",
+    "sha256": "b0f1bd7d5751ec0ec73c59e76e75498466deb7e1eb165c2c32aa34e887f487d3",
+    "bytes": 1415,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterThirdAliasTest.kt",
+    "blob": "a08b0b53239aac90a0de483b66eb7df5aba45c91",
+    "sha256": "8547bf7c130efdb85eec35007756fac5e051745fd9d5260427796b271d1d3f44",
+    "bytes": 1006,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterWindowEvidenceTest.kt",
+    "blob": "a236c40ba46f0702977950d5a0d3937f530e21bb",
+    "sha256": "dbd4410bbbd83647353d6303c74fbfeb9d9e47196f40e591c6bce7512451eca1",
+    "bytes": 2908,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/HunterWotanReviewTest.kt",
+    "blob": "9eb1c32c6c393ddb2fdfca979828fd25d71d09bb",
+    "sha256": "1302cf2fee31b24dbf8a344cdf9dfbd5dacaa7974dbe47e277bb49ea9146cf42",
+    "bytes": 2728,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/IndependentRealVettingTest.kt",
+    "blob": "b1fc095855b6dc570ff97da8d82bdd4fd007a30b",
+    "sha256": "5a8e5ed87f5d2524806cd2f0a73dfabf4863519e33926a66fab245e30a862e7e",
+    "bytes": 4409,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/InternationalBulkCatalogueTest.kt",
+    "blob": "c00f7043fbaf769544f6e368234af63c2a8e847b",
+    "sha256": "189bcf7b1e3991849cbd18727867bef81a9ae5a81ffbb8b84d25a549876797fe",
+    "bytes": 3652,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/InternationalJournalTransportTest.kt",
+    "blob": "46ddbe3ee26f63cc2337554d1697920d6e66a35c",
+    "sha256": "4e5a908b82032fd6142ec34664928f6ae6a2ac245df07b51e13be8ad12b8ab05",
+    "bytes": 7473,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/MastPagedRowsTest.kt",
+    "blob": "8f08712abdc1100d4c752e71b04631e486bc7299",
+    "sha256": "ce84903c4a37bcd6fe7842278402d43064437f20647e99a0ea62a4002bcafd1a",
+    "bytes": 2191,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/NativeTessMedianTest.kt",
+    "blob": "03b2d9611cdbe70854925a6bb34329999c63555e",
+    "sha256": "edb1f1bdc8cc8216c351fde363a8cdae86280e2fc0c214147400bb4514233842",
+    "bytes": 3553,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/TessApertureContaminationTest.kt",
+    "blob": "0c17b160d83e21ce2fc933b247200c04bc9c6094",
+    "sha256": "2b58d4ab01d67eec8c53b585f627cbf16273d3470e58a4393abdb418af726e19",
+    "bytes": 2430,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/TessArchivePhotometryTest.kt",
+    "blob": "54b72bb5cf5d34c04c67c71d06d1a26d28db2d1d",
+    "sha256": "4874a3dc4944dd427627086cd715dc3433fc2b1331ce8c18046eb70d1f9a5e5c",
+    "bytes": 1637,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/TessFitsProvenanceTest.kt",
+    "blob": "d8bf7c4231c45d92e79169de07bd3a10d05d1873",
+    "sha256": "0ad40bbed1adad2dd68d14b2916fea8643d57a5387eab28ebda86546ccd29554",
+    "bytes": 7329,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/TessPixelCompanionTest.kt",
+    "blob": "98727916acaee5f63e69ee6e15391b931cea09c1",
+    "sha256": "c2c35701518d90cdac39510981c8940eafe3a1f310a55fa83da3c17581435ba1",
+    "bytes": 943,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/engine/xilon/TessSelectionTest.kt",
+    "blob": "5aa7b1811fd5206aae9f940978520572a47fb4dd",
+    "sha256": "6f2b49074007021648afbe847db049139712b33fae975698e40d35417064d436",
+    "bytes": 1918,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/GaiaHostTest.kt",
+    "blob": "b85c030b523f47d0e4f5969cced8ddc930c6849b",
+    "sha256": "25e59d9be2925c9e89e951a1149f7fd8ce3456abe8f59f8a5f3025c99a51ece4",
+    "bytes": 1329,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/GaiaNeighborEvidenceTest.kt",
+    "blob": "3c83a49e33c7a49e9ea05d33409adf49d5d0242a",
+    "sha256": "59d4dfb59a4a9772eaadef4f99aca19b187fc06a203ee6a928fed60e1f2b0f67",
+    "bytes": 1166,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/RomanEvidenceExportTest.kt",
+    "blob": "9c50536aeca820914aaa1a5ad14bac81273ea72b",
+    "sha256": "35d85ea734baf7392a5f1be918d1e7df6d4004ac634028590e3114eb73e93b00",
+    "bytes": 1511,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/SkyHorizonsTest.kt",
+    "blob": "cbe2d4c1f63102ef721800ebba14c8a45f37ec3b",
+    "sha256": "f6a27a366d230a42f5ed061d9e8345b30645d406eedf355d72f28fa196858588",
+    "bytes": 2447,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/TransitAlertAstrometryTest.kt",
+    "blob": "089b85b4066333f6c3c1be0cc6b93daabef1f20c",
+    "sha256": "7b2d86cc78f042cacf8e47fca9aa2bb90054ef418f1a890eedccc45c3e39710c",
+    "bytes": 1196,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/TransitAlertPolicyTest.kt",
+    "blob": "d269aecb35eaeff2c45dea261ce7f4c01cf52c6a",
+    "sha256": "249de10482d0090c5d81d6acf777bb29f4e639700064c847ca8b1318a1c45352",
+    "bytes": 1351,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/TransitRadarTimeIntegrityTest.kt",
+    "blob": "3b388342cf8f734947d5a4ad8b4c7be1f283e9b1",
+    "sha256": "1b83f28ca5d844339e0428cd6158322ad9859f8f14aa6450ee4a7ec3f72cf523",
+    "bytes": 3248,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/VisualSkyJpegTest.kt",
+    "blob": "ef1dba262a82ee5c4619550dddd742d25b7c2896",
+    "sha256": "c7788c79f601dbb7052db7ced463da63f39f48e86b61eb4704b2f6292609e1c1",
+    "bytes": 2022,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterAlternativeCheckpointTest.kt",
+    "blob": "071d858f8880830042cf45ff7d45bf2c75c3feb8",
+    "sha256": "08479a38bed7b7ac1585fd07d163b91e07c81740ac6df0dfaa7c84c3e14bfa35",
+    "bytes": 6173,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterBatchRosterTest.kt",
+    "blob": "14eb16fc11630126805ee453ba629dff30dda704",
+    "sha256": "1729549a5d57cd54535bd7032da6dadc82de95695cac2b3d730fc42de783644d",
+    "bytes": 649,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterDiscoveryCampaignTest.kt",
+    "blob": "1c5ad20974e2473d4a6873f2d9fb7b7f0254cdd4",
+    "sha256": "1b726f735d8386621335761354d1be9cbaa0e95b00a478b85cfc0ec1aae61e08",
+    "bytes": 5066,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterEvidenceIdentityTest.kt",
+    "blob": "935762a9d384535cb773aed0db5af8fdc668cc72",
+    "sha256": "9ad1d69a454f05019b5e2b79c34777f96246adc966b426c4438e23fc3ed31e8f",
+    "bytes": 9907,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterExoMastTest.kt",
+    "blob": "1ed7aedea7563fd6618390b468d8dfdc61c85672",
+    "sha256": "e6e38f8f636eb91bb10e4bcaadfc4141e0a9ccd0c52c220efbadc511a2ecd88d",
+    "bytes": 3761,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterMonoEvidenceTest.kt",
+    "blob": "744adf87daf5c771e76b2ab7e6ea116a9627d3ca",
+    "sha256": "dc7e8623f4567e547eb823a07862bac44ca2844cf1bc742d20506b5cc3eb1da5",
+    "bytes": 4123,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterMonoScienceTest.kt",
+    "blob": "2ad4dfd0606989a8dedf1350f4411913ce11e74e",
+    "sha256": "0de3e410fd62e9466500bf3cfa8fbda2532ac99ea6d3e5ddcd9c90bf67172264",
+    "bytes": 4049,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterSignalHistoryTest.kt",
+    "blob": "fd6b5e2c742909c7dd0be1d376f83e30a9b45e99",
+    "sha256": "e3647d65b4f5d1c35b0b7d4855a1d3a482111a61f33d6cba291fdcd03339d3c8",
+    "bytes": 9393,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterTargetOutcomeJsonExportTest.kt",
+    "blob": "39a94618c62c31bf665d34f1e96595df218c05aa",
+    "sha256": "44a3df16708183031f08b2b22cc75463c98d4cfca8f557d019fe4c325c6f6271",
+    "bytes": 2262,
+    "verified": "REMOTE_FETCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/service/worker/HunterTargetOutcomeReceiptTest.kt",
+    "blob": "d368f58d78f4d2488158e9fc5d1a003a78167ef1",
+    "sha256": "85c36fdcc2eafad7b3a8844b222a4b8b2ac4306720d122b119dc9fddca2efe22",
+    "bytes": 4133,
+    "verified": "REMOTE_FETCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ui/components/ScientificDocumentWriteTest.kt",
+    "blob": "c2869973ce24a932964dc6255d98ca65957ac9c7",
+    "sha256": "232c34a89d3fad5d84a87d02c836adaedabf44d44cb1b2081801c568cc02ee6d",
+    "bytes": 2406,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ui/components/exoplanet/XilonChartHtmlTextTest.kt",
+    "blob": "41e3e39db9bfef91e318d75727ebabe607c893b1",
+    "sha256": "d57bd44c55d33abc75500768df16d5a288b489604fd17b2c90f6461abfc4186e",
+    "bytes": 846,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ui/i18n/BackgroundLocalizationTest.kt",
+    "blob": "37d7b0dd854fa4e1a9521a3cfe34dc6d939433e9",
+    "sha256": "125fe5cc83569bef9558aed7ac75247023acce7b6c6b69da32c3cdd0e9a65dbb",
+    "bytes": 2506,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ui/i18n/WorkerStatusTranslationTest.kt",
+    "blob": "131eb015dd94fd2eb6d229f603b702988e4c5632",
+    "sha256": "000a8cbc3b629798e3701655c55800d7b1f2f7df7a696493fbbf329373f947ee",
+    "bytes": 1463,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/ui/screens/terra/OfficialNeoEphemerisTest.kt",
+    "blob": "2bd23de1bf124f6913966c3c4c4b68ec1e82c499",
+    "sha256": "24749fb180fd42472e0d6c8572da36f315d635d7913b4cd26e9707337d78b997",
+    "bytes": 2664,
+    "verified": "LOCAL_MATCH"
+  },
+  {
+    "path": "app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt",
+    "blob": "6bf860a88c488986992dd1249ddd35b9453dc165",
+    "sha256": "ec344bd078a97ad8a13e52d0aced6c53dab7826b2e49839eebf519d2293af1f7",
+    "bytes": 8053,
+    "verified": "LOCAL_MATCH"
+  }
+]

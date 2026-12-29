@@ -1,0 +1,44 @@
+# Scientific engine inventory and remaining coverage
+
+Baseline 27ba9e6: 40 engine filenames. Status below is only a mapping of evidence available for the cumulative candidate; it is not an exhaustive audit. Unlisted functionality inside any marked file remains unvalidated here. The other 193 production files include UI, orchestration, services, repositories and data models and were not formally signed off.
+
+- `anomaly/AnomalyDetector.kt`: No independent quantitative validation in this work packet
+- `astrometry/AstrometryEngine.kt`: Prior scoped coordinate and timing comparisons, not full file
+- `correlation/CorrelationEngine.kt`: Exact common uniform-window reference confirmed via a complete temporal-correlation action on controlled observations; not a validation of all statistics or outcomes.
+- `cosmology/BigBangCosmologyEngine.kt`: Prior scoped numerical FLRW comparisons, not full file
+- `cosmology/BlackHoleRelativityEngine.kt`: Seven signed spins: ISCO/photon radii vs independent orbit polynomial roots. Angular size withheld for luminosity-only input.
+- `discovery/DiscoveryEngine.kt`: No independent quantitative validation in this work packet
+- `discovery/PatternDetector.kt`: Continuous uniform pair geometry verified against independent grid-area bounds. This is not a detection or causal inference.
+- `exoplanet/AtmosphericTsmEngine.kt`: Current scoped TSM/ESM calculation, six archive rows; no ETC validation
+- `exoplanet/BayesianUncertaintyEngine.kt`: No independent quantitative validation in this work packet
+- `exoplanet/BiosignatureTechnosignatureEngine.kt`: No independent quantitative validation in this work packet
+- `exoplanet/EnergyBalanceClimateEngine.kt`: Sixteen vacuum radiative references, absorbed/emitted power check; no atmospheric inference for zero pressure. Positive-pressure climates not observationally calibrated.
+- `exoplanet/ExoplanetCandidateFinder.kt`: Only similarity delegation used in mono test; remaining discovery logic not validated
+- `exoplanet/JwstTransmissionSpectroscopyEngine.kt`: No independent quantitative validation in this work packet
+- `exoplanet/MissingExoplanetEngines.kt`: No independent quantitative validation in this work packet
+- `exoplanet/MonoTransitHunterEngine.kt`: Current correction and independent scoped vis-viva checks; no general short-arc validity
+- `exoplanet/MultiSectorHarmonicStitcherEngine.kt`: Prior selected TOI-663 five-sector reproduction, not exhaustive or blind.
+- `exoplanet/PeriodicTransitAnalysisEngine.kt`: No independent quantitative validation in this work packet
+- `exoplanet/RealTransitPlannerEngine.kt`: Prior epoch scale/provenance checks; no observability-wide validation
+- `exoplanet/SpaceWeatherMagnetosphereEngine.kt`: Synthetic pressure scaling and energy-limited loss budget, not observational validation of an exoplanet field.
+- `exoplanet/TransitDipScannerUtility.kt`: No independent quantitative validation in this work packet
+- `exoplanet/TransitSkyRadarEngine.kt`: No independent quantitative validation in this work packet
+- `exoplanet/TtvInversionEngine.kt`: No independent quantitative validation in this work packet
+- `flight/MissionFlightBenchmarkEngine.kt`: No independent quantitative validation in this work packet
+- `flight/ProtocolSchemaValidator.kt`: No independent quantitative validation in this work packet
+- `hypothesis/HypothesisEngine.kt`: No independent quantitative validation in this work packet
+- `hypothesis/ImpactIpEngine.kt`: No independent quantitative validation in this work packet
+- `normalizer/DataNormalizer.kt`: No independent quantitative validation in this work packet
+- `physics/AstrophysicsConstants.kt`: Current Planck-radiance ratio and Student-t primitives checked; other formulas not covered by this run
+- `spark/SynthesisSparkEngine.kt`: No independent quantitative validation in this work packet
+- `terra/TerraFrontierEngine.kt`: Prior model-to-model pressure comparison, model scaling arithmetic only
+- `validation/TessHeasarcValidationEngine.kt`: No independent quantitative validation in this work packet
+- `xilon/InternationalCatalogAudit.kt`: Prior targeted positive/empty ASAS-SN and other catalog snapshot checks; not globally exhaustive
+- `xilon/RealVettingEngine.kt`: No independent quantitative validation in this work packet
+- `xilon/SapDilutionPolicy.kt`: No independent quantitative validation in this work packet
+- `xilon/TessEbSnapshot.kt`: No independent quantitative validation in this work packet
+- `xilon/TessFitsLightCurveEngine.kt`: Pre-existing targeted MAST replay; matrix of photometric systems and selection bias unverified
+- `xilon/TessPixelAudit.kt`: Pre-existing scoped TESS witness; no end-to-end calibration
+- `xilon/TessProductIndex.kt`: No independent quantitative validation in this work packet
+- `xilon/TransitShape.kt`: Prior FITS transit-shape regression within a specific candidate flow; standalone method coverage incomplete.
+- `xilon/XilonTransitDetector.kt`: No independent quantitative validation in this work packet

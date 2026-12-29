@@ -1,0 +1,41 @@
+{
+  "depth_ppm": [
+    50,
+    80,
+    120,
+    300,
+    800
+  ],
+  "diagnostic": "window and delta/OSD, historical threshold 7.1 only; not detection completeness, null truth, Hunter calibration or transferable FAP",
+  "duration_hours": [
+    1.5,
+    3,
+    6
+  ],
+  "frozen_predicate": "previous exact historical no-KOI/no-TCE full 14-duration metadata, unchanged",
+  "input_sha256": {
+    "CUMULATIVE_KOI": "85e4d58a45911dd90b75c331121fe7fd1809849a9d59a149dd842eca912d687c",
+    "DR25_STELLAR": "bbee00f8b6efcadc43cbd194b0a2c3a15baaa1d0b825474efb12bd9411da377e"
+  },
+  "lookup": "nearest period within tabulated range only; no replacement for NaN, no extrapolation, no interpolation across unavailable data",
+  "max_bytes_per_product": 4000000,
+  "max_requests": 6,
+  "nominal_target_digest": "6d400074ce202603dfe4bd91cffb9c4659726aa1fb2e7b5f9858d4aefb96ef1d",
+  "period_days": [
+    0.6,
+    1,
+    2,
+    5,
+    10,
+    20,
+    50,
+    100
+  ],
+  "products_per_target": [
+    "window",
+    "onesigdepth"
+  ],
+  "protected_access": false,
+  "sample_size": 3,
+  "scope": "PUBLIC_DERIVED_KEPLER_DR25_DETECTION_METRICS_NOT_PHOTOMETRY_OR_NULL_CERTIFICATION"
+}

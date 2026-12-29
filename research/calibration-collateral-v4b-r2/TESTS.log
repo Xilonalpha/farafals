@@ -1,0 +1,46 @@
+test_additional_header_only_fetch (test_stage1_metadata.Tests.test_additional_header_only_fetch) ... ok
+test_bad_tdim (test_stage1_metadata.Tests.test_bad_tdim) ... ok
+test_bad_theap (test_stage1_metadata.Tests.test_bad_theap) ... ok
+test_big_endian_cadence_offset (test_stage1_metadata.Tests.test_big_endian_cadence_offset) ... ok
+test_centered_ols_training_holdout (test_stage1_metadata.Tests.test_centered_ols_training_holdout) ... ok
+test_clock_conflict (test_stage1_metadata.Tests.test_clock_conflict) ... ok
+test_clock_missing (test_stage1_metadata.Tests.test_clock_missing) ... ok
+test_clock_pixr (test_stage1_metadata.Tests.test_clock_pixr) ... ok
+test_compressed_reject (test_stage1_metadata.Tests.test_compressed_reject) ... ok
+test_diagnostic_failure_separate (test_stage1_metadata.Tests.test_diagnostic_failure_separate) ... ok
+test_duplicate_field_identity (test_stage1_metadata.Tests.test_duplicate_field_identity) ... ok
+test_duplicate_keyword (test_stage1_metadata.Tests.test_duplicate_keyword) ... ok
+test_extra_hdu_or_trailing_bytes_rejected (test_stage1_metadata.Tests.test_extra_hdu_or_trailing_bytes_rejected) ... ok
+test_global_cadence_duplicate (test_stage1_metadata.Tests.test_global_cadence_duplicate) ... ok
+test_header_budget_exhaustion (test_stage1_metadata.Tests.test_header_budget_exhaustion) ... ok
+test_http200 (test_stage1_metadata.Tests.test_http200) ... ok
+test_http_changed_rev (test_stage1_metadata.Tests.test_http_changed_rev) ... ok
+test_http_duplicate_length (test_stage1_metadata.Tests.test_http_duplicate_length) ... ok
+test_http_encoding (test_stage1_metadata.Tests.test_http_encoding) ... ok
+test_http_overlong_body (test_stage1_metadata.Tests.test_http_overlong_body) ... ok
+test_http_short_body (test_stage1_metadata.Tests.test_http_short_body) ... ok
+test_http_transfer_encoding (test_stage1_metadata.Tests.test_http_transfer_encoding) ... ok
+test_http_wrong_range (test_stage1_metadata.Tests.test_http_wrong_range) ... ok
+test_initial_range_overlaps_table (test_stage1_metadata.Tests.test_initial_range_overlaps_table) ... ok
+test_initial_sha (test_stage1_metadata.Tests.test_initial_sha) ... ok
+test_layout_compatibility (test_stage1_metadata.Tests.test_layout_compatibility) ... ok
+test_no_live_cli_default (test_stage1_metadata.Tests.test_no_live_cli_default) ... ok
+test_no_nonfinite_header (test_stage1_metadata.Tests.test_no_nonfinite_header) ... ok
+test_ols_rank_zero (test_stage1_metadata.Tests.test_ols_rank_zero) ... ok
+test_primary_bad_padding (test_stage1_metadata.Tests.test_primary_bad_padding) ... ok
+test_primary_keyword_exact (test_stage1_metadata.Tests.test_primary_keyword_exact) ... ok
+test_prior_receipts (test_stage1_metadata.Tests.test_prior_receipts) ... ok
+test_row_budget_rejected (test_stage1_metadata.Tests.test_row_budget_rejected) ... ok
+test_row_width_mismatch (test_stage1_metadata.Tests.test_row_width_mismatch) ... ok
+test_stable_complete_raw (test_stage1_metadata.Tests.test_stable_complete_raw) ... ok
+test_time_duplicate_not_cadence_duplicate (test_stage1_metadata.Tests.test_time_duplicate_not_cadence_duplicate) ... ok
+test_tnull_bad_range (test_stage1_metadata.Tests.test_tnull_bad_range) ... ok
+test_tnull_before_scale (test_stage1_metadata.Tests.test_tnull_before_scale) ... ok
+test_valid_layout (test_stage1_metadata.Tests.test_valid_layout) ... ok
+test_variable_length_reject (test_stage1_metadata.Tests.test_variable_length_reject) ... ok
+test_wrong_cadence (test_stage1_metadata.Tests.test_wrong_cadence) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.141s
+
+OK

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_sync_running">Sincronizare…</string>
+    <string name="archive_sync_retry">Reîncearcă sincronizarea</string>
+    <string name="archive_sync_starting">Pornire sincronizare catalog NASA…</string>
+    <string name="archive_sync_checking">Verifică importul local salvat</string>
+    <string name="archive_sync_counting">Verifică dimensiunea tabelului NASA</string>
+    <string name="archive_sync_fetching">Descarcă rândurile NASA</string>
+    <string name="archive_sync_rechecking">Reverifică dimensiunea tabelului NASA</string>
+    <string name="archive_sync_sealing">Verifică tabelele descărcate</string>
+    <string name="archive_sync_merging">Salvează catalogul verificat</string>
+    <string name="archive_sync_rows">%1$d / %2$d rânduri descărcate</string>
+    <string name="archive_sync_tables">%1$d / %2$d tabele verificate</string>
+    <string name="archive_sync_failed_detail">Sincronizare eșuată: %1$s</string>
+    <string name="archive_sync_unverified_cache">Niciun import NASA local nu a putut fi verificat. Sincronizează pentru a reîncerca.</string>
+    <string name="archive_sync_legacy_retained">Catalogul anterior este păstrat pe disc. Este necesară o sincronizare NASA nouă.</string>
+</resources>

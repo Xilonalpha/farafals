@@ -1,0 +1,2 @@
+ba282d57216223e83ecad6caba886b705a9c355328741e755564f88a2f33f500  research/terminal-local-grid-readback-results-20261225/RESULT.json
+e14ab1affb532bbfb4a5b9ea169c3b12e7526a0ffe261d2e19ba4dca67cda3a6  research/terminal-local-grid-readback-results-20261225/README.md

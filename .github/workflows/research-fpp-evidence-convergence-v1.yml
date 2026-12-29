@@ -1,0 +1,105 @@
+name: Research archived TRICERATOPS evidence convergence V1 no APK
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/fpp-evidence-convergence-v1/**'
+      - '.github/workflows/research-fpp-evidence-convergence-v1.yml'
+permissions:
+  contents: read
+jobs:
+  public-archive-only:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_NO_INPUT: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Verify frozen protocol, exact reused source, prior result and archive
+        run: |
+          set -euo pipefail
+          echo '14a7309c3d345857ab43e1a65e28f617840d499d36437701cf749221009bfe45  research/fpp-evidence-convergence-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-evidence-convergence-v1/SHA256SUMS.txt
+          echo '8ca3a137c3d9361c6c6dd6f71495d137628b4cd5103dd26171be18c9653c49a2  research/fpp-secondary-coverage-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
+          echo '21a0b3749a2ddf244e2b763371e3aec5d97e85608f830cb6eb22dacb0f2fcb94  research/fpp-secondary-coverage-results-20261225/RESULT.json' | sha256sum -c -
+          python -B -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
+          PYTHONPATH=research/fpp-secondary-coverage-v1 python -B -c 'import run_pair; run_pair.validate_inputs()'
+          umask 077
+          mkdir "$RUNNER_TEMP/fpp-convergence-wheel"
+          python -B research/fpp-secondary-coverage-v1/prepare_deps.py "$RUNNER_TEMP/fpp-convergence-wheel/requirements.txt"
+      - name: Install original pinned wheel and archived exact dependency versions
+        run: |
+          set -euo pipefail
+          umask 077
+          D="$RUNNER_TEMP/fpp-convergence-wheel"
+          timeout 90s python -m pip download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --dest "$D" 'triceratops==1.1.0' >"$D/install.log" 2>&1 || { echo ORIGINAL_WHEEL_UNAVAILABLE; exit 1; }
+          echo "94c090b149fdc9b82d4f93f3f3c497ae4a77ebf638128d7458f2bdd170015b39  $D/triceratops-1.1.0-py3-none-any.whl" | sha256sum -c -
+          timeout 600s python -m pip install --index-url https://pypi.org/simple --no-deps --no-input -r "$D/requirements.txt" >>"$D/install.log" 2>&1 || { echo ARCHIVED_DEPENDENCIES_UNAVAILABLE; exit 1; }
+          timeout 60s python -m pip install --no-index --no-deps "$D/triceratops-1.1.0-py3-none-any.whl" >>"$D/install.log" 2>&1 || { echo PINNED_WHEEL_INSTALL_FAILED; exit 1; }
+          python -m pip check >>"$D/install.log" 2>&1 || { echo DEPENDENCY_CHECK_FAILED; exit 1; }
+          echo ARCHIVED_DEPENDENCY_INSTALL_COMPLETE
+      - name: Six numerical and raw draw-index provenance regressions
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/fpp-convergence-wheel"
+          timeout 60s python -B research/fpp-evidence-convergence-v1/test_convergence.py >"$D/synthetic.log" 2>&1 || { echo CONVERGENCE_DIAGNOSTIC_TEST_FAILED; exit 1; }
+          grep -Eq '^Ran 6 tests ' "$D/synthetic.log"
+          grep -Fxq 'OK' "$D/synthetic.log"
+          echo NUMERICAL_INDEX_PROVENANCE_6_OF_6_PASS
+      - name: Bounded paired convergence on exact public archived input
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/fpp-convergence-wheel"
+          rc=0
+          timeout 600s python -B research/fpp-evidence-convergence-v1/run_convergence.py >"$D/result.json" 2>"$D/model.log" || rc=$?
+          if test "$rc" -eq 124; then echo FPP_CONVERGENCE_BUDGET_EXPIRED; exit 1; fi
+          test -s "$D/result.json" || { echo FPP_CONVERGENCE_NO_RESULT; exit 1; }
+          test "$(wc -c <"$D/result.json")" -le 262144
+          python -B - "$D/result.json" <<'PY'
+          import hashlib,json,sys
+          raw=open(sys.argv[1],"rb").read()
+          x=json.loads(raw)
+          assert x.get("calibrated_fap") is None and x.get("calibrated_fpp") is None and x.get("calibrated_nfpp") is None
+          assert x.get("actual_provider_requests")==0
+          assert set(x["denied_audit_events"])=={"import_socket","import_child","other_socket","other_child"}
+          if x["outcome"]=="COMPLETE_UNCALIBRATED_EVIDENCE_CONVERGENCE_DIAGNOSTIC":
+              assert x["denied_audit_events"]["other_socket"]==x["denied_audit_events"]["other_child"]==0
+              assert x["raw_weights_serialized"] is False and x["raw_fits_reopened"] is False
+              assert [r["seed"] for r in x["historical_pairs"]]==[93731,93732]
+              assert [r["seed"] for r in x["independent_seed_pairs"]]==[187231,187233,187237,187241]
+              assert x["total_draws_per_scenario_all_arms"]==840000
+              assert all(r["all_raw_integrals_verified_draw_order"] and r["paired_rng_identical"] for r in x["historical_pairs"]+x["independent_seed_pairs"])
+              print("RESULT_SHA256",hashlib.sha256(raw).hexdigest())
+              print("AGGREGATE",json.dumps({k:v for k,v in x.items() if k not in ("historical_pairs","independent_seed_pairs")},sort_keys=True,allow_nan=False,separators=(",",":")))
+              for label in ("historical_pairs","independent_seed_pairs"):
+                  for row in x[label]:
+                      print(label,json.dumps(row,sort_keys=True,allow_nan=False,separators=(",",":")))
+          else:
+              print("FAILURE",json.dumps(x,sort_keys=True,allow_nan=False))
+          PY
+          test "$rc" -eq 0
+          sha256sum --status -c research/fpp-evidence-convergence-v1/SHA256SUMS.txt
+          sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
+      - name: Preserve exact aggregate result bytes only
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: triceratops-evidence-convergence-aggregate
+          path: ${{ runner.temp }}/fpp-convergence-wheel/result.json
+          if-no-files-found: error
+          retention-days: 90

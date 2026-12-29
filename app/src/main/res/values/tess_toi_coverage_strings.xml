@@ -1,0 +1,5 @@
+<resources>
+    <string name="tess_toi_pass_complete">Catalogue pass complete for the selected filters.</string>
+    <string name="tess_toi_pass_incomplete">Catalogue coverage incomplete. No complete result.</string>
+    <string name="tess_toi_page_saved">Catalogue page saved. More targets remain.</string>
+</resources>

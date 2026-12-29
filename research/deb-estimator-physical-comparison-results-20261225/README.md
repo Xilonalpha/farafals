@@ -1,0 +1,23 @@
+# Bounded physical ordinary-DEB comparison — exact aggregate, negative convergence result
+
+Source commit 0f45dfbfb614be97cf776593865d81f3cb4dcc82, [workflow 51813752388](https://github.com/Xilonalpha/farafals/actions/runs/51813752388), compatibility job 160184511670, all 12 matrix pair jobs and aggregation job 160189224189 completed successfully. Eight pinned-runtime contract tests passed. Exact scientific input is the already-public archived development fixture, not protected observations or a new candidate discovery. Model coordinate parity was previously proved exactly at 68e2c266b22cbb555bb6a4e9432d8be1390367a5. This exercise affects no production branch, app, thresholds or probabilities.
+
+## Reproducibility and outcome
+
+All 12 pairs and 24 arms attempted, 14 finite complete evidence diagnostics, 10 incomplete/censored, no missing artifacts. 721,920 actual charged/evaluated latent coordinates (maximum 786,432), 553,288 actual PyTransit primary+secondary forward-model parameter rows including singleton padding, total 698.4510815 process CPU seconds (not elapsed workflow time). Counts are per-arm actual costs, not independent observations. Zero new provider requests, no protected data. The aggregate SHA-256 printed by successful CI is 5d97320f0bb838159c10bd2d1d9791693722151a1f11858415c8e7847c580420. Exact 12 pair receipt and result hashes were reconstructed from their independent workflow logs and compared with the global pair-custody records; all 24 match. The exact entire aggregate was reconstructed from printed component JSON and receipt hashes, then independently matched the original aggregate file's SHA-256. Independent arithmetic reproduced arm completion counts, numerical evidence range, replicate MCSE and paired contrast range. Original aggregate is preserved byte for byte with newline. No raw units, particle arrays, photometry, credible posterior or new discovery data are added.
+
+| Method | Complete ordinary-DEB arms | Charged evaluations | Actual forward parameter rows | CPU seconds | Primary outcome |
+|---|---:|---:|---:|---:|---|
+| Adaptive defensive IS | 8/8 | 262,144 | 205,858 | 37.073 | Raw ESS 1.00024–14.94745 legacy, 1.00417–2.91490 unobserved; 0/8 raw gates, 0/8 half/full gates |
+| SMC | 6/8 | 197,632 | 190,638 | 30.900 | Two legacy initial populations of 512 had zero finite support; ancestry ESS about 1–1.936 despite particle ESS 315.69–512 |
+| dynesty 3.2.0 | 0/8 | 262,144 | 156,792 | 630.479 | All 8 reached the fixed budget; no partial evidence extrapolated |
+
+Adaptive IS increased ordinary-DEB finite evaluated proposals but failed weight stability: largest normalized weight across replicates 20.38–99.99% legacy and 41.42–99.79% unobserved. Four-seed log-evidence ranges 20.99142115 legacy, 7.55299391 unobserved, against frozen ln(2) ≈ 0.69314718. Paired log-evidence shift range 19.62854852. Independent-replicate relative MCSE of the mean 96.93% and 99.09% respectively. Raw ESS and half/full thresholds unchanged.
+
+SMC legacy failed initial support in 2/4, preventing any complete four-seed legacy mean or paired comparison; unobserved four-seed range 21.04315630 and relative replicate MCSE 99.94%. The large final particle ESS does not reflect independent evidence samples, as ancestry ESS remained close to one.
+
+Nested sampling legacy exhausted the entire 32,768-call budget during initialization, with 72–86 finite ordinary DEB rows per run. In the unobserved arm 106–107 finite initial rows were obtained after 1,152–1,408 calls, but all four exhausted remaining constrained proposal budget. Thus all nested estimates are censored with null logZ, not fabricated zeros; neither seed nor live-point settings were changed after results.
+
+**No tested estimator meets the predeclared convergence requirements for this physical DEB fixture. No method is selected and no other physical scenarios are activated.** Weight concentration and scarce support persist despite successful integral parity and positive synthetic known-integral experiments. This is a numerical finding about a fixed model, not an astrophysical conclusion or FPP/NFPP/FAP calibration. A scientific next attempt, if justified, must introduce a genuinely different exact proposal respecting the original prior measure, not merely multiply independent draws or reduce uncertainty thresholds. No automatic experiment is triggered by this receipt.
+
+FAP, FPP and NFPP remain unavailable. Proper terminal FAP also remains separately blocked by independent certified reference-control eligibility and complete terminal-family evidence. The 12,000 and 290 protected validation populations have not been opened. No new APK, AIP, production or interface modification.

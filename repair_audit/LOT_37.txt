@@ -1,0 +1,9 @@
+Lot 37: app/src/main/java/com/synthesis/domain/model/xilon/Tic167418703Report.kt
+app/src/main/java/com/synthesis/ui/components/exoplanet/Tic167418703RechartsView.kt
+app/src/main/java/com/synthesis/ui/components/exoplanet/Tic167418703RechartsHtmlBuilder.kt
+app/src/main/java/com/synthesis/ui/components/exoplanet/Tic141913165RechartsHtmlBuilder.kt
+app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryScreen.kt
+app/src/main/java/com/synthesis/engine/exoplanet/BiosignatureTechnosignatureEngine.kt
+app/src/main/java/com/synthesis/ui/screens/AdvancedDiscoveryScreen.kt
+app/src/main/java/com/synthesis/domain/model/exoplanet/AdvancedAstroModels.kt
+Static changes: nullable TIC symmetry; measured zero accepted; unknown anomaly index NaN; incomplete ingress/egress rejected; UI guards. No Android build.

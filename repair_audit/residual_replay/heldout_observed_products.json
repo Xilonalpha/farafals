@@ -1,0 +1,44 @@
+[
+  {
+    "file": "tess2018319095959-s0005-0000000140282069-0125-s_lc.fits",
+    "tic_id": 140282069,
+    "sector": 5,
+    "status": "UNREVIEWED_CANDIDATE",
+    "sha256": "21ad07ddfb1f2e324b1b0f6ea506b7804eeff0643a14f3048c09937c6463ac61"
+  },
+  {
+    "file": "tess2019006130736-s0007-0000000425206121-0131-s_lc.fits",
+    "tic_id": 425206121,
+    "sector": 7,
+    "status": "KNOWN_PLANET_POSITIVE_CONTROL",
+    "sha256": "3dff01ef874fa0eeef62b657836a1d81d4a81fd64e39f51e6609c56124b191f7"
+  },
+  {
+    "file": "tess2019253231442-s0016-0000000128692445-0152-s_lc.fits",
+    "tic_id": 128692445,
+    "sector": 16,
+    "status": "UNREVIEWED_CANDIDATE",
+    "sha256": "1c63d1eb0b713357aedfd4876434b083214764f7d2955ed399971a718cb52b20"
+  },
+  {
+    "file": "tess2020133194932-s0025-0000000039464221-0182-s_lc.fits",
+    "tic_id": 39464221,
+    "sector": 25,
+    "status": "UNREVIEWED_CANDIDATE",
+    "sha256": "a51c29e639745e5ef8f1c8acc2c02143c9155d8b808f005fba933f598a6a6f24"
+  },
+  {
+    "file": "tess2022112184951-s0051-0000000008591766-0223-s_lc.fits",
+    "tic_id": 8591766,
+    "sector": 51,
+    "status": "UNREVIEWED_CANDIDATE",
+    "sha256": "90d0d88fdff9447916b32aaa70fd2b8c6865f24feab0da796415e15c3ba3155b"
+  },
+  {
+    "file": "tess2022217014003-s0055-0000000354619337-0242-s_lc.fits",
+    "tic_id": 354619337,
+    "sector": 55,
+    "status": "KNOWN_PLANET_POSITIVE_CONTROL",
+    "sha256": "5906a5a9c7948d9ba08729c7ce019958db63f743bb9c1383828a29586df7ce76"
+  }
+]

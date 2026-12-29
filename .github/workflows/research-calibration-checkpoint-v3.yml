@@ -1,0 +1,21 @@
+name: Prospective calibration adaptive raw-score checkpoint
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-calibration-checkpoint-v3.yml'
+      - 'research/calibration-checkpoint-v3/**'
+permissions:
+  contents: read
+jobs:
+  checkpoint:
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Run exact adaptive shortlist and checkpoint corruption/recovery tests
+        run: bash research/calibration-checkpoint-v3/run_checkpoint.sh

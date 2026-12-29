@@ -1,0 +1,145 @@
+name: SINTESYS Visual Audit
+on:
+  push:
+    branches: [integration-rc123]
+    paths:
+      - 'repair_audit/final_release/RELEASE_GATE.md'
+      - '.github/workflows/rc123-visual-audit.yml'
+      - 'app/build.gradle.kts'
+      - 'app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt'
+      - 'repair_audit/ui_visual/**'
+      - 'app/src/main/java/com/synthesis/ui/**'
+      - 'app/src/main/java/com/synthesis/viewmodel/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[focused-ui]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { width: 320, api: 34, scale: '2.0', layout: portrait }
+          - { width: 360, api: 34, scale: '2.0', layout: landscape }
+          - { width: 412, api: 36, scale: '1.0', layout: portrait }
+          - { width: 393, api: 36, scale: '2.0', layout: portrait }
+          - { width: 360, api: 36, scale: '2.0', layout: landscape }
+          - { width: 320, api: 30, scale: '1.0', layout: portrait }
+          - { width: 360, api: 31, scale: '1.0', layout: portrait }
+          - { width: 600, api: 32, scale: '1.0', layout: portrait }
+          - { width: 393, api: 33, scale: '1.0', layout: portrait }
+          - { width: 360, api: 35, scale: '1.0', layout: portrait }
+          - { width: 360, api: 35, scale: '1.0', layout: landscape }
+          - { width: 393, api: 35, scale: '1.0', layout: portrait }
+          - { width: 412, api: 35, scale: '1.0', layout: portrait }
+          - { width: 480, api: 35, scale: '1.0', layout: portrait }
+          - { width: 600, api: 35, scale: '1.0', layout: portrait }
+          - { width: 320, api: 35, scale: '1.5', layout: portrait }
+          - { width: 320, api: 35, scale: '1.3', layout: portrait }
+          - { width: 320, api: 35, scale: '2.0', layout: portrait }
+          - { width: 393, api: 35, scale: '2.0', layout: portrait }
+          - { width: 360, api: 35, scale: '1.3', layout: landscape }
+          - { width: 360, api: 35, scale: '1.5', layout: landscape }
+          - { width: 360, api: 35, scale: '2.0', layout: landscape }
+          - { width: 320, api: 35, scale: '2.0', layout: portrait, locale: ro }
+          - { width: 360, api: 35, scale: '2.0', layout: landscape, locale: ro }
+          - { width: 320, api: 35, scale: '2.0', layout: portrait, locale: it }
+          - { width: 360, api: 35, scale: '2.0', layout: landscape, locale: it }
+          - { width: 320, api: 35, scale: '2.0', layout: portrait, locale: de }
+          - { width: 360, api: 35, scale: '2.0', layout: landscape, locale: de }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Reserve space for two Android builds and an AVD
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/ghcup /opt/ghc /usr/local/share/boost
+          df -h "$HOME"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Kotlin layout and localization inventories
+        run: |
+          mkdir -p repair_audit/ui_visual/evidence/static
+          python3 repair_audit/ui_visual/check-layout.py --out repair_audit/ui_visual/evidence/static
+          python3 repair_audit/ui_visual/check-components.py --out repair_audit/ui_visual/evidence/static
+          python3 repair_audit/ui_visual/check-localization.py > repair_audit/ui_visual/evidence/static/localization-inventory.json
+      - name: Prepare immutable before checkout
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/visual-before" 82ef92875ac1df5d4ee2f9567cb846364e2cd4b1
+          cp app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt "$RUNNER_TEMP/visual-before/app/src/androidTest/java/com/synthesis/"
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          AUDIT_WIDTH: ${{ matrix.width }}
+          AUDIT_FONT: ${{ matrix.scale }}
+          AUDIT_LAYOUT: ${{ matrix.layout }}
+          AUDIT_LOCALE: ${{ matrix.locale || 'en' }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          disk-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene
+          script: bash repair_audit/ui_visual/run-emulator.sh
+      - name: Publish screenshots and exact per-stage test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-api${{ matrix.api }}-w${{ matrix.width }}-font${{ matrix.scale }}-${{ matrix.layout }}-${{ matrix.locale || 'en' }}
+          path: repair_audit/ui_visual/evidence/
+          if-no-files-found: error
+
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        width: ${{ fromJSON(contains(github.event.head_commit.message, '[ro-only]') && '[320]' || '[320,393]') }}
+        locale: ${{ fromJSON(contains(github.event.head_commit.message, '[ro-only]') && '["ro"]' || '["en"]') }}
+        route: [applicationDialogsAndForms, cameraFramesFromEmulator, investigationRoutesWithLocalRoomFixture]
+        include:
+          - {width: 360, locale: ro, layout: landscape, route: livePhotometryOfficialWasp12}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          AUDIT_WIDTH: ${{ matrix.width }}
+          AUDIT_ROUTE: ${{ matrix.route }}
+          AUDIT_LAYOUT: ${{ matrix.layout || 'portrait' }}
+          AUDIT_LOCALE: ${{ matrix.locale }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          disk-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene
+          script: bash repair_audit/ui_visual/run-focused.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: residual-api35-w${{ matrix.width }}-${{ matrix.locale }}-${{ matrix.route }}
+          path: repair_audit/ui_visual/focused-evidence/
+          if-no-files-found: error

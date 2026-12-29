@@ -1,0 +1,5 @@
+<resources>
+    <string name="investigation_catalog_archives">Catalog archives</string>
+    <string name="investigation_catalog_preview">The archive preserves all validated records. Oversized scopes are archived but not analyzed.</string>
+    <string name="investigation_catalog_export">Export catalog archive: %1$s · %2$s</string>
+</resources>

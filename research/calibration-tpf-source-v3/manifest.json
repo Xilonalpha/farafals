@@ -1,0 +1,4 @@
+[
+{"label":"A","tic":219338557,"sector":1,"filename":"tess2018206045859-s0001-0000000219338557-0120-s_tp.fits","bytes":49184640,"sha256":"d8eca287d56365bc49b4a0290f0878c2651abd5eef1a420abc70b3daa647fd8c","url":"https://archive.stsci.edu/missions/tess/tid/s0001/0000/0002/1933/8557/tess2018206045859-s0001-0000000219338557-0120-s_tp.fits"},
+{"label":"B","tic":21744120,"sector":25,"filename":"tess2020133194932-s0025-0000000021744120-0182-s_tp.fits","bytes":45299520,"sha256":"61ce21ea175b6778c81a213d3603c87dc8b02173162c6cf37ed25e52b7b3dbce","url":"https://archive.stsci.edu/missions/tess/tid/s0025/0000/0000/2174/4120/tess2020133194932-s0025-0000000021744120-0182-s_tp.fits"}
+]

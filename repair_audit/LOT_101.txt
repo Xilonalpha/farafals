@@ -1,0 +1,16 @@
+SINTESYS lot 101 – TESS / MAST, TIC 150428135
+Două descărcări HTTP 200. Adresele complete se reconstruiesc în lot101/fetch.sh.
+Din rădăcină se rulează python3 repair_audit/lot101/check.py pentru datele incluse.
+bash repair_audit/lot101/fetch.sh verifică separat identitatea binară la redescărcare.
+Sector 1 – 18279 din 20076, BTJD 1325.295495–1353.175974
+Sector 3 – 12370 din 19692, BTJD 1385.948191–1406.213515
+Calcul independent în Python pentru formatul exact al celor două fișiere. Se verifică
+sumele FITS pentru antetul primar și extensia curbei, o alterare de un bit, referința
+temporală, ordonarea, timpul și fluxul PDCSAP finite, QUALITY zero.
+Cititorul Kotlin recunoaște unitatea explicită BJD - 2457000, days și respinge
+referințele contradictorii, datele marcate simulate și sumele CHECKSUM invalide
+în blocurile citite. Analiza descărcării cere TICID corespunzător.
+Tess101Test rămâne de executat cu proiectul Android. Descărcările directe nu
+validează căutarea CAOM sau lanțul integral din aplicație. Sector 2 HTTP 404
+la adresa încercată. SIMBAD 404 și VizieR 503 în acest mediu.
+Registrul lotului 97 inventariază mențiuni în cod, nu cuantifică finalizarea.

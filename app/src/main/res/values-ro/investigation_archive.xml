@@ -1,0 +1,5 @@
+<resources>
+    <string name="investigation_catalog_archives">Arhive de catalog</string>
+    <string name="investigation_catalog_preview">Arhiva păstrează toate înregistrările validate. Loturile prea mari sunt arhivate, dar nu sunt analizate.</string>
+    <string name="investigation_catalog_export">Exportă arhiva: %1$s · %2$s</string>
+</resources>

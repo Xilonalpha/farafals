@@ -1,0 +1,5 @@
+<resources>
+    <string name="tess_toi_pass_complete">Scansione del catalogo completata per i filtri selezionati.</string>
+    <string name="tess_toi_pass_incomplete">Copertura del catalogo incompleta.</string>
+    <string name="tess_toi_page_saved">Pagina del catalogo salvata. Restano altri obiettivi.</string>
+</resources>

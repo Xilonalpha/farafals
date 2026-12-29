@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="build_identity_label">Version %1$s (%2$d) • %3$s\nGit HEAD: %4$s\n%5$s</string>
+    <string name="build_source_clean">unveränderte Quellen</string>
+    <string name="build_source_dirty">geänderte Quellen (nur Basis-HEAD)</string>
+    <string name="build_source_ci_mismatch">CI-HEAD stimmt nicht überein</string>
+    <string name="build_source_unknown">Quellidentität nicht verfügbar</string>
+    <string name="home_observatory_version">Observatorium &amp; Multi-Katalog Astrophysik • v%1$s</string>
+    <string name="home_online_version">ONLINE • v%1$s</string>
+    <string name="home_standby_version">BEREITSCHAFT • v%1$s</string>
+</resources>

@@ -1,0 +1,16 @@
+[
+{"pl_name": "HIP 65426 b",
+"discoverymethod": "Imaging",
+"pl_eqt": 1500.00,
+"pl_eqterr1": 100.00,
+"pl_eqterr2": -200.00,
+"pl_eqtlim": 0,
+"pl_eqt_reflink": "<a refstr=CHAUVIN_ET_AL__2017 href=https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract target=ref>Chauvin et al. 2017</a>"},
+{"pl_name": "HR 8799 b",
+"discoverymethod": "Imaging",
+"pl_eqt": 1200.00,
+"pl_eqterr1": null,
+"pl_eqterr2": null,
+"pl_eqtlim": 0,
+"pl_eqt_reflink": "<a refstr=BONNEFOY_ET_AL__2016 href=https://ui.adsabs.harvard.edu/abs/2016A&A...587A..58B/abstract target=ref>Bonnefoy et al. 2016</a>"}
+]
