@@ -2095,7 +2095,14 @@ internal object HunterTargetOutcomeReceipt {
         for(key in listOf("toi","confirmed","exoMastTce","exofopCtoiCount","exofopCtoiStatus"))
             catalogSummary.put(key,catalog.opt(key)?:JSONObject.NULL)
         val pixels=arrayObjects(spatial.optJSONArray("pixels"))?:return null
-        val fields=arrayObjects(field.optJSONArray("catalogs"))?:return null
+        // An explicitly unavailable field review is evidence to retain, not a
+        // completed empty catalog. The real worker emits no catalogs array on
+        // this path. Preserve the unknown roster as null in the summary; the
+        // operational endpoint still requires a complete positional scope.
+        val fields=if(field.has("catalogs")&&!field.isNull("catalogs"))
+            arrayObjects(field.optJSONArray("catalogs"))?:return null
+        else if(field.optString("status")=="UNAVAILABLE_NOT_A_NEGATIVE_CATALOG_CHECK")null
+        else return null
         return JSONObject().put("candidateBytesSha256",digest).put("catalogDisposition",disposition)
             .put("alertEligible",eligible).put("geometry",geometry).put("B_supported",row.opt("B_supported"))
             .put("B_covered",row.opt("B_covered")).put("catalogCoverage",catalogSummary)
@@ -2105,8 +2112,8 @@ internal object HunterTargetOutcomeReceipt {
             .put("pixelStatusReceipts",JSONArray(pixels.map{p->JSONObject().put("sector",p.opt("sector"))
                 .put("status",p.opt("status")).put("pairedLightCurveSha256",p.opt("pairedLightCurveSha256"))
                 .put("targetPixelSha256",p.opt("targetPixelSha256"))}))
-            .put("fieldCatalogs",JSONArray(fields.map{f->JSONObject().put("catalog",f.opt("catalog"))
-                .put("status",f.opt("status")).put("providerScopeReachedEnd",f.opt("providerScopeReachedEnd"))}))
+            .put("fieldCatalogs",fields?.let{JSONArray(it.map{f->JSONObject().put("catalog",f.opt("catalog"))
+                .put("status",f.opt("status")).put("providerScopeReachedEnd",f.opt("providerScopeReachedEnd"))})}?:JSONObject.NULL)
     }
     fun validPrehistoryCandidateEvidenceForExport(review:JSONObject):Boolean = prehistorySummary(review)!=null
 
