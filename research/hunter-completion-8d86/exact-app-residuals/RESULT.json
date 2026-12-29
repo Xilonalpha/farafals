@@ -1,0 +1,228 @@
+{
+  "actual_app_sha": "f04134c907183a4d0bc5fe92af939d977780b3ad",
+  "artifact_sha256": "44c80870a5fd78a5dc51c625227742ae1be07ba5868339d0a071fa4f8ff882e0",
+  "cases": {
+    "231717326": {
+      "alert_eligible_before_history": 0,
+      "calibration_eligible": false,
+      "campaign": "INDEX_ROSTER",
+      "candidate_count_before_history": 1,
+      "candidate_delta": {
+        "differences": [
+          {
+            "new": 1798535753999,
+            "old": 1798479090235,
+            "path": "/pixelAndExternalVetting/field/checkedAtMillis"
+          },
+          {
+            "new": "TIC_COORDINATES_UNAVAILABLE",
+            "old": "UNAVAILABLE_NOT_A_NEGATIVE_CATALOG_CHECK",
+            "path": "/pixelAndExternalVetting/field/status"
+          },
+          {
+            "new": 1798535753991,
+            "old": 1798479090147,
+            "path": "/pixelAndExternalVetting/pixels/0/checkedAtMillis"
+          },
+          {
+            "new": 1798535753993,
+            "old": 1798479090233,
+            "path": "/pixelAndExternalVetting/pixels/1/checkedAtMillis"
+          },
+          {
+            "new": 1798535754395,
+            "old": 1798479090729,
+            "path": "/reviewedAt"
+          }
+        ],
+        "new_review_sha256": "900f798c386c3b46fdfd93d6ffcbab72f1824721f22733c6d430292cb1ddbeb1",
+        "old_review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+        "raw_candidate_hashes_verified": true,
+        "scientific_field_scope_still_unverified": true,
+        "semantic_difference_preserved": true
+      },
+      "complete_family_maximum": null,
+      "decision": "hunter1|A_BELOW_THRESHOLD",
+      "fap": null,
+      "fits_verified": 2,
+      "grid_rows": [
+        {
+          "band": "STANDARD",
+          "cadences": 3272,
+          "finite_windows": 26045178,
+          "mask_count": 0,
+          "mask_digest": "395c2f5598a1643a205154c6f4c46ce36895b28e6c35660a95e5c6fd5ef9aeab",
+          "pass": 1,
+          "periods": 4096,
+          "sde": 10.014789402908123
+        },
+        {
+          "band": "STANDARD",
+          "cadences": 3084,
+          "finite_windows": 26026929,
+          "mask_count": 1,
+          "mask_digest": "01beef46574914c4b6ae65ad9b215aaa62094df27364a304e2220df9e1d07f3b",
+          "pass": 2,
+          "periods": 4096,
+          "sde": 3.615019094888866
+        }
+      ],
+      "input_manifest_sha256": "4aa729b0ac31cfafffedb2c4351ecd5ee9bf4bb448dbda8569c08ddf0b3885bf",
+      "lane_count": 39,
+      "manifest_bytes": 8639915,
+      "manifest_entries": 34,
+      "operational_endpoint_reasons": [
+        "SPATIAL_OR_EXTERNAL_PROVIDER_SCOPE_UNVERIFIED",
+        "PREHISTORY_RAW_CANDIDATE_VERIFICATION_UNAVAILABLE",
+        "REFIT_RANKS_NOT_ALL_OBSERVATIONALLY_COMPLETE",
+        "LINKED_REVIEW_CLOSURE_NOT_CERTIFIED"
+      ],
+      "operational_endpoint_status": "INCOMPLETE",
+      "progress_envelope_verified": true,
+      "raw_file_parity": {
+        "coherent-original-grid-v1": 0,
+        "native-rank-status-v2": 24,
+        "ordered-grid-v1": 2,
+        "ordered-window-counts-v1": 2
+      },
+      "residual_mask_basis": [
+        {
+          "gateA": "WITHIN",
+          "gateB": "WITHIN",
+          "mask": {
+            "durationHours": 1.7493755897132819,
+            "epochBtjd": 3937.2907361183115,
+            "periodDays": 2.332500786284376
+          },
+          "maskBasis": "LOCAL_A_EPHEMERIS",
+          "maskBits": {
+            "durationHoursBits": "4610557306426610690",
+            "epochBits": "4660876608966315988",
+            "periodBits": "4612434743635993260",
+            "tic": 231717326
+          },
+          "remainingA": 3084,
+          "remainingB": 3011
+        }
+      ],
+      "review_count": 2,
+      "review_equal_after_writer_and_verified_hash_rebinding": 1,
+      "review_ref_rebindings": {
+        "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87": "7a760f25453eb67ca1cb38580f928363e29596f1e77d34e72b850e28aa6008cf"
+      },
+      "review_unresolved": [
+        {
+          "candidate_differences": {
+            "900f798c386c3b46fdfd93d6ffcbab72f1824721f22733c6d430292cb1ddbeb1": [
+              "diagnostic"
+            ]
+          },
+          "old_sha": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6"
+        }
+      ],
+      "scientific_terminal_reasons": [
+        "LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "scientific_terminal_status": "UNRESOLVED",
+      "source_artifact_sha256": "cec3f599f28d527463127e935f89907997e77f823d65b83a046ec22ea2673a32"
+    },
+    "259377017": {
+      "alert_eligible_before_history": 0,
+      "calibration_eligible": false,
+      "campaign": "KNOWN_HOST_RESIDUALS",
+      "candidate_count_before_history": 0,
+      "candidate_delta": null,
+      "complete_family_maximum": null,
+      "decision": "hunter1|B_CONTROL_ALERT",
+      "fap": null,
+      "fits_verified": 2,
+      "grid_rows": [
+        {
+          "band": "SHORT_REVIEW_ONLY",
+          "cadences": 30304,
+          "finite_windows": 18067200,
+          "mask_count": 0,
+          "mask_digest": "395c2f5598a1643a205154c6f4c46ce36895b28e6c35660a95e5c6fd5ef9aeab",
+          "pass": 1,
+          "periods": 2823,
+          "sde": 6.405070969074485
+        },
+        {
+          "band": "ULTRA_REVIEW_ONLY",
+          "cadences": 30304,
+          "finite_windows": 37491496,
+          "mask_count": 0,
+          "mask_digest": "395c2f5598a1643a205154c6f4c46ce36895b28e6c35660a95e5c6fd5ef9aeab",
+          "pass": 1,
+          "periods": 5860,
+          "sde": 5.365988563042695
+        },
+        {
+          "band": "STANDARD",
+          "cadences": 30304,
+          "finite_windows": 26080001,
+          "mask_count": 0,
+          "mask_digest": "395c2f5598a1643a205154c6f4c46ce36895b28e6c35660a95e5c6fd5ef9aeab",
+          "pass": 1,
+          "periods": 4096,
+          "sde": 9.023865207666327
+        },
+        {
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "cadences": 30304,
+          "finite_windows": 208575957,
+          "mask_count": 0,
+          "mask_digest": "395c2f5598a1643a205154c6f4c46ce36895b28e6c35660a95e5c6fd5ef9aeab",
+          "pass": 1,
+          "periods": 8191,
+          "sde": 8.854570266709633
+        }
+      ],
+      "input_manifest_sha256": "159d068440f72e6d0450165ca85b02ef25b6659daa785b857e953af29e88c82f",
+      "lane_count": 23,
+      "manifest_bytes": 9253181,
+      "manifest_entries": 32,
+      "operational_endpoint_reasons": [
+        "NATIVE_PREFLIGHT_CLOSURE_UNVERIFIED",
+        "CATALOG_PROVIDER_SCOPE_UNVERIFIED"
+      ],
+      "operational_endpoint_status": "INCOMPLETE",
+      "progress_envelope_verified": true,
+      "raw_file_parity": {
+        "coherent-original-grid-v1": 1,
+        "native-rank-status-v2": 12,
+        "ordered-grid-v1": 4,
+        "ordered-window-counts-v1": 4
+      },
+      "residual_mask_basis": [],
+      "review_count": 7,
+      "review_equal_after_writer_and_verified_hash_rebinding": 7,
+      "review_ref_rebindings": {
+        "1bbb56393e511a835346be2d030f959c16e45861efb94ea36a8cf0dd53ed2c68": "9a61c555f8fd0d1ea65101499468352a315c0179d820e85cb824fadf33cf1276",
+        "2dab3d9b70aaef5d38ee87bc07f615d27a49ab9a72a422990967ad5e030444bb": "aba07a8da073f397258c800c105fb6b17c5223f818886800b30f8925411cda54",
+        "35d905283a31a14b3a06c5784903170d95652b5bf88cc4e6a8954c1951560977": "a293027a305d6deb803606e3132a2c28da9af5b207ec92cc23047d716577f0e7",
+        "aef5c7a68ee40a6422c0ab3ba9518721fb150fa02735ba29ca09829e530a089b": "e623d06540f836c3449ad2bccfdf61ac54543a0a04bd55fa9d2efa03125584a2",
+        "d055716040c51494c140b5fe6ea535c2e306ba42123358df4aec5f2faaacacde": "f61d4e28c3e6e656cd435e218a53daa54ca2c2f5ca6173f008f540abe1cf6b8c",
+        "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5": "bc0db68480932b646fc59e17576a32fa2a4c9e5114933dcf441e4acb1f3e0918",
+        "ff9ca5e85f2be8ef9a42d66597bce8a474467a4d32926a22e6872f2f04e813cf": "d7221b87d0db3bbb6f54e246b5e45110b06a96ca05d551f2e93d88a53a9d5967"
+      },
+      "review_unresolved": [],
+      "scientific_terminal_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "scientific_terminal_status": "UNRESOLVED",
+      "source_artifact_sha256": "4bf4a64596436808c388661d3135554506e96690c2e037f8b955f7fdbf933675"
+    }
+  },
+  "fpp": null,
+  "independent_nulls_certified": 0,
+  "new_photometry_requests": 0,
+  "nfpp": null,
+  "protected_access": false,
+  "scientific_fap": null,
+  "scope": "ACTUAL_APP_RESIDUAL_ROUTE_CUSTODY_AND_PRIOR_HOST_COMPARISON_NOT_CALIBRATION"
+}
