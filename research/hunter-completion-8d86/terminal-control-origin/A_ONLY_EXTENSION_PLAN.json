@@ -1,0 +1,6 @@
+{
+ "prior_plan_sha256":"2b60a318aaf32fab39a276fa5cf76b3d73fbf0b9d879a52ad409e867f85f1f72",
+ "prior_result_sha256":"14e7146f4b6a3522f989850806973fa9e0ac9ea8a17127f4b748f1d48cfb3f74",
+ "scope":"After observed official B event overlap, prospectively fix the follow-up as an A-only catalogue timing cross-check; apply to ALL 95 previous routes and all covered primary/control events, without fitting any B flux, changing gates, or selecting only the striking control.",
+ "method":"Use only already conserved official S97 A-sector TCE clocks and their published uncertainties; original fixed local B windows. Independent A observational ephemeris predicts nominal transit times in B. For each A event use uncertainty envelope ephemeris sigma_epoch + |n| sigma_period plus sigma_duration/48 without assuming zero covariance. This is an illustrative one-sigma parameter box, not a simultaneous calibrated probability. Report nominal, guaranteed-within-box and possible overlap at retained cadence centers. No candidate exclusion or change to control gate."
+}
