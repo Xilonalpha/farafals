@@ -19,6 +19,15 @@ interface ExoplanetArchiveApi {
         @Query("format") format: String = "json"
     ): List<ToiSurveyCountDto>
 
+    // Research replay needs the original received bytes before Gson decoding.
+    // Same TAP query and Retrofit client; no second network request.
+    @retrofit2.http.Streaming
+    @GET("TAP/sync")
+    suspend fun queryResearchRawCatalogue(
+        @Query("query") adqlQuery: String,
+        @Query("format") format: String = "json"
+    ): okhttp3.ResponseBody
+
     // 2. Kepler Cumulative KOIs (cumulative)
     @GET("TAP/sync")
     suspend fun queryKeplerTable(

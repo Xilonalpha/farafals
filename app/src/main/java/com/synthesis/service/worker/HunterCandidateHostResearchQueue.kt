@@ -157,6 +157,51 @@ internal fun verifyCandidateHostManifestFiles(
     }
 }
 
+/** Verify that the exact catalogue responses referenced by the actual
+ * scientific preflight and each visited association lane survived. Additional
+ * earlier responses may be present after resume; never replace the referenced
+ * snapshot with a newer body. No authority to infer a scientific null. */
+internal fun verifyCandidateHostCatalogueBindings(record:JSONObject, responses:JSONArray) {
+    val tic=record.getLong("tic")
+    val keys=linkedSetOf<Triple<String,String,String>>()
+    val hash=Regex("[0-9a-f]{64}")
+    for(i in 0 until responses.length()) {
+        val x=responses.getJSONObject(i)
+        val sha=x.getString("responseSha256")
+        require(x.getLong("tic")==tic&&hash.matches(sha)&&x.getString("path")=="catalogue-response-v1/${sha.take(2)}/$sha.bin"&&
+            x.getLong("bytes")>0&&keys.add(Triple(x.getString("kind"),x.getString("request"),sha)))
+    }
+    fun bound(kind:String,request:String,sha:String) {
+        require(Triple(kind,request,sha) in keys) { "Missing exact catalogue response used by Hunter." }
+    }
+    val lanes=record.getJSONObject("analysisLaneTrace").getJSONArray("lanes")
+    var preflight=0
+    for(i in 0 until lanes.length()) {
+        val row=lanes.getJSONObject(i)
+        val lane=row.getString("lane")
+        if(lane !in setOf("CAMPAIGN_PREFLIGHT","CATALOG_ASSOCIATION") ||
+            row.getString("status")!="RETURNED_CATALOG_COVERAGE")continue
+        if(lane=="CAMPAIGN_PREFLIGHT")preflight++
+        val coverage=row.getJSONObject("detail")
+        val m=coverage.getJSONObject("researchImportedCandidateMetadata")
+        require(m.getString("nasaSourceBytesStatus")=="ORIGINAL_RESPONSE_BODY_RETAINED_IN_RESEARCH_CUSTODY")
+        for((kind,query,raw) in listOf(
+            Triple("NASA_TOI","nasaToiQuery","nasaToiRawSha256"),
+            Triple("NASA_CONFIRMED","nasaConfirmedQuery","nasaConfirmedRawSha256"),
+            Triple("NASA_TOI_COUNT","nasaToiCountQuery","nasaToiCountRawSha256"),
+            Triple("NASA_CONFIRMED_COUNT","nasaConfirmedCountQuery","nasaConfirmedCountRawSha256"),
+            Triple("EXOMAST_TCE","tceListUrl","tceListRawSha256")))
+            bound(kind,m.getString(query),m.getString(raw))
+        bound("EXOFOP_CTOI",coverage.getString("exofopCtoiUrl"),m.getString("ctoiRawSha256"))
+        val tce=m.getJSONArray("tceRawResponses")
+        require(tce.length()==coverage.getInt("exoMastTce"))
+        for(j in 0 until tce.length()) {
+            val x=tce.getJSONObject(j);bound("EXOMAST_TCE",x.getString("url"),x.getString("sha256"))
+        }
+    }
+    require(preflight==1) { "Missing complete candidate-host catalogue preflight." }
+}
+
 /** Offline research orchestration only. The existing actual Kotlin A/B runner is
  * the sole detector. One immutable, externally authorized entry at a time; the
  * original single-target custody invariant remains in force. No normal workers,
@@ -189,6 +234,14 @@ internal class HunterCandidateHostResearchQueue(
         val receipt = bounded("terminal-receipt.json")
         require(HunterResumableTransport.sha(receipt) == manifest.getString("terminalReceiptSha256"))
         val terminal = JSONObject(receipt.toString(Charsets.UTF_8))
+        val catalog=manifest.getJSONArray("catalogueResponses")
+        val fileRows=manifest.getJSONArray("files")
+        val fileByPath=(0 until fileRows.length()).map{fileRows.getJSONObject(it)}.associateBy{it.getString("path")}
+        for(i in 0 until catalog.length()) {
+            val x=catalog.getJSONObject(i);val f=fileByPath[x.getString("path")]
+            require(f!=null&&f.getString("sha256")==x.getString("responseSha256")&&f.getLong("bytes")==x.getLong("bytes"))
+        }
+        verifyCandidateHostCatalogueBindings(terminal,catalog)
         require(terminal.getString("event") == "CURSOR_COMMITTED" && terminal.getLong("tic") == entry.tic &&
             terminal.getString("campaign") == HunterDiscoveryCampaign.UNCONFIRMED_HOST_RESIDUALS_RESEARCH.name &&
             terminal.getString("seedPair") == entry.pair.name)

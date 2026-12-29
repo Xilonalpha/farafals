@@ -99,4 +99,58 @@ class HunterCandidateHostResearchQueueTest {
         assertThrows(IllegalArgumentException::class.java) { verifyCandidateHostManifestFiles(root,manifest,1000) }
     }
 
+    @Test fun exactCatalogueResponseBindingRejectsMissingWrongOrReplacedSnapshot() {
+        val tic=101L
+        val responses=JSONArray()
+        fun add(kind:String,request:String,sha:String) {
+            responses.put(JSONObject().put("tic",tic).put("kind",kind).put("request",request)
+                .put("responseSha256",sha).put("path","catalogue-response-v1/${sha.take(2)}/$sha.bin").put("bytes",3))
+        }
+        val fields=listOf(Triple("NASA_TOI","nasaToiQuery","nasaToiRawSha256"),
+            Triple("NASA_CONFIRMED","nasaConfirmedQuery","nasaConfirmedRawSha256"),
+            Triple("NASA_TOI_COUNT","nasaToiCountQuery","nasaToiCountRawSha256"),
+            Triple("NASA_CONFIRMED_COUNT","nasaConfirmedCountQuery","nasaConfirmedCountRawSha256"),
+            Triple("EXOMAST_TCE","tceListUrl","tceListRawSha256"))
+        val metadata=JSONObject().put("nasaSourceBytesStatus","ORIGINAL_RESPONSE_BODY_RETAINED_IN_RESEARCH_CUSTODY")
+            .put("tceRawResponses",JSONArray())
+        for((i,field) in fields.withIndex()) {
+            val sha=(i+1).toString().repeat(64);val query="synthetic-"+field.first
+            add(field.first,query,sha);metadata.put(field.second,query).put(field.third,sha)
+        }
+        val ctoiSha="6".repeat(64);add("EXOFOP_CTOI","synthetic ctoi",ctoiSha);metadata.put("ctoiRawSha256",ctoiSha)
+        val coverage=JSONObject().put("researchImportedCandidateMetadata",metadata)
+            .put("exofopCtoiUrl","synthetic ctoi").put("exoMastTce",0)
+        fun lane(name:String)=JSONObject().put("lane",name).put("status","RETURNED_CATALOG_COVERAGE").put("detail",coverage)
+        val lanes=JSONArray(listOf(lane("CAMPAIGN_PREFLIGHT"),lane("CATALOG_ASSOCIATION")))
+        val record=JSONObject().put("tic",tic).put("analysisLaneTrace",JSONObject().put("lanes",lanes))
+        verifyCandidateHostCatalogueBindings(record,responses)
+        // Another valid response for the same query cannot stand in for the one used.
+        add("NASA_TOI","synthetic-NASA_TOI","7".repeat(64))
+        verifyCandidateHostCatalogueBindings(record,responses)
+        val wrong=JSONArray(responses.toString());wrong.remove(0)
+        assertThrows(IllegalArgumentException::class.java){verifyCandidateHostCatalogueBindings(record,wrong)}
+        val other=JSONArray(responses.toString());other.getJSONObject(0).put("tic",102)
+        assertThrows(IllegalArgumentException::class.java){verifyCandidateHostCatalogueBindings(record,other)}
+        val missing=JSONArray(responses.toString());missing.remove(5)
+        assertThrows(IllegalArgumentException::class.java){verifyCandidateHostCatalogueBindings(record,missing)}
+        lanes.remove(0)
+        assertThrows(IllegalArgumentException::class.java){verifyCandidateHostCatalogueBindings(record,responses)}
+    }
+
+    @Test fun catalogueStreamRejectsPartialOversizedAndInterruptedBodies() {
+        val temp=folder.newFile("raw-body")
+        val bytes="[]".toByteArray()
+        val actual=streamCandidateCatalogueBody(bytes.inputStream(),temp,100,2L,{})
+        assertArrayEquals(bytes,temp.readBytes())
+        assertEquals(HunterResumableTransport.sha(bytes) to 2L,actual)
+        assertThrows(java.io.IOException::class.java){
+            streamCandidateCatalogueBody(bytes.inputStream(),temp,100,3L,{})}
+        assertThrows(java.io.IOException::class.java){
+            streamCandidateCatalogueBody(bytes.inputStream(),temp,1,null,{})}
+        assertThrows(java.io.IOException::class.java){
+            streamCandidateCatalogueBody(ByteArray(0).inputStream(),temp,100,null,{})}
+        assertThrows(IllegalStateException::class.java){
+            streamCandidateCatalogueBody(bytes.inputStream(),temp,100,null,{error("cancelled")})}
+    }
+
 }

@@ -11,6 +11,32 @@ import java.nio.file.LinkOption
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
+/** Stream the provider body to a private temporary file, with an explicit
+ * budget, exact digest, reported length check and interruption propagation.
+ * The caller alone may publish a verified content-addressed response. */
+internal fun streamCandidateCatalogueBody(
+    input:java.io.InputStream,temporary:File,remaining:Long,declaredLength:Long?,checkActive:()->Unit,
+): Pair<String,Long> {
+    if(remaining<=0 || declaredLength!=null&&(declaredLength<=0||declaredLength>remaining))
+        throw IOException("CATALOGUE_COPY_CAP_OR_LENGTH")
+    val md=MessageDigest.getInstance("SHA-256")
+    var n=0L
+    temporary.outputStream().use { out ->
+        val block=ByteArray(16384)
+        while(true) {
+            checkActive()
+            val k=input.read(block)
+            if(k<0)break
+            if(k<=0||k.toLong()>remaining-n||declaredLength!=null&&k.toLong()>declaredLength-n)
+                throw IOException("CATALOGUE_COPY_CAP_OR_LENGTH")
+            out.write(block,0,k);md.update(block,0,k);n+=k
+        }
+        out.fd.sync()
+    }
+    if(n<=0||declaredLength!=null&&declaredLength!=n)throw IOException("CATALOGUE_BODY_LENGTH")
+    return md.digest().joinToString(""){"%02x".format(it)} to n
+}
+
 /** Explicitly opt-in, private research capture. No scientific gate or FAP.
  * A fresh root and an externally adjudicated single target are required.
  * A partial directory without manifest.json is never an evidence package. */
@@ -34,6 +60,7 @@ internal class HunterResearchCustodyCapture private constructor(
     private val fits = linkedMapOf<String, String>()
     private val nativeStatusByJournal = linkedMapOf<String, JSONObject>()
     private val coherentByReview = linkedMapOf<String,JSONObject>()
+    private val catalogueResponses = linkedMapOf<String,JSONObject>()
     private var used = 0L
     var failure: String? = null
         private set
@@ -71,6 +98,7 @@ internal class HunterResearchCustodyCapture private constructor(
             .put("plan",plan).put("abi",expectedNativeAbiSha256).put("cap",maxBytes)
             .put("bytes",used).put("fits",JSONObject(fits)).put("files",JSONArray(files.values.toList()))
             .put("ranks",JSONObject(nativeStatusByJournal)).put("coherent",JSONObject(coherentByReview))
+        if(candidateHostPair!=null)state.put("catalogueResponses",JSONObject(catalogueResponses))
         val bytes=state.toString().toByteArray(Charsets.UTF_8)
         val hash=HunterResumableTransport.sha(bytes)
         requireEvidence(bytes.size+65L<=maxBytes-used && bytes.size+65L<=16L*1024*1024,"PROGRESS_CAP")
@@ -100,8 +128,9 @@ internal class HunterResearchCustodyCapture private constructor(
             val sha=entry.getString("sha256")
             val n=entry.getLong("bytes")
             requireEvidence(shaPattern.matches(sha) && n>0 && n<=maxBytes-used &&
-                path in setOf("fits/$sha.fits","native-rank-status-v2/${sha.take(2)}/$sha.json",
-                              "coherent-original-grid-v1/${sha.take(2)}/$sha.bin") &&
+                (path in setOf("fits/$sha.fits","native-rank-status-v2/${sha.take(2)}/$sha.json",
+                              "coherent-original-grid-v1/${sha.take(2)}/$sha.bin") ||
+                    candidateHostPair!=null && path=="catalogue-response-v1/${sha.take(2)}/$sha.bin") &&
                 !files.containsKey(path),"PROGRESS_ENTRY")
             var file=root
             for(part in path.split('/')) {
@@ -139,6 +168,21 @@ internal class HunterResearchCustodyCapture private constructor(
                     linked.add(path)
                 }
                 table[id]=row
+            }
+        }
+        if(candidateHostPair!=null) {
+            val catalog=index.getJSONObject("catalogueResponses")
+            for(id in catalog.keys()) {
+                val row=catalog.getJSONObject(id)
+                val responseSha=row.getString("responseSha256")
+                val path=row.getString("path")
+                val kind=row.getString("kind")
+                val request=row.getString("request")
+                requireEvidence(shaPattern.matches(responseSha)&&path=="catalogue-response-v1/${responseSha.take(2)}/$responseSha.bin"&&
+                    id==catalogueResponseIdentity(kind,request,responseSha)&&
+                    row.getLong("tic")==targetTic&&files[path]?.getString("sha256")==responseSha&&
+                    files[path]?.getLong("bytes")==row.getLong("bytes"),"PROGRESS_CATALOGUE_LINK")
+                catalogueResponses[id]=row;linked.add(path)
             }
         }
         requireEvidence(linked==files.keys,"PROGRESS_UNBOUND")
@@ -242,7 +286,8 @@ internal class HunterResearchCustodyCapture private constructor(
             val contentAddressedInput=expectedSha!=null && expectedLength==length &&
                 relative in setOf("fits/$expectedSha.fits",
                     "native-rank-status-v2/${expectedSha.take(2)}/$expectedSha.json",
-                    "coherent-original-grid-v1/${expectedSha.take(2)}/$expectedSha.bin")
+                    "coherent-original-grid-v1/${expectedSha.take(2)}/$expectedSha.bin",
+                    "catalogue-response-v1/${expectedSha.take(2)}/$expectedSha.bin")
             // Terminal archives are not all content-addressed by byte hash.
             // Admit an interrupted copy only within an explicitly verified
             // terminal receipt, by hashing BOTH the authoritative source and
@@ -302,6 +347,37 @@ internal class HunterResearchCustodyCapture private constructor(
             publishIndex()
         } catch (_: IOException) { failure = "FITS_CUSTODY_FAILED" }
     }
+    private fun catalogueResponseIdentity(kind:String,request:String,responseSha:String):String {
+        requireEvidence(kind in setOf("NASA_TOI","NASA_CONFIRMED","NASA_TOI_COUNT","NASA_CONFIRMED_COUNT","EXOMAST_TCE","EXOFOP_CTOI") &&
+            request.isNotBlank() && request.length<=8192 && shaPattern.matches(responseSha),"CATALOGUE_REQUEST_IDENTITY")
+        return HunterResumableTransport.sha(JSONArray(listOf(kind,request,responseSha)).toString().toByteArray(Charsets.UTF_8))
+    }
+    data class CatalogueBody(val file:File,val responseSha256:String,val bytes:Long)
+    /** Research-only capture of the one actual provider response. An interrupted
+     * request never publishes a complete body. Distinct responses to the same
+     * query are retained independently, not silently overwritten. */
+    fun captureCatalogueResponse(tic:Long,kind:String,request:String,input:java.io.InputStream,
+                                 declaredLength:Long?,checkActive:()->Unit):CatalogueBody {
+        requireEvidence(candidateHostPair!=null&&tic==targetTic&&failure==null&&!hasTerminalManifest(),
+            "CATALOGUE_CAPTURE_SCOPE")
+        val temporary=File.createTempFile("catalogue-received-",".part",root)
+        try {
+            val (sha,n)=streamCandidateCatalogueBody(input,temporary,maxBytes-used,declaredLength,checkActive)
+            val id=catalogueResponseIdentity(kind,request,sha)
+            val path="catalogue-response-v1/${sha.take(2)}/$sha.bin"
+            recordCopy(temporary,path,sha,n,checkActive)
+            val row=JSONObject().put("tic",tic).put("kind",kind).put("request",request)
+                .put("responseSha256",sha).put("path",path).put("bytes",n)
+            requireEvidence(catalogueResponses[id]?.toString()?.let{it==row.toString()}!=false,
+                "CATALOGUE_RESPONSE_CONFLICT")
+            catalogueResponses[id]=row
+            publishIndex()
+            return CatalogueBody(File(root,path),sha,n)
+        } catch(e:IOException) {
+            failure="CATALOGUE_CUSTODY_FAILED";throw e
+        } finally { temporary.delete() }
+    }
+
     /** This optional extension is confined to the actual research capture.
      * An already-loaded legacy backend is not an authenticated host ABI. */
     fun requireNativeResearchAbi() {
@@ -511,6 +587,7 @@ internal class HunterResearchCustodyCapture private constructor(
                 record.optString("event") == "CURSOR_COMMITTED" &&
                 shaPattern.matches(record.optString("relatedPrecommitSha256")) &&
                 record.isNull("pendingGrid"), "NONTERMINAL_RECEIPT")
+            if(candidateHostPair!=null)verifyCandidateHostCatalogueBindings(record,JSONArray(catalogueResponses.values.toList()))
             verifyNativeStatusLinks(record,checkActive)
             // Bound all linked grid bytes before either streaming verifier reads them.
             val declared = record.optJSONArray("completedGrids") ?: throw IOException("MISSING_GRID_ROSTER")
@@ -620,6 +697,7 @@ internal class HunterResearchCustodyCapture private constructor(
                 .put("coherentOriginalGridRosters",JSONArray(coherentByReview.values.toList()))
                 .put("rankableStatistic",JSONObject.NULL).put("completeFamilyMaximum",JSONObject.NULL)
                 .put("calibrationEligible",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            if(candidateHostPair!=null)manifest.put("catalogueResponses",JSONArray(catalogueResponses.values.toList()))
             if(expectedNativeAbiSha256!=null)manifest.put("researchNativeAbiSha256",expectedNativeAbiSha256)
                 .put("nativeStatusRosters",JSONArray(nativeStatusByJournal.values.toList()))
             val bytes = manifest.toString().toByteArray(Charsets.UTF_8)

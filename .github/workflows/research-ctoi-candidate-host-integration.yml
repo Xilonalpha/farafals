@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compile-research-candidate-host:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == 'd1cd21c574770708416a0da86dda3f21501e92f7' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == 'a1e02366d754f4fce64b66152376a81c8f183751' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -18,29 +18,19 @@ jobs:
       - name: Verify exact branch scope and immutable inputs
         run: |
           set -euo pipefail
-          BASE=d1cd21c574770708416a0da86dda3f21501e92f7
+          BASE=a1e02366d754f4fce64b66152376a81c8f183751
           test "$(git rev-parse HEAD^)" = "$BASE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
           cat > "$RUNNER_TEMP/expected" <<'PATHS'
           .github/workflows/research-ctoi-candidate-host-integration.yml
-          app/src/main/java/com/synthesis/service/worker/HunterCandidateCatalogueMetadata.kt
+          app/src/main/java/com/synthesis/data/remote/api/ExoplanetArchiveApi.kt
+          app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt
+          app/src/main/java/com/synthesis/service/worker/HunterCandidateHostResearchQueue.kt
           app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
-          app/src/test/java/com/synthesis/service/worker/HunterCandidateCatalogueMetadataTest.kt
+          app/src/test/java/com/synthesis/service/worker/HunterCandidateHostResearchQueueTest.kt
           research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
-          research/hunter-completion-8d86/ctoi-research-integration/public-astrometric-consistency/ALIAS_PLAN.json
-          research/hunter-completion-8d86/ctoi-research-integration/public-astrometric-consistency/ALIAS_RESULT.json
-          research/hunter-completion-8d86/ctoi-research-integration/public-astrometric-consistency/PLAN.json
-          research/hunter-completion-8d86/ctoi-research-integration/public-astrometric-consistency/REPORT.md
-          research/hunter-completion-8d86/ctoi-research-integration/public-astrometric-consistency/RESULT.json
-          research/hunter-completion-8d86/ctoi-research-integration/public-astrometric-consistency/audit.py
-          research/hunter-completion-8d86/ctoi-research-integration/public-astrometric-consistency/audit_alias.py
-          research/hunter-completion-8d86/ctoi-research-integration/public-orbital-alias-audit/ComparePublic.kt
-          research/hunter-completion-8d86/ctoi-research-integration/public-orbital-alias-audit/KOTLIN.log
-          research/hunter-completion-8d86/ctoi-research-integration/public-orbital-alias-audit/PLAN.json
-          research/hunter-completion-8d86/ctoi-research-integration/public-orbital-alias-audit/REPORT.md
-          research/hunter-completion-8d86/ctoi-research-integration/public-orbital-alias-audit/RESULT.json
-          research/hunter-completion-8d86/ctoi-research-integration/public-orbital-alias-audit/audit.py
+          research/hunter-completion-8d86/ctoi-research-integration/RAW_CATALOGUE_CUSTODY.md
           PATHS
           sort -o "$RUNNER_TEMP/expected" "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
@@ -49,21 +39,21 @@ jobs:
           2f0ccab87567270a6c106b52568013008329c0edf5f4a0ea3af33a1a302a03df  app/src/main/java/com/synthesis/data/remote/dto/ExoplanetDtos.kt
           8f099249e2105b859e7242868c0717bff25268e62013c2278f94e9ec7d40f969  app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterSettings.kt
           d5f12668757d10e299f21d284e36448bcf04e9f03911add88ef84139ac4eee01  app/src/main/java/com/synthesis/service/worker/HunterCandidateCatalogueMetadata.kt
-          2b2868361f629662ec2c36c704a9d6ac624ec5ad0ac836da6c8186058868e821  app/src/main/java/com/synthesis/service/worker/HunterCandidateHostResearchQueue.kt
+          d41591cac2dfa67b18ac4a0112fa37297f20dbf178a649a8c6750613a8271b49  app/src/main/java/com/synthesis/service/worker/HunterCandidateHostResearchQueue.kt
           7292d80c91e06e3dc2b19943f315e27741e5681e69a87de7e1d8136986228b29  app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt
-          c1b7136bc1333e193d61367c9924dcc9f411fd64adc1a8ea0f5a5e73fad67d0c  app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt
-          ecca15a917e70eaddb4493f56603ffbf25e96e89929c137b8274c5651609b74e  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          8e0d8b49991012b6e861bfe5896880b2ae3ef71fab1b90f2f6a73350b656ba7a  app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt
+          fc15777da0a8c07a031fafbfc4037a9ddea95f238dd93b7018dfc45a4752568b  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
           348717259087b6953ad0000c80c560eedbc60d7e90aed03d3fbc536a3c9b4b39  app/src/main/java/com/synthesis/ui/screens/xilon/AutonomousPlanetHunterCard.kt
           b341e7257548c7d17a08914929b52ad9079d4b904e88dae1f82d545d4a80f92b  app/src/test/java/com/synthesis/service/worker/HunterCandidateCatalogueMetadataTest.kt
           59884a7878d0a78a30137c753f1d127b717912b6357903416f58bacbec1ce0b3  app/src/test/java/com/synthesis/service/worker/HunterCandidateHostCampaignPolicyTest.kt
-          d7733794863e168bbf3d1dc7d7690e8021265625ca20b4f8e5c0931b7c5bd060  app/src/test/java/com/synthesis/service/worker/HunterCandidateHostResearchQueueTest.kt
+          ca89d37a14a71a0dde4bbda0bc8e9078f026107457481d2ccc739333810eda4c  app/src/test/java/com/synthesis/service/worker/HunterCandidateHostResearchQueueTest.kt
           5d95c2d5696500f36c5ee1e370abc2e4cee7cef982120431e362932089773871  app/src/test/java/com/synthesis/service/worker/HunterDiscoveryCampaignTest.kt
           2bee448e1a1053975fd8c8b308450840f33bd712e86f12db81c95ca0bef3b3a1  research/hunter-completion-8d86/ctoi-research-integration/CTOI_POLICY_JUNIT.log
           ae5d0fe5356f771feaf947d5ea41a107e63ab689913a92dcb4266f20cb0cbd4d  research/hunter-completion-8d86/ctoi-research-integration/PUBLIC_CTOI_PROJECTION.log
           8582727a2f906d24e06de02f9c4584d45fbc8a3a45d20675c87cba70791f5224  research/hunter-completion-8d86/ctoi-research-integration/PublicCtoiProjectionCheck.kt
           2a422e07dbb158fdb0030ec8e645c276e1f789e07552997d39d335ad362f02a4  research/hunter-completion-8d86/ctoi-research-integration/REPORT.md
           9844386258f4f9c922bfefbd1bc1a67cb1277788ac06efbc8779988d8bc6f2da  research/hunter-completion-8d86/ctoi-research-integration/promotion-normalization-receipt.json
-          356668a63936e7703724961d3af84d97d8f3953f9ee76292c08d24bf20f6ffa4  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
+          b8eceb107e36c0c6552c975bd2c39398f1de2bc001584f2e7d428594c264cea6  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
           cd38e0a987b5aea297fd8c75b49b57d94b8ec2302a89b048a6b444f0942730bd  research/native-window-status-standalone-v1/run-grid-ledger.py
           6542fdccf4e06219fb9aed214ce84f518f9ca95d5e35fe935bc4a7a7bba8251f  research/terminal-score-standalone-v1/capture-classpath.gradle
           12516baaba06f71195d9de1c156e740eb6b07f3d610d4881cd8191c6cf3c07bc  research/terminal-score-capture-v1/no-apk.gradle
@@ -80,6 +70,8 @@ jobs:
           5c38dd0597dd9c170af9c8a956beccd99ba9e516051780535ec348cdc2c69ea2  research/hunter-completion-8d86/ctoi-research-integration/public-orbital-alias-audit/REPORT.md
           22db6e807dc73428386df14a98cedb89be1073f730034e1ee89f030aa38f466d  research/hunter-completion-8d86/ctoi-research-integration/public-orbital-alias-audit/RESULT.json
           6196bec4c62f7ed0f43d970d7bde4448819ea390d957f641c77b917040d66305  research/hunter-completion-8d86/ctoi-research-integration/public-orbital-alias-audit/audit.py
+          19d40c8322df55b1ce0309228ee7c1084b59d956dab18bb53d3ee36a5f2a69ef  app/src/main/java/com/synthesis/data/remote/api/ExoplanetArchiveApi.kt
+          158c2ef6d6e871a5fbd78b9d9b3f962f25f0d29be690ecaad420429dcb05ffba  research/hunter-completion-8d86/ctoi-research-integration/RAW_CATALOGUE_CUSTODY.md
           PINS
       - name: Compile real app and unit Kotlin, run focused regression tests
         run: |

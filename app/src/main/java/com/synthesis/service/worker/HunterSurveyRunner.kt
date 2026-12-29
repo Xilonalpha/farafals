@@ -642,35 +642,85 @@ internal class HunterSurveyRunner @Inject constructor(
                               val completedGrids: List<JSONObject> = emptyList(), val unvetted: JSONObject? = null,
                               val monoScreen: JSONObject? = null, val campaignSelection: JSONObject? = null)
 
+    /** Decode the actual TAP response from its retained original bytes using
+     * the same Gson configuration as AppModule; one request only. */
+    private suspend fun <T> researchCatalogueRows(
+        state: State, tic: Long, kind: String, query: String, type: Class<Array<T>>,
+    ): Pair<List<T>,String> = withTimeout(35_000) {
+        val capture = checkNotNull(state.researchCapture)
+        archiveApi.queryResearchRawCatalogue(query).use { body ->
+            val ctx=currentCoroutineContext()
+            withContext(Dispatchers.IO) {
+                val retained=body.byteStream().use { input ->
+                    capture.captureCatalogueResponse(tic,kind,query,input,body.contentLength().takeIf{it>=0}) {
+                        ctx.ensureActive();state.checkActive()
+                    }
+                }
+                checkResources()
+                val parsed=retained.file.reader(Charsets.UTF_8).use { reader ->
+                    requireNotNull(com.google.gson.GsonBuilder().setLenient().create().fromJson(reader,type))
+                }
+                parsed.toList() to retained.responseSha256
+            }
+        }
+    }
+
+    private suspend fun recordResearchCatalogueBytes(
+        state:State,tic:Long,kind:String,url:String,body:ByteArray,
+    ) {
+        val capture=state.researchCapture?.takeIf{it.candidateHostScopeOrNull()!=null} ?: return
+        val ctx=currentCoroutineContext()
+        withContext(Dispatchers.IO) {
+            body.inputStream().use { input ->
+                capture.captureCatalogueResponse(tic,kind,url,input,body.size.toLong()) {
+                    ctx.ensureActive();state.checkActive()
+                }
+            }
+        }
+    }
+
     private suspend fun catalogue(p: HunterPair, state: State, experimentalCandidateHost: Boolean = false): Catalogue {
         val expected=p.tic
         state.data(HunterDownloadProduct.NASA_TOI, expected)
         val toiQuery = if (experimentalCandidateHost) "SELECT $NASA_UNCONFIRMED_TIMING_COLUMNS FROM toi WHERE tid=$expected"
             else "SELECT tid,toi,tfopwg_disp FROM toi WHERE tid=$expected"
-        val toi=withTimeout(35_000) { archiveApi.queryToiTable(toiQuery) }
+        val rawToi = if(experimentalCandidateHost) researchCatalogueRows(state, expected, "NASA_TOI", toiQuery,
+            Array<com.synthesis.data.remote.dto.TessObjectOfInterestDto>::class.java) else null
+        val toi=rawToi?.first ?: withTimeout(35_000) { archiveApi.queryToiTable(toiQuery) }
         state.data(HunterDownloadProduct.NASA_CONFIRMED, expected)
-        val hosts=withTimeout(35_000) { archiveApi.queryConfirmedTable("SELECT pl_name,hostname,tic_id,$NASA_CONFIRMED_TIMING_COLUMNS FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'") }
+        val hostsQuery="SELECT pl_name,hostname,tic_id,$NASA_CONFIRMED_TIMING_COLUMNS FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'"
+        val rawHosts=if(experimentalCandidateHost) researchCatalogueRows(state, expected, "NASA_CONFIRMED", hostsQuery,
+            Array<com.synthesis.data.remote.dto.ConfirmedExoplanetDto>::class.java) else null
+        val hosts=rawHosts?.first ?: withTimeout(35_000) { archiveApi.queryConfirmedTable(hostsQuery) }
         require(toi.all { it.tid == expected } && hosts.all {
             it.ticId?.trim()?.removePrefix("TIC")?.trim()?.toLongOrNull() == expected
         }) { "Identitate de catalog invalidă." }
         // A truncated or changing TAP response is never evidence of absence.
         // Count the exact same predicates, including the accepted TIC spelling.
-        val toiCounts=withTimeout(35_000) { archiveApi.queryToiSurveyCount(
-            "SELECT COUNT(*) AS rows_count FROM toi WHERE tid=$expected") }
-        val hostCounts=withTimeout(35_000) { archiveApi.queryToiSurveyCount(
-            "SELECT COUNT(*) AS rows_count FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'") }
+        val toiCountQuery="SELECT COUNT(*) AS rows_count FROM toi WHERE tid=$expected"
+        val hostCountQuery="SELECT COUNT(*) AS rows_count FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'"
+        val rawToiCount=if(experimentalCandidateHost) researchCatalogueRows(state, expected, "NASA_TOI_COUNT",toiCountQuery,
+            Array<com.synthesis.data.remote.dto.ToiSurveyCountDto>::class.java) else null
+        val rawHostCount=if(experimentalCandidateHost) researchCatalogueRows(state, expected, "NASA_CONFIRMED_COUNT",hostCountQuery,
+            Array<com.synthesis.data.remote.dto.ToiSurveyCountDto>::class.java) else null
+        val toiCounts=rawToiCount?.first ?: withTimeout(35_000) { archiveApi.queryToiSurveyCount(toiCountQuery) }
+        val hostCounts=rawHostCount?.first ?: withTimeout(35_000) { archiveApi.queryToiSurveyCount(hostCountQuery) }
         require(hunterCatalogCountMatches(toi.size,toiCounts.map { it.rowsCount }) &&
             hunterCatalogCountMatches(hosts.size,hostCounts.map { it.rowsCount })) {
             "NASA TAP catalogue row count mismatch."
         }
         val compared = mutableListOf<CatalogueEvent>()
         val tceListUrl = HunterExoMast.listUrl(expected)
+        var tceListSha: String? = null
         withTimeout(95_000) {
             val listing = bytes(tceListUrl, 64 * 1024, state, HunterDownloadProduct.EXOMAST_TCE, tic = expected)
+            recordResearchCatalogueBytes(state,expected,"EXOMAST_TCE",tceListUrl,listing)
+            if(experimentalCandidateHost)tceListSha=sha(listing)
             val refs = HunterExoMast.parseChecked { HunterExoMast.list(listing.toString(Charsets.UTF_8)) }
             for (ref in refs) {
                 val url = HunterExoMast.infoUrl(expected, ref)
                 val body = bytes(url, 512 * 1024, state, HunterDownloadProduct.EXOMAST_TCE, tic = expected)
+                recordResearchCatalogueBytes(state,expected,"EXOMAST_TCE",url,body)
                 val ephemeris = HunterExoMast.parseChecked {
                     HunterExoMast.ephemeris(body.toString(Charsets.UTF_8), expected, ref)
                 }
@@ -710,6 +760,7 @@ internal class HunterSurveyRunner @Inject constructor(
             kotlinx.coroutines.withTimeoutOrNull(25_000) {
                 val body = bytes(HunterCtoi.url(expected), 128 * 1024, state,
                     HunterDownloadProduct.EXOFOP_CTOI, tic = expected)
+                recordResearchCatalogueBytes(state,expected,"EXOFOP_CTOI",HunterCtoi.url(expected),body)
                 (if (experimentalCandidateHost) HunterCtoi.parseExperimental(body.toString(Charsets.UTF_8), expected)
                     else HunterCtoi.parse(body.toString(Charsets.UTF_8), expected)) to sha(body)
             }
@@ -745,8 +796,17 @@ internal class HunterSurveyRunner @Inject constructor(
         val toiRows = org.json.JSONArray(ta.map { it.toJson() })
         val metadata = JSONObject().put("scope", "IMPORTED_CANDIDATE_CATALOG_ANNOTATIONS_NOT_DETECTIONS")
             .put("nasaToiQuery", toiQuery)
+            .put("nasaConfirmedQuery",hostsQuery).put("nasaToiCountQuery",toiCountQuery)
+            .put("nasaConfirmedCountQuery",hostCountQuery)
+            .put("tceListUrl",tceListUrl).put("tceListRawSha256",checkNotNull(tceListSha))
+            .put("tceRawResponses",org.json.JSONArray(compared.filter{it.record.optString("source")=="EXOMAST_TCE"}.map {
+                JSONObject().put("url",it.record.getString("url")).put("sha256",it.record.getString("sha256")) }))
             .put("nasaDecodedRowsSha256", sha(toiRows.toString().toByteArray(Charsets.UTF_8)))
-            .put("nasaSourceBytesStatus", "DECODED_ROWS_NOT_RAW_RESPONSE")
+            .put("nasaSourceBytesStatus", "ORIGINAL_RESPONSE_BODY_RETAINED_IN_RESEARCH_CUSTODY")
+            .put("nasaToiRawSha256",checkNotNull(rawToi).second)
+            .put("nasaConfirmedRawSha256",checkNotNull(rawHosts).second)
+            .put("nasaToiCountRawSha256",checkNotNull(rawToiCount).second)
+            .put("nasaConfirmedCountRawSha256",checkNotNull(rawHostCount).second)
             .put("toi", toiRows).put("ctoi", org.json.JSONArray(ca.orEmpty().map { it.toJson() }))
             .put("ctoiRawSha256", ctoi?.second ?: JSONObject.NULL)
             .put("toiAnnotationComplete", toiComplete).put("ctoiAnnotationComplete", ctoiComplete)
