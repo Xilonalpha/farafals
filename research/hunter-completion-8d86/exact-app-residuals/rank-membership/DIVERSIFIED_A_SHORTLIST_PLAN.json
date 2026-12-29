@@ -1,0 +1,17 @@
+{
+  "scope": "RETROSPECTIVE_DEVELOPMENT_DIAGNOSTIC_ONLY_NOT_NEW_INDEPENDENT_VALIDATION",
+  "pinned_parent": "480dcc29afae0b9825814a55b5db321d9dfbea69",
+  "public_regression_target": 231717326,
+  "pass": 2,
+  "same_original_A_B_products_and_exact_local_A_mask": true,
+  "rank_order": "archived completed standard A grid score descending, exact ties earliest ordinal",
+  "baseline": "existing first 12 ranked trial periods",
+  "alternative": "first 12 distinct exact A winning window index memberships in the same ranked order; no B flux, geometry or status used to select; retain all examined ranks and membership aliases",
+  "stop_rule": "12 distinct A memberships or exhaustion of the already executed 4096 trial periods; whichever first; exact original native fixed-trial algorithm",
+  "computational_budget": "at most 4096 fixed-period A refits on the existing grid and 12 B checks per selection; no new period grid, FITS or generator; original C and independent reference parity required",
+  "measurements": ["A refit count", "distinct A membership count", "existing fixed-B primary/control status for every selected A clock", "new vs shared B clock tuples"],
+  "predeclared_interpretation": "Different selected windows are not independent; B outcomes known development context, not final detection or same-FAR validation. If no additional fixed-B repeated signal, report negative evidence. Even if additional repeated signal, do not promote; matched-FAR independent verification needed. No production modification or threshold change.",
+  "protected_access": false,
+  "new_photometry_downloads": 0,
+  "FAP": null
+}
