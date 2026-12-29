@@ -1,0 +1,465 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "comparisons": [
+    {
+      "A_fits_sha256": "9eb1387ea84ed9f0f1685a7ca2b09aac3a0fd2b9e9a12b5cccbe7c2fc1649449",
+      "A_prepared_sha256": "5275071e3eb642f681c7c0b7ee333819832637ad0ad6cac2823fe9b3ff8617f5",
+      "A_rows": 14833,
+      "comparison": [
+        {
+          "model": 0,
+          "native_Q": 26.55301105981117,
+          "native_minus_standard_Q": 0.022093044718786814,
+          "native_signed_z": 5.152961387378249,
+          "standard_Q": 26.530918015092382,
+          "standard_signed_z": 5.150817218179304
+        },
+        {
+          "model": 1,
+          "native_Q": 12.188893594539351,
+          "native_minus_standard_Q": 0.07901583795639411,
+          "native_signed_z": 3.491259599992437,
+          "standard_Q": 12.109877756582957,
+          "standard_signed_z": 3.479924964217326
+        },
+        {
+          "model": 2,
+          "native_Q": 1.6943209991349342,
+          "native_minus_standard_Q": 0.10535788410080138,
+          "native_signed_z": 1.301660861797317,
+          "standard_Q": 1.5889631150341328,
+          "standard_signed_z": 1.2605408026058231
+        }
+      ],
+      "dataset": 1,
+      "native_exact_geometry_alias": false,
+      "pass": 1,
+      "prior_B_counts_native": [
+        6,
+        0,
+        0
+      ],
+      "prior_B_counts_standard": [
+        6,
+        0,
+        0
+      ],
+      "tic": 15363900
+    },
+    {
+      "A_fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "A_prepared_sha256": "0f32281a0449b9c0e0aa009c0e8a8e03f54b8dd0c86e49a6fecbeee46c548593",
+      "A_rows": 3272,
+      "comparison": [
+        {
+          "model": 0,
+          "native_Q": 32868.845010759884,
+          "native_minus_standard_Q": 545.4332212641639,
+          "native_signed_z": 181.29766962308116,
+          "standard_Q": 32323.41178949572,
+          "standard_signed_z": 179.78712909854175
+        },
+        {
+          "model": 1,
+          "native_Q": 14530.514311955716,
+          "native_minus_standard_Q": 295.2817270127107,
+          "native_signed_z": 120.54258298193098,
+          "standard_Q": 14235.232584943005,
+          "standard_signed_z": 119.3114939347547
+        },
+        {
+          "model": 2,
+          "native_Q": 3746.286968332418,
+          "native_minus_standard_Q": 134.89316400314328,
+          "native_signed_z": 61.20691928477056,
+          "standard_Q": 3611.3938043292746,
+          "standard_signed_z": 60.094873361454674
+        }
+      ],
+      "dataset": 2,
+      "native_exact_geometry_alias": false,
+      "pass": 1,
+      "prior_B_counts_native": [
+        17,
+        17,
+        0
+      ],
+      "prior_B_counts_standard": [
+        17,
+        17,
+        0
+      ],
+      "tic": 231717326
+    },
+    {
+      "A_fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "A_prepared_sha256": "6c9a80f21ee6715f6b08c45ed03ece9aadf953e17157bfa015c97b80a82afffe",
+      "A_rows": 3084,
+      "comparison": [
+        {
+          "model": 0,
+          "native_Q": 393.13653392940506,
+          "native_minus_standard_Q": 0.0,
+          "native_signed_z": 19.82767091540015,
+          "standard_Q": 393.13653392940506,
+          "standard_signed_z": 19.82767091540015
+        },
+        {
+          "model": 1,
+          "native_Q": 181.4391096135202,
+          "native_minus_standard_Q": 0.0,
+          "native_signed_z": 13.46993354154059,
+          "standard_Q": 181.4391096135202,
+          "standard_signed_z": 13.46993354154059
+        },
+        {
+          "model": 2,
+          "native_Q": 33.224338115610976,
+          "native_minus_standard_Q": 0.0,
+          "native_signed_z": 5.764055700252295,
+          "standard_Q": 33.224338115610976,
+          "standard_signed_z": 5.764055700252295
+        }
+      ],
+      "dataset": 3,
+      "native_exact_geometry_alias": true,
+      "pass": 2,
+      "prior_B_counts_native": [
+        4,
+        1,
+        0
+      ],
+      "prior_B_counts_standard": [
+        4,
+        1,
+        0
+      ],
+      "tic": 231717326
+    },
+    {
+      "A_fits_sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "A_prepared_sha256": "a787561281527ab2299b9c254d5dda295fea5b44d6a6af5c08cb03a41fd756ec",
+      "A_rows": 30304,
+      "comparison": [
+        {
+          "model": 0,
+          "native_Q": 2003.9667520977605,
+          "native_minus_standard_Q": 76.76654365110585,
+          "native_signed_z": 44.765687217977124,
+          "standard_Q": 1927.2002084466546,
+          "standard_signed_z": 43.89988847874963
+        },
+        {
+          "model": 1,
+          "native_Q": 688.8613222535334,
+          "native_minus_standard_Q": 32.42082638473062,
+          "native_signed_z": 26.24616776319037,
+          "standard_Q": 656.4404958688028,
+          "standard_signed_z": 25.621094743761493
+        },
+        {
+          "model": 2,
+          "native_Q": 194.7196403749601,
+          "native_minus_standard_Q": 14.2885178215015,
+          "native_signed_z": 13.954197948107232,
+          "standard_Q": 180.4311225534586,
+          "standard_signed_z": 13.432465244826007
+        }
+      ],
+      "dataset": 4,
+      "native_exact_geometry_alias": false,
+      "pass": 1,
+      "prior_B_counts_native": [
+        7,
+        7,
+        0
+      ],
+      "prior_B_counts_standard": [
+        7,
+        7,
+        1
+      ],
+      "tic": 259377017
+    }
+  ],
+  "fits": [
+    {
+      "clock": [
+        3.099462212025698,
+        1573.5402342750042,
+        4.358618735661137
+      ],
+      "dataset": 1,
+      "lane": 0,
+      "models": [
+        {
+          "conditional_delta_chi2": 26.530918015092382,
+          "depth": 0.00037087909430788763,
+          "error": 7.200393230784938e-05,
+          "model": 0,
+          "nested_residual_difference": 26.53091801509254,
+          "signed_z": 5.150817218179304,
+          "template_rows": 900
+        },
+        {
+          "conditional_delta_chi2": 12.109877756582957,
+          "depth": 0.0003666976839074098,
+          "error": 0.0001053751697746403,
+          "model": 1,
+          "nested_residual_difference": 12.109877756587593,
+          "signed_z": 3.479924964217326,
+          "template_rows": 900
+        },
+        {
+          "conditional_delta_chi2": 1.5889631150341328,
+          "depth": 0.00030801275921941924,
+          "error": 0.00024434969386368703,
+          "model": 2,
+          "nested_residual_difference": 1.5889631150294008,
+          "signed_z": 1.2605408026058231,
+          "template_rows": 900
+        }
+      ]
+    },
+    {
+      "clock": [
+        3.099462212025698,
+        1573.5390235475777,
+        4.358618735661137
+      ],
+      "dataset": 1,
+      "lane": 1,
+      "models": [
+        {
+          "conditional_delta_chi2": 26.55301105981117,
+          "depth": 0.00037103553760774947,
+          "error": 7.200433104672009e-05,
+          "model": 0,
+          "nested_residual_difference": 26.553011059813798,
+          "signed_z": 5.152961387378249,
+          "template_rows": 899
+        },
+        {
+          "conditional_delta_chi2": 12.188893594539351,
+          "depth": 0.00036790805084481893,
+          "error": 0.00010537974628000047,
+          "model": 1,
+          "nested_residual_difference": 12.188893594542606,
+          "signed_z": 3.491259599992437,
+          "template_rows": 899
+        },
+        {
+          "conditional_delta_chi2": 1.6943209991349342,
+          "depth": 0.0003180956172683449,
+          "error": 0.00024437672407936,
+          "model": 2,
+          "nested_residual_difference": 1.694320999133197,
+          "signed_z": 1.301660861797317,
+          "template_rows": 899
+        }
+      ]
+    },
+    {
+      "clock": [
+        2.332500786284376,
+        3937.2907361183115,
+        1.7493755897132819
+      ],
+      "dataset": 2,
+      "lane": 0,
+      "models": [
+        {
+          "conditional_delta_chi2": 32323.41178949572,
+          "depth": 0.012252311334046443,
+          "error": 6.814899039480698e-05,
+          "model": 0,
+          "nested_residual_difference": 32323.41178949564,
+          "signed_z": 179.78712909854175,
+          "template_rows": 107
+        },
+        {
+          "conditional_delta_chi2": 14235.232584943005,
+          "depth": 0.011668606004890674,
+          "error": 9.779951302320994e-05,
+          "model": 1,
+          "nested_residual_difference": 14235.232584942989,
+          "signed_z": 119.3114939347547,
+          "template_rows": 107
+        },
+        {
+          "conditional_delta_chi2": 3611.3938043292746,
+          "depth": 0.00970728240715058,
+          "error": 0.00016153262107341268,
+          "model": 2,
+          "nested_residual_difference": 3611.3938043292674,
+          "signed_z": 60.094873361454674,
+          "template_rows": 107
+        }
+      ]
+    },
+    {
+      "clock": [
+        2.332500786284376,
+        3937.287091585833,
+        1.7493755897132819
+      ],
+      "dataset": 2,
+      "lane": 1,
+      "models": [
+        {
+          "conditional_delta_chi2": 32868.845010759884,
+          "depth": 0.012347352307641345,
+          "error": 6.810541102547848e-05,
+          "model": 0,
+          "nested_residual_difference": 32868.84501075993,
+          "signed_z": 181.29766962308116,
+          "template_rows": 110
+        },
+        {
+          "conditional_delta_chi2": 14530.514311955716,
+          "depth": 0.01177681861533008,
+          "error": 9.76984093421608e-05,
+          "model": 1,
+          "nested_residual_difference": 14530.514311955727,
+          "signed_z": 120.54258298193098,
+          "template_rows": 110
+        },
+        {
+          "conditional_delta_chi2": 3746.286968332418,
+          "depth": 0.00986603248059172,
+          "error": 0.00016119145671568828,
+          "model": 2,
+          "nested_residual_difference": 3746.2869683324197,
+          "signed_z": 61.20691928477056,
+          "template_rows": 110
+        }
+      ]
+    },
+    {
+      "clock": [
+        13.733577673199145,
+        3947.0593191023036,
+        2.5750458137248398
+      ],
+      "dataset": 3,
+      "lane": 0,
+      "models": [
+        {
+          "conditional_delta_chi2": 393.13653392940506,
+          "depth": 0.004968947148034883,
+          "error": 0.0002506066985495257,
+          "model": 0,
+          "nested_residual_difference": 393.1365339294025,
+          "signed_z": 19.82767091540015,
+          "template_rows": 7
+        },
+        {
+          "conditional_delta_chi2": 181.4391096135202,
+          "depth": 0.004880826322640877,
+          "error": 0.00036234969590522904,
+          "model": 1,
+          "nested_residual_difference": 181.43910961352094,
+          "signed_z": 13.46993354154059,
+          "template_rows": 7
+        },
+        {
+          "conditional_delta_chi2": 33.224338115610976,
+          "depth": 0.004357708283519481,
+          "error": 0.0007560142563037243,
+          "model": 2,
+          "nested_residual_difference": 33.22433811561177,
+          "signed_z": 5.764055700252295,
+          "template_rows": 7
+        }
+      ]
+    },
+    {
+      "clock": [
+        5.658972684994279,
+        3936.7300123180257,
+        1.5915860676546412
+      ],
+      "dataset": 4,
+      "lane": 0,
+      "models": [
+        {
+          "conditional_delta_chi2": 1927.2002084466546,
+          "depth": 0.003618866814517314,
+          "error": 8.243453320545627e-05,
+          "model": 0,
+          "nested_residual_difference": 1927.2002084466585,
+          "signed_z": 43.89988847874963,
+          "template_rows": 338
+        },
+        {
+          "conditional_delta_chi2": 656.4404958688028,
+          "depth": 0.003388376824103686,
+          "error": 0.00013224949433234993,
+          "model": 1,
+          "nested_residual_difference": 656.4404958688028,
+          "signed_z": 25.621094743761493,
+          "template_rows": 338
+        },
+        {
+          "conditional_delta_chi2": 180.4311225534586,
+          "depth": 0.002843496533700929,
+          "error": 0.00021168835964762337,
+          "model": 2,
+          "nested_residual_difference": 180.43112255346568,
+          "signed_z": 13.432465244826007,
+          "template_rows": 338
+        }
+      ]
+    },
+    {
+      "clock": [
+        5.658972684994279,
+        3936.7211701732053,
+        1.591586067654641
+      ],
+      "dataset": 4,
+      "lane": 1,
+      "models": [
+        {
+          "conditional_delta_chi2": 2003.9667520977605,
+          "depth": 0.0036897782522511274,
+          "error": 8.242425128613633e-05,
+          "model": 0,
+          "nested_residual_difference": 2003.9667520977382,
+          "signed_z": 44.765687217977124,
+          "template_rows": 334
+        },
+        {
+          "conditional_delta_chi2": 688.8613222535334,
+          "depth": 0.0034719570721405872,
+          "error": 0.000132284343507471,
+          "model": 1,
+          "nested_residual_difference": 688.861322253535,
+          "signed_z": 26.24616776319037,
+          "template_rows": 334
+        },
+        {
+          "conditional_delta_chi2": 194.7196403749601,
+          "depth": 0.0029575973566324503,
+          "error": 0.00021195036559113904,
+          "model": 2,
+          "nested_residual_difference": 194.71964037496582,
+          "signed_z": 13.954197948107232,
+          "template_rows": 334
+        }
+      ]
+    }
+  ],
+  "input_sha256": "3478abed4959c8bf228fe6a8047565f50e77c89f6d0e230e6484400279b891c9",
+  "max_absolute_errors": {
+    "depth": 1.1622647289044608e-16,
+    "error": 5.854691731421724e-18,
+    "gain": 2.255546860396862e-10,
+    "signed_z": 6.252776074688882e-13
+  },
+  "protected_access": false,
+  "scope": "A_ONLY_FIXED_GEOMETRY_COMMON_PHYSICAL_CONDITIONAL_LIKELIHOOD_NOT_FAP",
+  "unique_fits": 21
+}

@@ -1,0 +1,82 @@
+{
+  "datasets": [
+    {
+      "A_fits_sha256": "9eb1387ea84ed9f0f1685a7ca2b09aac3a0fd2b9e9a12b5cccbe7c2fc1649449",
+      "A_prepared_sha256": "5275071e3eb642f681c7c0b7ee333819832637ad0ad6cac2823fe9b3ff8617f5",
+      "A_rows": 14833,
+      "dataset": 1,
+      "native_exact_geometry_alias": false,
+      "pass": 1,
+      "prior_B_counts_native": [
+        6,
+        0,
+        0
+      ],
+      "prior_B_counts_standard": [
+        6,
+        0,
+        0
+      ],
+      "tic": 15363900
+    },
+    {
+      "A_fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "A_prepared_sha256": "0f32281a0449b9c0e0aa009c0e8a8e03f54b8dd0c86e49a6fecbeee46c548593",
+      "A_rows": 3272,
+      "dataset": 2,
+      "native_exact_geometry_alias": false,
+      "pass": 1,
+      "prior_B_counts_native": [
+        17,
+        17,
+        0
+      ],
+      "prior_B_counts_standard": [
+        17,
+        17,
+        0
+      ],
+      "tic": 231717326
+    },
+    {
+      "A_fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "A_prepared_sha256": "6c9a80f21ee6715f6b08c45ed03ece9aadf953e17157bfa015c97b80a82afffe",
+      "A_rows": 3084,
+      "dataset": 3,
+      "native_exact_geometry_alias": true,
+      "pass": 2,
+      "prior_B_counts_native": [
+        4,
+        1,
+        0
+      ],
+      "prior_B_counts_standard": [
+        4,
+        1,
+        0
+      ],
+      "tic": 231717326
+    },
+    {
+      "A_fits_sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "A_prepared_sha256": "a787561281527ab2299b9c254d5dda295fea5b44d6a6af5c08cb03a41fd756ec",
+      "A_rows": 30304,
+      "dataset": 4,
+      "native_exact_geometry_alias": false,
+      "pass": 1,
+      "prior_B_counts_native": [
+        7,
+        7,
+        0
+      ],
+      "prior_B_counts_standard": [
+        7,
+        7,
+        1
+      ],
+      "tic": 259377017
+    }
+  ],
+  "input_sha256": "3478abed4959c8bf228fe6a8047565f50e77c89f6d0e230e6484400279b891c9",
+  "scope": "A_ONLY_FIXED_CLOCKS"
+}

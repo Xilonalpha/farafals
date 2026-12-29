@@ -1,0 +1,7 @@
+{
+  "scope": "A_ONLY_FIXED_SAME_PERIOD_PHYSICAL_GEOMETRY_COMPARISON",
+  "selection": "All four existing bit-identical-period standard and native rank-1 A clock pairs from pre-existing public replay. Seven unique fixed geometries; exact residual pair is reused. No new geometry, model selection or B fit.",
+  "models": [[0,0.02],[0.0004,0.02],[0.001,0.08]],
+  "criterion": "Use the same original 120-second integrated trapezoid, exact grouped observation operator and three already used OU references. For each fixed clock fit the same intercept, linear trend and signed primary depth exclusively from A. Report conditional delta chi-square relative to the nested baseline, depth/error and signed z. Never choose geometry using B, treat zero or negative signed depth as observed, and preserve all results.",
+  "budget": "Seven unique existing geometries x 3 fixed covariance models, four existing A sequences; one original FITS read per public target; no new observation query or protected populations. Kotlin original profile and solver versus independent QR."
+}
