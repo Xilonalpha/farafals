@@ -1,0 +1,701 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "exact_aliases": 6,
+  "exact_unique_model_instances": 414,
+  "finite_unique": 402,
+  "groups": [
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 1.704282870379108,
+        "median": 1.3782567522308078,
+        "min": 1.2103680812330815
+      },
+      "control_over_primary_error_ratio": {
+        "max": 1.4122973331040265,
+        "median": 0.9983662079967324,
+        "min": 0.7077821447855966
+      },
+      "finite_unique_route_model_instances": 40,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 1.78483867481761,
+          "median": 1.328874964360803,
+          "min": 0.313566489910515
+        },
+        "300": {
+          "max": 4.462096687044025,
+          "median": 3.322187410902008,
+          "min": 0.7839162247762875
+        },
+        "50": {
+          "max": 0.7436827811740042,
+          "median": 0.5536979018170014,
+          "min": 0.13065270412938124
+        },
+        "80": {
+          "max": 1.1898924498784067,
+          "median": 0.8859166429072022,
+          "min": 0.20904432660701
+        },
+        "800": {
+          "max": 11.898924498784067,
+          "median": 8.859166429072022,
+          "min": 2.0904432660701
+        }
+      },
+      "model": 0,
+      "primary_control_coefficient_correlation": {
+        "max": 0.12695121564984485,
+        "median": 0.04972556257903661,
+        "min": 0.002662726713282821
+      },
+      "primary_error_ppm": {
+        "max": 382.6939544281194,
+        "median": 90.30528629248028,
+        "min": 67.23296715444751
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.8156278314537609,
+        "median": 0.6887578306884494,
+        "min": 0.5603519164485993
+      },
+      "scope": "15363900"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 1.7053522581917258,
+        "median": 1.3881773108257978,
+        "min": 1.2107198425416257
+      },
+      "control_over_primary_error_ratio": {
+        "max": 1.4127344269688549,
+        "median": 0.998991707278589,
+        "min": 0.7075081003253271
+      },
+      "finite_unique_route_model_instances": 40,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 1.3155691977065278,
+          "median": 0.9769007250244848,
+          "min": 0.2675600251655676
+        },
+        "300": {
+          "max": 3.28892299426632,
+          "median": 2.442251812561212,
+          "min": 0.668900062913919
+        },
+        "50": {
+          "max": 0.54815383237772,
+          "median": 0.407041968760202,
+          "min": 0.11148334381898649
+        },
+        "80": {
+          "max": 0.877046131804352,
+          "median": 0.6512671500163232,
+          "min": 0.1783733501103784
+        },
+        "800": {
+          "max": 8.77046131804352,
+          "median": 6.512671500163232,
+          "min": 1.7837335011037838
+        }
+      },
+      "model": 1,
+      "primary_control_coefficient_correlation": {
+        "max": 0.11505075377281675,
+        "median": 0.03235126609036065,
+        "min": 0.0014934842691992683
+      },
+      "primary_error_ppm": {
+        "max": 448.4974910797805,
+        "median": 122.84701937019908,
+        "min": 91.21527032496631
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.8159997653824367,
+        "median": 0.6911955445482727,
+        "min": 0.5607075471329384
+      },
+      "scope": "15363900"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 1.7179823751534529,
+        "median": 1.4084521638920453,
+        "min": 1.219586833540797
+      },
+      "control_over_primary_error_ratio": {
+        "max": 1.415138665485597,
+        "median": 0.9995830941276087,
+        "min": 0.7073391153249781
+      },
+      "finite_unique_route_model_instances": 40,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 1.163747119818165,
+          "median": 0.45581510252242735,
+          "min": 0.18805886712354142
+        },
+        "300": {
+          "max": 2.9093677995454126,
+          "median": 1.1395377563060682,
+          "min": 0.47014716780885357
+        },
+        "50": {
+          "max": 0.48489463325756876,
+          "median": 0.18992295938434473,
+          "min": 0.0783578613014756
+        },
+        "80": {
+          "max": 0.77583141321211,
+          "median": 0.3038767350149516,
+          "min": 0.12537257808236096
+        },
+        "800": {
+          "max": 7.7583141321211,
+          "median": 3.0387673501495156,
+          "min": 1.2537257808236095
+        }
+      },
+      "model": 2,
+      "primary_control_coefficient_correlation": {
+        "max": 0.06622106772695698,
+        "median": 0.0074649028149544,
+        "min": 0.0001176434568198708
+      },
+      "primary_error_ppm": {
+        "max": 638.0980691602723,
+        "median": 263.26465499068695,
+        "min": 103.1151853838744
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.8163781817259439,
+        "median": 0.7043145874650508,
+        "min": 0.567190335294176
+      },
+      "scope": "15363900"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 3.9703528780568007,
+        "median": 1.4161366444533248,
+        "min": 1.2607830061281684
+      },
+      "control_over_primary_error_ratio": {
+        "max": 3.846750526682527,
+        "median": 1.0451009395223934,
+        "min": 0.7793639017624848
+      },
+      "finite_unique_route_model_instances": 24,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 2.6925133271744426,
+          "median": 1.2968547111491617,
+          "min": 0.7119259902817624
+        },
+        "300": {
+          "max": 6.731283317936106,
+          "median": 3.242136777872904,
+          "min": 1.779814975704406
+        },
+        "50": {
+          "max": 1.121880552989351,
+          "median": 0.5403561296454841,
+          "min": 0.2966358292840677
+        },
+        "80": {
+          "max": 1.7950088847829617,
+          "median": 0.8645698074327745,
+          "min": 0.47461732685450825
+        },
+        "800": {
+          "max": 17.950088847829615,
+          "median": 8.645698074327745,
+          "min": 4.746173268545083
+        }
+      },
+      "model": 0,
+      "primary_control_coefficient_correlation": {
+        "max": 0.14186264537025614,
+        "median": 0.016367645154499698,
+        "min": 0.004391711654292841
+      },
+      "primary_error_ppm": {
+        "max": 168.55684669203748,
+        "median": 92.5315996514579,
+        "min": 44.568024525222874
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.7860851897339243,
+        "median": 0.6699255006385183,
+        "min": 0.2476117894492971
+      },
+      "scope": "231717326"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 3.3084757107955385,
+        "median": 1.4135303564702624,
+        "min": 1.2560259002461138
+      },
+      "control_over_primary_error_ratio": {
+        "max": 3.1578706124798965,
+        "median": 1.0419861669295363,
+        "min": 0.7694644180462276
+      },
+      "finite_unique_route_model_instances": 24,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 1.7824382285865563,
+          "median": 0.9153462328787021,
+          "min": 0.5076153507437262
+        },
+        "300": {
+          "max": 4.456095571466391,
+          "median": 2.2883655821967555,
+          "min": 1.2690383768593156
+        },
+        "50": {
+          "max": 0.7426825952443985,
+          "median": 0.3813942636994593,
+          "min": 0.21150639614321926
+        },
+        "80": {
+          "max": 1.1882921523910375,
+          "median": 0.6102308219191348,
+          "min": 0.3384102338291508
+        },
+        "800": {
+          "max": 11.882921523910376,
+          "median": 6.1023082191913485,
+          "min": 3.384102338291508
+        }
+      },
+      "model": 1,
+      "primary_control_coefficient_correlation": {
+        "max": 0.13803679242208347,
+        "median": 0.0130319904459784,
+        "min": 0.003986851612360773
+      },
+      "primary_error_ppm": {
+        "max": 236.3994702370279,
+        "median": 131.09793659509,
+        "min": 67.3235111744422
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.790399931665734,
+        "median": 0.6726879406655354,
+        "min": 0.2983042488900819
+      },
+      "scope": "231717326"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 2.452644247638708,
+        "median": 1.4350516691525579,
+        "min": 1.2582400481927585
+      },
+      "control_over_primary_error_ratio": {
+        "max": 2.2414345894791445,
+        "median": 1.0403083311897703,
+        "min": 0.7654052927027645
+      },
+      "finite_unique_route_model_instances": 24,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 0.9950722398565185,
+          "median": 0.5577194214152184,
+          "min": 0.2999952378307764
+        },
+        "300": {
+          "max": 2.4876805996412963,
+          "median": 1.394298553538046,
+          "min": 0.749988094576941
+        },
+        "50": {
+          "max": 0.4146134332735494,
+          "median": 0.23238309225634102,
+          "min": 0.1249980157628235
+        },
+        "80": {
+          "max": 0.663381493237679,
+          "median": 0.3718129476101456,
+          "min": 0.1999968252205176
+        },
+        "800": {
+          "max": 6.63381493237679,
+          "median": 3.7181294761014563,
+          "min": 1.999968252205176
+        }
+      },
+      "model": 2,
+      "primary_control_coefficient_correlation": {
+        "max": 0.0883742799044406,
+        "median": 0.002599884127570425,
+        "min": 0.0008563527850171818
+      },
+      "primary_error_ppm": {
+        "max": 400.0063496597586,
+        "median": 215.16204700830136,
+        "min": 120.59425958592014
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.7936970213464097,
+        "median": 0.6888381001768931,
+        "min": 0.40597709767304474
+      },
+      "scope": "231717326"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 1.668955469181761,
+        "median": 1.3561451497850605,
+        "min": 1.102510930766885
+      },
+      "control_over_primary_error_ratio": {
+        "max": 1.3394716489198935,
+        "median": 0.9902788992518959,
+        "min": 0.4654630634725486
+      },
+      "finite_unique_route_model_instances": 70,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 3.913261573928673,
+          "median": 2.667630821767215,
+          "min": 0.44270496939981585
+        },
+        "300": {
+          "max": 9.783153934821682,
+          "median": 6.669077054418038,
+          "min": 1.1067624234995395
+        },
+        "50": {
+          "max": 1.6305256558036136,
+          "median": 1.1115128424030063,
+          "min": 0.18446040391658994
+        },
+        "80": {
+          "max": 2.6088410492857816,
+          "median": 1.77842054784481,
+          "min": 0.2951366462665439
+        },
+        "800": {
+          "max": 26.088410492857818,
+          "median": 17.7842054784481,
+          "min": 2.951366462665439
+        }
+      },
+      "model": 0,
+      "primary_control_coefficient_correlation": {
+        "max": 0.1389418333211555,
+        "median": 0.04397258001391535,
+        "min": 0.0004551577245840974
+      },
+      "primary_error_ppm": {
+        "max": 271.0608831942556,
+        "median": 44.98379085118468,
+        "min": 30.66495753809971
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.9065100550127133,
+        "median": 0.6878280460352804,
+        "min": 0.5965491879863556
+      },
+      "scope": "259377017"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 1.6704000806542736,
+        "median": 1.3685882967741685,
+        "min": 1.1173391632359835
+      },
+      "control_over_primary_error_ratio": {
+        "max": 1.3410963976153787,
+        "median": 0.9906251745348014,
+        "min": 0.499510804775055
+      },
+      "finite_unique_route_model_instances": 70,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 2.9924983056696743,
+          "median": 1.6751033993699744,
+          "min": 0.29653409356376004
+        },
+        "300": {
+          "max": 7.481245764174186,
+          "median": 4.187758498424936,
+          "min": 0.7413352339094001
+        },
+        "50": {
+          "max": 1.246874294029031,
+          "median": 0.6979597497374894,
+          "min": 0.12355587231823335
+        },
+        "80": {
+          "max": 1.9949988704464494,
+          "median": 1.1167355995799828,
+          "min": 0.19768939570917335
+        },
+        "800": {
+          "max": 19.949988704464495,
+          "median": 11.16735599579983,
+          "min": 1.9768939570917337
+        }
+      },
+      "model": 1,
+      "primary_control_coefficient_correlation": {
+        "max": 0.15062114466161014,
+        "median": 0.030370138845528888,
+        "min": 0.00040640138918568566
+      },
+      "primary_error_ppm": {
+        "max": 404.67522151613196,
+        "median": 71.63752104504144,
+        "min": 40.100273331030635
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.8945071592338373,
+        "median": 0.6957962026342415,
+        "min": 0.5961736067962643
+      },
+      "scope": "259377017"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 1.6470269537667088,
+        "median": 1.4001275056330815,
+        "min": 1.0978787976860171
+      },
+      "control_over_primary_error_ratio": {
+        "max": 1.3097096494087388,
+        "median": 0.9878798811889431,
+        "min": 0.453481977280132
+      },
+      "finite_unique_route_model_instances": 70,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 2.4794927798383104,
+          "median": 1.0480616693400724,
+          "min": 0.16766902979666545
+        },
+        "300": {
+          "max": 6.198731949595777,
+          "median": 2.6201541733501807,
+          "min": 0.4191725744916636
+        },
+        "50": {
+          "max": 1.033121991599296,
+          "median": 0.43669236222503016,
+          "min": 0.0698620957486106
+        },
+        "80": {
+          "max": 1.6529951865588737,
+          "median": 0.6987077795600483,
+          "min": 0.11177935319777697
+        },
+        "800": {
+          "max": 16.529951865588735,
+          "median": 6.987077795600483,
+          "min": 1.1177935319777696
+        }
+      },
+      "model": 2,
+      "primary_control_coefficient_correlation": {
+        "max": 0.16528731047879813,
+        "median": 0.004119969586094791,
+        "min": 0.00012972053708495694
+      },
+      "primary_error_ppm": {
+        "max": 715.6956782390024,
+        "median": 114.51465813752122,
+        "min": 48.396995133748796
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.9107070629769505,
+        "median": 0.7089967916335571,
+        "min": 0.606352681755382
+      },
+      "scope": "259377017"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 3.9703528780568007,
+        "median": 1.3697201295968546,
+        "min": 1.102510930766885
+      },
+      "control_over_primary_error_ratio": {
+        "max": 3.846750526682527,
+        "median": 0.9978271757534518,
+        "min": 0.4654630634725486
+      },
+      "finite_unique_route_model_instances": 134,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 3.913261573928673,
+          "median": 1.635813195998059,
+          "min": 0.313566489910515
+        },
+        "300": {
+          "max": 9.783153934821682,
+          "median": 4.089532989995147,
+          "min": 0.7839162247762875
+        },
+        "50": {
+          "max": 1.6305256558036136,
+          "median": 0.6815888316658579,
+          "min": 0.13065270412938124
+        },
+        "80": {
+          "max": 2.6088410492857816,
+          "median": 1.0905421306653729,
+          "min": 0.20904432660701
+        },
+        "800": {
+          "max": 26.088410492857818,
+          "median": 10.905421306653727,
+          "min": 2.0904432660701
+        }
+      },
+      "model": 0,
+      "primary_control_coefficient_correlation": {
+        "max": 0.14186264537025614,
+        "median": 0.04051551496076553,
+        "min": 0.0004551577245840974
+      },
+      "primary_error_ppm": {
+        "max": 382.6939544281194,
+        "median": 73.35899149803592,
+        "min": 30.66495753809971
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.9065100550127133,
+        "median": 0.6854825160968985,
+        "min": 0.2476117894492971
+      },
+      "scope": "ALL_DESCRIPTIVE"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 3.3084757107955385,
+        "median": 1.380228555039353,
+        "min": 1.1173391632359835
+      },
+      "control_over_primary_error_ratio": {
+        "max": 3.1578706124798965,
+        "median": 0.9986840105697756,
+        "min": 0.499510804775055
+      },
+      "finite_unique_route_model_instances": 134,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 2.9924983056696743,
+          "median": 1.132850593526407,
+          "min": 0.2675600251655676
+        },
+        "300": {
+          "max": 7.481245764174186,
+          "median": 2.832126483816018,
+          "min": 0.668900062913919
+        },
+        "50": {
+          "max": 1.246874294029031,
+          "median": 0.472021080636003,
+          "min": 0.11148334381898649
+        },
+        "80": {
+          "max": 1.9949988704464494,
+          "median": 0.7552337290176048,
+          "min": 0.1783733501103784
+        },
+        "800": {
+          "max": 19.949988704464495,
+          "median": 7.552337290176048,
+          "min": 1.7837335011037838
+        }
+      },
+      "model": 1,
+      "primary_control_coefficient_correlation": {
+        "max": 0.15062114466161014,
+        "median": 0.029161273340351214,
+        "min": 0.00040640138918568566
+      },
+      "primary_error_ppm": {
+        "max": 448.4974910797805,
+        "median": 105.95351939607956,
+        "min": 40.100273331030635
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.8945071592338373,
+        "median": 0.6912086060161728,
+        "min": 0.2983042488900819
+      },
+      "scope": "ALL_DESCRIPTIVE"
+    },
+    {
+      "contrast_over_primary_error_ratio": {
+        "max": 2.452644247638708,
+        "median": 1.406029939177333,
+        "min": 1.0978787976860171
+      },
+      "control_over_primary_error_ratio": {
+        "max": 2.2414345894791445,
+        "median": 0.9980644453042178,
+        "min": 0.453481977280132
+      },
+      "finite_unique_route_model_instances": 134,
+      "fixed_signal_expected_conditional_z": {
+        "120": {
+          "max": 2.4794927798383104,
+          "median": 0.7320451733306405,
+          "min": 0.16766902979666545
+        },
+        "300": {
+          "max": 6.198731949595777,
+          "median": 1.830112933326601,
+          "min": 0.4191725744916636
+        },
+        "50": {
+          "max": 1.033121991599296,
+          "median": 0.3050188222211002,
+          "min": 0.0698620957486106
+        },
+        "80": {
+          "max": 1.6529951865588737,
+          "median": 0.4880301155537603,
+          "min": 0.11177935319777697
+        },
+        "800": {
+          "max": 16.529951865588735,
+          "median": 4.8803011555376035,
+          "min": 1.1177935319777696
+        }
+      },
+      "model": 2,
+      "primary_control_coefficient_correlation": {
+        "max": 0.16528731047879813,
+        "median": 0.0044916917729583145,
+        "min": 0.0001176434568198708
+      },
+      "primary_error_ppm": {
+        "max": 715.6956782390024,
+        "median": 163.93754440587367,
+        "min": 48.396995133748796
+      },
+      "primary_vs_primary_minus_control_correlation": {
+        "max": 0.9107070629769505,
+        "median": 0.7049970966278845,
+        "min": 0.40597709767304474
+      },
+      "scope": "ALL_DESCRIPTIVE"
+    }
+  ],
+  "new_photometry": 0,
+  "original_ledger_exact_reconciled": true,
+  "plan_sha256": "6e9e635f3858605ec42f98af6bda9c21db7bcfff7a635d4dcaa9b83240e8df5e",
+  "protected_access": false,
+  "raw_route_model_instances": 420,
+  "scope": "OBSERVED_FIXED_A_B_CONDITIONAL_INFORMATION_NOT_FAP",
+  "unavailable_unique": 12
+}
