@@ -1,0 +1,8 @@
+{
+  "scope": "DEVELOPMENT_ONLY_EXTERNAL_CLIP_ORDER_ON_TWO_RETAINED_PUBLIC_HUNTER_B_SERIES_NOT_EXTERNAL_PIPELINE_REPLAY_NOT_FAP",
+  "hypothesis": "The published external pipeline's positive-only 4 robust-sigma cut before residual negation is not a symmetric transform. Test its isolated selection operation on the already-prepared two public native Hunter B series, without new light curves, detrending or search. This is model criticism, not validation of the external FFI pipeline.",
+  "input_manifest_sha256": "4969cfffc612c1c6c5f13265b59e2c388fc45f25064e95d90cc19bccf742a606",
+  "operation": "Compute robust scale exactly as source robust_std = 1.4826*median(abs(r-median(r))); compare retained masks r < 4*sig and -r < 4*sig on identical original prepared fractional residuals. Record count of positive and negative rejected points, overlap, relative magnitudes and number of contiguous groups by native cadence times. No scores or P values, no new filter; the real TOI270 series includes astronomical transits and is not a certified null. Do not select any external targets or alter flow.",
+  "protected_access": false,
+  "fap": null
+}
