@@ -1,0 +1,32 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_nulls": 0,
+  "exact_prior_reference_TIC_overlap": 54,
+  "external_private_ID_requests": 0,
+  "local_private_alias_map_sha256": "2846e1332471b71bd96b35256ee2339cacd7d9d662a3a62305c484899c7eae9f",
+  "new_photometry": 0,
+  "plan_sha256": "4048db379383a38e8b819c54ca47423d5ea14bf3479d38354267a47186f1718c",
+  "prior_reference_possible_TIC_alias_overlap": 0,
+  "protected_access": false,
+  "public_crossmission_alias_stats": [
+    {
+      "external_candidate_ids": 3,
+      "namespace": "KIC",
+      "witness_candidate_targets": 3,
+      "witness_multiple_candidate_external_ids": 0,
+      "witness_targets_linked_to_existing_reference_external_alias": 0
+    },
+    {
+      "external_candidate_ids": 15,
+      "namespace": "EPIC",
+      "witness_candidate_targets": 15,
+      "witness_multiple_candidate_external_ids": 0,
+      "witness_targets_linked_to_existing_reference_external_alias": 0
+    }
+  ],
+  "scope": "FROZEN_PUBLIC_WITNESS_NONPROTECTED_REFERENCE_OVERLAP_AND_LOCAL_PUBLIC_ALIASES",
+  "witness_entries": 756,
+  "witness_unchanged": true
+}
