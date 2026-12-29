@@ -1,0 +1,68 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "byte_identical_repeat": true,
+  "full_result_sha256": "5359c84fdc7efb600bde9c5d8f5424ab1afb6a0b19c64a7ac9d13e7439257e15",
+  "input_fits_sha256": {
+    "231717326": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+    "259377017": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace"
+  },
+  "input_instances": {
+    "instances_False": 6072,
+    "instances_True": 33,
+    "unavailable_False": 1134,
+    "unavailable_True": 22
+  },
+  "new_photometry": 0,
+  "plan_sha256": "65a0184e3dd9e88176586b4aa47dc12637c24a0fafe5e81f9d373331a4476495",
+  "protected_access": false,
+  "scope": "CONTROL_WINDOW_SAME_DETECTOR_PEER_DESCRIPTIVE_NO_FAP",
+  "summary": [
+    {
+      "by_flux": {
+        "PDCSAP_FLUX": {
+          "both_positive": 5,
+          "descriptive_pearson": 0.613235989647391,
+          "median_peer_conditional_white_z": -0.26556466428020686,
+          "median_target_conditional_white_z": 2.890543056360056,
+          "peer_positive": 5
+        },
+        "SAP_FLUX": {
+          "both_positive": 2,
+          "descriptive_pearson": 0.4822082464996596,
+          "median_peer_conditional_white_z": -0.41207117065835336,
+          "median_target_conditional_white_z": 1.1171909031329865,
+          "peer_positive": 3
+        }
+      },
+      "gate_class": "ALL_HITS",
+      "unique_window_masks": 11
+    },
+    {
+      "by_flux": {
+        "PDCSAP_FLUX": {
+          "both_positive": 1227,
+          "descriptive_pearson": 0.034845668232905705,
+          "median_peer_conditional_white_z": -0.025243882975638458,
+          "median_target_conditional_white_z": 0.03971336621762417,
+          "peer_positive": 2409
+        },
+        "SAP_FLUX": {
+          "both_positive": 1243,
+          "descriptive_pearson": 0.09204420405618749,
+          "median_peer_conditional_white_z": -0.03846682200915677,
+          "median_target_conditional_white_z": 0.04436762514622065,
+          "peer_positive": 2379
+        }
+      },
+      "gate_class": "ALL_NONHITS",
+      "unique_window_masks": 4922
+    },
+    {
+      "by_flux": {},
+      "gate_class": "MIXED",
+      "unique_window_masks": 0
+    }
+  ]
+}
