@@ -1,0 +1,1 @@
+SELECT table_name FROM TAP_SCHEMA.tables WHERE table_name LIKE '%dr2_neighbourhood%' OR table_name LIKE '%gaia_source'

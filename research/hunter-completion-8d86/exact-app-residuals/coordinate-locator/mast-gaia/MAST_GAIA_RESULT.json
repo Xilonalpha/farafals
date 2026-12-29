@@ -1,0 +1,314 @@
+{
+  "cases": {
+    "231717326": {
+      "DR3_bridge_candidate_id": "4771907132001531392",
+      "DR3_parameters": {
+        "astrometric_params_solved": "31",
+        "bp_rp": "0.7930831909179688",
+        "dec": "-52.774747695607616",
+        "dec_error": "0.01094253920018673",
+        "dec_parallax_corr": "0.1446504294872284",
+        "dec_pmdec_corr": "-0.21373294293880463",
+        "dec_pmra_corr": "0.010472479276359081",
+        "duplicated_source": "0",
+        "parallax": "2.3819620704726616",
+        "parallax_error": "0.011128277517855167",
+        "parallax_pmdec_corr": "-0.24049054086208344",
+        "parallax_pmra_corr": "0.11962094902992249",
+        "phot_g_mean_flux": "551413.2691728179",
+        "phot_g_mean_flux_error": "237.61122131347656",
+        "phot_g_mean_mag": "11.333673477172852",
+        "pmdec": "11.668023140712396",
+        "pmdec_error": "0.016426384449005127",
+        "pmra": "14.3280362459824",
+        "pmra_error": "0.013048800639808178",
+        "pmra_pmdec_corr": "-0.13005807995796204",
+        "ra": "80.4975363425475",
+        "ra_dec_corr": "-0.04714646190404892",
+        "ra_error": "0.010309183970093727",
+        "ra_parallax_corr": "0.2024649679660797",
+        "ra_pmdec_corr": "-0.0653570219874382",
+        "ra_pmra_corr": "0.1580030471086502",
+        "radial_velocity": "",
+        "radial_velocity_error": "",
+        "ref_epoch": "2016.0",
+        "ruwe": "0.8174782395362854",
+        "source_id": "4771907132001531392"
+      },
+      "TIC_DR2_source_id": "4771907132001531392",
+      "TIC_exact_locator_matches_LC": true,
+      "barycentric_predictions": [
+        {
+          "UTC_midpoint": "2025-10-12T11:20:34.504000",
+          "approx_Julian_year_not_TCB_conversion": 2025.7795280535909,
+          "barycentric_Dec_deg": -52.77471599899031,
+          "barycentric_RA_deg": 80.49760068271503,
+          "conditional_position_covariance_mas2": [
+            [
+              0.01680660755928905,
+              -0.0027650968178217893
+            ],
+            [
+              -0.0027650968178217898,
+              0.025174264666981323
+            ]
+          ],
+          "conditional_sigma_axes_mas": [
+            0.1263939888690089,
+            0.16126199739570146
+          ],
+          "jacobian_step_halving_max_abs_difference": 5.000994440784723e-08,
+          "motion_since_Gaia_epoch_arcsec": 0.1807058290061297,
+          "parallax_mas_not_projected_to_spacecraft": 2.3819620704726616,
+          "sector": 97
+        },
+        {
+          "UTC_midpoint": "2025-12-07T16:48:03.400000",
+          "approx_Julian_year_not_TCB_conversion": 2025.9334703336121,
+          "barycentric_Dec_deg": -52.774715500044735,
+          "barycentric_RA_deg": 80.49760169551082,
+          "conditional_position_covariance_mas2": [
+            [
+              0.017329867754222877,
+              -0.002851168868789823
+            ],
+            [
+              -0.002851168868789823,
+              0.025981267742327317
+            ]
+          ],
+          "conditional_sigma_axes_mas": [
+            0.12835401326031493,
+            0.16381813933908876
+          ],
+          "jacobian_step_halving_max_abs_difference": 5.6936626524617395e-08,
+          "motion_since_Gaia_epoch_arcsec": 0.1835503698752511,
+          "parallax_mas_not_projected_to_spacecraft": 2.3819620704726616,
+          "sector": 98
+        }
+      ],
+      "bridge_G_difference_mag": -0.0018243789672851562,
+      "bridge_angular_distance_mas": 0.2787323594093323,
+      "bridge_proper_motion_applied": true,
+      "bridge_row_count_per_DR2": 1,
+      "covariance_eigenvalues": [
+        8.350170186252428e-05,
+        0.0001124509267243722,
+        0.0001209433845852507,
+        0.0001712838743417635,
+        0.00030177441548132685
+      ],
+      "covariance_parameter_order": [
+        "ra",
+        "dec",
+        "parallax",
+        "pmra",
+        "pmdec"
+      ],
+      "gaia_covariance_mas_related_units": [
+        [
+          0.00010627927412923746,
+          -5.318528706220702e-06,
+          2.3227481694720705e-05,
+          2.125496275343967e-05,
+          -1.1067729289620246e-05
+        ],
+        [
+          -5.318528706220702e-06,
+          0.00011973916414762323,
+          1.7614316115417755e-05,
+          1.4953340295125083e-06,
+          -3.8417717597096e-05
+        ],
+        [
+          2.3227481694720705e-05,
+          1.7614316115417755e-05,
+          0.00012383856051440077,
+          1.737023872824754e-05,
+          -4.396103712013995e-05
+        ],
+        [
+          2.125496275343967e-05,
+          1.4953340295125083e-06,
+          1.737023872824754e-05,
+          0.00017027119813745831,
+          -2.7877249194310038e-05
+        ],
+        [
+          -1.1067729289620246e-05,
+          -3.8417717597096e-05,
+          -4.396103712013995e-05,
+          -2.7877249194310038e-05,
+          0.00026982610606651747
+        ]
+      ],
+      "radial_velocity_status": "UNKNOWN_CONDITIONAL_ZERO_RADIAL_MOTION_NOT_A_MEASUREMENT",
+      "reverse_bridge_row_count_per_DR3": 1,
+      "spatial_vetting": "INCOMPLETE_NO_NEIGHBOUR_APERTURE_PRF_EVIDENCE_OR_SPACECRAFT_PARALLAX_PROJECTION"
+    },
+    "259377017": {
+      "DR3_bridge_candidate_id": "4781196115469953024",
+      "DR3_parameters": {
+        "astrometric_params_solved": "31",
+        "bp_rp": "2.3281936645507812",
+        "dec": "-51.957431176233946",
+        "dec_error": "0.013269267044961452",
+        "dec_parallax_corr": "0.24836251139640808",
+        "dec_pmdec_corr": "-0.2977752387523651",
+        "dec_pmra_corr": "-0.03380564600229263",
+        "duplicated_source": "0",
+        "parallax": "44.489913488441964",
+        "parallax_error": "0.014726758934557438",
+        "parallax_pmdec_corr": "-0.27979981899261475",
+        "parallax_pmra_corr": "0.18111854791641235",
+        "phot_g_mean_flux": "423138.8706401184",
+        "phot_g_mean_flux_error": "130.6201934814453",
+        "phot_g_mean_mag": "11.621159553527832",
+        "pmdec": "-269.8034870673143",
+        "pmdec_error": "0.017733171582221985",
+        "pmra": "83.08204378717042",
+        "pmra_error": "0.016837185248732567",
+        "pmra_pmdec_corr": "-0.15802370011806488",
+        "ra": "68.41609923470311",
+        "ra_dec_corr": "-0.017084840685129166",
+        "ra_error": "0.013959527015686035",
+        "ra_parallax_corr": "0.17882351577281952",
+        "ra_pmdec_corr": "-0.1493319272994995",
+        "ra_pmra_corr": "0.01804204471409321",
+        "radial_velocity": "25.899160385131836",
+        "radial_velocity_error": "0.36688345670700073",
+        "ref_epoch": "2016.0",
+        "ruwe": "0.9957519769668579",
+        "source_id": "4781196115469953024"
+      },
+      "TIC_DR2_source_id": "4781196115469953024",
+      "TIC_exact_locator_matches_LC": true,
+      "barycentric_predictions": [
+        {
+          "UTC_midpoint": "2025-10-12T11:31:24.449500",
+          "approx_Julian_year_not_TCB_conversion": 2025.779548649121,
+          "barycentric_Dec_deg": -51.95816409953247,
+          "barycentric_RA_deg": 68.41646547904216,
+          "conditional_position_covariance_mas2": [
+            [
+              0.027389965749092773,
+              -0.004950457242956472
+            ],
+            [
+              -0.004950457242956471,
+              0.028879299469387838
+            ]
+          ],
+          "conditional_sigma_axes_mas": [
+            0.15208050772201584,
+            0.18204610512036365
+          ],
+          "jacobian_step_halving_max_abs_difference": 2.124625182081306e-08,
+          "motion_since_Gaia_epoch_arcsec": 2.7607911924678867,
+          "parallax_mas_not_projected_to_spacecraft": 44.489913488441964,
+          "sector": 97
+        },
+        {
+          "UTC_midpoint": "2025-12-07T16:48:09.341500",
+          "approx_Julian_year_not_TCB_conversion": 2025.9334705218869,
+          "barycentric_Dec_deg": -51.95817563498482,
+          "barycentric_RA_deg": 68.41647124344834,
+          "conditional_position_covariance_mas2": [
+            [
+              0.02825142016109204,
+              -0.005100446071668893
+            ],
+            [
+              -0.005100446071668893,
+              0.029811820958207665
+            ]
+          ],
+          "conditional_sigma_axes_mas": [
+            0.15450516832220196,
+            0.1849091508850434
+          ],
+          "jacobian_step_halving_max_abs_difference": 2.2904840855554672e-08,
+          "motion_since_Gaia_epoch_arcsec": 2.80424321583763,
+          "parallax_mas_not_projected_to_spacecraft": 44.489913488441964,
+          "sector": 98
+        }
+      ],
+      "bridge_G_difference_mag": -0.009419441223144531,
+      "bridge_angular_distance_mas": 0.21335111558437347,
+      "bridge_proper_motion_applied": true,
+      "bridge_row_count_per_DR2": 1,
+      "covariance_eigenvalues": [
+        0.00012202523666691398,
+        0.00017664349411071392,
+        0.0001976332534858399,
+        0.00026815712498252665,
+        0.00042131634334740414
+      ],
+      "covariance_parameter_order": [
+        "ra",
+        "dec",
+        "parallax",
+        "pmra",
+        "pmdec"
+      ],
+      "gaia_covariance_mas_related_units": [
+        [
+          0.00019486839450166826,
+          -3.164671028952355e-06,
+          3.6762286088440696e-05,
+          4.240586715800994e-06,
+          -3.69666239821712e-05
+        ],
+        [
+          -3.164671028952355e-06,
+          0.00017607344791050004,
+          4.853333720551042e-05,
+          -7.55275964196135e-06,
+          -7.006835669235181e-05
+        ],
+        [
+          3.6762286088440696e-05,
+          4.853333720551042e-05,
+          0.00021687742871656732,
+          4.490964226697819e-05,
+          -7.307032235115388e-05
+        ],
+        [
+          4.240586715800994e-06,
+          -7.55275964196135e-06,
+          4.490964226697819e-05,
+          0.00028349080710013755,
+          -4.7182194109356575e-05
+        ],
+        [
+          -3.69666239821712e-05,
+          -7.006835669235181e-05,
+          -7.307032235115388e-05,
+          -4.7182194109356575e-05,
+          0.0003144653743645254
+        ]
+      ],
+      "radial_velocity_status": "MEASURED_CONDITIONAL_FIXED_FOR_COVARIANCE",
+      "reverse_bridge_row_count_per_DR3": 1,
+      "spatial_vetting": "INCOMPLETE_NO_NEIGHBOUR_APERTURE_PRF_EVIDENCE_OR_SPACECRAFT_PARALLAX_PROJECTION"
+    }
+  },
+  "fap": null,
+  "fpp": null,
+  "http_success_count": 6,
+  "nfpp": null,
+  "photometry_downloads": 0,
+  "protected_access": false,
+  "qualified_independent_nulls": 0,
+  "raw_response_sha256": {
+    "LOCATOR_RESULT.json": "33a6f77c511283e45b97a481d14138f6424ddc67f72274e459c79d1be1ca192b",
+    "MAST_GAIA_ASTROMETRY.body": "30c90cd4c665e129c9ff538d0dfd2733a5b74db129b1ecdfe321cc6e7fdbb49e",
+    "MAST_GAIA_BRIDGE.body": "7e52e0a7dd69492eecb246bb78938d6e3f02ba4c222f5f9be600c45878ed99d3",
+    "MAST_GAIA_COLUMNS.body": "04cd9dbef2363e23802309d6009d680cc9b082ec1b172a636277056281681605",
+    "MAST_GAIA_REVERSE.body": "7e52e0a7dd69492eecb246bb78938d6e3f02ba4c222f5f9be600c45878ed99d3",
+    "MAST_GAIA_SCHEMA.body": "a77a6cd657ecf0c553ad6f3278ffc83a51c3cfd32cee28c2900c93e2bed4548f",
+    "TIC_HTTP.body": "87612b3c1a566493ca1d3ca3d3cab08190ca2693afede56ccd0b338d2c914ee2"
+  },
+  "request_count": 6,
+  "scope": "PUBLIC_AUTHENTICATED_TIC_DR2_DR3_TWO_TARGET_BARYCENTRIC_LOCATOR_ONLY"
+}

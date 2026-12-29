@@ -1,0 +1,1 @@
+SELECT table_name,column_name,datatype,unit FROM TAP_SCHEMA.columns WHERE table_name='dbo.dr2_neighbourhood' OR table_name='dbo.gaia_source'

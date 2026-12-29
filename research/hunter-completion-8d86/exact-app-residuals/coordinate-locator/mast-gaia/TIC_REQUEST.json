@@ -1,0 +1,1 @@
+{"service":"Mast.Catalogs.Filtered.Tic.Rows","format":"json","params":{"columns":"ID,GAIA,ra,dec,pmRA,pmDEC,e_pmRA,e_pmDEC,Tmag,GAIAmag,version,disposition,duplicate_id","filters":[{"paramName":"ID","values":["231717326","259377017"]}]},"pagesize":10,"page":1}

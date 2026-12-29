@@ -1,0 +1,1 @@
+SELECT dr2_source_id,dr3_source_id,angular_distance,magnitude_difference,proper_motion_propogation FROM dbo.dr2_neighbourhood WHERE dr3_source_id IN (4771907132001531392,4781196115469953024) ORDER BY dr3_source_id,dr2_source_id

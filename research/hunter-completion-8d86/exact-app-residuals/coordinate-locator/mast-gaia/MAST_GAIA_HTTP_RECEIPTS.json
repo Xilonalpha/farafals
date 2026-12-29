@@ -1,0 +1,74 @@
+{
+  "photometry_downloads": 0,
+  "protected_access": false,
+  "requests": [
+    {
+      "HTTP_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/api/v0/invoke",
+      "request_file": "TIC_REQUEST.json",
+      "request_sha256": "4f11631ea96942ebb2f7fe8e16ae05173c00e47717fcf41882f3ce98bdff92a1",
+      "response_bytes": 1085,
+      "response_file": "TIC_HTTP.body",
+      "response_sha256": "87612b3c1a566493ca1d3ca3d3cab08190ca2693afede56ccd0b338d2c914ee2",
+      "server_date": "Tue, 29 Dec 2026 09:49:50 GMT"
+    },
+    {
+      "HTTP_status": 200,
+      "content_type": "text/csv; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+      "request_file": "MAST_GAIA_SCHEMA.adql",
+      "request_sha256": "1adba2c8a86a9215178fc646edeaa3a8fdc78efa3b366c11eda7003c367346d6",
+      "response_bytes": 84,
+      "response_file": "MAST_GAIA_SCHEMA.body",
+      "response_sha256": "a77a6cd657ecf0c553ad6f3278ffc83a51c3cfd32cee28c2900c93e2bed4548f",
+      "server_date": "Tue, 29 Dec 2026 09:50:07 GMT"
+    },
+    {
+      "HTTP_status": 200,
+      "content_type": "text/csv; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+      "request_file": "MAST_GAIA_COLUMNS.adql",
+      "request_sha256": "15d944a84ffd33e0fb3488e5cbc117b4da742438bdfde4d9958d3bbb2befa84b",
+      "response_bytes": 6874,
+      "response_file": "MAST_GAIA_COLUMNS.body",
+      "response_sha256": "04cd9dbef2363e23802309d6009d680cc9b082ec1b172a636277056281681605",
+      "server_date": "Tue, 29 Dec 2026 09:50:17 GMT"
+    },
+    {
+      "HTTP_status": 200,
+      "content_type": "text/csv; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+      "request_file": "MAST_GAIA_BRIDGE.adql",
+      "request_sha256": "093b4c192c464e88b2687c196211430c69b8b179b78098b5ee41105f3ef31b9d",
+      "response_bytes": 263,
+      "response_file": "MAST_GAIA_BRIDGE.body",
+      "response_sha256": "7e52e0a7dd69492eecb246bb78938d6e3f02ba4c222f5f9be600c45878ed99d3",
+      "server_date": "Tue, 29 Dec 2026 09:50:31 GMT"
+    },
+    {
+      "HTTP_status": 200,
+      "content_type": "text/csv; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+      "request_file": "MAST_GAIA_ASTROMETRY.adql",
+      "request_sha256": "08b3614e25485c893d3c81162cbbc86c90991cab98057777e5a2dbd5a7f21de2",
+      "response_bytes": 1508,
+      "response_file": "MAST_GAIA_ASTROMETRY.body",
+      "response_sha256": "30c90cd4c665e129c9ff538d0dfd2733a5b74db129b1ecdfe321cc6e7fdbb49e",
+      "server_date": "Tue, 29 Dec 2026 09:50:42 GMT"
+    },
+    {
+      "HTTP_status": 200,
+      "content_type": "text/csv; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+      "request_file": "MAST_GAIA_REVERSE.adql",
+      "request_sha256": "37d6f4f8d62099b7a8ca5bfd7847383300a39db993fb26eeacc202d5df628e64",
+      "response_bytes": 263,
+      "response_file": "MAST_GAIA_REVERSE.body",
+      "response_sha256": "7e52e0a7dd69492eecb246bb78938d6e3f02ba4c222f5f9be600c45878ed99d3",
+      "server_date": "Tue, 29 Dec 2026 09:52:11 GMT"
+    }
+  ],
+  "retry_count": 0,
+  "scope": "STRICT_TWO_PUBLIC_REGRESSION_TARGETS_ONLY"
+}
