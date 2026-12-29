@@ -30,6 +30,14 @@ public final class CtoiResearchJUnit {
     Result mr=new JUnitCore().run(masked);
     if(!mr.wasSuccessful()||mr.getRunCount()!=5||mr.getIgnoreCount()!=0||mr.getAssumptionFailureCount()!=0){mr.getFailures().forEach(x->System.err.println(x));throw new IllegalStateException("MASKED_GATE_CAPTURE_REGRESSION_FAILED");}
     total+=mr.getRunCount();System.out.println("ACTUAL_COMPILED_MASKED_GATE_CAPTURE_TESTS "+mr.getRunCount()+" PASS");
+    String[] reviewTests={"HunterThirdAliasTest","HunterReviewGateCustodyTest"};
+    int[] reviewCounts={1,3};
+    for(int i=0;i<reviewTests.length;i++) {
+      Class<?> c=Class.forName("com.synthesis.engine.xilon."+reviewTests[i]);origin(c,Path.of(args[1]));
+      Result rr=new JUnitCore().run(c);
+      if(!rr.wasSuccessful()||rr.getRunCount()!=reviewCounts[i]||rr.getIgnoreCount()!=0||rr.getAssumptionFailureCount()!=0){rr.getFailures().forEach(x->System.err.println(x));throw new IllegalStateException("SPLIT_ALIAS_GATE_REGRESSION_FAILED_"+reviewTests[i]);}
+      total+=rr.getRunCount();System.out.println("ACTUAL_COMPILED_REVIEW_GATE_TEST "+reviewTests[i]+" "+rr.getRunCount()+" PASS");
+    }
     Class<?> prior=Class.forName(pkg+"HunterTargetOutcomeReceiptTest");origin(prior,Path.of(args[1]));
     Result r=new JUnitCore().run(Request.method(prior,"standardEarlyGateBinaryOnlyWithExactRosterGridAndAllDeclaredLanes"));
     if(!r.wasSuccessful()||r.getRunCount()!=1||r.getIgnoreCount()!=0||r.getAssumptionFailureCount()!=0){r.getFailures().forEach(x->System.err.println(x));throw new IllegalStateException("PRIOR_TERMINAL_GATE_REGRESSION_FAILED");}

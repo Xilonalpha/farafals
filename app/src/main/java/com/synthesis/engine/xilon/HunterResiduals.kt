@@ -7,6 +7,12 @@ import kotlin.math.expm1
 import kotlin.math.ln1p
 import kotlin.math.round
 
+/** Evidence observer only: each original call retains its own phase and series. */
+internal interface HunterGateVisitObserver {
+    fun retain(route:String,phase:Int,value:HunterGateWindowMeasurement)
+    fun complete(route:String,rows:List<RawFitsCadence>,epoch:Double,result:SectorCheck)
+}
+
 internal object HunterResiduals {
     // Bound the total grid work, not the number of transits removed. A work unit
     // is one cadence fold or one phase-bin/width evaluation in the BLS search.
@@ -179,11 +185,18 @@ internal object HunterResiduals {
      * Fixed temporal split, no retiming/period tuning in B. This is a conservative
      * robustness gate for repeated searches, not an independence or FAP claim.
      */
-    fun splitHoldout(rows: List<RawFitsCadence>, ephemeris: HunterEphemeris, depth: Double): List<SectorCheck> {
+    fun splitHoldout(rows: List<RawFitsCadence>, ephemeris: HunterEphemeris, depth: Double): List<SectorCheck> =
+        splitHoldout(rows,ephemeris,depth,null)
+
+    fun splitHoldout(rows: List<RawFitsCadence>, ephemeris: HunterEphemeris, depth: Double,
+        observer:HunterGateVisitObserver?): List<SectorCheck> {
         if (rows.size < MIN_RETAINED) return emptyList()
         val (left, right) = splitRowsWithoutSharedWindows(rows, ephemeris) ?: return emptyList()
-        return listOf(left, right).map {
-            predictSector(it, ephemeris.epochBtjd, ephemeris.periodDays, ephemeris.durationHours, depth)
+        return listOf(left, right).mapIndexed { index,part ->
+            val route=if(index==0)"B_SPLIT_LEFT" else "B_SPLIT_RIGHT"
+            predictSector(part, ephemeris.epochBtjd, ephemeris.periodDays, ephemeris.durationHours, depth,
+                observer?.let { o -> { phase,value -> o.retain(route,phase,value) } })
+                .also { observer?.complete(route,part,ephemeris.epochBtjd,it) }
         }
     }
 

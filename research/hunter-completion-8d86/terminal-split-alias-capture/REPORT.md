@@ -1,0 +1,9 @@
+# Split and third-alias terminal gate operand custody
+
+Parent 3645f5b49a8e93302517d5851a47f5be20eb42e0. Its exact full-app and unit Kotlin compilation and 27 focused tests plus the previous terminal gate passed in Actions run 52580704830, job 162696613360.
+
+The original fixed temporal split and third-alias tests now accept a research evidence observer without replacing the original predictSector call or its short-circuit decisions. The gate receipt binds the actually visited partition/offset, relevant A or B series, frozen clock and raw operand digest. In production the wrapper returns the original function result without allocating capture dictionaries. Explicit unvisited routes remain distinct from measured zero. The split partition order and alias four-visit A1/A2/B1/B2 order are unchanged; no independent B retiming. The residual gate, thresholds, morphology and promotion predicates are unchanged.
+
+Local tests: original third-alias fixture plus three new synthetic custody regressions, 4/4 passed. The existing archived B-clock roster (12 records, four prepared series, original authorized photons) was replayed through the original split function and the observed function. This is a counterfactual diagnostic: it does not assert that the original worker visited those split gates. All original and observed split results were equal, including the single split-pass record. 24 visits, 93 measured phases and 1,512 operands (including singleton operands). Repeated runs must match exactly. These records are neither independent nulls nor additional detection events. The original source and fixture cannot justify an FAP.
+
+No new photometry downloads, protected population access, production changes, APKs or probabilities. Research-only capture is engineering evidence. The remaining whole-family closure, independent external null adjudication, comparison at matched alarm rates and statistical calibration remain unresolved.

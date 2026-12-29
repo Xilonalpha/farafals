@@ -1,4 +1,4 @@
-name: Research direct and masked gate operand custody (no APK)
+name: Research split and third-alias operand custody (no APK)
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compile-research-candidate-host:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '7b517c14dbc401e2936748bedfbde4bc5abbf238' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '3645f5b49a8e93302517d5851a47f5be20eb42e0' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -18,39 +18,39 @@ jobs:
       - name: Verify exact branch scope and immutable inputs
         run: |
           set -euo pipefail
-          BASE=7b517c14dbc401e2936748bedfbde4bc5abbf238
+          BASE=3645f5b49a8e93302517d5851a47f5be20eb42e0
           test "$(git rev-parse HEAD^)" = "$BASE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
           cat > "$RUNNER_TEMP/expected" <<'PATHS'
           .github/workflows/research-ctoi-candidate-host-integration.yml
-          app/src/main/java/com/synthesis/engine/xilon/HunterMaskedHoldout.kt
+          app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt
+          app/src/main/java/com/synthesis/engine/xilon/HunterThirdAlias.kt
           app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
-          app/src/test/java/com/synthesis/engine/xilon/HunterMaskedHoldoutTest.kt
+          app/src/test/java/com/synthesis/engine/xilon/HunterReviewGateCustodyTest.kt
           research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
-          research/hunter-completion-8d86/terminal-direct-gate-capture/LOCAL_DIRECT.log
-          research/hunter-completion-8d86/terminal-direct-gate-capture/PLAN.json
-          research/hunter-completion-8d86/terminal-direct-gate-capture/PREPARED.json
-          research/hunter-completion-8d86/terminal-direct-gate-capture/REPORT.md
-          research/hunter-completion-8d86/terminal-direct-gate-capture/RunActualDirect.kt
-          research/hunter-completion-8d86/terminal-direct-gate-capture/extract.py
-          research/hunter-completion-8d86/terminal-direct-gate-capture/prepare.py
+          research/hunter-completion-8d86/terminal-split-alias-capture/ARCHIVED_SPLIT.log
+          research/hunter-completion-8d86/terminal-split-alias-capture/LOCAL_TESTS.log
+          research/hunter-completion-8d86/terminal-split-alias-capture/PLAN.json
+          research/hunter-completion-8d86/terminal-split-alias-capture/REPORT.md
+          research/hunter-completion-8d86/terminal-split-alias-capture/ReplayArchivedSplit.kt
+          research/hunter-completion-8d86/terminal-split-alias-capture/extract_split.py
           PATHS
           sort -o "$RUNNER_TEMP/expected" "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
           cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           cat <<'PINS' | sha256sum -c -
-          45c3b664f7f7743acc07d9a00194591a8926cdd7f4d26b4a0bfdf5c88e2d7d2a  app/src/main/java/com/synthesis/engine/xilon/HunterMaskedHoldout.kt
-          794f5c8141a1ca80346a8337b1e019af6928b53990797be82efa8448865ef258  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
-          ce812f20e1ada69472cb6140879755a9f82f5564d10f0462c46fcf974014af92  app/src/test/java/com/synthesis/engine/xilon/HunterMaskedHoldoutTest.kt
-          d7eceaaf8b9dbe0a63dbda38bca6a0c418c2ac3b3a4e72c9aba76b403e14c1e5  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
-          813f0d3450850860ffbb6c43682664e4689f2bb73e806582a58e912de9ae4b43  research/hunter-completion-8d86/terminal-direct-gate-capture/LOCAL_DIRECT.log
-          4d50cb9af8118240fa98f2033fd5e743a106fa34b2a64de960c74d109bc9ef35  research/hunter-completion-8d86/terminal-direct-gate-capture/PLAN.json
-          ec94dfbe32e44954dbe1f65c3a03062ac0800de2f028fb9dbd43cb21e2252dcf  research/hunter-completion-8d86/terminal-direct-gate-capture/PREPARED.json
-          8dfc5dd3a6dcb8d44e2f99626a29688f93a90491871e01875451f6406a472818  research/hunter-completion-8d86/terminal-direct-gate-capture/REPORT.md
-          c488783eb180e9f6e85bf002cad6471a04df038fec72dd42f276979a86dbb348  research/hunter-completion-8d86/terminal-direct-gate-capture/RunActualDirect.kt
-          a2668e58547ad7271f0389d8472638aeaae1b7897307cf82dd1db0b16fbdb9bd  research/hunter-completion-8d86/terminal-direct-gate-capture/extract.py
-          fce91f84e2aaa111cd2589e737e4b10939cbe79becb4a1497b7a93447f745b45  research/hunter-completion-8d86/terminal-direct-gate-capture/prepare.py
+          b5b5b968adef29272de2631fc3e8b8f817941008a729bb6ea904e646c5ed479e  app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt
+          cbf11bdb85afa91ac3e06499bec0c8c7b91b110783cd84dc3f114e5956166c5c  app/src/main/java/com/synthesis/engine/xilon/HunterThirdAlias.kt
+          1d2d2a5db75f8330b19381c568ba605e09a77d7b91e32c12030974c63ff54ead  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          e555f5536075febece267f525f2f73be7b3fac226fb967df00b70b9fbb8a0c66  app/src/test/java/com/synthesis/engine/xilon/HunterReviewGateCustodyTest.kt
+          bf885c1c8349bbcbdc40a6840d65bc691d17ef2fe23f8da9e5c35eefd9d965a7  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
+          ab904ae8be683b141507846038d17a659bb93ca44cd4ec95852390fbbd14a659  research/hunter-completion-8d86/terminal-split-alias-capture/ARCHIVED_SPLIT.log
+          733e2c476708fe4fb6d91d04f4e4fb1d14507dfcfdfcf3667c5007453e50bab4  research/hunter-completion-8d86/terminal-split-alias-capture/LOCAL_TESTS.log
+          84e5b642e70fab4ae654021de05b4682ff883ab08f9144516ad169ffe35c0c2d  research/hunter-completion-8d86/terminal-split-alias-capture/PLAN.json
+          4985dd0843bfc8060e6295aa753b5398005022a87dc3af492cf60bff6afc0890  research/hunter-completion-8d86/terminal-split-alias-capture/REPORT.md
+          8e2cf402136e46c045eb9ebd7366e7e3f91517fbdb39238c4f1a8348879501d4  research/hunter-completion-8d86/terminal-split-alias-capture/ReplayArchivedSplit.kt
+          c60e6ed5326092365e27a4befdce662f836454b2b9f67c27c7f539857dbbb55b  research/hunter-completion-8d86/terminal-split-alias-capture/extract_split.py
           PINS
       - name: Compile real app and unit Kotlin, run focused regression tests
         run: |

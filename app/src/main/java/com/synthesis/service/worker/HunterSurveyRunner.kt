@@ -1656,7 +1656,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 val domain="HUNTER_FIXED_GATE_RESEARCH_V1:$route:${epoch.toRawBits()}:${hours.toRawBits()}:${depth.toRawBits()}"
                 val series=HunterBlsCheckpoint.identity(domain,pass,period,period,1,points,checkActive=check)
                 return capture.receipt(result)
-                    .put("scope",if(route=="COHERENT_FIXED_A") "ACTUAL_FIXED_A_GATE_OPERANDS_NOT_FAP" else "ACTUAL_FIXED_B_GATE_OPERANDS_NOT_FAP")
+                    .put("scope",if(route=="COHERENT_FIXED_A" || route.startsWith("A_THIRD_ALIAS_")) "ACTUAL_FIXED_A_GATE_OPERANDS_NOT_FAP" else "ACTUAL_FIXED_B_GATE_OPERANDS_NOT_FAP")
                     .put("route",route).put("gateStatus",result.status)
                     .put("epochBits",epoch.toRawBits().toString()).put("periodBits",period.toRawBits().toString())
                     .put("durationHoursBits",hours.toRawBits().toString()).put("relativeDepthBits",depth.toRawBits().toString())
@@ -1670,6 +1670,41 @@ internal class HunterSurveyRunner @Inject constructor(
                 val result=predictSector(points,epoch,period,hours,depth,cap?.let { c -> { phase,value -> c.retain(phase,value) } })
                 return result to cap?.let { bindGateCapture(it,result,route,points,epoch,period,hours,depth,check) }
             }
+            // The split and third-alias gates use the actual original short-circuit visits only.
+            fun <T> observedReview(routes:List<String>,period:Double,hours:Double,depth:Double,
+                check:()->Unit,run:(com.synthesis.engine.xilon.HunterGateVisitObserver?)->T):Pair<T,JSONObject?> {
+                if(state.researchCapture==null)return run(null) to null
+                val captures=linkedMapOf<String,HunterFixedBGateCapture>()
+                val receipts=linkedMapOf<String,JSONObject>()
+                val observer=object:com.synthesis.engine.xilon.HunterGateVisitObserver {
+                    override fun retain(route:String,phase:Int,value:com.synthesis.engine.xilon.HunterGateWindowMeasurement) {
+                        check()
+                        require(route in routes && route !in receipts)
+                        captures.getOrPut(route){HunterFixedBGateCapture()}.retain(phase,value)
+                    }
+                    override fun complete(route:String,rows:List<RawFitsCadence>,epoch:Double,result:SectorCheck) {
+                        require(route in routes && route !in receipts)
+                        receipts[route]=bindGateCapture(captures.remove(route)?:HunterFixedBGateCapture(),
+                            result,route,rows,epoch,period,hours,depth,check)
+                    }
+                }
+                val result=run(observer)
+                return result to JSONObject()
+                    .put("scope","ACTUAL_REVIEW_GATE_VISITS_NOT_FAP").put("calibrationEligible",false)
+                    .put("routes",org.json.JSONArray(routes.map { route -> receipts[route] ?:
+                        JSONObject().put("route",route).put("status","NOT_VISITED_BY_EXISTING_GATE") }))
+                    .also { require(captures.isEmpty() && receipts.keys.toList()==routes.take(receipts.size)) }
+            }
+            fun splitReview(rows:List<RawFitsCadence>,e:HunterEphemeris,depth:Double,check:()->Unit) =
+                observedReview(listOf("B_SPLIT_LEFT","B_SPLIT_RIGHT"),e.periodDays,e.durationHours,depth,check) {
+                    HunterResiduals.splitHoldout(rows,e,depth,it)
+                }
+            fun aliasReview(aRows:List<RawFitsCadence>,bRows:List<RawFitsCadence>,epoch:Double,period:Double,
+                hours:Double,depth:Double,number:Int,check:()->Unit) =
+                observedReview(listOf("A_THIRD_ALIAS_1","A_THIRD_ALIAS_2","B_THIRD_ALIAS_1","B_THIRD_ALIAS_2"),
+                    period,hours,depth,check) {
+                    thirdAliasConflict(aRows,bRows,epoch,period,hours,depth,number,it,check)
+                }
             val maskedGateReceipts=java.util.IdentityHashMap<HunterMaskedHoldout.Review,JSONObject>()
             fun maskedHoldout(period: Double, epoch: Double, hours: Double, depth: Double,
                               independent: List<RawFitsCadence>, check: () -> Unit): HunterMaskedHoldout.Review {
@@ -1755,9 +1790,11 @@ internal class HunterSurveyRunner @Inject constructor(
                     val bf = box?.let { engine.computeOddEvenAndSecondary(availableB,it.periodDays,it.epochBtjd,it.durationHours) }
                     val aVeto = af?.let { PlanetHunterPolicy.passesVeto(it.oddEvenSigmaDiff,it.secondarySnr) }
                     val bVeto = bf?.let { PlanetHunterPolicy.passesVeto(it.oddEvenSigmaDiff,it.secondarySnr) }
-                    val shortSplit = if (pass > 1 && box != null && held?.let { HunterResiduals.passesRepeat(pass,it) } == true)
-                        HunterResiduals.splitHoldout(availableB,HunterEphemeris(p.tic,box.periodDays,box.epochBtjd,box.durationHours),box.depthPpm/1e6)
-                    else emptyList()
+                    val shortSplitReview = if (pass > 1 && box != null && held?.let { HunterResiduals.passesRepeat(pass,it) } == true)
+                        splitReview(availableB,HunterEphemeris(p.tic,box.periodDays,box.epochBtjd,box.durationHours),box.depthPpm/1e6) {
+                            maskContext.ensureActive(); state.checkActive()
+                        } else null
+                    val shortSplit=shortSplitReview?.first ?: emptyList()
                     val reviewContext = currentCoroutineContext()
                     val review = JSONObject().put("scope","SHADOW_ONLY_NO_PROMOTION")
                         .put("pass",pass).put("residual",pass > 1)
@@ -1783,6 +1820,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("holdoutControlHits",held?.control ?: JSONObject.NULL)
                         .put("A_morphologyPass",aVeto ?: JSONObject.NULL).put("B_morphologyPass",bVeto ?: JSONObject.NULL)
                         .put("B_splitPass",if(pass == 1) JSONObject.NULL else HunterResiduals.passesSplit(shortSplit))
+                        .also { json -> shortSplitReview?.second?.let { json.put("B_splitResearchGateEvidence",it) } }
                         .put("pooledConditionalEvidence", box?.let { pooledEvidence(it.periodDays,it.epochBtjd,it.durationHours,residualA,availableB) {
                             reviewContext.ensureActive(); state.checkActive()
                         } } ?: JSONObject.NULL)
@@ -2137,7 +2175,8 @@ internal class HunterSurveyRunner @Inject constructor(
                             val altShapeB = engine.computeOddEvenAndSecondary(availableB, period, epoch, hours)
                             val bVeto = PlanetHunterPolicy.passesVeto(altShapeB.oddEvenSigmaDiff, altShapeB.secondarySnr)
                             val bRepeat = HunterResiduals.passesRepeat(1, alternate.baseline)
-                            val alias = thirdAliasConflict(residualA, availableB, epoch, period, hours, depth, 1, ::checkCoherent)
+                            val aliasResult = aliasReview(residualA, availableB, epoch, period, hours, depth, 1, ::checkCoherent)
+                            val alias=aliasResult.first
                             retainPassReview(JSONObject().put("scope", "SHADOW_ONLY_NO_PROMOTION")
                                 .put("status", "FIXED_A_REVIEW_COMPLETED")
                                 .put("nominationSha256", frozen)
@@ -2145,6 +2184,7 @@ internal class HunterSurveyRunner @Inject constructor(
                                 .put("A_seedQualifiedReview",aQualified)
                                 .put("B_repeatPass", bRepeat).put("B_morphologyPass", bVeto)
                                 .put("thirdAliasConflict", alias)
+                                .also { json -> aliasResult.second?.let { json.put("thirdAliasResearchGateEvidence",it) } }
                                 .put("passesNumericalReviewOnly", aQualified && bRepeat && bVeto && !alias)
                                 .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED"), "COHERENT_FIXED_B_REVIEW")
                         } else state.analysisTrace.note("COHERENT_FIXED_B_REVIEW","NO_VALID_FIXED_B_GEOMETRY",
@@ -2274,12 +2314,16 @@ internal class HunterSurveyRunner @Inject constructor(
             // standard promotion path requires an independent end-to-end benefit.
             // Retain original promotion evidence; publish the separate review.
             val held = maskedReview.baseline
-            val split = if (pass > 1 && HunterResiduals.passesRepeat(pass, held))
-                HunterResiduals.splitHoldout(independent, local, bls.transitDepthPpm / 1e6) else emptyList()
+            val splitEvidence = if (pass > 1 && HunterResiduals.passesRepeat(pass, held))
+                splitReview(independent,local,bls.transitDepthPpm/1e6) {
+                    maskContext.ensureActive(); state.checkActive()
+                } else null
+            val split=splitEvidence?.first ?: emptyList()
             val bf = engine.computeOddEvenAndSecondary(independent, local.periodDays, local.epochBtjd, local.durationHours)
             // Preserve whether the existing short-circuit alias gate actually ran.
             // No extra phase test, no changes to the prior gate order.
             var aliasEvaluation: Boolean? = null
+            var aliasEvidence:JSONObject?=null
             val failure = when {
                 a.sectors.any { it.observation.excludedErrors > 0 } || holdout.sectors.any { it.observation.excludedErrors > 0 } -> HunterStatus.of(Kind.FITS_UNVERIFIED)
                 !PlanetHunterPolicy.passesVeto(af.oddEvenSigmaDiff, af.secondarySnr) -> HunterStatus.of(Kind.A_ECLIPSE_WARNING)
@@ -2287,9 +2331,9 @@ internal class HunterSurveyRunner @Inject constructor(
                     HunterStatus.repeatFailure(if (held.status == "REPEATED") "NO_COVERAGE" else held.status)
                 pass > 1 && !HunterResiduals.passesSplit(split) -> HunterStatus.of(Kind.RESIDUAL_SPLIT_FAILED)
                 !PlanetHunterPolicy.passesVeto(bf.oddEvenSigmaDiff, bf.secondarySnr) -> HunterStatus.of(Kind.B_ECLIPSE_WARNING)
-                thirdAliasConflict(residualA, independent, local.epochBtjd, local.periodDays,
-                    local.durationHours, bls.transitDepthPpm / 1e6, pass) { state.checkActive() }
-                    .also { aliasEvaluation = it } ->
+                aliasReview(residualA,independent,local.epochBtjd,local.periodDays,
+                    local.durationHours,bls.transitDepthPpm/1e6,pass) { state.checkActive() }
+                    .also { aliasEvidence=it.second; aliasEvaluation=it.first }.first ->
                     HunterStatus.of(Kind.HARMONIC_REVIEW)
                 else -> null
             }
@@ -2313,6 +2357,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("thirdAliasEvaluationReached",aliasEvaluation != null)
                 .put("thirdAliasConflictResult",aliasEvaluation ?: JSONObject.NULL)
                 .put("thirdAliasScope","SHORT_CIRCUIT_POLICY_RESULT_NOT_ALL_OFFSETS_CERTIFIED")
+                .also { json -> aliasEvidence?.let { json.put("thirdAliasResearchGateEvidence",it) }
+                    splitEvidence?.second?.let { json.put("B_splitResearchGateEvidence",it) } }
                 .put("B_phaseControls",fixedRankHoldoutControls(held))
                 .put("gateFailure",failure?.encode() ?: JSONObject.NULL)
                 .also { json -> maskedGateReceipts[maskedReview]?.let { json.put("B_researchGateWindowEvidence",it) } })
