@@ -1,0 +1,11 @@
+# Recovery of overwritten historical terminal-transition details
+A prior exact trace binding verified 230 final-lane details/statuses across eight public historical receipts, but the prior diagnosis said nonfinal compact-only transitions could not be reconstructed in general. Instead of rerunning expensive FITS campaigns, this experiment enumerated *all* 253 earlier transitions across those same seven hash-pinned public archives.
+
+214 earlier transitions have no detail by construction. The remaining **39/39** lost detail preimages were recovered exactly, with no speculative values:
+* 26 grid-start details (11 STANDARD, five each SHORT/ULTRA/DENSE) reconstructed from the six source-defined ordered grid configuration fields in the final retained grid, with the original requested count verified against the compact operand.
+* Eight ALTERNATE_REFIT starts reconstructed from the original compact requested-count operand.
+* Five cumulative SHORT_PERIOD review-receipt transitions reconstructed from the unambiguous prefix of the final receipt list ending at the exact recorded latestReceipt.
+
+Each reconstructed lexical JSON byte string independently matches the original retained SHA-256 digest; the exact ordering, numeric tokens and escaping were preserved. No digest or original receipt was replaced. Thus all earlier detail-bearing records in this finite historical archive are recoverable with the current evidence, not just the final lane snapshots. The local 39 preimages are reconstructed on demand, each hash verified on readback; no raw source identities or receipt metadata files newly published. Two aggregate outputs identical SHA-256 ed6f05ff650d7e4bc7780ade9afcce85d7d8857d8a590743a896d55c5cad36bc. Reproduction uses existing original archive hashes and the exact lexical extraction helpers, not new photometry or worker runs.
+
+This closes a specific **historical provenance** gap. It does NOT generate missing complete numeric search surfaces, prove exchangeability, or complete the family endpoint. The eight public runs remain historical development records, not independent nulls. No real FAP/FPP/NFPP, threshold changes, protected data, production changes, or APK. Future arbitrary traces may contain unrecoverable compact details; do not generalize this result.

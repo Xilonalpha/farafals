@@ -1,0 +1,44 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_full_family_scores_recovered": 0,
+  "categories": {
+    "ALTERNATE_REFIT/STARTED_OUTCOME_UNRESOLVED": {
+      "exact_verified": 8,
+      "total": 8
+    },
+    "DENSE_PHASE_REVIEW_ONLY/STARTED_OUTCOME_UNRESOLVED": {
+      "exact_verified": 5,
+      "total": 5
+    },
+    "SHORT_PERIOD/REVIEW_RECEIPTS_RETAINED": {
+      "exact_verified": 5,
+      "total": 5
+    },
+    "SHORT_REVIEW_ONLY/STARTED_OUTCOME_UNRESOLVED": {
+      "exact_verified": 5,
+      "total": 5
+    },
+    "STANDARD/STARTED_OUTCOME_UNRESOLVED": {
+      "exact_verified": 11,
+      "total": 11
+    },
+    "ULTRA_REVIEW_ONLY/STARTED_OUTCOME_UNRESOLVED": {
+      "exact_verified": 5,
+      "total": 5
+    }
+  },
+  "counts": {
+    "earlier_detail_bearing": 39,
+    "earlier_transitions": 253,
+    "earlier_without_detail": 214,
+    "exact_preimages_recovered": 39
+  },
+  "photometry_accessed": false,
+  "protected_data_accessed": false,
+  "recovered_preimage_hash_manifest_sha256": "9203eb7303a1397b1729e4da42058946b4ee570f97cadc6ffe0df4073fe69540",
+  "scientific_calibration": false,
+  "scope": "RECOVERED_EARLIER_TRANSITION_DETAIL_PREIMAGES_ONLY",
+  "unique_receipts": 8
+}
