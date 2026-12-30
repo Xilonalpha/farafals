@@ -1,0 +1,559 @@
+{
+  "B_rejections": 3,
+  "FAP": null,
+  "FPP": null,
+  "Kotlin_check_rows": 12,
+  "Kotlin_coordinate_count": 268410,
+  "Kotlin_max_abs_coordinate_error": 8.157363673433338e-14,
+  "Kotlin_max_abs_loglik_error": 1.1641532182693481e-10,
+  "Kotlin_sha256": "6a7632a11b457abb35305080fc1bbc0fdb241de5203535570414db8e6bf40af1",
+  "NFPP": null,
+  "input_sha256": "2108eb5954cc1a9a7523f7fa97f2eef4f0be52356dbc52455ee7b6373446ce74",
+  "kt_input_sha256": "fe0d9af7ed335822e4c5d2176f21c18af102b6ad589c8840dd4015aa9faec170",
+  "models": [
+    {
+      "A_fit_at_boundary": true,
+      "A_fit_candidates": [
+        {
+          "case": "reported_errors_only",
+          "converged": true,
+          "evaluations": 1,
+          "loglik": 67250.44105884047,
+          "parameters": [
+            0.0,
+            0.0013889059905523027,
+            0.0
+          ]
+        },
+        {
+          "case": "jitter",
+          "converged": true,
+          "evaluations": 18,
+          "loglik": 67271.5816695525,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0,
+            0.0013889059905523027,
+            0.0005264525320150086
+          ]
+        },
+        {
+          "case": "ou",
+          "converged": true,
+          "evaluations": 6,
+          "loglik": 67250.44105884318,
+          "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+          "parameters": [
+            1.937051784302458e-09,
+            24.293383720149674,
+            0.0
+          ]
+        },
+        {
+          "case": "ou_jitter",
+          "converged": true,
+          "evaluations": 8,
+          "loglik": 67250.44105884402,
+          "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+          "parameters": [
+            1.937051784302458e-09,
+            24.293383720149674,
+            1.937051784302458e-09
+          ]
+        }
+      ],
+      "A_parameters": [
+        0.0,
+        0.0013889059905523027,
+        0.0005264525320150086
+      ],
+      "A_selected": "jitter",
+      "group": 0,
+      "model": "baseline",
+      "sides": [
+        {
+          "coordinates": 13931,
+          "energy_per_coordinate": 1.00075743950023,
+          "energy_ratio": 0.9764843144007731,
+          "loglik": 67271.5816695525,
+          "model_check_rejected": null,
+          "p_values": {
+            "energy": 0.3207204505078148,
+            "sign": 0.06723883828923549,
+            "transitions": 1.5499555513602842e-06
+          },
+          "rows": 13933,
+          "side": "A"
+        },
+        {
+          "coordinates": 10912,
+          "energy_per_coordinate": 0.9121069254619868,
+          "energy_ratio": 1.003046545741734,
+          "loglik": 53716.92432619394,
+          "model_check_rejected": false,
+          "p_values": {
+            "energy": 0.9105538733733172,
+            "sign": 0.708892178425457,
+            "transitions": 0.01502635042636207
+          },
+          "rows": 10914,
+          "side": "B"
+        }
+      ]
+    },
+    {
+      "A_fit_at_boundary": true,
+      "A_fit_candidates": [
+        {
+          "case": "reported_errors_only",
+          "converged": true,
+          "evaluations": 1,
+          "loglik": 67265.6526550875,
+          "parameters": [
+            0.0,
+            0.0013889059905523027,
+            0.0
+          ]
+        },
+        {
+          "case": "jitter",
+          "converged": true,
+          "evaluations": 18,
+          "loglik": 67285.72706560006,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0,
+            0.0013889059905523027,
+            0.0005195650675300608
+          ]
+        },
+        {
+          "case": "ou",
+          "converged": true,
+          "evaluations": 6,
+          "loglik": 67265.65265509179,
+          "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+          "parameters": [
+            1.937051784302458e-09,
+            24.293383720149674,
+            0.0
+          ]
+        },
+        {
+          "case": "ou_jitter",
+          "converged": true,
+          "evaluations": 8,
+          "loglik": 67265.65265509264,
+          "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+          "parameters": [
+            1.937051784302458e-09,
+            24.293383720149674,
+            1.937051784302458e-09
+          ]
+        }
+      ],
+      "A_parameters": [
+        0.0,
+        0.0013889059905523027,
+        0.0005195650675300608
+      ],
+      "A_selected": "jitter",
+      "group": 0,
+      "model": "telemetry",
+      "sides": [
+        {
+          "coordinates": 13928,
+          "energy_per_coordinate": 1.0008684835353396,
+          "energy_ratio": 0.9742540947031096,
+          "loglik": 67285.72706560006,
+          "model_check_rejected": null,
+          "p_values": {
+            "energy": 0.27647513500623666,
+            "sign": 0.0710981729865059,
+            "transitions": 1.4817632311681368e-06
+          },
+          "rows": 13933,
+          "side": "A"
+        },
+        {
+          "coordinates": 10909,
+          "energy_per_coordinate": 0.9140879386679511,
+          "energy_ratio": 1.0050097418416772,
+          "loglik": 53719.08308289836,
+          "model_check_rejected": false,
+          "p_values": {
+            "energy": 0.8536003268834583,
+            "sign": 0.7159913774726295,
+            "transitions": 0.02444030975868022
+          },
+          "rows": 10914,
+          "side": "B"
+        }
+      ]
+    },
+    {
+      "A_fit_at_boundary": true,
+      "A_fit_candidates": [
+        {
+          "case": "reported_errors_only",
+          "converged": true,
+          "evaluations": 1,
+          "loglik": 113237.31807644357,
+          "parameters": [
+            0.0,
+            0.0013889135461795377,
+            0.0
+          ]
+        },
+        {
+          "case": "jitter",
+          "converged": true,
+          "evaluations": 34,
+          "loglik": 124421.80146177314,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0,
+            0.0013889135461795377,
+            0.002330270734534687
+          ]
+        },
+        {
+          "case": "ou",
+          "converged": true,
+          "evaluations": 99,
+          "loglik": 137155.23855150605,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0024989619356015702,
+            2.7791335531391934,
+            0.0
+          ]
+        },
+        {
+          "case": "ou_jitter",
+          "converged": true,
+          "evaluations": 192,
+          "loglik": 137155.23854805023,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0024935702191419885,
+            2.767477877783686,
+            2.897436404977898e-09
+          ]
+        }
+      ],
+      "A_parameters": [
+        0.0024989619356015702,
+        2.7791335531391934,
+        0.0
+      ],
+      "A_selected": "ou",
+      "group": 1,
+      "model": "baseline",
+      "sides": [
+        {
+          "coordinates": 28112,
+          "energy_per_coordinate": 1.0910540638651618,
+          "energy_ratio": 0.9398154357471901,
+          "loglik": 137155.23855150605,
+          "model_check_rejected": null,
+          "p_values": {
+            "energy": 0.00023397435620346852,
+            "sign": 3.0567495998012736e-05,
+            "transitions": 0.29384555438900145
+          },
+          "rows": 28114,
+          "side": "A"
+        },
+        {
+          "coordinates": 24192,
+          "energy_per_coordinate": 1.0805905610903068,
+          "energy_ratio": 1.0065582280793628,
+          "loglik": 117204.7492262703,
+          "model_check_rejected": true,
+          "p_values": {
+            "energy": 0.7192526973187313,
+            "sign": 0.6025252632934002,
+            "transitions": 5.993199219836127e-06
+          },
+          "rows": 24194,
+          "side": "B"
+        }
+      ]
+    },
+    {
+      "A_fit_at_boundary": true,
+      "A_fit_candidates": [
+        {
+          "case": "reported_errors_only",
+          "converged": true,
+          "evaluations": 1,
+          "loglik": 114305.43303438992,
+          "parameters": [
+            0.0,
+            0.0013889135461795377,
+            0.0
+          ]
+        },
+        {
+          "case": "jitter",
+          "converged": true,
+          "evaluations": 18,
+          "loglik": 124805.24623339795,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0,
+            0.0013889135461795377,
+            0.002281497575274134
+          ]
+        },
+        {
+          "case": "ou",
+          "converged": true,
+          "evaluations": 75,
+          "loglik": 137243.2486994255,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0037742313106847517,
+            5.022281961226949,
+            0.0
+          ]
+        },
+        {
+          "case": "ou_jitter",
+          "converged": true,
+          "evaluations": 168,
+          "loglik": 137243.24805751586,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.003808661256494594,
+            5.118020662397711,
+            2.897436404977898e-09
+          ]
+        }
+      ],
+      "A_parameters": [
+        0.0037742313106847517,
+        5.022281961226949,
+        0.0
+      ],
+      "A_selected": "ou",
+      "group": 1,
+      "model": "telemetry",
+      "sides": [
+        {
+          "coordinates": 28109,
+          "energy_per_coordinate": 1.0788278243190756,
+          "energy_ratio": 0.9406099049565576,
+          "loglik": 137243.2486994255,
+          "model_check_rejected": null,
+          "p_values": {
+            "energy": 0.0002846102901162623,
+            "sign": 1.4379600394005257e-06,
+            "transitions": 0.40705591414537384
+          },
+          "rows": 28114,
+          "side": "A"
+        },
+        {
+          "coordinates": 24189,
+          "energy_per_coordinate": 0.9241353329850126,
+          "energy_ratio": 0.9594939799968504,
+          "loglik": 119027.00291554088,
+          "model_check_rejected": false,
+          "p_values": {
+            "energy": 0.02299231808245392,
+            "sign": 0.10516898374782051,
+            "transitions": 0.3714573579788047
+          },
+          "rows": 24194,
+          "side": "B"
+        }
+      ]
+    },
+    {
+      "A_fit_at_boundary": true,
+      "A_fit_candidates": [
+        {
+          "case": "reported_errors_only",
+          "converged": true,
+          "evaluations": 1,
+          "loglik": 150082.32003353862,
+          "parameters": [
+            0.0,
+            0.001388905230214732,
+            0.0
+          ]
+        },
+        {
+          "case": "jitter",
+          "converged": true,
+          "evaluations": 32,
+          "loglik": 150191.88927907997,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0,
+            0.001388905230214732,
+            0.00047495644792109725
+          ]
+        },
+        {
+          "case": "ou",
+          "converged": true,
+          "evaluations": 72,
+          "loglik": 152499.4761214508,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0006063122364958516,
+            9.080247536456048,
+            0.0
+          ]
+        },
+        {
+          "case": "ou_jitter",
+          "converged": true,
+          "evaluations": 136,
+          "loglik": 152499.41673198488,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0006213257087519739,
+            9.673718072095665,
+            1.1563163862966006e-05
+          ]
+        }
+      ],
+      "A_parameters": [
+        0.0006063122364958516,
+        9.080247536456048,
+        0.0
+      ],
+      "A_selected": "ou",
+      "group": 2,
+      "model": "baseline",
+      "sides": [
+        {
+          "coordinates": 29199,
+          "energy_per_coordinate": 0.9524162499945953,
+          "energy_ratio": 0.9487671823930989,
+          "loglik": 152499.4761214508,
+          "model_check_rejected": null,
+          "p_values": {
+            "energy": 0.0014877877362789616,
+            "sign": 0.8790641549664944,
+            "transitions": 0.10753367042857855
+          },
+          "rows": 29201,
+          "side": "A"
+        },
+        {
+          "coordinates": 27868,
+          "energy_per_coordinate": 1.0347199031909007,
+          "energy_ratio": 0.9157321055207814,
+          "loglik": 143414.12034302653,
+          "model_check_rejected": true,
+          "p_values": {
+            "energy": 2.0495463543843277e-07,
+            "sign": 0.9761058856192266,
+            "transitions": 0.923642953935543
+          },
+          "rows": 27870,
+          "side": "B"
+        }
+      ]
+    },
+    {
+      "A_fit_at_boundary": true,
+      "A_fit_candidates": [
+        {
+          "case": "reported_errors_only",
+          "converged": true,
+          "evaluations": 1,
+          "loglik": 150133.2121566762,
+          "parameters": [
+            0.0,
+            0.001388905230214732,
+            0.0
+          ]
+        },
+        {
+          "case": "jitter",
+          "converged": true,
+          "evaluations": 20,
+          "loglik": 150237.01231758585,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0,
+            0.001388905230214732,
+            0.0004683968685915482
+          ]
+        },
+        {
+          "case": "ou",
+          "converged": true,
+          "evaluations": 108,
+          "loglik": 152575.41334364517,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0007668079482506776,
+            10.468881497990454,
+            0.0
+          ]
+        },
+        {
+          "case": "ou_jitter",
+          "converged": true,
+          "evaluations": 108,
+          "loglik": 152575.33846395407,
+          "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "parameters": [
+            0.0008392438962633552,
+            12.643148037774361,
+            8.41021210574003e-06
+          ]
+        }
+      ],
+      "A_parameters": [
+        0.0007668079482506776,
+        10.468881497990454,
+        0.0
+      ],
+      "A_selected": "ou",
+      "group": 2,
+      "model": "telemetry",
+      "sides": [
+        {
+          "coordinates": 29196,
+          "energy_per_coordinate": 0.945807777293806,
+          "energy_ratio": 0.9593466637096002,
+          "loglik": 152575.41334364517,
+          "model_check_rejected": null,
+          "p_values": {
+            "energy": 0.01217277688972671,
+            "sign": 0.995330453922702,
+            "transitions": 0.21040610340671223
+          },
+          "rows": 29201,
+          "side": "A"
+        },
+        {
+          "coordinates": 27865,
+          "energy_per_coordinate": 1.0217503733699556,
+          "energy_ratio": 0.9267866373677764,
+          "loglik": 143575.94576890752,
+          "model_check_rejected": true,
+          "p_values": {
+            "energy": 7.235911942565378e-06,
+            "sign": 0.28089592328315605,
+            "transitions": 0.750859113865245
+          },
+          "rows": 27870,
+          "side": "B"
+        }
+      ]
+    }
+  ],
+  "protected_access": false,
+  "qualified_nulls": 0,
+  "reference_sha256": "e767e029b0a32a6138727e971c74acb6e4e2c4f95696cde4ac6aec50235f46ee",
+  "scope": "DEVELOPMENTAL_RAW_PDCSAP_TELEMETRY_COVARIANCE_NOT_FAP"
+}
