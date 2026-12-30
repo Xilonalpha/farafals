@@ -1,0 +1,52 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "binding_manifest_sha256": "48c6fbbbf9606aff8628b6b89fddae92279ec00d9ffa813aad8c0c395780e505",
+  "counts": {
+    "A_B_product_scope_match": 41,
+    "base_status_matches_recorded": 31,
+    "exact_raw_bytes_match": 41,
+    "exact_source_build_match": 25,
+    "explicit_pass_rows": 25,
+    "explicit_pass_seed_revision_match": 25,
+    "explicit_scope_match": 24,
+    "explicit_scope_rows": 24,
+    "linked_rows": 41,
+    "recorded_lane_and_outcome_match": 41,
+    "target_and_input_match": 41
+  },
+  "full_family_certified": false,
+  "photometry_accessed": false,
+  "protected_data_accessed": false,
+  "raw_JSON_members_distinct": 118,
+  "recorded_status": {
+    "CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS": 32,
+    "PREHISTORY_CANDIDATE_RAW_SCOPE_UNVERIFIED": 2,
+    "REVIEW_SOURCE_BUILD_UNVERIFIED": 7
+  },
+  "recorded_status_by_independent_build_verification": {
+    "CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS/EXACT_MATCH": 24,
+    "CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS/UNVERIFIED": 8,
+    "PREHISTORY_CANDIDATE_RAW_SCOPE_UNVERIFIED/EXACT_MATCH": 1,
+    "PREHISTORY_CANDIDATE_RAW_SCOPE_UNVERIFIED/UNVERIFIED": 1,
+    "REVIEW_SOURCE_BUILD_UNVERIFIED/UNVERIFIED": 7
+  },
+  "review_lanes": {
+    "COHERENT_A_ONLY_NOMINATION": 5,
+    "COHERENT_FIXED_B_REVIEW": 5,
+    "DENSE_PHASE_A_ONLY_NOMINATION": 5,
+    "DENSE_PHASE_FIXED_B_REVIEW": 5,
+    "None": 8,
+    "PREHISTORY_CANDIDATE_RAW": 3,
+    "SHORT_PERIOD": 10
+  },
+  "scope": "RAW_LINKED_REVIEW_BYTE_AND_OPERATING_SCOPE_AUDIT_NOT_SCIENTIFIC_COMPLETENESS",
+  "unresolved": {
+    "base_status_differs_CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS": 8,
+    "base_status_differs_PREHISTORY_CANDIDATE_RAW_SCOPE_UNVERIFIED": 2
+  },
+  "unverified_build_writer_states": {
+    "HOST_ONLY/HOST_ONLY": 16
+  }
+}
