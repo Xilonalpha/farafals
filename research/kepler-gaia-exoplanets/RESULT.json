@@ -1,0 +1,42 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "catalog_candidate_families": {
+    "ASOI": 8225,
+    "RVOI": 61,
+    "TROI": 1309
+  },
+  "catalog_rows": 9595,
+  "catalog_rows_with_comments": 157,
+  "catalog_rows_with_confirmed_id": 14,
+  "catalog_unique_candidate_ids": 9595,
+  "catalog_unique_sources": 9581,
+  "certified_nulls": 0,
+  "cohort_size": 1189,
+  "crossmatch_flag_only": 0,
+  "crossmatch_flagged_hosts": 2,
+  "crossmatched_DR4": 1186,
+  "join_parity": true,
+  "match_candidate_families": {
+    "ASOI": 2
+  },
+  "match_origin_categories": {
+    "ExoProba": 2
+  },
+  "match_rows_with_comments": 0,
+  "match_rows_with_confirmed_id": 0,
+  "match_rows_with_known_system": 0,
+  "match_solution_types": {
+    "Orbital": 1,
+    "OrbitalAlternative": 1
+  },
+  "official_and_crossmatch_flagged": 2,
+  "official_catalog_rows_matching_cohort": 2,
+  "official_catalog_sources_matching_cohort": 2,
+  "official_only": 0,
+  "photometry_downloads": 0,
+  "protected_data_accessed": false,
+  "scope": "OFFICIAL_DR4_CANDIDATE_CATALOG_LOCAL_AGGREGATE_ADJUDICATION_ONLY",
+  "targeted_outbound_requests": 0
+}

@@ -1,0 +1,20 @@
+{
+  "cds_alternative": {
+    "attempts": 1,
+    "http_status": 503,
+    "url": "https://cdsarc.cds.unistra.fr/ftp/J/A+A/696/A243/tablea1.dat.gz"
+  },
+  "protected_data_accessed": false,
+  "source_metadata": {
+    "bytes": 129483,
+    "etag": "5f3b072697f807da3508e8888b473534",
+    "file_sizes_sha256": "c11e0b7478380efe8c2de5c1ee1c0b4c07119b18a7e3fbb8fcb4c67cfca6da7b",
+    "http_status": 200,
+    "last_modified": "Tue, 24 Nov 2026 15:30:16 GMT",
+    "manifest_line": "5f3b072697f807da3508e8888b473534  ./data/GaiaExoplanetCandidates.parquet",
+    "manifest_sha256": "ebad9910eefc0b1085a363e8875879c29a131c167dadbece452a6448717d6f85",
+    "sha256": "3b223de4b179a2bf837809beaf127a6273b2027d4f4fa1232cfbca4b657f1101",
+    "size_line": "./data/GaiaExoplanetCandidates.parquet\t129483"
+  },
+  "targeted_requests": 0
+}
