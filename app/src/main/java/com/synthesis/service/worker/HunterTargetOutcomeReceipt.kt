@@ -29,7 +29,7 @@ internal object HunterTargetOutcomeReceipt {
         "statisticId","uncensoredSdeStatisticId","algorithmRevision","uncensoredBlsSde","maximumBlsSignalResidue",
         "weightingMode","detectionStatus","winnerPeriodDays","winnerEpochBtjd","winnerDurationHours","winnerDepthPpm",
         "gridExecutionScope","gridExecutionScopeSha256","orderedScoreReadbackStatus","orderedScoreReadback","selectedRankRoster",
-        "windowCountCheckpointEvidence")
+        "windowCountCheckpointEvidence","researchDiagonalWeightContrast")
     fun compactGrid(value: JSONObject): JSONObject = JSONObject().apply {
         gridKeys.forEach { if (value.has(it)) put(it,value.opt(it) ?: JSONObject.NULL) }
     }
@@ -215,6 +215,70 @@ internal object HunterTargetOutcomeReceipt {
                 .put("scoreEvidenceStatus","GRID_ZERO_CONVENTION_ESTIMABILITY_UNAVAILABLE")
         }
         return grid
+    }
+
+    /**
+     * Research-only direct A weight custody for a completed weighted BLS grid.
+     * Q = W * SR^2 is a diagonal two-level fit improvement, not a null
+     * likelihood that includes noise, adaptive choices, B, or other lanes.
+     * No rank, threshold, candidate, or terminal calibration status is changed.
+     */
+    fun withResearchDiagonalWeightContrast(grid:JSONObject,
+        rows:List<com.synthesis.engine.xilon.RawFitsCadence>,checkActive:()->Unit={}):JSONObject {
+        val evidence=JSONObject().put("schema","HUNTER_A_DIAGONAL_WEIGHT_CUSTODY_V1")
+            .put("scope","ACTUAL_A_WEIGHTED_BLS_CONTRAST_RESEARCH_ONLY_NOT_FAMILY_OR_FAP")
+            .put("status","UNAVAILABLE").put("rows",rows.size)
+            .put("usesHoldoutFlux",false).put("calibrationEligible",false)
+            .put("wholeFamilyMaximum",JSONObject.NULL).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("orderedTimeWeightBitsSha256",JSONObject.NULL).put("totalWeightBits",JSONObject.NULL)
+            .put("totalWeight",JSONObject.NULL).put("maximumDiagonalContrastQ",JSONObject.NULL)
+            .put("maximumDiagonalContrastQBits",JSONObject.NULL)
+        fun unavailable(reason:String)=grid.put("researchDiagonalWeightContrast",evidence.put("status",reason))
+        if(!recordedOrderedGrid(grid))return unavailable("UNAVAILABLE_GRID_NOT_COMPLETE_VERIFIED")
+        if(grid.optString("weightingMode")!="WEIGHTED_FLUX_ERR")
+            return unavailable("UNAVAILABLE_NOT_DIAGONAL_INVERSE_VARIANCE_WEIGHTED")
+        val scope=grid.getJSONObject("gridExecutionScope")
+        val order=grid.getJSONObject("orderedScoreReadback")
+        val archive=order.optJSONObject("rawArchive")
+            ?:return unavailable("UNAVAILABLE_RAW_ORDERED_SCORE_ARCHIVE")
+        val sr=measured(order,"observedPositiveGridMaximum")?.takeIf{it>0}
+            ?:return unavailable("UNAVAILABLE_NO_POSITIVE_EXECUTED_SCORE")
+        if(rows.isEmpty()||gridCount(grid,"discoveryCadences")!=rows.size||
+            cadenceOrderSha256(rows,checkActive)!=scope.optString("residualDiscoveryCadenceOrderSha256"))
+            return unavailable("UNAVAILABLE_DISCOVERY_CADENCE_IDENTITY")
+        val md=MessageDigest.getInstance("SHA-256")
+        val sink=object:java.io.OutputStream(){override fun write(b:Int)=Unit}
+        var total=0.0
+        java.io.DataOutputStream(java.security.DigestOutputStream(sink,md)).use{out->
+            out.writeUTF("HUNTER_A_DIAGONAL_WEIGHT_CUSTODY_V1")
+            out.writeInt(rows.size)
+            for((i,row) in rows.withIndex()){
+                if((i and 2047)==0)checkActive()
+                val error=row.fluxError?:return unavailable("UNAVAILABLE_INVALID_WEIGHT")
+                if(!row.btjd.isFinite()||!error.isFinite()||error<=0.0)
+                    return unavailable("UNAVAILABLE_INVALID_WEIGHT")
+                val weight=1.0/(error*error) // Same arithmetic and order as the actual BLS engine.
+                if(!weight.isFinite()||weight<=0.0)return unavailable("UNAVAILABLE_INVALID_WEIGHT")
+                total+=weight
+                if(!total.isFinite())return unavailable("UNAVAILABLE_NONREPRESENTABLE_TOTAL_WEIGHT")
+                out.writeLong(row.btjd.toRawBits());out.writeLong(weight.toRawBits())
+            }
+            checkActive()
+        }
+        val q=(total*sr)*sr
+        if(!total.isFinite()||total<=0.0||!q.isFinite()||q<=0.0)
+            return unavailable("UNAVAILABLE_NONREPRESENTABLE_CONTRAST")
+        return grid.put("researchDiagonalWeightContrast",evidence
+            .put("status","COMPLETE_DIRECT_WEIGHTED_CONTRAST_NOT_CALIBRATION")
+            .put("gridExecutionScopeSha256",grid.getString("gridExecutionScopeSha256"))
+            .put("discoveryGridInputSha256",scope.getString("discoveryGridInputSha256"))
+            .put("ordinalScoreSha256",order.getString("ordinalScoreSha256"))
+            .put("rawGridArchiveIdentitySha256",archive.getString("identitySha256"))
+            .put("firstMaximumOrdinal",order.getInt("firstMaximumOrdinal"))
+            .put("maximumSignalResidueBits",sr.toRawBits().toString())
+            .put("orderedTimeWeightBitsSha256",md.digest().joinToString(""){"%02x".format(it)})
+            .put("totalWeightBits",total.toRawBits().toString()).put("totalWeight",total)
+            .put("maximumDiagonalContrastQBits",q.toRawBits().toString()).put("maximumDiagonalContrastQ",q))
     }
 
     private data class GridLane(val band: String, val statistic: String, val revision: String,

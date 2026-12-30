@@ -1699,6 +1699,13 @@ internal class HunterSurveyRunner @Inject constructor(
                         winner?.periodDays,winner?.epochBtjd,winner?.durationHours,winner?.depthPpm,revision)
                     HunterTargetOutcomeReceipt.withOrderedGridReadback(scored,ordered,checkNotNull(retainedArchive))
                     HunterTargetOutcomeReceipt.withRetainedWindowStatus(scored,windowCounts,retainedWindowStatus)
+                    if(state.researchCapture!=null){
+                        val contrastContext=currentCoroutineContext()
+                        HunterTargetOutcomeReceipt.withResearchDiagonalWeightContrast(scored,residualA){
+                            contrastContext.ensureActive();state.checkActive()
+                            if(sliceExpired())throw pendingGrid(completeCount,"DIAGONAL_WEIGHT_CUSTODY_TIME_SLICE")
+                        }
+                    }
                     // Only the standard lane feeds the prior A-ranked
                     // native/alternate refit policy. Hash its existing selected
                     // lists in exact order, without requesting additional trials.

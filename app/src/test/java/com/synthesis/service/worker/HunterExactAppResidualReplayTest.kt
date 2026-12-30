@@ -192,6 +192,39 @@ class HunterExactAppResidualReplayTest {
         check(actual==if(known)listOf(Triple(1,"STANDARD",4096),Triple(2,"STANDARD",4096)) else
             listOf(Triple(1,"SHORT_REVIEW_ONLY",2823),Triple(1,"ULTRA_REVIEW_ONLY",5860),
                    Triple(1,"STANDARD",4096),Triple(1,"DENSE_PHASE_REVIEW_ONLY",8191)))
+        // Expected weight words and total bits were independently reconstructed
+        // from the original public FITS A products, actual masks and exact Prepared digests.
+        for(i in 0 until grids.length()){
+            val g=grids.getJSONObject(i)
+            val a=g.getJSONObject("researchDiagonalWeightContrast")
+            val order=g.getJSONObject("orderedScoreReadback")
+            val expectedWeight=if(!known)"4760266038210060150" else if(g.getInt("pass")==1)
+                "4756525320854400986" else "4756222063174327253"
+            val expectedDigest=if(!known)"2bb6b36a308f8dc9212d1f27721f2b44b738d7e1a496f2af9fbb70664e867ba9"
+                else if(g.getInt("pass")==1)"06c39d39b3c63eea82ed8d6f34afdc9221ae00ded3f9b058cb5b904df62d48d1"
+                else "b135ce900ffdec74558b287b08444227c492c9559e958d22e8a14659fcd9f48d"
+            check(a.getString("status")=="COMPLETE_DIRECT_WEIGHTED_CONTRAST_NOT_CALIBRATION"&&
+                a.getString("totalWeightBits")==expectedWeight&&a.getString("orderedTimeWeightBitsSha256")==expectedDigest)
+            check(a.getInt("rows")==g.getInt("discoveryCadences")&&!a.getBoolean("usesHoldoutFlux")&&
+                !a.getBoolean("calibrationEligible")&&a.isNull("wholeFamilyMaximum"))
+            check(a.getString("gridExecutionScopeSha256")==g.getString("gridExecutionScopeSha256")&&
+                a.getString("ordinalScoreSha256")==order.getString("ordinalScoreSha256")&&
+                a.getString("rawGridArchiveIdentitySha256")==order.getJSONObject("rawArchive").getString("identitySha256"))
+            val sr=order.getDouble("observedPositiveGridMaximum"); val weight=a.getDouble("totalWeight")
+            val q=(weight*sr)*sr
+            check(a.getString("maximumSignalResidueBits")==sr.toRawBits().toString()&&
+                a.getString("maximumDiagonalContrastQBits")==q.toRawBits().toString()&&
+                a.getDouble("maximumDiagonalContrastQ").toRawBits()==q.toRawBits())
+            val noRows=HunterTargetOutcomeReceipt.withResearchDiagonalWeightContrast(JSONObject(g.toString()),emptyList())
+                .getJSONObject("researchDiagonalWeightContrast")
+            check(noRows.getString("status")=="UNAVAILABLE_DISCOVERY_CADENCE_IDENTITY"&&
+                noRows.isNull("maximumDiagonalContrastQ")&&!noRows.getBoolean("calibrationEligible"))
+            val unweighted=HunterTargetOutcomeReceipt.withResearchDiagonalWeightContrast(
+                JSONObject(g.toString()).put("weightingMode","UNWEIGHTED_NO_FLUX_ERR"),emptyList())
+                .getJSONObject("researchDiagonalWeightContrast")
+            check(unweighted.getString("status")=="UNAVAILABLE_NOT_DIAGONAL_INVERSE_VARIANCE_WEIGHTED"&&
+                unweighted.isNull("maximumDiagonalContrastQ"))
+        }
         val lanes=record.getJSONObject("analysisLaneTrace").getJSONArray("lanes")
         val laneRows=(0 until lanes.length()).map{lanes.getJSONObject(it)}
         val mask=laneRows.filter{it.getString("lane")=="RESIDUAL_CONTINUATION"&&it.getString("status")=="MASK_DATA_POLICY_EVALUATED"}
