@@ -1,0 +1,30 @@
+{
+  "2": {
+    "bytes": 11415,
+    "http": 200,
+    "seconds": 2.98936,
+    "sha256": "593f738b7d666e2fa8df43e2599e2832f400094e520749924bea3180b508dc2d",
+    "url": "https://content.cld.iop.org/journals/1538-3881/172/5/247/revision1/ajaea4aat2_mrt.txt"
+  },
+  "3": {
+    "bytes": 21101,
+    "http": 200,
+    "seconds": 2.059225,
+    "sha256": "f2d79ccf28e8cb5413f5d9a58fa7e7f1ba1e4072a34464e771a7e7dc4ca73c3c",
+    "url": "https://content.cld.iop.org/journals/1538-3881/172/5/247/revision1/ajaea4aat3_mrt.txt"
+  },
+  "4": {
+    "bytes": 3402,
+    "http": 200,
+    "seconds": 2.495623,
+    "sha256": "1cdd9ef0369b4e5ed018ee3cab2254bacdb0ee004c47b6af094bb858bfa02033",
+    "url": "https://content.cld.iop.org/journals/1538-3881/172/5/247/revision1/ajaea4aat4_mrt.txt"
+  },
+  "8": {
+    "bytes": 35822,
+    "http": 200,
+    "seconds": 2.517604,
+    "sha256": "20e7e79816e88db71ee8e33276b9c933692f2242afd9e6a3d55e41d22d3c48a0",
+    "url": "https://content.cld.iop.org/journals/1538-3881/172/5/247/revision1/ajaea4aat8_mrt.txt"
+  }
+}

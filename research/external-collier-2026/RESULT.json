@@ -1,0 +1,60 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "arm_values_sha256": "8a6976ca4eba020b89bf12b7d05536b05f6246dac920eb068582d04e9aa454ed",
+  "counts": {
+    "CC_dependency_interval_definite_agree": 68,
+    "CC_dependency_point_agree": 68,
+    "FPP_noCC_above": 49,
+    "FPP_noCC_below": 19,
+    "FPP_withCC_below": 80,
+    "NFPP_noCC_below": 68,
+    "NFPP_withCC_below": 80,
+    "arm_count": 148,
+    "blank_scenario_cells": 72,
+    "evaluated_scenario_cells": 2592,
+    "independent_sqlite_decimal_arm_checks": 148,
+    "naive_complement_abs_error_gt_fp": 31,
+    "naive_complement_nonpositive_with_positive_fp": 16,
+    "noCC_arm_not_run": 12,
+    "normalization_consistent_rounding": 148,
+    "paired_group_odds_change_comparisons": 272,
+    "paired_group_odds_imaging_increased": 87,
+    "printed_1e-99_cells": 216,
+    "published_CC_dependent": 49,
+    "reported_FPP_comparisons": 148,
+    "reported_FPP_rounding_overlap": 148,
+    "reported_NFPP_comparisons": 64,
+    "reported_NFPP_rounding_overlap": 63,
+    "scenario_sum_CC_dependent": 49
+  },
+  "min_max_normalization_nominal": [
+    "0.99888272993700000000238000545520000000000000000004328",
+    "1.00088434221582000000006728927"
+  ],
+  "new_planets": 64,
+  "nfpp_reporting_discrepancy_all_three_scenario_cells_printed_1e_99": true,
+  "paired_49_background_plus_nearby_share": -0.003945664156393476,
+  "paired_49_secondary_bound_share": 1.0038330562241384,
+  "paired_published_49_combined_probability_mass_changes": {
+    "FPP": "2.30412688732195155911302704416872162434264725813806189899248660401864539184075918583001109880534687796",
+    "background": "-0.00833668927981495970798822479366799859",
+    "bound_secondary": "2.312958735228605755808295604016141900001761491999999955320000000000000010200999999999999993230006693",
+    "nearby": "-0.00075462159127373337726963982480858291073587199753820000001700069000000000000141099997320047",
+    "target_EB": "0.00025946296443449638998930477105630584162163813560014367250360470864538163976059682998430604534018496"
+  },
+  "photometry_access": false,
+  "posterior_probabilities_external_model_not_truth": true,
+  "previously_published": 16,
+  "protected_access": false,
+  "public_paired_imaging": 68,
+  "rounded_table_not_seed_level_evidence": true,
+  "source": "https://doi.org/10.3847/1538-3881/aea4aa",
+  "table_sha256": {
+    "2": "593f738b7d666e2fa8df43e2599e2832f400094e520749924bea3180b508dc2d",
+    "3": "f2d79ccf28e8cb5413f5d9a58fa7e7f1ba1e4072a34464e771a7e7dc4ca73c3c",
+    "4": "1cdd9ef0369b4e5ed018ee3cab2254bacdb0ee004c47b6af094bb858bfa02033",
+    "8": "20e7e79816e88db71ee8e33276b9c933692f2242afd9e6a3d55e41d22d3c48a0"
+  }
+}
