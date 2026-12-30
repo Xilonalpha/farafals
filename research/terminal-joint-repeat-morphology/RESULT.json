@@ -1,0 +1,35 @@
+{
+  "counts": {
+    "all_primary_supported_ge_3": 5,
+    "all_primary_supported_ge_3_but_control_alert": 4,
+    "control_alert": 53,
+    "control_alert_but_morph_pass": 46,
+    "distinct_clocks": 66,
+    "half_control_hit": 37,
+    "half_control_hit_but_secondary_below_3": 34,
+    "half_control_hit_but_secondary_below_3_single_hit": 19,
+    "no_control_alert_but_morph_fail": 6,
+    "odd_even_gt_3": 4,
+    "odd_even_unestimable": 9,
+    "primary_and_morph_coverage_agree": 66,
+    "quarter_only_alert_and_secondary_below_3": 16,
+    "secondary_and_half_gate_coverage_agree": 66,
+    "secondary_ge_3": 3,
+    "secondary_ge_3_without_half_control_hit": 0
+  },
+  "fap": null,
+  "fpp": null,
+  "independent_sqlite_counts": 13,
+  "input_pins": {
+    "terminal-gate-window-capture/ACTUAL_INPUT.bin": "9ac09672a84f50b8b683070ee7dfdf261d2401d072fdab04ace572b352a64992",
+    "terminal-gate-window-capture/KOTLIN_PHASE_ONLY.tsv": "de2be27cd96f7bed2439cca05e0a10c3a74d337cf1631904bc787a4f74c3b7f2",
+    "terminal-morphology-capture/ARCHIVED_RECEIPTS.final.jsonl": "5786d5ef9fb60bb7e37e911a9a440f06722c7773f2de7e4620acce099a2365ee"
+  },
+  "morphology_only_rows_excluded": 12,
+  "nfpp": null,
+  "protected_access": false,
+  "scope": "66 distinct fixed-A geometries sharing one public observational B-series; not 66 independent targets",
+  "threshold_change": false,
+  "verified_clock_count_matches": 132,
+  "verified_gate_receipts": 264
+}
