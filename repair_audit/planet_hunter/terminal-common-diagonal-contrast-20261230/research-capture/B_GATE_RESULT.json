@@ -1,0 +1,184 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "aggregate_descriptive_counts": {
+    "ALL_PRIMARY_SUPPORTED_AT_LEAST_TWO": 10,
+    "COMPLETE_PRIMARY_BUT_CONTROL_ALERT": 6,
+    "CONTROL_ALERT": 61,
+    "CONTROL_ALERT_AND_BOTH_MORPH_PASS": 48,
+    "CONTROL_UNCOVERED": 4,
+    "NOT_RECOVERED": 7,
+    "ONE_EVENT": 2,
+    "PARTIAL": 14,
+    "REPEATED": 4,
+    "REPEATED_AND_BOTH_MORPH_PASS": 3,
+    "UNAVAILABLE_PHASE_RECEIPTS": 4
+  },
+  "independent_samples": false,
+  "per_lane": [
+    {
+      "actual_context": "PREHISTORY_CANDIDATE_RAW_NOT_ALERT",
+      "campaign": "INDEX_ROSTER",
+      "control_phase_ranks_covered": {
+        "25": 12,
+        "50": 12,
+        "75": 12
+      },
+      "control_phase_ranks_with_hit": {
+        "25": 4,
+        "50": 4,
+        "75": 1
+      },
+      "counts": {
+        "ALL_PRIMARY_SUPPORTED_AT_LEAST_TWO": 6,
+        "COMPLETE_PRIMARY_BUT_CONTROL_ALERT": 3,
+        "CONTROL_ALERT": 6,
+        "CONTROL_ALERT_AND_BOTH_MORPH_PASS": 3,
+        "PARTIAL": 3,
+        "REPEATED": 3,
+        "REPEATED_AND_BOTH_MORPH_PASS": 2
+      },
+      "lane": "NATIVE",
+      "morphology": {
+        "A_False_B_False": 3,
+        "A_True_B_False": 2,
+        "A_True_B_True": 7
+      },
+      "pass": 1,
+      "ranks": 12
+    },
+    {
+      "actual_context": "A_BELOW_THRESHOLD",
+      "campaign": "INDEX_ROSTER",
+      "control_phase_ranks_covered": {
+        "25": 8,
+        "50": 12,
+        "75": 12
+      },
+      "control_phase_ranks_with_hit": {
+        "25": 2,
+        "50": 0,
+        "75": 0
+      },
+      "counts": {
+        "ALL_PRIMARY_SUPPORTED_AT_LEAST_TWO": 0,
+        "COMPLETE_PRIMARY_BUT_CONTROL_ALERT": 0,
+        "CONTROL_ALERT": 2,
+        "CONTROL_ALERT_AND_BOTH_MORPH_PASS": 0,
+        "CONTROL_UNCOVERED": 4,
+        "NOT_RECOVERED": 6,
+        "REPEATED_AND_BOTH_MORPH_PASS": 0,
+        "UNAVAILABLE_PHASE_RECEIPTS": 4
+      },
+      "lane": "NATIVE",
+      "morphology": {
+        "A_False_B_False": 5,
+        "A_False_B_True": 7
+      },
+      "pass": 2,
+      "ranks": 12
+    },
+    {
+      "actual_context": "A_BELOW_THRESHOLD",
+      "campaign": "INDEX_ROSTER",
+      "control_phase_ranks_covered": {
+        "25": 3,
+        "50": 3,
+        "75": 3
+      },
+      "control_phase_ranks_with_hit": {
+        "25": 1,
+        "50": 0,
+        "75": 0
+      },
+      "counts": {
+        "ALL_PRIMARY_SUPPORTED_AT_LEAST_TWO": 0,
+        "COMPLETE_PRIMARY_BUT_CONTROL_ALERT": 0,
+        "CONTROL_ALERT": 1,
+        "CONTROL_ALERT_AND_BOTH_MORPH_PASS": 1,
+        "NOT_RECOVERED": 1,
+        "PARTIAL": 1,
+        "REPEATED_AND_BOTH_MORPH_PASS": 0
+      },
+      "lane": "ALTERNATE",
+      "morphology": {
+        "A_True_B_False": 1,
+        "A_True_B_True": 2
+      },
+      "pass": 2,
+      "ranks": 3
+    },
+    {
+      "actual_context": "B_CONTROL_ALERT",
+      "campaign": "KNOWN_HOST_RESIDUALS",
+      "control_phase_ranks_covered": {
+        "25": 12,
+        "50": 12,
+        "75": 12
+      },
+      "control_phase_ranks_with_hit": {
+        "25": 0,
+        "50": 6,
+        "75": 0
+      },
+      "counts": {
+        "ALL_PRIMARY_SUPPORTED_AT_LEAST_TWO": 3,
+        "COMPLETE_PRIMARY_BUT_CONTROL_ALERT": 2,
+        "CONTROL_ALERT": 6,
+        "CONTROL_ALERT_AND_BOTH_MORPH_PASS": 1,
+        "ONE_EVENT": 1,
+        "PARTIAL": 4,
+        "REPEATED": 1,
+        "REPEATED_AND_BOTH_MORPH_PASS": 1
+      },
+      "lane": "NATIVE",
+      "morphology": {
+        "A_False_B_False": 5,
+        "A_True_B_False": 2,
+        "A_True_B_True": 5
+      },
+      "pass": 1,
+      "ranks": 12
+    },
+    {
+      "actual_context": "B_CONTROL_ALERT",
+      "campaign": "KNOWN_HOST_RESIDUALS",
+      "control_phase_ranks_covered": {
+        "25": 53,
+        "50": 53,
+        "75": 53
+      },
+      "control_phase_ranks_with_hit": {
+        "25": 33,
+        "50": 31,
+        "75": 26
+      },
+      "counts": {
+        "ALL_PRIMARY_SUPPORTED_AT_LEAST_TWO": 1,
+        "COMPLETE_PRIMARY_BUT_CONTROL_ALERT": 1,
+        "CONTROL_ALERT": 46,
+        "CONTROL_ALERT_AND_BOTH_MORPH_PASS": 43,
+        "ONE_EVENT": 1,
+        "PARTIAL": 6,
+        "REPEATED_AND_BOTH_MORPH_PASS": 0
+      },
+      "lane": "ALTERNATE",
+      "morphology": {
+        "A_False_B_False": 5,
+        "A_False_B_True": 2,
+        "A_True_B_False": 1,
+        "A_True_B_True": 45
+      },
+      "pass": 1,
+      "ranks": 53
+    }
+  ],
+  "phase_digest_present": 364,
+  "phase_receipts_reconciled": 368,
+  "phase_receipts_unavailable": 4,
+  "plan_sha256": "d05f5a783900b5dc5cb1c899969fca67334ae380801c83317559d1a6742796cc",
+  "production_changes": false,
+  "protected_access": false,
+  "rank_status_reconciled": 92
+}

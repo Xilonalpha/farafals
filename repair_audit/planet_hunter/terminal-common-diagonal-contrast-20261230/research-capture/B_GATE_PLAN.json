@@ -1,0 +1,8 @@
+{
+  "scope": "Reconcile every actually reached sealed A rank with fixed B phase gate status, including all controls and morphology. No B refit, no new data, no altered thresholds or promotions; descriptive counts only, not independent samples.",
+  "artifact_sha256": "18696c3ac06e448c1e02cdef44c18f205a747378a8710cbe7eceecf15d8153a2",
+  "engine_source_blob": "43eb0af55c906f971b8fb54661d3759a6c3fb89a",
+  "engine_rule": "predictSector at lines 2508-2518: control max hits >0; any control uncovered; no primary support; partial primary support; one event; repeated.",
+  "metrics": ["reconstruct each emitted B status and control counts from exact phase digests, verify sealed A geometry and pass rank order","tabulate primary support and control alerts separately, all three control phase positions, morphology outcomes, without treating overlapping trials as independent","identify exact repeated numeric-rank receipts and their non-promotion context, without selecting on B or changing policy"],
+  "limitations":"Window digests retain conditional extrema, not raw numerical sample vectors. Conditional ratios are diagnostics, no pooling or independence assumptions; no calibration or sensitivity claim."
+}
