@@ -1,0 +1,39 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "comparison_by_campaign": {
+    "INDEX_ROSTER": {
+      "distinct_product_sets": 1,
+      "min_rank_equals_STANDARD_rows": 3,
+      "pairwise_order_inversions": 0,
+      "partial_rows": 3,
+      "structural_absences": 12
+    },
+    "KNOWN_HOST_RESIDUALS": {
+      "distinct_product_sets": 1,
+      "min_rank_equals_STANDARD_rows": 3,
+      "pairwise_order_inversions": 0,
+      "partial_rows": 3,
+      "structural_absences": 0
+    },
+    "NO_RECORDED_EVENTS": {
+      "distinct_product_sets": 1,
+      "min_rank_equals_STANDARD_rows": 2,
+      "pairwise_order_inversions": 0,
+      "partial_rows": 2,
+      "structural_absences": 0
+    }
+  },
+  "fully_observed_terminal_rows": 0,
+  "public_receipts": 8,
+  "scientific_exchangeability_certified": false,
+  "structural_absence_count": {
+    "ALTERNATE_REFIT": 3,
+    "DENSE_PHASE_REVIEW_ONLY": 3,
+    "SHORT_REVIEW_ONLY": 3,
+    "ULTRA_REVIEW_ONLY": 3
+  },
+  "typed_partial_rows": 8,
+  "unavailable_in_this_limited_rectangle": {}
+}
