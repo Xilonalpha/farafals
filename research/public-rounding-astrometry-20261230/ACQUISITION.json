@@ -1,0 +1,92 @@
+[
+  {
+    "bytes": 724180,
+    "exit": 0,
+    "expected_sha256": "b877e6b6a11f084d8fa0295f96e23387fa857a12f26cb911abc0e79c5e73f74f",
+    "matches_prior": true,
+    "sector": 31,
+    "sha256": "b877e6b6a11f084d8fa0295f96e23387fa857a12f26cb911abc0e79c5e73f74f",
+    "source": "https://tess.mit.edu/public/target_lists/2m/all_targets_S031_v1.csv",
+    "transfer": "200 2.136787 724180"
+  },
+  {
+    "bytes": 720833,
+    "exit": 0,
+    "expected_sha256": "bce2eca8d562ad7eac293b1a9d2e4de69dbd3ba7d25a2bbceae369f436c0bfcf",
+    "matches_prior": true,
+    "sector": 32,
+    "sha256": "bce2eca8d562ad7eac293b1a9d2e4de69dbd3ba7d25a2bbceae369f436c0bfcf",
+    "source": "https://tess.mit.edu/public/target_lists/2m/all_targets_S032_v1.csv",
+    "transfer": "200 2.233767 720833"
+  },
+  {
+    "bytes": 727087,
+    "exit": 0,
+    "expected_sha256": "aa34e4eff87aaf58c65710f7bca57b8f53ea27c4cc3c37865b0ee7f3058294ff",
+    "matches_prior": true,
+    "sector": 33,
+    "sha256": "aa34e4eff87aaf58c65710f7bca57b8f53ea27c4cc3c37865b0ee7f3058294ff",
+    "source": "https://tess.mit.edu/public/target_lists/2m/all_targets_S033_v1.csv",
+    "transfer": "200 1.779112 727087"
+  },
+  {
+    "bytes": 735917,
+    "exit": 0,
+    "expected_sha256": "3d4f8b9795e9ff2c75e222420601ec34852e12e59d38b2af719938fd7ff2ac36",
+    "matches_prior": true,
+    "sector": 34,
+    "sha256": "3d4f8b9795e9ff2c75e222420601ec34852e12e59d38b2af719938fd7ff2ac36",
+    "source": "https://tess.mit.edu/public/target_lists/2m/all_targets_S034_v1.csv",
+    "transfer": "200 2.243666 735917"
+  },
+  {
+    "bytes": 482423,
+    "exit": 0,
+    "expected_sha256": "33c5913544446d3e52fd181c099a966c09e58a415ed2e98d750e0c507db49a69",
+    "matches_prior": true,
+    "sector": 105,
+    "sha256": "33c5913544446d3e52fd181c099a966c09e58a415ed2e98d750e0c507db49a69",
+    "source": "https://tess.mit.edu/public/target_lists/2m/all_targets_S105_v1.csv",
+    "transfer": "200 2.200531 482423"
+  },
+  {
+    "bytes": 477565,
+    "exit": 0,
+    "expected_sha256": "dc8eb3f1d0777a907da6ba36e7d136bb5ed57e96b6f6eaedb049bbde3b34e14a",
+    "matches_prior": true,
+    "sector": 106,
+    "sha256": "dc8eb3f1d0777a907da6ba36e7d136bb5ed57e96b6f6eaedb049bbde3b34e14a",
+    "source": "https://tess.mit.edu/public/target_lists/2m/all_targets_S106_v1.csv",
+    "transfer": "200 2.093835 477565"
+  },
+  {
+    "bytes": 473121,
+    "exit": 0,
+    "expected_sha256": "b03ff304e6fc2a1353512a7aeca19afe77dde8067df6695f46af7c9bfbf2c498",
+    "matches_prior": true,
+    "sector": 107,
+    "sha256": "b03ff304e6fc2a1353512a7aeca19afe77dde8067df6695f46af7c9bfbf2c498",
+    "source": "https://tess.mit.edu/public/target_lists/2m/all_targets_S107_v1.csv",
+    "transfer": "200 1.719499 473121"
+  },
+  {
+    "bytes": 395049,
+    "exit": 0,
+    "expected_sha256": "0f9e31c61c3bf4fdc808238672bf6b81a70c55534be2598b24486ad3f8c48e3d",
+    "matches_prior": true,
+    "sector": 108,
+    "sha256": "0f9e31c61c3bf4fdc808238672bf6b81a70c55534be2598b24486ad3f8c48e3d",
+    "source": "https://tess.mit.edu/public/target_lists/2m/all_targets_S108_v1.csv",
+    "transfer": "200 2.296785 395049"
+  },
+  {
+    "bytes": 421486,
+    "exit": 0,
+    "expected_sha256": "02319a029ebfe45cf1d5cbd520423e8efbecede35ed4121bc50b8b419a392ff9",
+    "matches_prior": false,
+    "sector": 109,
+    "sha256": "beb5586c26f3072d21b34842941d4de935bf4f5cb65ffda5390bf9c9f11efecc",
+    "source": "https://tess.mit.edu/public/target_lists/2m/all_targets_S109_v1.txt",
+    "transfer": "200 2.125431 421486"
+  }
+]

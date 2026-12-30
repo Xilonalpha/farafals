@@ -1,0 +1,10 @@
+{
+  "scope": "Restore only previously verified complete public MIT 2-minute planned lists, exact prior SHA-256 from ae10b163, to test previously recovered 23-source astrometry against the fixed 25 weak contextual hosts. No protected membership, new targeted queries, FITS or selection.",
+  "prior_position_audit": "ae10b163842b4c00bcc713ffc6f01fcc2d0a8502",
+  "public_23_astrometry_sha256": "926f58c669d4fe5d6fdcdb1bd2f3cb62ea3fffed6a70c134d97619a12f6eb031",
+  "fixed25_sha256": "9e9faab88c819a44f633f3e8eeebce66434a8e9725c8e84684bd04f58b84f7d2",
+  "fixed_full_nominal_map_sha256": "f5801b12985e94bfd90bdce356d689904b279ac16be9678fab3c40079a244dbc",
+  "physical_hypotheses": ["common J2000 position", "common Gaia DR2 epoch J2015.5", "common Gaia DR3 J2016", "fixed actual sector midpoint approximation with no radial velocity or parallax correction", "compare required angular motion against nominal Gaia 5D model plus propagated conditional uncertainties"],
+  "rule": "Do not interpret coordinate labels as observation epochs without documentation; no optimized per-source epoch or threshold. Distinguish nominal Gaia single-source astrometric model from cross-release physical identity and aperture contamination. Count all 25 including two without original paired aliases.",
+  "budget": "one whole public GET per previously verified list, stop at first error or hash mismatch, no repeat. Exact original 8 CSV and 109 TXT."
+}

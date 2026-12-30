@@ -1,0 +1,41 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "exact_original_public_lists_restored": 9,
+  "fixed_weak_hosts": 25,
+  "plan_sha256": "536d449f7af66f1618dd161240e7cb4afa5658a8d834992b9b12b31b72063c5f",
+  "positive_parallax": 23,
+  "protected_access": false,
+  "scope": "conditional rounding cell and shared-covariance diagnostic, no source admission",
+  "source_RV_available": 14,
+  "source_rows": 23,
+  "summary": {
+    "J2000_inside": 7,
+    "J2015_5_inside": 24,
+    "J2016_inside": 38,
+    "both_pair_sector_windows_compatible": 51,
+    "full_rounding_interval_nonempty": 74,
+    "maximum_jacobian_step_halving_abs_error": 1.400158566866594e-06,
+    "maximum_shared_to_naive_epoch_covariance_sigma_ratio": 0.5148963829244935,
+    "median_interval_length_years": 11.049981428147476,
+    "median_shared_to_naive_epoch_covariance_sigma_ratio": 0.48776122016184875,
+    "midpoint_inside_rounding_cell": 68,
+    "minimum_shared_to_naive_epoch_covariance_sigma_ratio": 0.4712913406871278,
+    "missing_astrometry_pairs": 8,
+    "missing_astrometry_visits": 8,
+    "pairs": 56,
+    "previous_largest_discrepancy_pair": {
+      "absolute_sep_difference_arcsec": 0.2755356867176282,
+      "both_windows_have_rounding_compatible_epoch": false,
+      "joint_covariance_sigma_max_mas": 0.8251168458435392,
+      "max_jacobian_step_halving_abs_error": 7.106791599653661e-07,
+      "naive_independent_sigma_max_mas": 1.7379995588335637,
+      "nominal_midpoint_sep_arcsec": 24.01910353494628,
+      "observed_sep_arcsec": 24.294639221663907,
+      "shared_to_naive_sigma_ratio": 0.4747508948720941
+    },
+    "rounded_cell_intersects_documented_sector_window": 70,
+    "visits": 74
+  }
+}
