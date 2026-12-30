@@ -1,0 +1,24 @@
+{
+  "frozen_thresholds_unchanged": true,
+  "new_network": false,
+  "photometry": false,
+  "protected_access": false,
+  "rule": "Freeze all public hosts by existing 2d 14-centre 1h CDPP contextual 7.1 design at depths 50 80 120 300 800 ppm before catalog flags. Never select by scientific outcome; do not certify absence of flags as null. Use the existing exact public/development identity exclusion prefix; all prior reference, selected previous public witnesses and development-only rosters retained. Separate nominal TIC/Gaia/KIC/EPIC associations from physical identity and null certification.",
+  "scope": "Public 6406 host frame, all 14869 paired visits; local public metadata and previous authorized development-only identity exclusions. No protected roster, no new acquisitions, no photometry.",
+  "source_hashes": {
+    "ctoi-prospective-metadata/ctois.csv": "1282f2a5db08c313126e23ec3fab159c647847843ec133cc2b66b22468896015",
+    "ctoi-prospective-metadata/tois.csv": "82017171c8532badec83f53cb60b6e8be99b4bfaf236ea347629bcc678ca8314",
+    "exofop-crossmission-identity/KOI_ROWS.csv": "4abac1461047879eac7f70162b2d01d5aff886dd11dd5cddc4945f69704e16ba",
+    "external-sb2-spectroscopic/public-identity-qualification/PUBLIC_ALL_221_ALIAS_MAP.json": "538431c4e7e3f8f2dac7fd791261273167203864c40a5b5a75e8fa90e6458ab0",
+    "external-sb2-spectroscopic/table2.txt": "2768f92accbd26b58de424435f5c8dd4e100cf271a899e474fb112a7b0a035ac",
+    "kepler-tess-eb-public/TESS_EB.csv": "97e81f6c01716a431379ab6bd37d1182b611a485107110e0eba830f817ba7a8f",
+    "positive-control-public-frame/prospective/PRIVATE_PUBLIC_DEVELOPMENT_IDENTITIES.json": "b695980cabd2134903ae14ab9d8af54a0bf5e5ebeb237b9c529e549f8e5dc2d0",
+    "positive-control-public-frame/prospective/freeze.py": "1c417383dc2be6a31fcce72ee38ce417ce9dd089bb00260fb0ea1950ac69e537",
+    "positive-control-public-frame/prospective/orbital-labels/rows.csv": "24f2b992d9bd695fb86a588b9273f792108e5157763452082e43f351be88f8a0",
+    "public-early-pixel-completeness/RESULT.json": "fae61297793b2b6cdb887bdfdfed127e278181b4949ba20e3baeeca383a8feb9",
+    "public-late-multisector-precision/RESULT.json": "814a9ae6d0b1242d80246fafd3640c3da0f1af30e56e7dc5b9e6603980a4d597",
+    "public-late-multisector-precision/audit.py": "f993f7986648cbe1f9619d5f32dbfdf5c4ae720eb6089d4121ba65e4600927a5",
+    "public-s99-s100-catalog-adjudication/PLAN.json": "fcc94482c329ed89699ff6b5a4a097862bd1ef378f4ad31d2dbba375b05edee9",
+    "public-sector-gaia-source/PUBLIC_S99_S100_NOMINAL_GAIA_MAP.json": "8d45d30140f710f7b1d992b110e88859c95a7b56ca6c2bca6fe9e9e9d46683b0"
+  }
+}

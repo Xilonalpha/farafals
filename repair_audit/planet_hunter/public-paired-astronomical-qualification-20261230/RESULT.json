@@ -1,0 +1,259 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "catalogue_absence_not_null": true,
+  "catalogue_sources": {
+    "confirmed_transiting_ps": {
+      "missing": 3,
+      "rows": 4833,
+      "unique_hosts": 3703
+    },
+    "ctois": {
+      "missing": 0,
+      "rows": 5139,
+      "unique_hosts": 4936
+    },
+    "eb": {
+      "missing": 0,
+      "rows": 4584,
+      "unique_hosts": 4578
+    },
+    "tois": {
+      "missing": 0,
+      "rows": 8198,
+      "unique_hosts": 7856
+    }
+  },
+  "certified_independent_nulls": 0,
+  "independent_SQLite_count_parity": true,
+  "known_development_exclusion_count": 12897,
+  "known_development_exclusion_digest": "8739d1f52e4bbf264f4630b2eb9db5a128e4539922f4f0861368074608cf1c72",
+  "network_requests": 0,
+  "photometry_downloads": 0,
+  "physical_astrometry_and_aperture_separation_unverified": true,
+  "plan_sha256": "ab72416204ba1a845b511a92f88459f58fef9b27332aef86a070c9bd72bf8b08",
+  "protected_access": false,
+  "public_pair_rows": 14869,
+  "scope": "Public 6406 host frame, all 14869 paired visits; local public metadata and previous authorized development-only identity exclusions. No protected roster, no new acquisitions, no photometry.",
+  "strata": {
+    "120ppm": {
+      "any_catalogue_flag": 5,
+      "catalogue_flags": {
+        "confirmed_transiting_ps": 1,
+        "ctois": 0,
+        "eb": 4,
+        "spectroscopic_SB2": 0,
+        "tois": 1
+      },
+      "fresh_flagged_and_unique_nominal_alias": 0,
+      "fresh_no_flag_and_unique_nominal_alias": 0,
+      "fresh_unique_DR2_DR3_nominal": 0,
+      "hosts": 547,
+      "known_development_overlap": 38,
+      "no_flag_in_retained_catalogues": 542,
+      "physical_independence_certified": 0,
+      "public_nominal_alias_map_covered": 0,
+      "raw_labels": {
+        "confirmed_transiting_ps/CONFIRMED_TRANSITING": 1,
+        "ctois/": 0,
+        "ctois/CP": 0,
+        "ctois/FP": 0,
+        "ctois/PC": 0,
+        "eb/CATALOGUED_EB": 4,
+        "tois/": 0,
+        "tois/APC": 0,
+        "tois/CP": 1,
+        "tois/FA": 0,
+        "tois/FP": 0,
+        "tois/KP": 0,
+        "tois/PC": 0
+      },
+      "remaining_not_known_development": 509,
+      "scientific_eligible_hosts": 0,
+      "unique_DR2_DR3_nominal": 0
+    },
+    "300ppm": {
+      "any_catalogue_flag": 41,
+      "catalogue_flags": {
+        "confirmed_transiting_ps": 8,
+        "ctois": 8,
+        "eb": 21,
+        "spectroscopic_SB2": 0,
+        "tois": 19
+      },
+      "fresh_flagged_and_unique_nominal_alias": 0,
+      "fresh_no_flag_and_unique_nominal_alias": 0,
+      "fresh_unique_DR2_DR3_nominal": 0,
+      "hosts": 2933,
+      "known_development_overlap": 160,
+      "no_flag_in_retained_catalogues": 2892,
+      "physical_independence_certified": 0,
+      "public_nominal_alias_map_covered": 0,
+      "raw_labels": {
+        "confirmed_transiting_ps/CONFIRMED_TRANSITING": 8,
+        "ctois/": 0,
+        "ctois/CP": 0,
+        "ctois/FP": 0,
+        "ctois/PC": 8,
+        "eb/CATALOGUED_EB": 21,
+        "tois/": 0,
+        "tois/APC": 3,
+        "tois/CP": 6,
+        "tois/FA": 1,
+        "tois/FP": 4,
+        "tois/KP": 0,
+        "tois/PC": 6
+      },
+      "remaining_not_known_development": 2773,
+      "scientific_eligible_hosts": 0,
+      "unique_DR2_DR3_nominal": 0
+    },
+    "50ppm": {
+      "any_catalogue_flag": 0,
+      "catalogue_flags": {
+        "confirmed_transiting_ps": 0,
+        "ctois": 0,
+        "eb": 0,
+        "spectroscopic_SB2": 0,
+        "tois": 0
+      },
+      "fresh_flagged_and_unique_nominal_alias": 0,
+      "fresh_no_flag_and_unique_nominal_alias": 0,
+      "fresh_unique_DR2_DR3_nominal": 0,
+      "hosts": 25,
+      "known_development_overlap": 0,
+      "no_flag_in_retained_catalogues": 25,
+      "physical_independence_certified": 0,
+      "public_nominal_alias_map_covered": 0,
+      "raw_labels": {
+        "confirmed_transiting_ps/CONFIRMED_TRANSITING": 0,
+        "ctois/": 0,
+        "ctois/CP": 0,
+        "ctois/FP": 0,
+        "ctois/PC": 0,
+        "eb/CATALOGUED_EB": 0,
+        "tois/": 0,
+        "tois/APC": 0,
+        "tois/CP": 0,
+        "tois/FA": 0,
+        "tois/FP": 0,
+        "tois/KP": 0,
+        "tois/PC": 0
+      },
+      "remaining_not_known_development": 25,
+      "scientific_eligible_hosts": 0,
+      "unique_DR2_DR3_nominal": 0
+    },
+    "800ppm": {
+      "any_catalogue_flag": 150,
+      "catalogue_flags": {
+        "confirmed_transiting_ps": 40,
+        "ctois": 27,
+        "eb": 61,
+        "spectroscopic_SB2": 6,
+        "tois": 93
+      },
+      "fresh_flagged_and_unique_nominal_alias": 6,
+      "fresh_no_flag_and_unique_nominal_alias": 0,
+      "fresh_unique_DR2_DR3_nominal": 6,
+      "hosts": 4502,
+      "known_development_overlap": 208,
+      "no_flag_in_retained_catalogues": 4352,
+      "physical_independence_certified": 0,
+      "public_nominal_alias_map_covered": 6,
+      "raw_labels": {
+        "confirmed_transiting_ps/CONFIRMED_TRANSITING": 40,
+        "ctois/": 0,
+        "ctois/CP": 0,
+        "ctois/FP": 0,
+        "ctois/PC": 27,
+        "eb/CATALOGUED_EB": 61,
+        "tois/": 0,
+        "tois/APC": 15,
+        "tois/CP": 28,
+        "tois/FA": 2,
+        "tois/FP": 8,
+        "tois/KP": 8,
+        "tois/PC": 34
+      },
+      "remaining_not_known_development": 4294,
+      "scientific_eligible_hosts": 0,
+      "unique_DR2_DR3_nominal": 6
+    },
+    "80ppm": {
+      "any_catalogue_flag": 1,
+      "catalogue_flags": {
+        "confirmed_transiting_ps": 0,
+        "ctois": 0,
+        "eb": 1,
+        "spectroscopic_SB2": 0,
+        "tois": 0
+      },
+      "fresh_flagged_and_unique_nominal_alias": 0,
+      "fresh_no_flag_and_unique_nominal_alias": 0,
+      "fresh_unique_DR2_DR3_nominal": 0,
+      "hosts": 148,
+      "known_development_overlap": 8,
+      "no_flag_in_retained_catalogues": 147,
+      "physical_independence_certified": 0,
+      "public_nominal_alias_map_covered": 0,
+      "raw_labels": {
+        "confirmed_transiting_ps/CONFIRMED_TRANSITING": 0,
+        "ctois/": 0,
+        "ctois/CP": 0,
+        "ctois/FP": 0,
+        "ctois/PC": 0,
+        "eb/CATALOGUED_EB": 1,
+        "tois/": 0,
+        "tois/APC": 0,
+        "tois/CP": 0,
+        "tois/FA": 0,
+        "tois/FP": 0,
+        "tois/KP": 0,
+        "tois/PC": 0
+      },
+      "remaining_not_known_development": 140,
+      "scientific_eligible_hosts": 0,
+      "unique_DR2_DR3_nominal": 0
+    },
+    "all_hosts": {
+      "any_catalogue_flag": 274,
+      "catalogue_flags": {
+        "confirmed_transiting_ps": 88,
+        "ctois": 45,
+        "eb": 114,
+        "spectroscopic_SB2": 7,
+        "tois": 172
+      },
+      "fresh_flagged_and_unique_nominal_alias": 7,
+      "fresh_no_flag_and_unique_nominal_alias": 0,
+      "fresh_unique_DR2_DR3_nominal": 7,
+      "hosts": 6406,
+      "known_development_overlap": 281,
+      "no_flag_in_retained_catalogues": 6132,
+      "physical_independence_certified": 0,
+      "public_nominal_alias_map_covered": 7,
+      "raw_labels": {
+        "confirmed_transiting_ps/CONFIRMED_TRANSITING": 88,
+        "ctois/": 0,
+        "ctois/CP": 0,
+        "ctois/FP": 0,
+        "ctois/PC": 45,
+        "eb/CATALOGUED_EB": 114,
+        "tois/": 0,
+        "tois/APC": 23,
+        "tois/CP": 42,
+        "tois/FA": 3,
+        "tois/FP": 13,
+        "tois/KP": 37,
+        "tois/PC": 56
+      },
+      "remaining_not_known_development": 6125,
+      "scientific_eligible_hosts": 0,
+      "unique_DR2_DR3_nominal": 7
+    }
+  },
+  "weak_frame_frozen_before_catalogue_review": true,
+  "weak_frame_sha256": "9e9faab88c819a44f633f3e8eeebce66434a8e9725c8e84684bd04f58b84f7d2"
+}
