@@ -1,0 +1,54 @@
+{
+  "Kepler": {
+    "FAP": null,
+    "FPP": null,
+    "NFPP": null,
+    "TESS_only": 2,
+    "actual_source_attribution_verified": 0,
+    "both_mission_EB_flags": 1,
+    "catalog_rows": 2876,
+    "catalog_unique_KICs": 2863,
+    "certified_nulls": 0,
+    "frame_hosts": 1189,
+    "kepler_only": 0,
+    "matching_KICs": 1,
+    "matching_rows": 1,
+    "missing_epoch_rows": 0,
+    "protected_data_accessed": false,
+    "scope": "PUBLISHED_KEPLER_EB_CDS_AGGREGATE_MATCH_ONLY",
+    "union_EB_flagged_hosts": 3
+  },
+  "TESS": {
+    "FAP": null,
+    "FPP": null,
+    "NFPP": null,
+    "actual_observational_coverage_verified": 0,
+    "actual_source_attribution_verified": 0,
+    "catalog_distinct_sectors": 39,
+    "catalog_rows_with_any_sector_above_26": 844,
+    "catalog_rows_with_missing_sectors": 1,
+    "catalog_sector_max": 39,
+    "catalog_sector_min": 1,
+    "catalog_signal_rows": 4584,
+    "catalog_sources": {
+      "Light Curve File (LCF)": 4584
+    },
+    "catalog_unique_TICs": 4578,
+    "catalog_unique_signal_pairs": 4584,
+    "certified_nulls": 0,
+    "frame_size": 1189,
+    "independent_SQLite_join_parity": true,
+    "matching_TICs": 3,
+    "matching_host_sector_status": {
+      "A_only": 3
+    },
+    "matching_signal_rows": 3,
+    "matching_signal_sector_status": {
+      "A_only": 3
+    },
+    "photometry_downloads": 0,
+    "protected_data_accessed": false,
+    "scope": "PUBLIC_TESS_ECLIPSING_BINARY_CATALOGUE_AGGREGATE_MATCH_ONLY",
+    "targeted_outbound_requests": 0
+  }
+}

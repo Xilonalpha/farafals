@@ -1,0 +1,18 @@
+{
+  "Kepler": {
+    "CDS_catalogue": "J/AJ/151/68/catalog",
+    "Villanova_full_export_http_status": 500,
+    "bytes": 102775,
+    "http_status": 200,
+    "sha256": "7d6f72b229323329fd434b737c1891ff1824583d762248f2723f8e75c9a188c2"
+  },
+  "TESS": {
+    "bytes": 1898138,
+    "etag": "1cf69a-5e0c7013641c0",
+    "http_status": 200,
+    "last_modified": "Mon, 06 Jun 2022 12:56:47 GMT",
+    "sha256": "97e81f6c01716a431379ab6bd37d1182b611a485107110e0eba830f817ba7a8f"
+  },
+  "protected_data_accessed": false,
+  "targeted_outbound_requests": 0
+}

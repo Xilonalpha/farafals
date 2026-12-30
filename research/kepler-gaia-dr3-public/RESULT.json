@@ -1,0 +1,40 @@
+{
+  "DR3_DR4_numeric_comparison": {
+    "both_public_releases": 1162,
+    "numeric_DR3_DR4_different_or_ambiguous": 66,
+    "numeric_DR3_DR4_equal_unique": 1096,
+    "numeric_equal_with_exact_TIC_agreement": 1096
+  },
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "astrometric_covariance_verified": 0,
+  "catalog_DR3_shared_across_KICs": 12,
+  "catalog_NSS_flagged_rows": 4005,
+  "catalog_duplicate_KICs": 0,
+  "catalog_missing_TIC_rows": 230,
+  "catalog_rows": 196762,
+  "catalog_unique_DR3_ids": 196750,
+  "catalog_unique_KICs": 196762,
+  "catalog_unique_nonempty_TICs": 196532,
+  "certified_nulls": 0,
+  "frame_size": 1189,
+  "host_status": {
+    "DR3_NSS_flag_any": 29,
+    "DR3_source_shared_with_other_KIC_in_public_table": 0,
+    "TIC_conflict": 0,
+    "exact_TIC_agreement": 1162,
+    "matched_DR3_KIC": 1162,
+    "missing_TIC_in_DR3_table": 0,
+    "multi_DR3_ID": 0,
+    "no_DR3_KIC_match": 27
+  },
+  "independent_SQLite_join_parity": true,
+  "joined_rows": 1162,
+  "official_DR3_DR4_neighbourhood_verified": 0,
+  "photometry_downloads": 0,
+  "protected_alias_comparison_repeated": false,
+  "protected_data_accessed": false,
+  "scope": "PUBLISHED_KEPLER_GAIA_DR3_IDENTITY_METADATA_ONLY",
+  "targeted_outbound_requests": 0
+}

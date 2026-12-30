@@ -1,0 +1,11 @@
+{
+  "bytes": 8069272,
+  "catalogue": "J/A+A/696/A243/tablea1",
+  "expected_rows": 196762,
+  "http_status": 200,
+  "projection": "KIC,GaiaDR3,TIC,FlNSS",
+  "protected_data_accessed": false,
+  "sha256": "e32570e52b8a45a245f39ee8e688962b633fc6b1c8994ba8585a7f24dbc62087",
+  "source": "CDS VizieR ASU South African mirror",
+  "targeted_outbound_requests": 0
+}
