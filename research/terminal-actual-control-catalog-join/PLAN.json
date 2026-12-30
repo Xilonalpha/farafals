@@ -1,0 +1,13 @@
+{
+  "scope": "ACTUAL_B_CONTROL_HITS_VS_FIXED_A_CATALOG_CONDITIONAL_REFERENCE_MODEL",
+  "parent": "fef97e736d0e55ff1e0418a65c9b207bede90f90",
+  "pins": {
+    "terminal-raw-phase-preimages/LOCAL_PHASE_PREIMAGES.json.gz": "34ef41ffd5ad75aaa834af7b555fc395439864bcf7bf816b7b4d521d28a50a6d",
+    "terminal-common-b-surface/INPUT.bin": "9c2130a9ea289b4fd707c0646d3228d7c219fa0a202d7912864b2f69b873e83e",
+    "terminal-common-b-surface/INPUT_RECEIPT.json": "c4d7a557ebb3db655df9a327a3ac8c382aae6ba89bba74d46b8eb594e1fb5033",
+    "terminal-observed-route-join/RESULT.json": "da2af6c3d09c281a2b8869bffa1a956d90cd6b9d9115e588815de0c2e1242d83",
+    "terminal-joint-control-phase/b.joint.tsv": "175b0d1423b412631990259fbce36f0e2e23eba5982cfe518bdb88f4c06c7eef",
+    "terminal-joint-catalog-condition/b.estimable.tsv": "1ba085b173481ac6ec3d91f66aee5bdcd72e486f751f589f83a052b661cfbd57"
+  },
+  "rule": "Join every exact B geometry from the recovered actual gate receipts to prior fixed A-clock reference models by TIC/pass and three exact binary64 words, with prepared B input and actual-route custody. Keep separate receipt-level counts and distinct geometries, no inference of independence. Compare actual off-phase hit vs no hit and unavailable, with before/after primary-plus-control versus catalogue-nuisance fixed-clock models for all 3 reference covariance models. Signed changes, prior descriptive levels 3 and 5, and sign across all covariance models. No B ephemeris adjustment, new fit, selection or probability; no gate promotion."
+}
