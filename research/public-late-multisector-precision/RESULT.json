@@ -1,0 +1,516 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "S109_only_geometry": {
+    "detector_max": 16,
+    "distinct_TIC_witness": 16,
+    "edges": 66,
+    "exact_max_with_distinct_TIC": true,
+    "hosts": 3814,
+    "independent_scipy": 16,
+    "pairs": 4453
+  },
+  "TCE_labels_not_used": true,
+  "actual_observing_masks_and_temporal_covariance_unverified": true,
+  "all_paired_geometry": {
+    "detector_max": 30,
+    "distinct_TIC_witness": 30,
+    "edges": 207,
+    "exact_max_with_distinct_TIC": true,
+    "hosts": 6406,
+    "independent_scipy": 30,
+    "pairs": 14869
+  },
+  "certified_independent_nulls": 0,
+  "decimal_rational_checks": 297380,
+  "design": {
+    "0.5h_120ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 52,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 281,
+        "independent_scipy": 16,
+        "pairs": 326
+      },
+      "all_joined": {
+        "detector_max": 28,
+        "distinct_TIC_witness": 28,
+        "edges": 167,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 418,
+        "independent_scipy": 28,
+        "pairs": 925
+      },
+      "finite_pairs": 14869
+    },
+    "0.5h_300ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 62,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1489,
+        "independent_scipy": 16,
+        "pairs": 1759
+      },
+      "all_joined": {
+        "detector_max": 30,
+        "distinct_TIC_witness": 30,
+        "edges": 198,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2211,
+        "independent_scipy": 30,
+        "pairs": 4966
+      },
+      "finite_pairs": 14869
+    },
+    "0.5h_50ppm": {
+      "S109_only": {
+        "detector_max": 6,
+        "distinct_TIC_witness": 6,
+        "edges": 11,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 12,
+        "independent_scipy": 6,
+        "pairs": 14
+      },
+      "all_joined": {
+        "detector_max": 13,
+        "distinct_TIC_witness": 12,
+        "edges": 34,
+        "exact_max_with_distinct_TIC": false,
+        "hosts": 20,
+        "independent_scipy": 13,
+        "pairs": 48
+      },
+      "finite_pairs": 14869
+    },
+    "0.5h_800ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 65,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2733,
+        "independent_scipy": 16,
+        "pairs": 3196
+      },
+      "all_joined": {
+        "detector_max": 30,
+        "distinct_TIC_witness": 30,
+        "edges": 204,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 4272,
+        "independent_scipy": 30,
+        "pairs": 9588
+      },
+      "finite_pairs": 14869
+    },
+    "0.5h_80ppm": {
+      "S109_only": {
+        "detector_max": 12,
+        "distinct_TIC_witness": 12,
+        "edges": 29,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 68,
+        "independent_scipy": 12,
+        "pairs": 78
+      },
+      "all_joined": {
+        "detector_max": 25,
+        "distinct_TIC_witness": 25,
+        "edges": 88,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 107,
+        "independent_scipy": 25,
+        "pairs": 202
+      },
+      "finite_pairs": 14869
+    },
+    "1h_120ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 57,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 371,
+        "independent_scipy": 16,
+        "pairs": 434
+      },
+      "all_joined": {
+        "detector_max": 29,
+        "distinct_TIC_witness": 29,
+        "edges": 174,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 547,
+        "independent_scipy": 29,
+        "pairs": 1221
+      },
+      "finite_pairs": 14869
+    },
+    "1h_300ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 63,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1958,
+        "independent_scipy": 16,
+        "pairs": 2291
+      },
+      "all_joined": {
+        "detector_max": 30,
+        "distinct_TIC_witness": 30,
+        "edges": 200,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2933,
+        "independent_scipy": 30,
+        "pairs": 6585
+      },
+      "finite_pairs": 14869
+    },
+    "1h_50ppm": {
+      "S109_only": {
+        "detector_max": 9,
+        "distinct_TIC_witness": 9,
+        "edges": 16,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 19,
+        "independent_scipy": 9,
+        "pairs": 20
+      },
+      "all_joined": {
+        "detector_max": 17,
+        "distinct_TIC_witness": 16,
+        "edges": 41,
+        "exact_max_with_distinct_TIC": false,
+        "hosts": 25,
+        "independent_scipy": 17,
+        "pairs": 52
+      },
+      "finite_pairs": 14869
+    },
+    "1h_800ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 65,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2772,
+        "independent_scipy": 16,
+        "pairs": 3243
+      },
+      "all_joined": {
+        "detector_max": 30,
+        "distinct_TIC_witness": 30,
+        "edges": 204,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 4502,
+        "independent_scipy": 30,
+        "pairs": 10064
+      },
+      "finite_pairs": 14869
+    },
+    "1h_80ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 40,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 105,
+        "independent_scipy": 16,
+        "pairs": 122
+      },
+      "all_joined": {
+        "detector_max": 28,
+        "distinct_TIC_witness": 28,
+        "edges": 119,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 148,
+        "independent_scipy": 28,
+        "pairs": 302
+      },
+      "finite_pairs": 14869
+    },
+    "2h_120ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 57,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 402,
+        "independent_scipy": 16,
+        "pairs": 470
+      },
+      "all_joined": {
+        "detector_max": 29,
+        "distinct_TIC_witness": 29,
+        "edges": 178,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 617,
+        "independent_scipy": 29,
+        "pairs": 1330
+      },
+      "finite_pairs": 14869
+    },
+    "2h_300ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 64,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1948,
+        "independent_scipy": 16,
+        "pairs": 2264
+      },
+      "all_joined": {
+        "detector_max": 30,
+        "distinct_TIC_witness": 30,
+        "edges": 200,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2981,
+        "independent_scipy": 30,
+        "pairs": 6564
+      },
+      "finite_pairs": 14869
+    },
+    "2h_50ppm": {
+      "S109_only": {
+        "detector_max": 11,
+        "distinct_TIC_witness": 11,
+        "edges": 20,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 21,
+        "independent_scipy": 11,
+        "pairs": 23
+      },
+      "all_joined": {
+        "detector_max": 20,
+        "distinct_TIC_witness": 19,
+        "edges": 52,
+        "exact_max_with_distinct_TIC": false,
+        "hosts": 30,
+        "independent_scipy": 20,
+        "pairs": 59
+      },
+      "finite_pairs": 14869
+    },
+    "2h_800ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 66,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2803,
+        "independent_scipy": 16,
+        "pairs": 3278
+      },
+      "all_joined": {
+        "detector_max": 30,
+        "distinct_TIC_witness": 30,
+        "edges": 205,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 4638,
+        "independent_scipy": 30,
+        "pairs": 10342
+      },
+      "finite_pairs": 14869
+    },
+    "2h_80ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 44,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 114,
+        "independent_scipy": 16,
+        "pairs": 136
+      },
+      "all_joined": {
+        "detector_max": 28,
+        "distinct_TIC_witness": 28,
+        "edges": 128,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 175,
+        "independent_scipy": 28,
+        "pairs": 382
+      },
+      "finite_pairs": 14869
+    },
+    "3h_120ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 59,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 444,
+        "independent_scipy": 16,
+        "pairs": 521
+      },
+      "all_joined": {
+        "detector_max": 29,
+        "distinct_TIC_witness": 29,
+        "edges": 182,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 694,
+        "independent_scipy": 29,
+        "pairs": 1488
+      },
+      "finite_pairs": 14869
+    },
+    "3h_300ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 63,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1900,
+        "independent_scipy": 16,
+        "pairs": 2213
+      },
+      "all_joined": {
+        "detector_max": 30,
+        "distinct_TIC_witness": 30,
+        "edges": 199,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2953,
+        "independent_scipy": 30,
+        "pairs": 6460
+      },
+      "finite_pairs": 14869
+    },
+    "3h_50ppm": {
+      "S109_only": {
+        "detector_max": 13,
+        "distinct_TIC_witness": 13,
+        "edges": 25,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 28,
+        "independent_scipy": 13,
+        "pairs": 30
+      },
+      "all_joined": {
+        "detector_max": 21,
+        "distinct_TIC_witness": 21,
+        "edges": 61,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 37,
+        "independent_scipy": 21,
+        "pairs": 79
+      },
+      "finite_pairs": 14869
+    },
+    "3h_800ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 66,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2814,
+        "independent_scipy": 16,
+        "pairs": 3289
+      },
+      "all_joined": {
+        "detector_max": 30,
+        "distinct_TIC_witness": 30,
+        "edges": 206,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 4665,
+        "independent_scipy": 30,
+        "pairs": 10394
+      },
+      "finite_pairs": 14869
+    },
+    "3h_80ppm": {
+      "S109_only": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 50,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 131,
+        "independent_scipy": 16,
+        "pairs": 153
+      },
+      "all_joined": {
+        "detector_max": 28,
+        "distinct_TIC_witness": 28,
+        "edges": 138,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 200,
+        "independent_scipy": 28,
+        "pairs": 429
+      },
+      "finite_pairs": 14869
+    }
+  },
+  "early_sector_detail": [
+    {
+      "native_common_any_late": 2691,
+      "native_planned_CDPP_exact_join": 2691,
+      "sector": 31
+    },
+    {
+      "native_common_any_late": 2049,
+      "native_planned_CDPP_exact_join": 2049,
+      "sector": 32
+    },
+    {
+      "native_common_any_late": 1513,
+      "native_planned_CDPP_exact_join": 1513,
+      "sector": 33
+    },
+    {
+      "native_common_any_late": 1242,
+      "native_planned_CDPP_exact_join": 1242,
+      "sector": 34
+    }
+  ],
+  "late_distinct_hosts": 36579,
+  "late_sector_detail": [
+    {
+      "exact_LC_TP_planned_CDPP": 11062,
+      "native_LC": 11062,
+      "native_TP": 11067,
+      "sector": 109
+    },
+    {
+      "CDPP_rows": 12996,
+      "exact_LC_TP_planned_CDPP": 12996,
+      "native_LC": 12996,
+      "native_TP": 13000,
+      "sector": 105,
+      "unique_exact_LC_TP": 12996
+    },
+    {
+      "CDPP_rows": 12996,
+      "exact_LC_TP_planned_CDPP": 12996,
+      "native_LC": 12996,
+      "native_TP": 13000,
+      "sector": 106,
+      "unique_exact_LC_TP": 12996
+    },
+    {
+      "CDPP_rows": 12998,
+      "exact_LC_TP_planned_CDPP": 12998,
+      "native_LC": 12998,
+      "native_TP": 13000,
+      "sector": 107,
+      "unique_exact_LC_TP": 12998
+    },
+    {
+      "CDPP_rows": 10798,
+      "exact_LC_TP_planned_CDPP": 10798,
+      "native_LC": 10798,
+      "native_TP": 10802,
+      "sector": 108,
+      "unique_exact_LC_TP": 10798
+    }
+  ],
+  "photometry_downloads": 0,
+  "plan_sha256": "e8c11fc7db9281c6092b223895fc93c2d2dd35b606586f287e9ad973f5b5cef6",
+  "protected_access": false,
+  "scope": "NEW_PUBLIC_MULTISECTOR_LATE_CDPP_AND_NATIVE_PIXEL_INDEX"
+}

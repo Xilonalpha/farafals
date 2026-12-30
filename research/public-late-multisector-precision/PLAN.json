@@ -1,0 +1,64 @@
+{
+  "analysis": "Require exact native LC/TP product revision and planned+CDPP on late side; public early native LC+planned+CDPP S31-34. Use all records, no target selection or TCE labels. Same prespecified contextual 2d 1h/0.5/2/3h 14 centers and 7.1, 50/80/120/300/800 ppm; compute exact detector disjoint and distinct TIC capacity, show host and link counts. No scientific calibration or protected access.",
+  "budget": "one request each, 45s, sequential and stop at first provider failure/mismatch, retain earlier successful bytes. Eight requests maximum. No retry.",
+  "reason": "S105-108 LC indexes verified earlier and full S109 joined. Broaden the precision matching from one to five late sectors, using four already verified early CDPP tables S31-34. S105/106 CDPP never requested in prior acquisition; S107/108 whole public original bytes not available in earlier reference receipt archive, only selected rows, so exact pinned original hash required. All four TP indexes are new. No protected files or identities, FITS or any target-specific requests.",
+  "requests": [
+    {
+      "expected_sha256": null,
+      "kind": "TP",
+      "limit": 8000000,
+      "sector": 105,
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_105_tp.sh"
+    },
+    {
+      "expected_sha256": null,
+      "kind": "CDPP",
+      "limit": 12000000,
+      "sector": 105,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026164215111-s0105-s0105-01146_rms-cdpp.csv"
+    },
+    {
+      "expected_sha256": null,
+      "kind": "TP",
+      "limit": 8000000,
+      "sector": 106,
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_106_tp.sh"
+    },
+    {
+      "expected_sha256": null,
+      "kind": "CDPP",
+      "limit": 12000000,
+      "sector": 106,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026192221110-s0106-s0106-01162_rms-cdpp.csv"
+    },
+    {
+      "expected_sha256": null,
+      "kind": "TP",
+      "limit": 8000000,
+      "sector": 107,
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_107_tp.sh"
+    },
+    {
+      "expected_sha256": "155c02b4a55e33d56a6f5c7520aaaf9ba84fb8451c8965df8373eeb4b51822a3",
+      "kind": "CDPP",
+      "limit": 12000000,
+      "sector": 107,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026221140108-s0107-s0107-01170_rms-cdpp.csv"
+    },
+    {
+      "expected_sha256": null,
+      "kind": "TP",
+      "limit": 8000000,
+      "sector": 108,
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_108_tp.sh"
+    },
+    {
+      "expected_sha256": "81e4e52e5d2ec3cf02fd63bde6cba697f512753dfb255402735f88ee03138b11",
+      "kind": "CDPP",
+      "limit": 12000000,
+      "sector": 108,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026250113507-s0108-s0108-01181_rms-cdpp.csv"
+    }
+  ],
+  "scope": "NEW_PUBLIC_MULTISECTOR_LATE_CDPP_AND_NATIVE_PIXEL_INDEX"
+}

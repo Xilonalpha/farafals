@@ -1,0 +1,101 @@
+{
+  "plan_sha256": "e8c11fc7db9281c6092b223895fc93c2d2dd35b606586f287e9ad973f5b5cef6",
+  "receipts": [
+    {
+      "bytes": 2561010,
+      "content_type": "application/x-sh",
+      "elapsed_s": 10.502,
+      "http": 200,
+      "kind": "TP",
+      "length": "2561010",
+      "sector": 105,
+      "sha256": "4ada244180b8eeb4a569348cffcc9f054e2209ac7825c926c68f4f4f400f4c20",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_105_tp.sh"
+    },
+    {
+      "bytes": 1937334,
+      "content_type": "text/csv",
+      "elapsed_s": 4.841,
+      "http": 200,
+      "kind": "CDPP",
+      "length": "1937334",
+      "sector": 105,
+      "sha256": "8ffc33db13ab401c07b99ada232ad847a0e5eb1a5babca1d9ab97c3e7049c93d",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026164215111-s0105-s0105-01146_rms-cdpp.csv"
+    },
+    {
+      "bytes": 2561010,
+      "content_type": "application/x-sh",
+      "elapsed_s": 4.884,
+      "http": 200,
+      "kind": "TP",
+      "length": "2561010",
+      "sector": 106,
+      "sha256": "dcd855774b2afd83d3de809436fec09ad4ca70a9d7093bd6c7955187c8f7c12f",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_106_tp.sh"
+    },
+    {
+      "bytes": 1935188,
+      "content_type": "text/csv",
+      "elapsed_s": 3.57,
+      "http": 200,
+      "kind": "CDPP",
+      "length": "1935188",
+      "sector": 106,
+      "sha256": "5397b02269b0de4e1891664b4252dd6285ae6a10e561f868b7a05eff279b3769",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026192221110-s0106-s0106-01162_rms-cdpp.csv"
+    },
+    {
+      "bytes": 2561010,
+      "content_type": "application/x-sh",
+      "elapsed_s": 4.146,
+      "http": 200,
+      "kind": "TP",
+      "length": "2561010",
+      "sector": 107,
+      "sha256": "3dfda91739b72e30b485410035bd0df6415243c582fa51919ecd88f15428ace2",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_107_tp.sh"
+    },
+    {
+      "bytes": 1961709,
+      "content_type": "text/csv",
+      "elapsed_s": 2.648,
+      "http": 200,
+      "kind": "CDPP",
+      "length": "1961709",
+      "sector": 107,
+      "sha256": "155c02b4a55e33d56a6f5c7520aaaf9ba84fb8451c8965df8373eeb4b51822a3",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026221140108-s0107-s0107-01170_rms-cdpp.csv"
+    },
+    {
+      "bytes": 2128004,
+      "content_type": "application/x-sh",
+      "elapsed_s": 2.445,
+      "http": 200,
+      "kind": "TP",
+      "length": "2128004",
+      "sector": 108,
+      "sha256": "27587ded8ca6827e776e552b1329c1b80e1f0e0ea7d73c406fb571e1ffdd20d5",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_108_tp.sh"
+    },
+    {
+      "bytes": 1639870,
+      "content_type": "text/csv",
+      "elapsed_s": 3.18,
+      "http": 200,
+      "kind": "CDPP",
+      "length": "1639870",
+      "sector": 108,
+      "sha256": "81e4e52e5d2ec3cf02fd63bde6cba697f512753dfb255402735f88ee03138b11",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026250113507-s0108-s0108-01181_rms-cdpp.csv"
+    }
+  ]
+}

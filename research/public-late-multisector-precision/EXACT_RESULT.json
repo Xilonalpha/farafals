@@ -1,0 +1,40 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "cases": {
+    "0.5h_50ppm": {
+      "certificate": "EXHAUSTIVE_EXACT_BRANCH_AND_BOUND",
+      "detector_upper": 13,
+      "exact_branch_nodes": 196,
+      "exact_max": 12,
+      "previous_witness": 12,
+      "rows": 48,
+      "solver_claim_not_used_as_proof": true,
+      "verified_integer_witness": 12
+    },
+    "1h_50ppm": {
+      "certificate": "EXHAUSTIVE_EXACT_BRANCH_AND_BOUND",
+      "detector_upper": 17,
+      "exact_branch_nodes": 346,
+      "exact_max": 16,
+      "previous_witness": 16,
+      "rows": 52,
+      "solver_claim_not_used_as_proof": true,
+      "verified_integer_witness": 16
+    },
+    "2h_50ppm": {
+      "certificate": "EXHAUSTIVE_EXACT_BRANCH_AND_BOUND",
+      "detector_upper": 20,
+      "exact_branch_nodes": 4094,
+      "exact_max": 19,
+      "previous_witness": 19,
+      "rows": 59,
+      "solver_claim_not_used_as_proof": true,
+      "verified_integer_witness": 19
+    }
+  },
+  "prior_sha256": "814a9ae6d0b1242d80246fafd3640c3da0f1af30e56e7dc5b9e6603980a4d597",
+  "protected_access": false,
+  "scope": "EXACT_GEOMETRIC_3_PARTITE_MATCHING_GAP_CLOSURE_NOT_CALIBRATION"
+}
