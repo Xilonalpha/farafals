@@ -1,0 +1,14 @@
+{
+  "article_bytes": 876043,
+  "article_headers_sha256": "28db38f75fb61c655633b61e677d134c84cb074cae68ab1d3dd06197e093e4be",
+  "article_http": 200,
+  "article_sha256": "1a47f096e2b48d99679f623db472a710e7f008fc80597dfc5afac32a29e9517a",
+  "checkpoint_bytes": 242,
+  "checkpoint_sha256": "9e9faab88c819a44f633f3e8eeebce66434a8e9725c8e84684bd04f58b84f7d2",
+  "elapsed_s": 7.77057,
+  "exact_public_roster_restored": true,
+  "no_target_specific_request": true,
+  "photometry_downloads": 0,
+  "private_checkpoint_verified": true,
+  "protected_access": false
+}

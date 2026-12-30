@@ -1,0 +1,48 @@
+{
+  "candidate_roster_sha256": "9e9faab88c819a44f633f3e8eeebce66434a8e9725c8e84684bd04f58b84f7d2",
+  "exact_prior_frozen_25_match": true,
+  "no_changed_roster": true,
+  "photometry_downloads": 0,
+  "protected_access": false,
+  "public_CDPP_only_candidate_hosts": 25,
+  "public_CDPP_only_candidate_pairs": 52,
+  "scope": "Recovery of missing temporary local public CDPP bytes using already committed exact original SHA-256 receipts; only nine public whole tables, since workspace unexpectedly reverted. No protected files, no new FITS, no targeted requests, no selection changes.",
+  "sector_counts": {
+    "105": {
+      "optimistic_50ppm_rows": 4,
+      "rows": 12996
+    },
+    "106": {
+      "optimistic_50ppm_rows": 30,
+      "rows": 12996
+    },
+    "107": {
+      "optimistic_50ppm_rows": 20,
+      "rows": 12998
+    },
+    "108": {
+      "optimistic_50ppm_rows": 26,
+      "rows": 10798
+    },
+    "109": {
+      "optimistic_50ppm_rows": 35,
+      "rows": 11062
+    },
+    "31": {
+      "optimistic_50ppm_rows": 13,
+      "rows": 19995
+    },
+    "32": {
+      "optimistic_50ppm_rows": 22,
+      "rows": 19992
+    },
+    "33": {
+      "optimistic_50ppm_rows": 36,
+      "rows": 19991
+    },
+    "34": {
+      "optimistic_50ppm_rows": 22,
+      "rows": 19993
+    }
+  }
+}

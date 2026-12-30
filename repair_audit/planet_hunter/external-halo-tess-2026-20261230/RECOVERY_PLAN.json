@@ -1,0 +1,53 @@
+{
+  "scope": "Recovery of missing temporary local public CDPP bytes using already committed exact original SHA-256 receipts; only nine public whole tables, since workspace unexpectedly reverted. No protected files, no new FITS, no targeted requests, no selection changes.",
+  "prior_frozen_25_sha256": "9e9faab88c819a44f633f3e8eeebce66434a8e9725c8e84684bd04f58b84f7d2",
+  "rule": "Compute optimistic 50 ppm, 1 h, 14 centers, threshold 7.1 on both early and late full CDPP sets; accept reconstruction as exact frozen host list only if canonical roster digest equals prior SHA, otherwise do not infer membership or amend.",
+  "receipts": [
+    {
+      "sector": 31,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2020296001109-s0031-s0031-00411_rms-cdpp.csv",
+      "sha256": "6c6d3f10debf19cddbbcecdad207d7f87c1cd2641ca047c98b765a08cfeafe24"
+    },
+    {
+      "sector": 32,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2020325171308-s0032-s0032-00419_rms-cdpp.csv",
+      "sha256": "a052888a7f4e31db42dc8f16e5413712ddd0fa6dcda1de2d1c27f6c489c15f1a"
+    },
+    {
+      "sector": 33,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2020353052505-s0033-s0033-00430_rms-cdpp.csv",
+      "sha256": "a6cc4777e00886b19785ddcbbc862bc65090f1eba41246fbddbc63fc803aa560"
+    },
+    {
+      "sector": 34,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2021014055106-s0034-s0034-00444_rms-cdpp.csv",
+      "sha256": "209a676d39992981bb50cfeb8d8ea7b0d37a51727499a3277c78b1f9bb139512"
+    },
+    {
+      "sector": 105,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026164215111-s0105-s0105-01146_rms-cdpp.csv",
+      "sha256": "8ffc33db13ab401c07b99ada232ad847a0e5eb1a5babca1d9ab97c3e7049c93d"
+    },
+    {
+      "sector": 106,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026192221110-s0106-s0106-01162_rms-cdpp.csv",
+      "sha256": "5397b02269b0de4e1891664b4252dd6285ae6a10e561f868b7a05eff279b3769"
+    },
+    {
+      "sector": 107,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026221140108-s0107-s0107-01170_rms-cdpp.csv",
+      "sha256": "155c02b4a55e33d56a6f5c7520aaaf9ba84fb8451c8965df8373eeb4b51822a3"
+    },
+    {
+      "sector": 108,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026250113507-s0108-s0108-01181_rms-cdpp.csv",
+      "sha256": "81e4e52e5d2ec3cf02fd63bde6cba697f512753dfb255402735f88ee03138b11"
+    },
+    {
+      "sector": 109,
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026278012106-s0109-s0109-01190_rms-cdpp.csv",
+      "sha256": "0accd489e2b5e5e3957265274b2f52371f59ebb541f4055d73a7f5084ad768a2"
+    }
+  ],
+  "budget": "One GET each, max 50s/4MB, stop on HTTP 429 or first failure; preserve all successful matching bytes. No repeated identical retrieval."
+}
