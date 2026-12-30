@@ -1,0 +1,174 @@
+{
+  "A_fit_count": 879,
+  "A_max_errors": {
+    "depth": 1.682681771697503e-16,
+    "error": 1.0028870095490916e-18,
+    "gain": 1.8553691916167736e-10,
+    "signed_z": 7.958078640513122e-13
+  },
+  "B_fit_count": 870,
+  "B_max_errors": {
+    "depth": 3.8147653438902474e-16,
+    "error": 2.721347452938616e-17,
+    "gain": 1.1732481652870774e-10,
+    "signed_z": 1.376759817262041e-12
+  },
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_noise_covariance_estimated": false,
+  "distinct_geometry_model_phase_pairs": 882,
+  "groups": {
+    "2_0": {
+      "counts": {
+        "both_positive": 2,
+        "complete_geometry_triples": 13,
+        "finite_pairs": 39,
+        "joint_negative_z3": 30,
+        "joint_negative_z5": 24,
+        "joint_positive_z3": 2,
+        "joint_positive_z5": 2,
+        "opposite_sign": 0,
+        "requested_pairs": 39
+      },
+      "same_phase_correlation": 0.9684890907901149,
+      "within_geometry_triple_centered_correlation": 0.9682859933946719
+    },
+    "2_1": {
+      "counts": {
+        "both_positive": 2,
+        "complete_geometry_triples": 13,
+        "finite_pairs": 39,
+        "joint_negative_z3": 16,
+        "joint_negative_z5": 9,
+        "joint_positive_z3": 2,
+        "joint_positive_z5": 2,
+        "opposite_sign": 1,
+        "requested_pairs": 39
+      },
+      "same_phase_correlation": 0.9602929228665382,
+      "within_geometry_triple_centered_correlation": 0.9604985230114026
+    },
+    "2_2": {
+      "counts": {
+        "both_positive": 7,
+        "complete_geometry_triples": 13,
+        "finite_pairs": 39,
+        "joint_negative_z3": 0,
+        "joint_negative_z5": 0,
+        "joint_positive_z3": 2,
+        "joint_positive_z5": 2,
+        "opposite_sign": 14,
+        "requested_pairs": 39
+      },
+      "same_phase_correlation": 0.8433185434753868,
+      "within_geometry_triple_centered_correlation": 0.8524762285665747
+    },
+    "3_0": {
+      "counts": {
+        "A_unestimable": 0,
+        "B_unestimable": 4,
+        "both_positive": 15,
+        "complete_geometry_triples": 11,
+        "finite_pairs": 41,
+        "joint_negative_z3": 2,
+        "joint_negative_z5": 1,
+        "joint_positive_z3": 1,
+        "joint_positive_z5": 0,
+        "opposite_sign": 16,
+        "requested_pairs": 45
+      },
+      "same_phase_correlation": 0.10690995713834336,
+      "within_geometry_triple_centered_correlation": 0.005621805747220024
+    },
+    "3_1": {
+      "counts": {
+        "A_unestimable": 0,
+        "B_unestimable": 4,
+        "both_positive": 13,
+        "complete_geometry_triples": 11,
+        "finite_pairs": 41,
+        "joint_negative_z3": 1,
+        "joint_negative_z5": 0,
+        "joint_positive_z3": 0,
+        "joint_positive_z5": 0,
+        "opposite_sign": 18,
+        "requested_pairs": 45
+      },
+      "same_phase_correlation": 0.06791425694869303,
+      "within_geometry_triple_centered_correlation": -0.06696658168321129
+    },
+    "3_2": {
+      "counts": {
+        "A_unestimable": 0,
+        "B_unestimable": 4,
+        "both_positive": 10,
+        "complete_geometry_triples": 11,
+        "finite_pairs": 41,
+        "joint_negative_z3": 0,
+        "joint_negative_z5": 0,
+        "joint_positive_z3": 0,
+        "joint_positive_z5": 0,
+        "opposite_sign": 20,
+        "requested_pairs": 45
+      },
+      "same_phase_correlation": -0.17017395517716852,
+      "within_geometry_triple_centered_correlation": -0.42938957740029954
+    },
+    "4_0": {
+      "counts": {
+        "A_unestimable": 1,
+        "B_unestimable": 0,
+        "both_positive": 26,
+        "complete_geometry_triples": 69,
+        "finite_pairs": 209,
+        "joint_negative_z3": 2,
+        "joint_negative_z5": 0,
+        "joint_positive_z3": 10,
+        "joint_positive_z5": 8,
+        "opposite_sign": 92,
+        "requested_pairs": 210
+      },
+      "same_phase_correlation": 0.748240854687709,
+      "within_geometry_triple_centered_correlation": 0.7614752599861289
+    },
+    "4_1": {
+      "counts": {
+        "A_unestimable": 1,
+        "B_unestimable": 0,
+        "both_positive": 30,
+        "complete_geometry_triples": 69,
+        "finite_pairs": 209,
+        "joint_negative_z3": 0,
+        "joint_negative_z5": 0,
+        "joint_positive_z3": 8,
+        "joint_positive_z5": 4,
+        "opposite_sign": 102,
+        "requested_pairs": 210
+      },
+      "same_phase_correlation": 0.6937092884944102,
+      "within_geometry_triple_centered_correlation": 0.7164108160195368
+    },
+    "4_2": {
+      "counts": {
+        "A_unestimable": 1,
+        "B_unestimable": 0,
+        "both_positive": 53,
+        "complete_geometry_triples": 69,
+        "finite_pairs": 209,
+        "joint_negative_z3": 0,
+        "joint_negative_z5": 0,
+        "joint_positive_z3": 2,
+        "joint_positive_z5": 2,
+        "opposite_sign": 99,
+        "requested_pairs": 210
+      },
+      "same_phase_correlation": 0.35770491093853435,
+      "within_geometry_triple_centered_correlation": 0.4101884762831154
+    }
+  },
+  "max_nested_gain_error": 9.458744898438454e-11,
+  "paired_finite": 867,
+  "protected_access": false,
+  "scope": "OBSERVED_PAIRED_FIXED_CLOCK_PHASE_CONTROL_COMOVEMENT_NOT_NULL_OR_FAP"
+}

@@ -1,0 +1,15 @@
+{
+  "scope": "OBSERVED_PAIRED_FIXED_CLOCK_PHASE_CONTROL_COMOVEMENT_NOT_NULL_OR_FAP",
+  "parent": "d30e914eb58dce80720dd0d43051ac4d5d7a1600",
+  "reference": "https://ntrs.nasa.gov/citations/20180001990",
+  "A_input_sha256": "34ce70758aa2c918b3c5c58ae0743294061977e785227d99c2fb87b6cc61d58b",
+  "B_input_sha256": "9c2130a9ea289b4fd707c0646d3228d7c219fa0a202d7912864b2f69b873e83e",
+  "A_reference_result_sha256": "b5f3b4674690095624a0428ffbd2a5a18a128516a5adddd235043be72b62b3cc",
+  "B_reference_result_sha256": "71772c2f947f2b11e09df6841f0cfc2355a3c971bce619a175561f97b9b9ef17",
+  "rule": "Every exact previously sealed distinct A-clock geometry, 98; both previous A/B grouped inputs, all three original primary-control phases 0.25, 0.5, 0.75. Use unchanged Kotlin finite-exposure profile, grouped covariance and normal solver with original three fixed white/OU covariance reference models. No B selection, no new data or fit of clock. Measure signed fixed-geometry depth/error at shifted phase separately in A/B. Unestimable template remains unavailable. Report exact finite same-phase pairs, sign agreement, joint counts at descriptive z=3 and z=5, per-dataset/model centered Pearson product and within-geometry triple-centered score correlation on complete triples only. No independence inference, null certification, p-value, model correction, new thresholds, FAP/FPP/NFPP.",
+  "method": "Independent Python finite-exposure profile, innovations whitening, QR and scalar projection verify all measured depth/error/z/gain; independent covariance formulas agree. These scores reuse selected clocks and may include astrophysical transits, cannot measure the actual stochastic cross-sector covariance. Distinguish observed phase-dependent score co-movement from a validated null law.",
+  "primary_profile_followup": {
+    "scope": "SAME_FIXED_PRIMARY_PLUS_CONTROL_MODEL",
+    "rule": "After completing the single-template diagnostic, test the specific shared-primary leakage hypothesis by adding the exact same A-frozen primary profile as a nuisance column in each independent fit, with the control clock unchanged. Use all 882 same geometry/model/phase pairs, no flux removal and no model parameter fitting in B except conditional depth and baseline; compare to the single-profile results, retain unavailable and complete-triple counts. A changed correlation is not evidence that the actual stochastic residuals are independent. No thresholds or probabilities."
+  }
+}

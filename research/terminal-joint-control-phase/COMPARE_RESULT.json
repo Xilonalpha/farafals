@@ -1,0 +1,44 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "input_sha256": {
+    "a.joint.tsv": "74f3b9160fec3395bc4980322a06191ec4b91e55bdfad4377cb4e11b3e9acc23",
+    "a.tsv": "ae2e10c93022ef14414582afd536f08546d802ae9e71f26835cc2a72c470fe83",
+    "b.joint.tsv": "175b0d1423b412631990259fbce36f0e2e23eba5982cfe518bdb88f4c06c7eef",
+    "b.tsv": "1a67a0c70f2e2633af07218c8c59103b686b53198150c680b5de4088cde97cf0"
+  },
+  "paired_finite": 867,
+  "protected_access": false,
+  "same_phase_tails": {
+    "negative_z3": {
+      "added": 1,
+      "joint": 19,
+      "original": 51,
+      "overlap": 18,
+      "removed": 33
+    },
+    "negative_z5": {
+      "added": 0,
+      "joint": 7,
+      "original": 34,
+      "overlap": 7,
+      "removed": 27
+    },
+    "positive_z3": {
+      "added": 0,
+      "joint": 27,
+      "original": 27,
+      "overlap": 27,
+      "removed": 0
+    },
+    "positive_z5": {
+      "added": 0,
+      "joint": 20,
+      "original": 20,
+      "overlap": 20,
+      "removed": 0
+    }
+  },
+  "scope": "OBSERVED_EXACT_SAME_ROUTE_PHASE_THRESHOLD_DIAGNOSTIC_NOT_FAP"
+}
