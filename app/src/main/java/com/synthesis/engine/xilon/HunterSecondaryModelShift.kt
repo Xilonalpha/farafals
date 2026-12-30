@@ -13,6 +13,59 @@ internal object HunterSecondaryModelShift {
         val rankingContrast get()=depth/conditionalError
     }
     data class Evidence(val discovery: Measurement,val validation: Measurement?)
+    /** Optional research-only digest of every actual A center, in visit order.
+     * Each 41-byte big-endian record: center raw bits, status (0 unavailable,
+     * 1 finite signed contrast, 2 nonrepresentable contrast), depth/error/
+     * contrast raw bits, inside/outside Int. Null uses zero placeholder words,
+     * not a measured zero. The B measurement remains a single A-fixed call.
+     * No additional fit, probability, or decision is introduced. */
+    data class ResearchEvidence(
+        val status: String, val visitedCenters: Long, val unavailableCenters: Long,
+        val finiteCenters: Long, val nonrepresentableCenters: Long, val positiveDepthCenters: Long,
+        val maximumFiniteSignedContrast: Double?, val minimumFiniteSignedContrast: Double?,
+        val orderedAOperandsSha256: String, val selectedA: Measurement?, val fixedB: Measurement?,
+        val bEvaluated: Boolean
+    )
+    class ResearchCapture(private val retainWord: ((ByteArray)->Unit)? = null) {
+        private val digest=java.security.MessageDigest.getInstance("SHA-256")
+        private val word=java.nio.ByteBuffer.allocate(41).order(java.nio.ByteOrder.BIG_ENDIAN)
+        private var visited=0L
+        private var unavailable=0L
+        private var finite=0L
+        private var nonrepresentable=0L
+        private var positive=0L
+        private var maximum:Double?=null
+        private var minimum:Double?=null
+        private var ended:ResearchEvidence?=null
+        private var started=false
+        internal fun begin(){ require(!started);started=true }
+        internal fun visit(center:Double,x:Measurement?) {
+            require(started&&ended==null)
+            val ratio=x?.rankingContrast
+            val status=when { x==null -> {unavailable++;0};ratio?.isFinite()==true -> {
+                finite++; val v=ratio
+                maximum=maximum?.let{maxOf(it,v)}?:v
+                minimum=minimum?.let{minOf(it,v)}?:v
+                1
+            };else -> {nonrepresentable++;2} }
+            if(x!=null&&x.depth>0)positive++
+            visited++
+            word.clear()
+            word.putLong(center.toRawBits()).put(status.toByte())
+                .putLong(x?.depth?.toRawBits()?:0L).putLong(x?.conditionalError?.toRawBits()?:0L)
+                .putLong(ratio?.toRawBits()?:0L).putInt(x?.inside?:0).putInt(x?.outside?:0)
+            require(word.position()==41)
+            digest.update(word.array())
+            retainWord?.invoke(word.array().copyOf())
+        }
+        internal fun finish(status:String,a:Measurement?=null,b:Measurement?=null,bEvaluated:Boolean=false) {
+            require(started&&ended==null&&visited==unavailable+finite+nonrepresentable&&positive<=finite+nonrepresentable)
+            ended=ResearchEvidence(status,visited,unavailable,finite,nonrepresentable,positive,maximum,minimum,
+                digest.digest().joinToString(""){"%02x".format(it)},a,b,bEvaluated)
+        }
+        fun receipt():ResearchEvidence=checkNotNull(ended){"Incomplete secondary research capture"}
+    }
+
     private data class Point(val phase: Double,val flux: Double,val weight: Double)
     private fun phase(t:Double,epoch:Double,period:Double):Double {
         val x=(t-epoch)/period
@@ -66,11 +119,22 @@ internal object HunterSecondaryModelShift {
     }
 
     fun evaluate(a:List<RawFitsCadence>,b:List<RawFitsCadence>,epoch:Double,period:Double,
-                 durationHours:Double,check:()->Unit={}):Evidence? {
-        if(a.isEmpty()||b.isEmpty()||a.last().btjd>=b.first().btjd)return null
+                 durationHours:Double,check:()->Unit={}):Evidence? =
+        evaluateInternal(a,b,epoch,period,durationHours,null,check)
+
+    fun evaluateCaptured(a:List<RawFitsCadence>,b:List<RawFitsCadence>,epoch:Double,period:Double,
+                         durationHours:Double,capture:ResearchCapture,check:()->Unit={}):Evidence? =
+        evaluateInternal(a,b,epoch,period,durationHours,capture,check)
+
+    private fun evaluateInternal(a:List<RawFitsCadence>,b:List<RawFitsCadence>,epoch:Double,period:Double,
+                 durationHours:Double,capture:ResearchCapture?,check:()->Unit):Evidence? {
+        capture?.begin()
+        if(a.isEmpty()||b.isEmpty()||a.last().btjd>=b.first().btjd){
+            capture?.finish("UNAVAILABLE_EMPTY_OR_OVERLAPPING_INPUT");return null
+        }
         val width=durationHours/24/period
-        val ar=points(a,epoch,period,width,check)?:return null
-        val br=points(b,epoch,period,width,check)?:return null
+        val ar=points(a,epoch,period,width,check)?:run {capture?.finish("UNAVAILABLE_A_INPUT");return null}
+        val br=points(b,epoch,period,width,check)?:run {capture?.finish("UNAVAILABLE_B_INPUT");return null}
         val fa=Folded(ar);val fb=Folded(br)
         // Each measured cadence can only alter membership at these boundaries.
         // Test a representative between successive boundaries, plus endpoints.
@@ -85,7 +149,9 @@ internal object HunterSecondaryModelShift {
         edges.sort()
         var best:Measurement?=null
         fun consider(center:Double) {
-            val x=fa.measure(center,width)?:return
+            val measured=fa.measure(center,width)
+            capture?.visit(center,measured)
+            val x=measured?:return
             if(x.depth>0&&(best==null||x.rankingContrast>best!!.rankingContrast))best=x
         }
         for(i in edges.indices){
@@ -93,7 +159,10 @@ internal object HunterSecondaryModelShift {
             if(i==0||i==edges.lastIndex)consider(edges[i])
             if(i>0&&edges[i]>edges[i-1])consider(edges[i-1]+(edges[i]-edges[i-1])/2)
         }
-        val discovered=best?:return null
-        return Evidence(discovered,fb.measure(discovered.phase,width))
+        val discovered=best?:run { capture?.finish("COMPLETED_NO_POSITIVE_A_NOMINATION");return null }
+        val validation=fb.measure(discovered.phase,width)
+        capture?.finish(if(validation==null)"COMPLETED_FIXED_B_UNAVAILABLE" else "COMPLETED_FIXED_B_MEASURED",
+            discovered,validation,true)
+        return Evidence(discovered,validation)
     }
 }

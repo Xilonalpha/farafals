@@ -1,0 +1,48 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "all_trace_words": 108108,
+  "capture_output_sha256": "739f829d84542c0b06ad7c1d29642d85e85ad23583b7e4c835de71625bbee9e6",
+  "cases": [
+    {
+      "actual_center_words": 48871,
+      "clock_index": 0,
+      "finite": 48871,
+      "independent_all_ordered_centers_membership_and_ratio_matches": true,
+      "max_independent_depth_abs_difference": 0.0,
+      "max_independent_error_abs_difference": 0.0,
+      "max_signed_ratio": 3.01925011598735,
+      "min_signed_ratio": -3.2505108060586907,
+      "nonrepresentable": 0,
+      "ordered_A_words_sha256": "ed4e513a3412873f1f6067b3a9aebb44bebfd533781f49c47fe1c5c69e6a5aa7",
+      "positive_depth": 19086,
+      "raw_bytes": 2003711,
+      "record_bytes": 41,
+      "selected_A_and_B_phase_bit_exact": true,
+      "unavailable": 0
+    },
+    {
+      "actual_center_words": 59237,
+      "clock_index": 1,
+      "finite": 59237,
+      "independent_all_ordered_centers_membership_and_ratio_matches": true,
+      "max_independent_depth_abs_difference": 0.0,
+      "max_independent_error_abs_difference": 0.0,
+      "max_signed_ratio": 6.281354441002227,
+      "min_signed_ratio": -3.8077530051205835,
+      "nonrepresentable": 0,
+      "ordered_A_words_sha256": "c02675e826e6095673b266ba6aa36d285fb4058d58828d6f2571a72b11fee87a",
+      "positive_depth": 24673,
+      "raw_bytes": 2428717,
+      "record_bytes": 41,
+      "selected_A_and_B_phase_bit_exact": true,
+      "unavailable": 0
+    }
+  ],
+  "input_sha256": "998b704d9889f09fac2eab183be62798ff3e1f94f474f8534b3dbc189510e099",
+  "local_raw_trace_bytes": 4432428,
+  "ordinary_prior_72_binary64_and_20_integer_counts_byte_identical": true,
+  "scope": "ACTUAL_RESEARCH_CAPTURE_ORIGINAL_SECONDARY_SELECTION_UNCHANGED_NOT_FAP",
+  "unavailable_and_interrupted_capture_fail_closed": true
+}

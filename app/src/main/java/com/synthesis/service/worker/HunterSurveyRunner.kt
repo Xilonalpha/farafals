@@ -1248,11 +1248,37 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("conditionalWhiteErrorPpm",ppm(it.conditionalError))
                         .put("inside",it.inside).put("outside",it.outside)
                 } ?: JSONObject.NULL
-                val shift = HunterSecondaryModelShift.evaluate(residualA,availableB,epoch,period,duration,check)
+                val secondaryCapture=if(state.researchCapture!=null)HunterSecondaryModelShift.ResearchCapture() else null
+                val shift = if(secondaryCapture==null)
+                    HunterSecondaryModelShift.evaluate(residualA,availableB,epoch,period,duration,check)
+                    else HunterSecondaryModelShift.evaluateCaptured(residualA,availableB,epoch,period,duration,secondaryCapture,check)
                 receipt.put("secondaryModelShift",shift?.let {
                     JSONObject().put("scope","A_ONLY_SECONDARY_PHASE_RANKED_BOX_NOT_DAVE_FAP")
                         .put("A",measure(it.discovery)).put("B_fixedASecondaryPhase",measure(it.validation))
                 } ?: JSONObject.NULL)
+                secondaryCapture?.receipt()?.let { evidence ->
+                    fun sourceDigest(rows:List<RawFitsCadence>,side:String):String =
+                        HunterBlsCheckpoint.identity("HUNTER_SECONDARY_RESEARCH_V1:$side:${epoch.toRawBits()}:${duration.toRawBits()}",
+                            pass,period,period,1,rows,checkActive=check).joinToString(""){"%02x".format(it)}
+                    receipt.put("secondaryResearchOperands",JSONObject()
+                        .put("scope","ACTUAL_A_SECONDARY_CENTER_VISITS_NOT_CALIBRATED_FAP")
+                        .put("status",evidence.status).put("visitedCenters",evidence.visitedCenters)
+                        .put("unavailableCenters",evidence.unavailableCenters)
+                        .put("finiteCenters",evidence.finiteCenters)
+                        .put("nonrepresentableCenters",evidence.nonrepresentableCenters)
+                        .put("positiveDepthCenters",evidence.positiveDepthCenters)
+                        .put("maximumFiniteSignedContrast",evidence.maximumFiniteSignedContrast?:JSONObject.NULL)
+                        .put("minimumFiniteSignedContrast",evidence.minimumFiniteSignedContrast?:JSONObject.NULL)
+                        .put("orderedAOperandsSha256",evidence.orderedAOperandsSha256)
+                        .put("recordBytes",41).put("periodBits",period.toRawBits().toString())
+                        .put("epochBits",epoch.toRawBits().toString()).put("durationHoursBits",duration.toRawBits().toString())
+                        .put("A_inputRows",residualA.size).put("B_inputRows",availableB.size)
+                        .put("A_inputSeriesSha256",sourceDigest(residualA,"A"))
+                        .put("B_inputSeriesSha256",sourceDigest(availableB,"B"))
+                        .put("A_selected",measure(evidence.selectedA)).put("B_fixedASelectedPhase",measure(evidence.fixedB))
+                        .put("B_evaluated",evidence.bEvaluated).put("nominationUsesHoldoutFlux",false)
+                        .put("calibrationEligible",false))
+                }
                 // Independent covariance and geometry review uses the original
                 // measured rows, even when the alternate trend cannot be aligned.
                 val exposure = 120.0/86400
