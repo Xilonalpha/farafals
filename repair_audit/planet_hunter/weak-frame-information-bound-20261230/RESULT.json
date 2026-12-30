@@ -1,0 +1,41 @@
+{
+  "actual_FAP": null,
+  "actual_FPP": null,
+  "actual_NFPP": null,
+  "actual_independent_certified_units": 0,
+  "capacities": {
+    "300_ppm": {
+      "hypothetical_units": 30,
+      "shortfall_under_independent_zero_exceedance_design": 338,
+      "zero_exceedance_one_sided_upper_bound_pct": "11.570331"
+    },
+    "800_ppm": {
+      "hypothetical_units": 30,
+      "shortfall_under_independent_zero_exceedance_design": 338,
+      "zero_exceedance_one_sided_upper_bound_pct": "11.570331"
+    },
+    "full_public_frame_detector_geometry": {
+      "hypothetical_units": 760,
+      "shortfall_under_independent_zero_exceedance_design": 0,
+      "zero_exceedance_one_sided_upper_bound_pct": "0.484203"
+    },
+    "weak_120_ppm": {
+      "hypothetical_units": 29,
+      "shortfall_under_independent_zero_exceedance_design": 339,
+      "zero_exceedance_one_sided_upper_bound_pct": "11.944487"
+    },
+    "weak_50_ppm": {
+      "hypothetical_units": 16,
+      "shortfall_under_independent_zero_exceedance_design": 352,
+      "zero_exceedance_one_sided_upper_bound_pct": "20.590721"
+    },
+    "weak_80_ppm": {
+      "hypothetical_units": 28,
+      "shortfall_under_independent_zero_exceedance_design": 340,
+      "zero_exceedance_one_sided_upper_bound_pct": "12.343612"
+    }
+  },
+  "minimum_independent_bernoulli_zero_exceedance_units": 368,
+  "not_a_change_to_original_10000_calibration_protocol": true,
+  "plan_sha256": "65c8cd494f881bc171ac989dcd4f0bc67c5f226e2d128745b40659fcb4a6200d"
+}

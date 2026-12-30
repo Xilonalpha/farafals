@@ -1,0 +1,9 @@
+{
+ "scope": "Counterfactual exact information limit for zero terminal exceedances, using previously established contextual detector/TIC geometric capacities, not a calibration, not a new protocol",
+ "confidence": "97.5% one-sided as frozen",
+ "target_upper": "1%",
+ "capacities": {"weak_50_ppm":16,"weak_80_ppm":28,"weak_120_ppm":29,"300_ppm":30,"800_ppm":30,"full_public_frame_detector_geometry":760},
+ "assumptions": "Hypothetical independent Bernoulli units, all terminal observations completed and zero exceedances. Neither independence nor eligibility nor zero terminal exceedances is established. Geometry is an upper bound conditional on this stricter detector-disjoint selection, not a bound for alternatives which demonstrate independence directly.",
+ "source": "Existing research commits 8718b38e2a7ff9d8d913400ab0aba8547fc7ccc0, fb5113f28960d9c7dff7bbf075740207788fd142",
+ "external_comparator": "Lastovka et al. 2026 https://doi.org/10.3847/1538-3881/aebbbc; https://zenodo.org/records/23504163 only publishes FP/NFP/PC event tables, not all searched denominator or FA rows. No transfer of probabilities."
+}
