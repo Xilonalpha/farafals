@@ -1,0 +1,1131 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "groups": [
+    {
+      "adjacent_block_links": 193,
+      "complete_blocks": 203,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.13952868418185674,
+        "mean": 0.0071005345358270576,
+        "min": -0.1155043804871805,
+        "n": 32
+      },
+      "orbit": 1,
+      "original_lag_A": 0.9979672378460396,
+      "original_lag_B": 0.7787325307307076,
+      "original_pair_corr": 0.7780909482890861,
+      "sector": 97,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.12526169987784297,
+        "mean": 0.0033728487431637266,
+        "min": -0.09370410653555913,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.09896363243305933,
+        "mean": -0.006021494619490083,
+        "min": -0.15865081533542358,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.7780909482890862,
+        "mean": 0.7780909482890859,
+        "min": 0.7780909482890853,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 50,
+      "complete_blocks": 59,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.4406530599540701,
+        "mean": 0.005784545425897391,
+        "min": -0.3573101321908738,
+        "n": 32
+      },
+      "orbit": 1,
+      "original_lag_A": 0.9959116005718743,
+      "original_lag_B": 0.8993540717013335,
+      "original_pair_corr": 0.8369557505868255,
+      "sector": 97,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.20319748896146891,
+        "mean": -0.04308445137926145,
+        "min": -0.31383409467100704,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.1982626032900737,
+        "mean": -0.054524548751928865,
+        "min": -0.2849009494188067,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.8369557505868259,
+        "mean": 0.8369557505868256,
+        "min": 0.836955750586825,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 193,
+      "complete_blocks": 203,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.17999924426127767,
+        "mean": 0.011796451094715579,
+        "min": -0.12846167133518288,
+        "n": 32
+      },
+      "orbit": 1,
+      "original_lag_A": 0.9793346767752706,
+      "original_lag_B": 0.25783444890604973,
+      "original_pair_corr": 0.24067585122386012,
+      "sector": 97,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.13100049438911426,
+        "mean": 0.004997277192529669,
+        "min": -0.13828508753441962,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.1398069347538547,
+        "mean": -0.005731116745156081,
+        "min": -0.1424588306596749,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.24067585122386015,
+        "mean": 0.24067585122386004,
+        "min": 0.24067585122385995,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 50,
+      "complete_blocks": 59,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.22459889277806028,
+        "mean": -0.011711334393727199,
+        "min": -0.337518148634102,
+        "n": 32
+      },
+      "orbit": 1,
+      "original_lag_A": 0.9703403899295672,
+      "original_lag_B": 0.46881930294502505,
+      "original_pair_corr": 0.2910516987094463,
+      "sector": 97,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.2740849613071106,
+        "mean": -0.020768692768077548,
+        "min": -0.38708781757434796,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.17079056971801088,
+        "mean": -0.0650056414700557,
+        "min": -0.3081826821037468,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.29105169870944647,
+        "mean": 0.2910516987094463,
+        "min": 0.2910516987094462,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 192,
+      "complete_blocks": 202,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.16484475285228123,
+        "mean": 0.007187930723326054,
+        "min": -0.11819211181628114,
+        "n": 32
+      },
+      "orbit": 2,
+      "original_lag_A": 0.9982428938790652,
+      "original_lag_B": 0.9618886484086441,
+      "original_pair_corr": 0.9544104390269256,
+      "sector": 97,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.09933352272787585,
+        "mean": 0.004190360209182455,
+        "min": -0.09475574399006448,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.09493334409392608,
+        "mean": 8.502246506883774e-05,
+        "min": -0.12083206903113444,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.9544104390269257,
+        "mean": 0.9544104390269254,
+        "min": 0.954410439026925,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 53,
+      "complete_blocks": 61,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.20791742021426277,
+        "mean": 0.026533546310527747,
+        "min": -0.16541546028729806,
+        "n": 32
+      },
+      "orbit": 2,
+      "original_lag_A": 0.996488426842789,
+      "original_lag_B": 0.9790313324687785,
+      "original_pair_corr": 0.96951910402802,
+      "sector": 97,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.18676943588333536,
+        "mean": -0.03733106691769811,
+        "min": -0.39581964429430366,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.16080709012086775,
+        "mean": -0.045811611454511805,
+        "min": -0.3938903928740129,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.9695191040280202,
+        "mean": 0.96951910402802,
+        "min": 0.9695191040280196,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 192,
+      "complete_blocks": 202,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.10581241763643984,
+        "mean": 0.0007888502849039301,
+        "min": -0.15027006605749677,
+        "n": 32
+      },
+      "orbit": 2,
+      "original_lag_A": 0.9640297100256093,
+      "original_lag_B": 0.48856483915141846,
+      "original_pair_corr": 0.20576718783601883,
+      "sector": 97,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.18360970657765577,
+        "mean": 0.013235787067807377,
+        "min": -0.16463589901259776,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.12119928824871894,
+        "mean": -0.0014181703589587731,
+        "min": -0.1643021115098126,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.20576718783601888,
+        "mean": 0.20576718783601883,
+        "min": 0.20576718783601872,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 53,
+      "complete_blocks": 61,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.3102539175887736,
+        "mean": 0.028532458283973466,
+        "min": -0.24294487150729444,
+        "n": 32
+      },
+      "orbit": 2,
+      "original_lag_A": 0.9296592932279555,
+      "original_lag_B": 0.5741212178920106,
+      "original_pair_corr": 0.29507547509352383,
+      "sector": 97,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.2451646712052657,
+        "mean": 0.01038266702568679,
+        "min": -0.34668224672161374,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.2905688105651625,
+        "mean": -0.019265537170676687,
+        "min": -0.198676820936693,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.295075475093524,
+        "mean": 0.29507547509352383,
+        "min": 0.2950754750935237,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 192,
+      "complete_blocks": 205,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.1332699300883439,
+        "mean": 0.005578466784199515,
+        "min": -0.13917790083471168,
+        "n": 32
+      },
+      "orbit": 3,
+      "original_lag_A": 0.9980773599180848,
+      "original_lag_B": 0.8725285331216416,
+      "original_pair_corr": 0.7685020295686747,
+      "sector": 97,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.1320079654202314,
+        "mean": 0.010599120418465894,
+        "min": -0.1336758714402235,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.14105963478184685,
+        "mean": 0.0056404578230896205,
+        "min": -0.11825496311413454,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.7685020295686753,
+        "mean": 0.7685020295686749,
+        "min": 0.7685020295686745,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 48,
+      "complete_blocks": 59,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.3569080112400428,
+        "mean": 0.019743649677229348,
+        "min": -0.36688502492978137,
+        "n": 32
+      },
+      "orbit": 3,
+      "original_lag_A": 0.9974853484007675,
+      "original_lag_B": 0.9483165986260367,
+      "original_pair_corr": 0.7918587204361693,
+      "sector": 97,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.21521256141875358,
+        "mean": -0.03100243951877306,
+        "min": -0.368270023790773,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.23227371285906664,
+        "mean": -0.05225824896404229,
+        "min": -0.2708070635227679,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.7918587204361696,
+        "mean": 0.7918587204361693,
+        "min": 0.791858720436169,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 192,
+      "complete_blocks": 205,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.15599729168661777,
+        "mean": 0.013307741318754982,
+        "min": -0.09242928942068196,
+        "n": 32
+      },
+      "orbit": 3,
+      "original_lag_A": 0.9739765550266778,
+      "original_lag_B": 0.8009985673813187,
+      "original_pair_corr": -0.09545994427673714,
+      "sector": 97,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.1402940605473056,
+        "mean": 0.00811138280808938,
+        "min": -0.15775328037637787,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.1608829366643655,
+        "mean": 0.0118590929856254,
+        "min": -0.226929907175794,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": -0.09545994427673708,
+        "mean": -0.09545994427673715,
+        "min": -0.0954599442767372,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 48,
+      "complete_blocks": 59,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.24464508600638085,
+        "mean": -0.003054652368606004,
+        "min": -0.21522936976577337,
+        "n": 32
+      },
+      "orbit": 3,
+      "original_lag_A": 0.9509974332236995,
+      "original_lag_B": 0.9341007489708779,
+      "original_pair_corr": -0.12443499013202584,
+      "sector": 97,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.2717853610928617,
+        "mean": -0.012042194196578813,
+        "min": -0.2796960003771115,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.31305037554615583,
+        "mean": -0.01050157397065564,
+        "min": -0.28958569114661564,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": -0.12443499013202579,
+        "mean": -0.12443499013202586,
+        "min": -0.1244349901320259,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 137,
+      "complete_blocks": 151,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.2805181304550972,
+        "mean": -0.009847177261303002,
+        "min": -0.11986991538688262,
+        "n": 32
+      },
+      "orbit": 4,
+      "original_lag_A": 0.9955788997469265,
+      "original_lag_B": 0.9239821558788412,
+      "original_pair_corr": 0.5052869635456229,
+      "sector": 97,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.25181350920270107,
+        "mean": -0.005959901830652432,
+        "min": -0.17301338996725427,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.13398517973861165,
+        "mean": -0.029785578056818397,
+        "min": -0.17045602863720424,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.5052869635456231,
+        "mean": 0.505286963545623,
+        "min": 0.5052869635456226,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 37,
+      "complete_blocks": 43,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.22893859146115628,
+        "mean": 0.017489297053743042,
+        "min": -0.4835903676496833,
+        "n": 32
+      },
+      "orbit": 4,
+      "original_lag_A": 0.9932799607679876,
+      "original_lag_B": 0.9659262888275759,
+      "original_pair_corr": 0.44525016811821433,
+      "sector": 97,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.30846977940312215,
+        "mean": -0.021231865809133513,
+        "min": -0.30292001833789267,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.40035665527281045,
+        "mean": 0.0073281086237000585,
+        "min": -0.2510719263389021,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.4452501681182147,
+        "mean": 0.4452501681182144,
+        "min": 0.44525016811821416,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 137,
+      "complete_blocks": 151,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.13257234439409615,
+        "mean": -0.012011349422167254,
+        "min": -0.1905344510362334,
+        "n": 32
+      },
+      "orbit": 4,
+      "original_lag_A": 0.9770736772922892,
+      "original_lag_B": 0.8974945155690432,
+      "original_pair_corr": -0.030015786907119042,
+      "sector": 97,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.18363806550767509,
+        "mean": 0.00512054412421681,
+        "min": -0.18101862975255578,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.1766889052979177,
+        "mean": -0.031103147181865562,
+        "min": -0.18117992367663094,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": -0.030015786907119018,
+        "mean": -0.030015786907119042,
+        "min": -0.030015786907119067,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 37,
+      "complete_blocks": 43,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.3288370254007736,
+        "mean": 0.037174361084778604,
+        "min": -0.444052806974456,
+        "n": 32
+      },
+      "orbit": 4,
+      "original_lag_A": 0.969150574614557,
+      "original_lag_B": 0.9560634194318354,
+      "original_pair_corr": -0.12953890804849055,
+      "sector": 97,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.43255102785953503,
+        "mean": -0.015391633627485274,
+        "min": -0.3695048744284718,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.38248517420056594,
+        "mean": -0.007694010507878124,
+        "min": -0.3289749149328651,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": -0.12953890804849053,
+        "mean": -0.1295389080484906,
+        "min": -0.12953890804849066,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 172,
+      "complete_blocks": 181,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.20540595563652098,
+        "mean": -0.023842677264489527,
+        "min": -0.16779077587719646,
+        "n": 32
+      },
+      "orbit": 1,
+      "original_lag_A": 0.9901439763199429,
+      "original_lag_B": 0.8835082485381782,
+      "original_pair_corr": 0.45581123321140166,
+      "sector": 98,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.17451879634469153,
+        "mean": -0.00870672079540234,
+        "min": -0.1661987737734685,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.21466865087847095,
+        "mean": 0.019423614756149524,
+        "min": -0.17225628001934684,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.4558112332114019,
+        "mean": 0.45581123321140166,
+        "min": 0.4558112332114015,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 47,
+      "complete_blocks": 55,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.3001944728542349,
+        "mean": 0.03577570105321885,
+        "min": -0.1226726362567823,
+        "n": 32
+      },
+      "orbit": 1,
+      "original_lag_A": 0.9785541934673443,
+      "original_lag_B": 0.9423248149865354,
+      "original_pair_corr": 0.4909681733353584,
+      "sector": 98,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.2507272997150593,
+        "mean": -0.02967105377530713,
+        "min": -0.3008684203473089,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.20416882911777204,
+        "mean": -0.011658253953588514,
+        "min": -0.3313618084818365,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.4909681733353585,
+        "mean": 0.49096817333535847,
+        "min": 0.4909681733353583,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 172,
+      "complete_blocks": 181,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.12768045285055113,
+        "mean": -0.013051230052951734,
+        "min": -0.20377258115084396,
+        "n": 32
+      },
+      "orbit": 1,
+      "original_lag_A": 0.9781087663303952,
+      "original_lag_B": 0.5182807826154634,
+      "original_pair_corr": 0.010561473379245876,
+      "sector": 98,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.09981571198956624,
+        "mean": -0.007658130829183036,
+        "min": -0.11802643502904712,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.19487105384639447,
+        "mean": -0.013682893902730787,
+        "min": -0.17011239465466813,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.010561473379245899,
+        "mean": 0.010561473379245883,
+        "min": 0.010561473379245867,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 47,
+      "complete_blocks": 55,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.3527169413857078,
+        "mean": 0.03811316764581918,
+        "min": -0.21818489125955645,
+        "n": 32
+      },
+      "orbit": 1,
+      "original_lag_A": 0.9382731089843837,
+      "original_lag_B": 0.6868186023661433,
+      "original_pair_corr": -0.005403959029772421,
+      "sector": 98,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.2237986964069086,
+        "mean": -0.021948494361265933,
+        "min": -0.2539046143666004,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.17587034105867236,
+        "mean": -0.07663392683578885,
+        "min": -0.3117749397777449,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": -0.005403959029772413,
+        "mean": -0.005403959029772433,
+        "min": -0.0054039590297724534,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 156,
+      "complete_blocks": 167,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.120365748590269,
+        "mean": 0.009699763653604834,
+        "min": -0.1917504152629371,
+        "n": 32
+      },
+      "orbit": 2,
+      "original_lag_A": 0.9926378865885404,
+      "original_lag_B": 0.9825827127186647,
+      "original_pair_corr": 0.7144790812469474,
+      "sector": 98,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.09624435854842207,
+        "mean": -0.018527970205738455,
+        "min": -0.21607938514818625,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.10896527516749513,
+        "mean": -0.0046644275278061335,
+        "min": -0.15431342375518356,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.7144790812469476,
+        "mean": 0.7144790812469473,
+        "min": 0.7144790812469469,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 38,
+      "complete_blocks": 47,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.3195134192454104,
+        "mean": 0.03382915269291403,
+        "min": -0.3111901003811778,
+        "n": 32
+      },
+      "orbit": 2,
+      "original_lag_A": 0.9867510163942292,
+      "original_lag_B": 0.991971760661535,
+      "original_pair_corr": 0.6984491725306095,
+      "sector": 98,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.3946138602256165,
+        "mean": -0.04713159280157572,
+        "min": -0.30843910194365753,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.23247016023490888,
+        "mean": -0.048379445479990194,
+        "min": -0.38977664531905787,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.6984491725306097,
+        "mean": 0.6984491725306095,
+        "min": 0.6984491725306091,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 156,
+      "complete_blocks": 167,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.18575810601268883,
+        "mean": 0.002523433407309384,
+        "min": -0.18040581133023414,
+        "n": 32
+      },
+      "orbit": 2,
+      "original_lag_A": 0.9802645728321367,
+      "original_lag_B": 0.5271630544976086,
+      "original_pair_corr": 0.3093785987147225,
+      "sector": 98,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.11691974596553255,
+        "mean": -0.009959109806264209,
+        "min": -0.23990011585014456,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.1587213697080921,
+        "mean": 0.000977627248898355,
+        "min": -0.15711962005990204,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.30937859871472273,
+        "mean": 0.3093785987147226,
+        "min": 0.30937859871472245,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 38,
+      "complete_blocks": 47,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.3191687116734319,
+        "mean": 0.006681947260433243,
+        "min": -0.2689873043320535,
+        "n": 32
+      },
+      "orbit": 2,
+      "original_lag_A": 0.96968795159201,
+      "original_lag_B": 0.5517895510616326,
+      "original_pair_corr": 0.45576528624163304,
+      "sector": 98,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.3375761304789853,
+        "mean": -0.0039188742947417875,
+        "min": -0.31321832562927115,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.2830745092497729,
+        "mean": -0.04070440680388188,
+        "min": -0.35668444327818755,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.455765286241633,
+        "mean": 0.4557652862416328,
+        "min": 0.45576528624163265,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 157,
+      "complete_blocks": 169,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.14404797646343612,
+        "mean": 0.005176235057821248,
+        "min": -0.15507657676428874,
+        "n": 32
+      },
+      "orbit": 3,
+      "original_lag_A": 0.9924770195152895,
+      "original_lag_B": 0.9379411493792627,
+      "original_pair_corr": 0.2056992430530912,
+      "sector": 98,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.1497651887828006,
+        "mean": 0.012316121770590736,
+        "min": -0.1814415324926094,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.14939492159769868,
+        "mean": -0.0016554063463012467,
+        "min": -0.15727540048495633,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.20569924305309129,
+        "mean": 0.20569924305309123,
+        "min": 0.20569924305309112,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 38,
+      "complete_blocks": 49,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.3494018229427229,
+        "mean": 0.019049601221698007,
+        "min": -0.3522753624194928,
+        "n": 32
+      },
+      "orbit": 3,
+      "original_lag_A": 0.9875700656527883,
+      "original_lag_B": 0.9748239957097068,
+      "original_pair_corr": 0.1927537373161474,
+      "sector": 98,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.35490075312532476,
+        "mean": -0.028013582268228553,
+        "min": -0.37067046398968323,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.4672249655140309,
+        "mean": -0.012860363720965023,
+        "min": -0.4576967654823928,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.19275373731614745,
+        "mean": 0.19275373731614737,
+        "min": 0.1927537373161473,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 157,
+      "complete_blocks": 169,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.17514853495635974,
+        "mean": -0.001963031074555573,
+        "min": -0.17546881374167292,
+        "n": 32
+      },
+      "orbit": 3,
+      "original_lag_A": 0.968644550715697,
+      "original_lag_B": 0.8948524235030191,
+      "original_pair_corr": 0.14297595086468676,
+      "sector": 98,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.2014617808434447,
+        "mean": 0.025621318787577292,
+        "min": -0.1240764758223786,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.12612208436208014,
+        "mean": -0.004530160429197614,
+        "min": -0.19690471432646445,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.14297595086468676,
+        "mean": 0.14297595086468673,
+        "min": 0.14297595086468667,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 38,
+      "complete_blocks": 49,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.2160368699674081,
+        "mean": 0.0001153843780511499,
+        "min": -0.4174997664568128,
+        "n": 32
+      },
+      "orbit": 3,
+      "original_lag_A": 0.9518251180571843,
+      "original_lag_B": 0.9500725817369604,
+      "original_pair_corr": 0.13088556836526868,
+      "sector": 98,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.6021111570823877,
+        "mean": 0.027818779293636495,
+        "min": -0.2818032091162839,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.34395469203216567,
+        "mean": -0.03890416179412237,
+        "min": -0.31970391038163265,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.1308855683652687,
+        "mean": 0.13088556836526866,
+        "min": 0.13088556836526863,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 133,
+      "complete_blocks": 151,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.1336786539116306,
+        "mean": -0.01441683912949911,
+        "min": -0.18194209936231295,
+        "n": 32
+      },
+      "orbit": 4,
+      "original_lag_A": 0.9895798870601985,
+      "original_lag_B": 0.9751893102657223,
+      "original_pair_corr": 0.14684456473103172,
+      "sector": 98,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.27376595079273097,
+        "mean": -0.021664442948064546,
+        "min": -0.17406110102648453,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.17104903990420747,
+        "mean": -0.004227903938771748,
+        "min": -0.1646703537128893,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.14684456473103177,
+        "mean": 0.1468445647310317,
+        "min": 0.14684456473103163,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 34,
+      "complete_blocks": 42,
+      "flux": "SAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.2573917159396003,
+        "mean": -0.056613407055726025,
+        "min": -0.4964423517457886,
+        "n": 32
+      },
+      "orbit": 4,
+      "original_lag_A": 0.9649379252728506,
+      "original_lag_B": 0.986117151282799,
+      "original_pair_corr": 0.18173967776379438,
+      "sector": 98,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.27007270611385076,
+        "mean": -0.031063801713504983,
+        "min": -0.4028803855949272,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.2153666215918736,
+        "mean": -0.037250302214596645,
+        "min": -0.31163394409148876,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.18173967776379452,
+        "mean": 0.18173967776379443,
+        "min": 0.18173967776379435,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 133,
+      "complete_blocks": 151,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.14846424368408823,
+        "mean": -0.011800828862469102,
+        "min": -0.1627489726415732,
+        "n": 32
+      },
+      "orbit": 4,
+      "original_lag_A": 0.9852477660850566,
+      "original_lag_B": 0.8128494164131548,
+      "original_pair_corr": 0.2223007776613683,
+      "sector": 98,
+      "size_cadences": 30,
+      "synchronized_lag_A": {
+        "max": 0.24016785668418492,
+        "mean": -0.028863680055559393,
+        "min": -0.23412983912992355,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.16825903890314398,
+        "mean": 0.0002153353968934223,
+        "min": -0.11541326308345641,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.22230077766136844,
+        "mean": 0.22230077766136835,
+        "min": 0.22230077766136827,
+        "n": 32
+      }
+    },
+    {
+      "adjacent_block_links": 34,
+      "complete_blocks": 42,
+      "flux": "PDCSAP_FLUX",
+      "independent_shuffle": {
+        "max": 0.20891132441915064,
+        "mean": -0.0480440581036219,
+        "min": -0.40540665746672466,
+        "n": 32
+      },
+      "orbit": 4,
+      "original_lag_A": 0.950449622765339,
+      "original_lag_B": 0.9106948930393449,
+      "original_pair_corr": 0.16495435461560923,
+      "sector": 98,
+      "size_cadences": 90,
+      "synchronized_lag_A": {
+        "max": 0.34180372983093393,
+        "mean": -0.017213981923455766,
+        "min": -0.5368779999315533,
+        "n": 32
+      },
+      "synchronized_lag_B": {
+        "max": 0.2900033759494853,
+        "mean": -0.04739356895026604,
+        "min": -0.3181122699603121,
+        "n": 32
+      },
+      "synchronized_shuffle": {
+        "max": 0.1649543546156093,
+        "mean": 0.16495435461560923,
+        "min": 0.16495435461560914,
+        "n": 32
+      }
+    }
+  ],
+  "protected_access": false,
+  "same_time_sync_invariance": 1024,
+  "scope": "DESCRIPTIVE_BLOCK_SHUFFLE_COUNTEREXAMPLE_NOT_CALIBRATION",
+  "tests": 1024
+}
