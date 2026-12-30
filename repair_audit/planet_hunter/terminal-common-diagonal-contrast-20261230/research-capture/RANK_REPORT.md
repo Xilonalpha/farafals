@@ -1,0 +1,7 @@
+# Reconciled all reached fixed A ranks on the research contrast scale
+
+On the exact newly compiled worker artifact and verified direct per-pass inverse-variance weight, mapped 36/36 actual native A-selected rank receipts using their sealed conditional z² and 56/56 executed alternate A ranks using W*SR². For each executed rank roster the ordered IEEE period hash matches the original frozen selection and the explicit worker lane. Three alternate nominations in the grouped first pass were not executed because that lane is NOT_APPLICABLE_TO_NOMINATION_POLICY after the original branch; they are not assigned zero.
+
+Grouped standard pass 1 observed grid Q=30849.6838; native rank maximum Q=31267.3676. Grouped residual pass 2 observed standard Q=394.95665949502416, native selected Q=394.95665949497004, alternate selected Q=223.1809. Native pass 1 standard Q=1824.1518, native selected Q=2003.4132, alternate selected Q=1013.3227. There are only three exact common native/alternate trial periods in that last pass and none in the grouped residual pass. The already verified coherent local A lane has Q=2100.1538 with a different two-intercept nuisance model. These are selected local contrast scales, not a population-wide ranking or independent trials.
+
+No change to the actual motor, gates, thresholds or protected populations. This closes the accounting of the reached fixed-rank A operands on these two exact fixtures, not the whole adaptive terminal family, the null distribution or independent sensitivity. No calibrated FAP/FPP/NFPP.
