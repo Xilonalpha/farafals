@@ -1,0 +1,18 @@
+{
+  "FAP": null,
+  "actual_null_certified": 0,
+  "additional_positive_original_count": 825,
+  "excluded_from_1216": 20,
+  "final_exclusion_count": 13722,
+  "frozen_bytes": 108995,
+  "frozen_hosts": 1196,
+  "frozen_sha256": "dc3b48b2b10a7009237bbcc0c5d4b91bacffbbca0123fb2da7d50cc9bbdfbf00",
+  "nominal_historical_eligible_metadata": 1216,
+  "photometry_downloads": 0,
+  "plan_sha256": "30c86aa243da06024e88ee7f8686dae4b5fcd521d4c12e3846a38fd744ea3d19",
+  "previous_exclusion_count": 12897,
+  "protected_access": false,
+  "protected_check_performed": false,
+  "release_for_individual_data": false,
+  "scope": "EXTERNAL_KEPLER_HISTORICAL_NO_TCE_FRAME_PREBLIND_NOT_RELEASED"
+}
