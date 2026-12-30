@@ -1,0 +1,932 @@
+[
+  {
+    "expected_full_bytes": 7803508,
+    "file": "Dr3Neighbourhood_91033_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "d133311b6018c7df63a22d0287899598",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 7803507,
+        "etag_matches_official_md5": true,
+        "sha256": "49c53e3692f7840eb776e68f843cc8f0c30a94c386e6c958334b0ee8d3b79668",
+        "start": 7672436
+      },
+      {
+        "bytes": 3634397,
+        "end": 3634396,
+        "etag_matches_official_md5": true,
+        "sha256": "d159ced9cad1f6e57b8937d4aee12b4e3e27e40409a304de29c5fe8894bfbb22",
+        "start": 0
+      }
+    ],
+    "region": "91033",
+    "rows": 646158,
+    "transfer_bytes": 3765469
+  },
+  {
+    "expected_full_bytes": 136361,
+    "file": "VariEclipsingBinary_91033_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "8992cc38f99959ec9c2d5c8890ae0df1",
+    "ranges": [],
+    "region": "91033",
+    "rows": 693,
+    "sha256": "f53681d07cdbca50a8d38e5c1b66f68a505ef810fc9c780451216a0d75a96c2a",
+    "transfer_bytes": 136361
+  },
+  {
+    "expected_full_bytes": 18310099,
+    "file": "Dr3Neighbourhood_A02322_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "a4807628dfb0d901b8b51387268e07d0",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 18310098,
+        "etag_matches_official_md5": true,
+        "sha256": "bbf2eeb24d9d7ffb2d59e73e1acf94ee0f516d167362b21eed9083c55d38a2af",
+        "start": 18179027
+      },
+      {
+        "bytes": 6282123,
+        "end": 6282122,
+        "etag_matches_official_md5": true,
+        "sha256": "4bba3b3c5d59b11b89ae9d60c098bbc58504e5ad38e69f7d73c58f5e53790fb6",
+        "start": 0
+      },
+      {
+        "bytes": 87337,
+        "end": 18179026,
+        "etag_matches_official_md5": true,
+        "sha256": "cffe921675560fbdf21643cb6eb6fa6bd4fc04d8a532582f966d1c94708b87c8",
+        "start": 18091690
+      }
+    ],
+    "region": "A02322",
+    "rows": 1720554,
+    "transfer_bytes": 6500532
+  },
+  {
+    "expected_full_bytes": 321715,
+    "file": "VariEclipsingBinary_A02322_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "7f232f35d40a9da4c9f55694be11f22c",
+    "ranges": [],
+    "region": "A02322",
+    "rows": 1996,
+    "sha256": "ce8e3226e9b50c891f05cceb3b9ec215c7843591785531252515964c7d23474a",
+    "transfer_bytes": 321715
+  },
+  {
+    "expected_full_bytes": 16894493,
+    "file": "Dr3Neighbourhood_A20020_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "b12c8fc8a0dfdb12636f86e49ca5e90f",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 16894492,
+        "etag_matches_official_md5": true,
+        "sha256": "f2e4a592cba4a8423615b17cb8266c96971a2ee05e88f53a4e808a6cb54eb334",
+        "start": 16763421
+      },
+      {
+        "bytes": 6357592,
+        "end": 6357591,
+        "etag_matches_official_md5": true,
+        "sha256": "57ee008d7a7aef2d0cacecfc65070df1c875617594c657ad3df8e3eb579b0f0d",
+        "start": 0
+      },
+      {
+        "bytes": 56410,
+        "end": 16763420,
+        "etag_matches_official_md5": true,
+        "sha256": "29d3be32cc805674b3e02f1f7bddfd26903d006b2610bac93d0df753411cdfe5",
+        "start": 16707011
+      }
+    ],
+    "region": "A20020",
+    "rows": 1514150,
+    "transfer_bytes": 6545074
+  },
+  {
+    "expected_full_bytes": 323496,
+    "file": "VariEclipsingBinary_A20020_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "6bafe23d971958935298c1c2ba009c29",
+    "ranges": [],
+    "region": "A20020",
+    "rows": 2046,
+    "sha256": "39331edc8fc1d4981e0dd42da58de5313a8f235771f59f3b37d7c01be54aa25c",
+    "transfer_bytes": 323496
+  },
+  {
+    "expected_full_bytes": 10044045,
+    "file": "Dr3Neighbourhood_A01221_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "75a4e3b6efb4c267820435a638ced02d",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 10044044,
+        "etag_matches_official_md5": true,
+        "sha256": "edf25d875b730be58f88c2750f52cec8dbd5ed69227114e1a91547025bf0dd86",
+        "start": 9912973
+      },
+      {
+        "bytes": 3812515,
+        "end": 3812514,
+        "etag_matches_official_md5": true,
+        "sha256": "eb5d2d3d38db2529cdbfc49e01428b6dd77a65a113d34b96304953b9bfae9513",
+        "start": 0
+      }
+    ],
+    "region": "A01221",
+    "rows": 923433,
+    "transfer_bytes": 3943587
+  },
+  {
+    "expected_full_bytes": 150756,
+    "file": "VariEclipsingBinary_A01221_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "e991fc8266a43d6b3bd25d9e3ab485ea",
+    "ranges": [],
+    "region": "A01221",
+    "rows": 802,
+    "sha256": "461949522f6ed56684a65242a3389b7f7af1635741f0ea643b1ed57be8430d03",
+    "transfer_bytes": 150756
+  },
+  {
+    "expected_full_bytes": 10181257,
+    "file": "Dr3Neighbourhood_A02032_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "7f6f8b5485581eadf9539386a175c072",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 10181256,
+        "etag_matches_official_md5": true,
+        "sha256": "0375ca14608bbce3eb473d99e0ad83af858e0729e1553a7e76699ba0ce84bf6b",
+        "start": 10050185
+      },
+      {
+        "bytes": 3867975,
+        "end": 3867974,
+        "etag_matches_official_md5": true,
+        "sha256": "523d0d8373c8de5071f0c57d3dbbbc37369a378320c7ff124551e524f7018c4d",
+        "start": 0
+      }
+    ],
+    "region": "A02032",
+    "rows": 935238,
+    "transfer_bytes": 3999047
+  },
+  {
+    "expected_full_bytes": 192266,
+    "file": "VariEclipsingBinary_A02032_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "1a6bd9eb099ee7f11af2ec45bb4c3838",
+    "ranges": [],
+    "region": "A02032",
+    "rows": 1111,
+    "sha256": "6f72968fd703c2997ded6ea771bb0dcfce14ce9c2952fc02fa675e1d21ac12e2",
+    "transfer_bytes": 192266
+  },
+  {
+    "expected_full_bytes": 15325845,
+    "file": "Dr3Neighbourhood_A02120_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "aecccdc90a3389d45ce13e5396b998fe",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 15325844,
+        "etag_matches_official_md5": true,
+        "sha256": "33a25d28d66dc19ce13d18b2475993211eafe92d710a2a904efa69470e8c6d3d",
+        "start": 15194773
+      },
+      {
+        "bytes": 5509843,
+        "end": 5509842,
+        "etag_matches_official_md5": true,
+        "sha256": "6756aa0ea4775d656c4b6bb531d13ad903209f531e9b840437e11beb98811345",
+        "start": 0
+      },
+      {
+        "bytes": 40733,
+        "end": 15194772,
+        "etag_matches_official_md5": true,
+        "sha256": "15f41b451eb30694764bb2670cdf84a4a3363c6acabad58e67c53d58171eae73",
+        "start": 15154040
+      }
+    ],
+    "region": "A02120",
+    "rows": 1433232,
+    "transfer_bytes": 5681648
+  },
+  {
+    "expected_full_bytes": 260658,
+    "file": "VariEclipsingBinary_A02120_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "792de3c4526a90d18e59ed6c75900707",
+    "ranges": [],
+    "region": "A02120",
+    "rows": 1586,
+    "sha256": "cb5acf6bdecaa2042159129bedb3ffac9050cee85f34da823d4f08c10770cbb4",
+    "transfer_bytes": 260658
+  },
+  {
+    "expected_full_bytes": 6987191,
+    "file": "Dr3Neighbourhood_A02311_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "335bc0e0848437d64b5357493f56cab4",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 6987190,
+        "etag_matches_official_md5": true,
+        "sha256": "de73e4956e68b6d8dfe74d60f45283625e91c6baba1bf9d2561ae8fc43f9ed78",
+        "start": 6856119
+      },
+      {
+        "bytes": 2715297,
+        "end": 2715296,
+        "etag_matches_official_md5": true,
+        "sha256": "82a27b6301ae7ceb53b4c050dd60a26a564c625afc4bd3cc3f5313a5c6ddd047",
+        "start": 0
+      }
+    ],
+    "region": "A02311",
+    "rows": 621130,
+    "transfer_bytes": 2846369
+  },
+  {
+    "expected_full_bytes": 160601,
+    "file": "VariEclipsingBinary_A02311_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "5c2e5f6af520837c3c0d58f2d58fa18f",
+    "ranges": [],
+    "region": "A02311",
+    "rows": 890,
+    "sha256": "e9aeaae3014b394780b5c1f6f1383ee4eba95634fe1293c513e124378741a8ad",
+    "transfer_bytes": 160601
+  },
+  {
+    "expected_full_bytes": 7509960,
+    "file": "Dr3Neighbourhood_A20033_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "a8aaf481f19848359d7ee4006dd883d3",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 7509959,
+        "etag_matches_official_md5": true,
+        "sha256": "6deb1ae9c5d45a298b3b6a113e49f0c6606f726162de076d10fc2004f1c99033",
+        "start": 7378888
+      },
+      {
+        "bytes": 2952648,
+        "end": 2952647,
+        "etag_matches_official_md5": true,
+        "sha256": "af28ba3d4b181650904427d809a0a5f27c76707a69b010085d5ed9568ecdda6e",
+        "start": 0
+      }
+    ],
+    "region": "A20033",
+    "rows": 676051,
+    "transfer_bytes": 3083720
+  },
+  {
+    "expected_full_bytes": 138435,
+    "file": "VariEclipsingBinary_A20033_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "f2959688d0f3b478631537dbbc8d37b0",
+    "ranges": [],
+    "region": "A20033",
+    "rows": 723,
+    "sha256": "79830c7f04e1bbbea02bf36002fff26511c91c7b688b0acd699803a8f64b7aff",
+    "transfer_bytes": 138435
+  },
+  {
+    "expected_full_bytes": 23348480,
+    "file": "Dr3Neighbourhood_910010_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "e140395b4690f70ae36438a2396d59cf",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 23348479,
+        "etag_matches_official_md5": true,
+        "sha256": "0c69cac3bf549e1bd502bdccb2a883bc2195a8e256ad1aaf78ae3263b5b3b9f2",
+        "start": 23217408
+      },
+      {
+        "bytes": 8172164,
+        "end": 8172163,
+        "etag_matches_official_md5": true,
+        "sha256": "c6e585e35a46203cb139d440a46535204bc1f25a8d90c06f844769b7bb8bd745",
+        "start": 0
+      },
+      {
+        "bytes": 149871,
+        "end": 23217407,
+        "etag_matches_official_md5": true,
+        "sha256": "1dbef12faf3673b619bba542ee4f8762d4d57f75db9a89e06dbfdf1cc726b6de",
+        "start": 23067537
+      }
+    ],
+    "region": "910010",
+    "rows": 2166224,
+    "transfer_bytes": 8453107
+  },
+  {
+    "expected_full_bytes": 432340,
+    "file": "VariEclipsingBinary_910010_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "e182589975ffcedf4cf0e1b357eb89b3",
+    "ranges": [],
+    "region": "910010",
+    "rows": 2813,
+    "sha256": "fa716f46d751593d746f530bec45cf9c069bf1551fcfa9f43b0eaebd99046fc7",
+    "transfer_bytes": 432340
+  },
+  {
+    "expected_full_bytes": 6551293,
+    "file": "Dr3Neighbourhood_91211_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "26f4b8e7c18528a95bc79ba085763ca8",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 6551292,
+        "etag_matches_official_md5": true,
+        "sha256": "67e627fba07596137bd9f48ab5834816b533b859398748744a433da9b70d521d",
+        "start": 6420221
+      },
+      {
+        "bytes": 3134291,
+        "end": 3134290,
+        "etag_matches_official_md5": true,
+        "sha256": "aad2498ccab255508324c8fd731caee241a2e462b5c10840b27e578a21740022",
+        "start": 0
+      }
+    ],
+    "region": "91211",
+    "rows": 530409,
+    "transfer_bytes": 3265363
+  },
+  {
+    "expected_full_bytes": 110828,
+    "file": "VariEclipsingBinary_91211_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "8140c81a624ab301600646433e075c53",
+    "ranges": [],
+    "region": "91211",
+    "rows": 522,
+    "sha256": "d8afc7ddc27a193d924125d4baf373f0a7527d3b7ce61dca37343a7d043aca58",
+    "transfer_bytes": 110828
+  },
+  {
+    "expected_full_bytes": 10078408,
+    "file": "Dr3Neighbourhood_A02102_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "1f81430b858390120bb4d6348e0998e5",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 10078407,
+        "etag_matches_official_md5": true,
+        "sha256": "cf0aca67ae84468a583cd4ed406e09a689b947ad3785044d2d238a689299376c",
+        "start": 9947336
+      },
+      {
+        "bytes": 3857332,
+        "end": 3857331,
+        "etag_matches_official_md5": true,
+        "sha256": "dd28001781606f74910b46084f07fba926f1643232609e988a9889bc1cb69a20",
+        "start": 0
+      }
+    ],
+    "region": "A02102",
+    "rows": 923445,
+    "transfer_bytes": 3988404
+  },
+  {
+    "expected_full_bytes": 174520,
+    "file": "VariEclipsingBinary_A02102_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "63da4f55b9f1560c8a75c078eb63f8ac",
+    "ranges": [],
+    "region": "A02102",
+    "rows": 975,
+    "sha256": "8ef83e515a4f6ecfcdee330e86ec527bb0ceaa49052122d9c05c94f0712427ad",
+    "transfer_bytes": 174520
+  },
+  {
+    "expected_full_bytes": 16340464,
+    "file": "Dr3Neighbourhood_A02203_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "1ff20c3ff7f9721fce14f0cc00d0228f",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 16340463,
+        "etag_matches_official_md5": true,
+        "sha256": "5ab022c03d9015ddf3350e9bd40f538f54e1bab6b25ee14c2cf68f00a9ebc55c",
+        "start": 16209392
+      },
+      {
+        "bytes": 5816973,
+        "end": 5816972,
+        "etag_matches_official_md5": true,
+        "sha256": "d59d256cbe0d3ff7f99c2c29a4ff3b2c28a7a20039c878f2d9f0643c85acac48",
+        "start": 0
+      },
+      {
+        "bytes": 55095,
+        "end": 16209391,
+        "etag_matches_official_md5": true,
+        "sha256": "c0aa4a62eba0c1b0de58c7b92b98110f171adfa58d2c4f4b427d1c2b7ab8f74e",
+        "start": 16154297
+      }
+    ],
+    "region": "A02203",
+    "rows": 1530624,
+    "transfer_bytes": 6003140
+  },
+  {
+    "expected_full_bytes": 287567,
+    "file": "VariEclipsingBinary_A02203_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "74c7b0fb9150e545726a5c5fc7ee71cc",
+    "ranges": [],
+    "region": "A02203",
+    "rows": 1771,
+    "sha256": "3ee4be22736573d6baae1ebf983ac295101cdde315a9fc44998c975355ac81da",
+    "transfer_bytes": 287567
+  },
+  {
+    "expected_full_bytes": 14942107,
+    "file": "Dr3Neighbourhood_A03013_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "a4664419d6adaf806e1c7b0a90c09259",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 14942106,
+        "etag_matches_official_md5": true,
+        "sha256": "56a67420233882f47086116f6cc4dd1438c2dd30cc8cd54c3d8ba574f9d58a25",
+        "start": 14811035
+      },
+      {
+        "bytes": 5204742,
+        "end": 5204741,
+        "etag_matches_official_md5": true,
+        "sha256": "8a31df285fd92f49370981552fb2cf5f98ab5d6dbb0ef8027a1ca29a3610071f",
+        "start": 0
+      },
+      {
+        "bytes": 43407,
+        "end": 14811034,
+        "etag_matches_official_md5": true,
+        "sha256": "c5dfdbdf38b5bbbc559106f89d2a1ea421864815fb1cf1ed6bde016e59466bf6",
+        "start": 14767628
+      }
+    ],
+    "region": "A03013",
+    "rows": 1390137,
+    "transfer_bytes": 5379221
+  },
+  {
+    "expected_full_bytes": 277155,
+    "file": "VariEclipsingBinary_A03013_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "074cc6e079a1879f0d57a600fef7d224",
+    "ranges": [],
+    "region": "A03013",
+    "rows": 1728,
+    "sha256": "7a204f9d4741e908d078feabf090f8f1e5be668e2b57249f86aac306c12ccdac",
+    "transfer_bytes": 277155
+  },
+  {
+    "expected_full_bytes": 12781947,
+    "file": "Dr3Neighbourhood_A03021_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "a92de421865cccc19a7a8fb2827ee350",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 12781946,
+        "etag_matches_official_md5": true,
+        "sha256": "65ec59d7c24b06f82b71c0af34db3a16fbbb30f3442d5b9b05b1ce5f51299fe9",
+        "start": 12650875
+      },
+      {
+        "bytes": 4883729,
+        "end": 4883728,
+        "etag_matches_official_md5": true,
+        "sha256": "5be501eb70b5d60c5bb48769f334a24f682f903125e8ff8fb1589829941a3110",
+        "start": 0
+      },
+      {
+        "bytes": 7304,
+        "end": 12650874,
+        "etag_matches_official_md5": true,
+        "sha256": "803c024017763fe9ed7eda306931f2cccf171da44e6f17028b9aa95010e6ea86",
+        "start": 12643571
+      }
+    ],
+    "region": "A03021",
+    "rows": 1130855,
+    "transfer_bytes": 5022105
+  },
+  {
+    "expected_full_bytes": 240205,
+    "file": "VariEclipsingBinary_A03021_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "2eecd3b468e1cfb4d33ab8e871b18736",
+    "ranges": [],
+    "region": "A03021",
+    "rows": 1461,
+    "sha256": "cbc25d38431c510bc839105e6a720a735b7498cbd924bda47e605bd715d9cb2b",
+    "transfer_bytes": 240205
+  },
+  {
+    "expected_full_bytes": 13135946,
+    "file": "Dr3Neighbourhood_A20022_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "5e976a872187050695fb1598616f2ff5",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 13135945,
+        "etag_matches_official_md5": true,
+        "sha256": "38bcb2fb7454cb97ac150d469ef243a27b9765e8a324b8dd605b7eec22b0efb0",
+        "start": 13004874
+      },
+      {
+        "bytes": 4983703,
+        "end": 4983702,
+        "etag_matches_official_md5": true,
+        "sha256": "ccd6b2e0a5863b012e0575c93a3eaec57206dd0bb0202397a705031d7e2258fd",
+        "start": 0
+      },
+      {
+        "bytes": 7483,
+        "end": 13004873,
+        "etag_matches_official_md5": true,
+        "sha256": "fe9a3fb19bd5c5ae54321663095be58f53e7c23b08b5b59a0fe997f4f52c22d9",
+        "start": 12997391
+      }
+    ],
+    "region": "A20022",
+    "rows": 1184698,
+    "transfer_bytes": 5122258
+  },
+  {
+    "expected_full_bytes": 268731,
+    "file": "VariEclipsingBinary_A20022_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "5ecd6c87529f373b313cbd7e08411064",
+    "ranges": [],
+    "region": "A20022",
+    "rows": 1637,
+    "sha256": "87454e753ffd389455dfa4bf8dbf7997ac2d2d7277c6f27ad65b2c58b5128c2d",
+    "transfer_bytes": 268731
+  },
+  {
+    "expected_full_bytes": 10239910,
+    "file": "Dr3Neighbourhood_A20032_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "7247fd05833b1d7b68988d95f4e90f6a",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 10239909,
+        "etag_matches_official_md5": true,
+        "sha256": "d4cd1d2c8df0ae2ea4f38f92ceb92e1ac32708f67b8fcb1a51d6ddce1511ab64",
+        "start": 10108838
+      },
+      {
+        "bytes": 4059914,
+        "end": 4059913,
+        "etag_matches_official_md5": true,
+        "sha256": "2ef897a933d7d1edb3de2151ab9e4578c8a29be0db9a557a26eb79c216836ae1",
+        "start": 0
+      }
+    ],
+    "region": "A20032",
+    "rows": 911893,
+    "transfer_bytes": 4190986
+  },
+  {
+    "expected_full_bytes": 186081,
+    "file": "VariEclipsingBinary_A20032_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "9e566c17c73b440bd4916eaac340f243",
+    "ranges": [],
+    "region": "A20032",
+    "rows": 1081,
+    "sha256": "2f4af9609a807e872dd093d58fe535ab2abe9abf21a63730fafc2acf0c8f4814",
+    "transfer_bytes": 186081
+  },
+  {
+    "expected_full_bytes": 25430999,
+    "file": "Dr3Neighbourhood_90110_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "c85113801a085367c97b8412790a6f38",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 25430998,
+        "etag_matches_official_md5": true,
+        "sha256": "cdfb88bbc1ec9089dea9edbb46ebd3c7bba63e996293dcfe3d34ff8236a5ff90",
+        "start": 25299927
+      },
+      {
+        "bytes": 10110603,
+        "end": 10110602,
+        "etag_matches_official_md5": true,
+        "sha256": "61be55f3a585cc735944942353e049ab184deb20e62d4b10a2d7d54cd65eb96f",
+        "start": 0
+      },
+      {
+        "bytes": 85906,
+        "end": 25299926,
+        "etag_matches_official_md5": true,
+        "sha256": "404c52019603d5ed085711b00a71a9db95b9bc86a1096b9d8557dc87ca2d9114",
+        "start": 25214021
+      }
+    ],
+    "region": "90110",
+    "rows": 2307090,
+    "transfer_bytes": 10327581
+  },
+  {
+    "expected_full_bytes": 457641,
+    "file": "VariEclipsingBinary_90110_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "47212fddf37c0d713bbe789834ea537e",
+    "ranges": [],
+    "region": "90110",
+    "rows": 2929,
+    "sha256": "0e9983777fecc9b2a30de685a0331837a93a8b44aea592c5483158a7c8698a87",
+    "transfer_bytes": 457641
+  },
+  {
+    "expected_full_bytes": 25164311,
+    "file": "Dr3Neighbourhood_910012_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "31779101ed614054fff98b3c1f69e2a8",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 25164310,
+        "etag_matches_official_md5": true,
+        "sha256": "093c5847926eb47fa294c3f58aaa89ae028c86a4c8fd704bc0030637558ea606",
+        "start": 25033239
+      },
+      {
+        "bytes": 8597962,
+        "end": 8597961,
+        "etag_matches_official_md5": true,
+        "sha256": "1cbe0cedc178723c17d6258b6707bb9d7c2542380b6d51037160a24cd8e3e892",
+        "start": 0
+      },
+      {
+        "bytes": 178561,
+        "end": 25033238,
+        "etag_matches_official_md5": true,
+        "sha256": "91025dd7809e00c096eb2b84372b0b535151068b042ed210cdc6a32e3bc70d06",
+        "start": 24854678
+      }
+    ],
+    "region": "910012",
+    "rows": 2366017,
+    "transfer_bytes": 8907595
+  },
+  {
+    "expected_full_bytes": 459967,
+    "file": "VariEclipsingBinary_910012_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "85ce6cbf8aebeb6e6d6b00a2be271ffe",
+    "ranges": [],
+    "region": "910012",
+    "rows": 3010,
+    "sha256": "e10431fd54a0008631eb84a3e7882c243de792396fdd3b99543e60cc16a31e23",
+    "transfer_bytes": 459967
+  },
+  {
+    "expected_full_bytes": 7521247,
+    "file": "Dr3Neighbourhood_A02030_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "5ad2fd89d5b7c29fd04336be1e8a8e06",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 7521246,
+        "etag_matches_official_md5": true,
+        "sha256": "75a10440ad87fc95da1c0129f0dd8404b205ce1506fb68d5a75b5e70d0080fcb",
+        "start": 7390175
+      },
+      {
+        "bytes": 2886804,
+        "end": 2886803,
+        "etag_matches_official_md5": true,
+        "sha256": "eb53ed2214d629ec79855290873d80d1647b884cf7cb7913d1969f85bd2ec487",
+        "start": 0
+      }
+    ],
+    "region": "A02030",
+    "rows": 691067,
+    "transfer_bytes": 3017876
+  },
+  {
+    "expected_full_bytes": 132786,
+    "file": "VariEclipsingBinary_A02030_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "3c8b7820f5ebca89d9288004acc298e2",
+    "ranges": [],
+    "region": "A02030",
+    "rows": 687,
+    "sha256": "016b9d085e5834095b4a574154906cf1a9a7fc3d9d233d00fc23c4221eca743d",
+    "transfer_bytes": 132786
+  },
+  {
+    "expected_full_bytes": 6305161,
+    "file": "Dr3Neighbourhood_A02100_001_001.parquet",
+    "full_md5_verified": false,
+    "kind": "Dr3Neighbourhood",
+    "partial_columns": [
+      "source_id",
+      "dr3_source_id",
+      "probable_match"
+    ],
+    "provider_md5": "794b8db0aef0f45fda15963e8f2a11bd",
+    "ranges": [
+      {
+        "bytes": 131072,
+        "end": 6305160,
+        "etag_matches_official_md5": true,
+        "sha256": "3c2fd7345cb779751e5a1b724adbe2c121a25290fabd93eb0fb7e78b7e47cfee",
+        "start": 6174089
+      },
+      {
+        "bytes": 2522338,
+        "end": 2522337,
+        "etag_matches_official_md5": true,
+        "sha256": "a092e599390e862c6825d1054530f6de56e4b5a15a642485c1082d00ca4cf484",
+        "start": 0
+      }
+    ],
+    "region": "A02100",
+    "rows": 570335,
+    "transfer_bytes": 2653410
+  },
+  {
+    "expected_full_bytes": 121087,
+    "file": "VariEclipsingBinary_A02100_001_001.parquet",
+    "full_md5_verified": true,
+    "kind": "VariEclipsingBinary",
+    "provider_md5": "70595be2a845404e551393dc74caa251",
+    "ranges": [],
+    "region": "A02100",
+    "rows": 606,
+    "sha256": "bfadfa1415491fd3c0efdfdd8d58b53b586b77b1e974fa496c06b06198c7c8f6",
+    "transfer_bytes": 121087
+  }
+]

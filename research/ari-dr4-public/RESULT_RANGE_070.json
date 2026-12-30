@@ -1,0 +1,111 @@
+{
+  "EB_candidate_aliases": 44,
+  "EB_candidate_new_prior_flags": 32,
+  "EB_candidate_new_prior_noTCE_no_warning": 3,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "full_files": 110,
+  "independent_nulls_certified": 0,
+  "local_multiple_probable": 0,
+  "local_probable": 3716,
+  "local_unique_probable": 3716,
+  "new_actual_transfer_bytes": 107529688,
+  "new_full_size_bytes": 269729867,
+  "nominal_aliases": 3764,
+  "nominal_local_probable": 3716,
+  "nominal_without_local_probable": 48,
+  "outside_nominal_local_probable": 0,
+  "partial_neighbourhood_files": 30,
+  "previous_public_strata": {
+    "entire_public_frame": {
+      "locally_probable": 3716,
+      "locally_probable_with_gaia_eb_candidate": 44,
+      "locally_probable_with_prior_four_flags": 223,
+      "locally_probable_without_any_five_catalogue_flags": 3461,
+      "nominal_region_covered": 3764,
+      "public_frame_count": 5578
+    },
+    "no_TCE_no_warning_nominal_gaia": {
+      "locally_probable": 3196,
+      "locally_probable_with_gaia_eb_candidate": 4,
+      "locally_probable_with_prior_four_flags": 41,
+      "locally_probable_without_any_five_catalogue_flags": 3152,
+      "nominal_region_covered": 3239,
+      "public_frame_count": 4737
+    },
+    "no_TCE_no_warning_nominal_gaia_CDPP1h_le_100": {
+      "locally_probable": 383,
+      "locally_probable_with_gaia_eb_candidate": 0,
+      "locally_probable_with_prior_four_flags": 4,
+      "locally_probable_without_any_five_catalogue_flags": 379,
+      "nominal_region_covered": 395,
+      "public_frame_count": 560
+    },
+    "no_TCE_no_warning_nominal_gaia_CDPP1h_le_120": {
+      "locally_probable": 561,
+      "locally_probable_with_gaia_eb_candidate": 0,
+      "locally_probable_with_prior_four_flags": 7,
+      "locally_probable_without_any_five_catalogue_flags": 554,
+      "nominal_region_covered": 578,
+      "public_frame_count": 818
+    },
+    "no_TCE_no_warning_nominal_gaia_CDPP1h_le_300": {
+      "locally_probable": 1638,
+      "locally_probable_with_gaia_eb_candidate": 0,
+      "locally_probable_with_prior_four_flags": 15,
+      "locally_probable_without_any_five_catalogue_flags": 1623,
+      "nominal_region_covered": 1668,
+      "public_frame_count": 2398
+    },
+    "no_TCE_no_warning_nominal_gaia_CDPP1h_le_50": {
+      "locally_probable": 75,
+      "locally_probable_with_gaia_eb_candidate": 0,
+      "locally_probable_with_prior_four_flags": 0,
+      "locally_probable_without_any_five_catalogue_flags": 75,
+      "nominal_region_covered": 76,
+      "public_frame_count": 116
+    },
+    "no_TCE_no_warning_nominal_gaia_CDPP1h_le_80": {
+      "locally_probable": 267,
+      "locally_probable_with_gaia_eb_candidate": 0,
+      "locally_probable_with_prior_four_flags": 0,
+      "locally_probable_without_any_five_catalogue_flags": 267,
+      "nominal_region_covered": 273,
+      "public_frame_count": 389
+    },
+    "no_TCE_no_warning_nominal_gaia_CDPP1h_le_800": {
+      "locally_probable": 2232,
+      "locally_probable_with_gaia_eb_candidate": 3,
+      "locally_probable_with_prior_four_flags": 31,
+      "locally_probable_without_any_five_catalogue_flags": 2199,
+      "nominal_region_covered": 2268,
+      "public_frame_count": 3283
+    },
+    "nominal_both_tps": {
+      "locally_probable": 3714,
+      "locally_probable_with_gaia_eb_candidate": 44,
+      "locally_probable_with_prior_four_flags": 223,
+      "locally_probable_without_any_five_catalogue_flags": 3459,
+      "nominal_region_covered": 3762,
+      "public_frame_count": 5571
+    }
+  },
+  "public_any_link": 3763,
+  "public_links": 4401,
+  "raw_rows": {
+    "Dr3Neighbourhood": 89019689,
+    "VariEclipsingBinary": 101134
+  },
+  "reverse": {
+    "distinct_dr4": 3716,
+    "multiple_links": 204,
+    "multiple_probable_links": 0,
+    "outside_public_any_link": 198,
+    "outside_public_probable_link": 0,
+    "public_aliases_minus_distinct_dr4": 0,
+    "reverse_rows": 3926
+  },
+  "scope": "MIXED_FULL_MD5_AND_ETAG_BOUND_PARTIAL_COLUMN_PUBLIC_QUALIFICATION_NOT_NULL_CERTIFICATION",
+  "unique_changed_ids": 115
+}
