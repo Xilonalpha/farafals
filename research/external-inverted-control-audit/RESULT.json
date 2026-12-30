@@ -1,0 +1,246 @@
+{
+  "FAP": null,
+  "actual_public_regression_clip_counterfactual": [
+    {
+      "dataset": 0,
+      "negative_tail_after_inversion": 0,
+      "negative_tail_original": 1,
+      "robust_scale": 0.0018864846695760401,
+      "rows": 14833,
+      "side": "A",
+      "upward_removed": 5
+    },
+    {
+      "dataset": 0,
+      "negative_tail_after_inversion": 0,
+      "negative_tail_original": 1,
+      "robust_scale": 0.0017610870643619443,
+      "rows": 11700,
+      "side": "B",
+      "upward_removed": 4
+    },
+    {
+      "dataset": 1,
+      "negative_tail_after_inversion": 0,
+      "negative_tail_original": 33,
+      "robust_scale": 0.0013393760937645473,
+      "rows": 30304,
+      "side": "A",
+      "upward_removed": 3
+    },
+    {
+      "dataset": 1,
+      "negative_tail_after_inversion": 0,
+      "negative_tail_original": 27,
+      "robust_scale": 0.0014058496727826217,
+      "rows": 28918,
+      "side": "B",
+      "upward_removed": 2
+    }
+  ],
+  "clean_holdout_zero_of_35_conditional_upper_97_5": 0.10003243557210503,
+  "clip_before_inversion": true,
+  "conditional_external_count_summary": [
+    {
+      "band": "all",
+      "conditional_binomial_lower_97_5": 0.0011948761945144032,
+      "conditional_binomial_upper_97_5": 0.0014213190742089264,
+      "pixel": "all",
+      "reported_denominator": 399408,
+      "sample": "1",
+      "signals": 522,
+      "unique_tic": 521
+    },
+    {
+      "band": "hi",
+      "conditional_binomial_lower_97_5": 1.0303732300157108e-05,
+      "conditional_binomial_upper_97_5": 4.277488316879107e-05,
+      "pixel": "clean",
+      "reported_denominator": 399408,
+      "sample": "1",
+      "signals": 9,
+      "unique_tic": 9
+    },
+    {
+      "band": "low",
+      "conditional_binomial_lower_97_5": 4.454931533339671e-05,
+      "conditional_binomial_upper_97_5": 9.835300837419816e-05,
+      "pixel": "clean",
+      "reported_denominator": 399408,
+      "sample": "1",
+      "signals": 27,
+      "unique_tic": 27
+    },
+    {
+      "band": "all",
+      "conditional_binomial_lower_97_5": 0.0011686597876262885,
+      "conditional_binomial_upper_97_5": 0.001392756910032456,
+      "pixel": "all",
+      "reported_denominator": 399361,
+      "sample": "2",
+      "signals": 511,
+      "unique_tic": 510
+    },
+    {
+      "band": "hi",
+      "conditional_binomial_lower_97_5": 1.2007717178554249e-05,
+      "conditional_binomial_upper_97_5": 4.6048970371667924e-05,
+      "pixel": "clean",
+      "reported_denominator": 399361,
+      "sample": "2",
+      "signals": 10,
+      "unique_tic": 10
+    },
+    {
+      "band": "low",
+      "conditional_binomial_lower_97_5": 6.104520990444281e-05,
+      "conditional_binomial_upper_97_5": 0.00012188394428199979,
+      "pixel": "clean",
+      "reported_denominator": 399361,
+      "sample": "2",
+      "signals": 35,
+      "unique_tic": 35
+    },
+    {
+      "band": "all",
+      "conditional_binomial_lower_97_5": 0.0012131875296013523,
+      "conditional_binomial_upper_97_5": 0.0013719367723421993,
+      "pixel": "all",
+      "reported_denominator": 798769,
+      "sample": "pooled",
+      "signals": 1033,
+      "unique_tic": 1031
+    },
+    {
+      "band": "hi",
+      "conditional_binomial_lower_97_5": 1.4321146843942771e-05,
+      "conditional_binomial_upper_97_5": 3.714547683129715e-05,
+      "pixel": "clean",
+      "reported_denominator": 798769,
+      "sample": "pooled",
+      "signals": 19,
+      "unique_tic": 19
+    },
+    {
+      "band": "low",
+      "conditional_binomial_lower_97_5": 5.951087880068331e-05,
+      "conditional_binomial_upper_97_5": 9.950352622062872e-05,
+      "pixel": "clean",
+      "reported_denominator": 798769,
+      "sample": "pooled",
+      "signals": 62,
+      "unique_tic": 62
+    }
+  ],
+  "counts": [
+    {
+      "band": "hi",
+      "hosts": 9,
+      "pixel": "clean",
+      "rows": 9,
+      "sample": "1"
+    },
+    {
+      "band": "hi",
+      "hosts": 24,
+      "pixel": "close_nb",
+      "rows": 24,
+      "sample": "1"
+    },
+    {
+      "band": "hi",
+      "hosts": 1,
+      "pixel": "no_pixel",
+      "rows": 1,
+      "sample": "1"
+    },
+    {
+      "band": "hi",
+      "hosts": 210,
+      "pixel": "offset",
+      "rows": 211,
+      "sample": "1"
+    },
+    {
+      "band": "low",
+      "hosts": 27,
+      "pixel": "clean",
+      "rows": 27,
+      "sample": "1"
+    },
+    {
+      "band": "low",
+      "hosts": 26,
+      "pixel": "close_nb",
+      "rows": 26,
+      "sample": "1"
+    },
+    {
+      "band": "low",
+      "hosts": 224,
+      "pixel": "offset",
+      "rows": 224,
+      "sample": "1"
+    },
+    {
+      "band": "hi",
+      "hosts": 10,
+      "pixel": "clean",
+      "rows": 10,
+      "sample": "2"
+    },
+    {
+      "band": "hi",
+      "hosts": 16,
+      "pixel": "close_nb",
+      "rows": 16,
+      "sample": "2"
+    },
+    {
+      "band": "hi",
+      "hosts": 217,
+      "pixel": "offset",
+      "rows": 217,
+      "sample": "2"
+    },
+    {
+      "band": "low",
+      "hosts": 35,
+      "pixel": "clean",
+      "rows": 35,
+      "sample": "2"
+    },
+    {
+      "band": "low",
+      "hosts": 28,
+      "pixel": "close_nb",
+      "rows": 28,
+      "sample": "2"
+    },
+    {
+      "band": "low",
+      "hosts": 205,
+      "pixel": "offset",
+      "rows": 205,
+      "sample": "2"
+    }
+  ],
+  "full_denominator_roster_available": false,
+  "input_sha256": {
+    "README.md": "3f8454a531dcdfc8f2ec0b5bcaca237804a5c5ad24e23b2df2a3a5ee6cf0b82b",
+    "collect.py": "856d0cf8f33b12ade7fcf6faa226fc775f0abf70136492aca9e3da9a342a167d",
+    "fa_classifier.py": "f2097aed466c27fbd4f1a65e7facf6a43f5b92e30140d35acf44b4bfd20a722b",
+    "false_alarm_classifier.md": "2f07232d4047c4ea1336a36a4db640de960498150146a856758d8a06d6f735b4",
+    "false_alarms.csv": "55277717254bc41d6884e8233d048c526446765a306c3337c0193c74402a53aa",
+    "run_shard.py": "ac5b96e807d38f11ee1836266ea7d1b6411d9a0c2e997241e08a1744ebd4a41d",
+    "search.py": "4625187ad3c9527a24186e044a6bed641b74121c05d45a0820e711ddf24674df"
+  },
+  "protected_access": false,
+  "qualified_Hunter_nulls": 0,
+  "reported_denominator": 798769,
+  "repository_commit": "e2eee928fd621f75c1621f6b4206d34bb222ae59",
+  "scope": "EXTERNAL_INVERSION_CHALLENGE_NOT_HUNTER_NULL_CALIBRATION",
+  "scored_cross_sample_overlap": 0,
+  "total_signals": 1033,
+  "unique_scored_hosts": 1031
+}
