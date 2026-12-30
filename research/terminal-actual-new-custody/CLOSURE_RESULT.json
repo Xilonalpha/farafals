@@ -1,0 +1,32 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "prior_parser_sha256": "1178aefcef29d6b9186ae553c847acb4e57577b28c429ffb57e6b35bfa654459",
+  "protected_access": false,
+  "records": [
+    {
+      "all_reasons_match": true,
+      "archived_product_binding_exact": true,
+      "plain_serializer_equal": false,
+      "products": 2,
+      "reason_count": 2,
+      "receipt_sha256": "d4a6c7f45fbc7e4a8a2439615991b81c2153b4b756afe6366488d68804878f96",
+      "terminal_status": "UNRESOLVED",
+      "unresolved_lanes": 0,
+      "unresolved_lanes_match": true
+    },
+    {
+      "all_reasons_match": true,
+      "archived_product_binding_exact": true,
+      "plain_serializer_equal": false,
+      "products": 2,
+      "reason_count": 3,
+      "receipt_sha256": "fae1614c404780fff8940b7b957b1141fb3d4ee68ce6989b5211a22ec4a62491",
+      "terminal_status": "UNRESOLVED",
+      "unresolved_lanes": 0,
+      "unresolved_lanes_match": true
+    }
+  ],
+  "scope": "ACTUAL_NEW_WORKER_TERMINAL_CLOSURE_NOT_CALIBRATION"
+}
