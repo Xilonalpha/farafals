@@ -57,7 +57,7 @@ import com.synthesis.engine.xilon.HunterMaskedHoldout
 import com.synthesis.engine.xilon.SectorCheck
 import com.synthesis.engine.xilon.HunterFixedBoxHarmonicReview
 import com.synthesis.engine.xilon.HUNTER_BLS_PHASE_BINS
-import com.synthesis.engine.xilon.measureIsolatedDip
+import com.synthesis.engine.xilon.measureIsolatedDipWithEvidence
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -2850,7 +2850,19 @@ internal class HunterSurveyRunner @Inject constructor(
             previousEnd = one.data.last().btjd
             val productReceipt = Group(listOf(SectorData(product, one))).receipt().getJSONObject(0)
             receipts.put(productReceipt)
-            measureIsolatedDip(one.data) { outcome, groups ->
+            measureIsolatedDipWithEvidence(one.data, if(state.researchCapture!=null) { operands ->
+                fun bits(value: Long?): Any = value?.toString() ?: JSONObject.NULL
+                productReceipt.put("researchMonoOperands", JSONObject()
+                    .put("schema","HUNTER_MONO_OPERANDS_V1").put("inputRows",operands.inputRows)
+                    .put("usableRows",operands.usableRows).put("preparedSeriesSha256",operands.preparedSeriesSha256)
+                    .put("baselineBits",bits(operands.baselineBits)).put("scatterBits",bits(operands.scatterBits))
+                    .put("cadenceDaysBits",bits(operands.cadenceDaysBits)).put("testedCadences",operands.testedCadences)
+                    .put("belowThresholdCadences",operands.belowThresholdCadences)
+                    .put("allGroups",operands.allGroups ?: JSONObject.NULL).put("qualifyingGroups",operands.qualifyingGroups ?: JSONObject.NULL)
+                    .put("longestGroup",operands.longestGroup ?: JSONObject.NULL).put("groupRosterSha256",operands.groupRosterSha256 ?: JSONObject.NULL)
+                    .put("peakFiniteStandardizedDeficitBits",bits(operands.peakFiniteStandardizedDeficitBits))
+                    .put("nonfiniteStandardizedDeficits",operands.nonfiniteStandardizedDeficits).put("outcome",operands.outcome.name))
+            } else null) { outcome, groups ->
                 productReceipt.put("dipScreenOutcome", outcome.name)
                     .put("qualifyingThresholdGroups", groups ?: JSONObject.NULL)
             }?.let { dip ->

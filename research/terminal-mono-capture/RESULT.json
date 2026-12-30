@@ -1,0 +1,24 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "Kotlin_original_vs_capture_exact_result": 11,
+  "NFPP": null,
+  "independent_Python_all_fields": 11,
+  "input_sha256": "dc09e9c60294a83a76b09904836522d887d60551f8efb3a1d9528912ac05eab8",
+  "local_result_sha256": "c6f5b315f2a6cb56f77ab0331ea4cb52078a18aa92a92abda38aed3ce38081e7",
+  "outcomes": [
+    "ZERO_QUALIFYING_GROUPS",
+    "MULTIPLE_QUALIFYING_GROUPS",
+    "MULTIPLE_QUALIFYING_GROUPS",
+    "MULTIPLE_QUALIFYING_GROUPS"
+  ],
+  "prior_public_periodic_series_counterfactual": 4,
+  "qualified_groups": [
+    0,
+    19,
+    5,
+    3
+  ],
+  "rows_real": 46856,
+  "synthetic_cases": 7
+}

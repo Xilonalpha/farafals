@@ -2551,30 +2551,99 @@ internal enum class IsolatedDipScreenOutcome {
 internal fun measureIsolatedDip(
     input: List<RawFitsCadence>,
     report: (IsolatedDipScreenOutcome, Int?) -> Unit = { _, _ -> },
+): IsolatedDipMeasurement? = measureIsolatedDipWithEvidence(input, null, report)
+
+/** Capture only in an explicitly authorized research run. Original threshold decisions are unchanged. */
+internal data class IsolatedDipOperands(
+    val inputRows: Int, val usableRows: Int, val preparedSeriesSha256: String,
+    val baselineBits: Long?, val scatterBits: Long?, val cadenceDaysBits: Long?,
+    val testedCadences: Int, val belowThresholdCadences: Int, val allGroups: Int?,
+    val qualifyingGroups: Int?, val longestGroup: Int?, val groupRosterSha256: String?,
+    val peakFiniteStandardizedDeficitBits: Long?, val nonfiniteStandardizedDeficits: Int,
+    val outcome: IsolatedDipScreenOutcome,
+)
+
+internal fun measureIsolatedDipWithEvidence(
+    input: List<RawFitsCadence>,
+    capture: ((IsolatedDipOperands) -> Unit)?,
+    report: (IsolatedDipScreenOutcome, Int?) -> Unit = { _, _ -> },
 ): IsolatedDipMeasurement? {
-    fun reject(outcome: IsolatedDipScreenOutcome, groups: Int? = null): IsolatedDipMeasurement? {
-        report(outcome, groups)
-        return null
-    }
+    var baseBits: Long? = null
+    var scatterBits: Long? = null
+    var cadenceBits: Long? = null
+    var tested = 0
+    var below = 0
+    var allGroups: Int? = null
+    var longest: Int? = null
+    var groupDigest: String? = null
+    var maxDeficit: Double? = null
+    var nonfiniteDeficits = 0
     val rows = input.filter { it.btjd.isFinite() && it.detrendedFlux.isFinite() }
         .distinctBy { it.btjd }.sortedBy { it.btjd }
+    fun digest(domain: String, words: (java.security.MessageDigest, java.nio.ByteBuffer) -> Unit): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        md.update(domain.toByteArray(Charsets.US_ASCII))
+        words(md, java.nio.ByteBuffer.allocate(8))
+        return md.digest().joinToString("") { "%02x".format(java.util.Locale.ROOT, it.toInt() and 255) }
+    }
+    fun word(md: java.security.MessageDigest, buf: java.nio.ByteBuffer, v: Long) {
+        buf.clear(); buf.putLong(v); md.update(buf.array())
+    }
+    val seriesDigest = if (capture != null) digest("HUNTER_MONO_PREPARED_V1\u0000") { md,buf ->
+        word(md,buf,rows.size.toLong())
+        for (r in rows) {
+            word(md,buf,r.btjd.toRawBits()); word(md,buf,r.detrendedFlux.toRawBits())
+            val err = r.fluxError
+            word(md,buf,if(err==null) 0L else 1L)
+            if(err!=null) word(md,buf,err.toRawBits())
+        }
+    } else null
+    fun emit(outcome: IsolatedDipScreenOutcome, groups: Int?) {
+        capture?.invoke(IsolatedDipOperands(input.size, rows.size, checkNotNull(seriesDigest),
+            baseBits, scatterBits, cadenceBits, tested, below, allGroups, groups, longest,
+            groupDigest, maxDeficit?.toRawBits(), nonfiniteDeficits, outcome))
+        report(outcome,groups)
+    }
+    fun reject(outcome: IsolatedDipScreenOutcome, groups: Int? = null): IsolatedDipMeasurement? {
+        emit(outcome, groups)
+        return null
+    }
     if (rows.size < 40) return reject(IsolatedDipScreenOutcome.TOO_FEW_DISTINCT_CADENCES)
     val base = rows.map { it.detrendedFlux }.sorted()[rows.size / 2]
     val noise = 1.4826 * rows.map { abs(it.detrendedFlux - base) }.sorted()[rows.size / 2]
+    if(capture!=null) { baseBits=base.toRawBits(); scatterBits=noise.toRawBits() }
     if (!noise.isFinite() || noise <= 0.0) return reject(IsolatedDipScreenOutcome.INVALID_SCATTER)
     val steps = rows.zipWithNext { a, b -> b.btjd - a.btjd }.sorted()
     val cadence = steps[steps.size / 2]
+    if(capture!=null) cadenceBits=cadence.toRawBits()
     if (cadence <= 0.0 || !cadence.isFinite()) return reject(IsolatedDipScreenOutcome.INVALID_CADENCE)
     val groups = mutableListOf<MutableList<Int>>()
     for (i in rows.indices) {
         val r = rows[i]
         val sigma = maxOf(noise, r.fluxError?.takeIf { it.isFinite() && it > 0.0 } ?: noise)
+        if(capture!=null) {
+            tested++
+            val score=(base-r.detrendedFlux)/sigma
+            if(score.isFinite()) maxDeficit=maxDeficit?.let{maxOf(it,score)} ?: score else nonfiniteDeficits++
+        }
         if (base - r.detrendedFlux < 3.0 * sigma) continue
+        if(capture!=null) below++
         val last = groups.lastOrNull()
         if (last != null && i == last.last() + 1 && r.btjd - rows[last.last()].btjd <= 1.5 * cadence) last.add(i)
         else groups.add(mutableListOf(i))
     }
     val qualified = groups.filter { it.size >= 3 }
+    if(capture!=null) {
+        allGroups=groups.size
+        longest=groups.maxOfOrNull{it.size} ?: 0
+        groupDigest=digest("HUNTER_MONO_GROUPS_V1\u0000") { md,buf ->
+            word(md,buf,groups.size.toLong())
+            for(g in groups) {
+                word(md,buf,g.size.toLong())
+                for(index in g) word(md,buf,index.toLong())
+            }
+        }
+    }
     val event = qualified.singleOrNull() ?: return reject(
         if (qualified.isEmpty()) IsolatedDipScreenOutcome.ZERO_QUALIFYING_GROUPS
         else IsolatedDipScreenOutcome.MULTIPLE_QUALIFYING_GROUPS, qualified.size
@@ -2597,7 +2666,7 @@ internal fun measureIsolatedDip(
     } else null
     val mid = median(values)
     val sideCount = values.size / 2
-    report(IsolatedDipScreenOutcome.SCREEN_DIP, 1)
+    emit(IsolatedDipScreenOutcome.SCREEN_DIP, 1)
     return IsolatedDipMeasurement(epoch, rows[a - 1].btjd, rows[a].btjd,
         rows[b].btjd, rows[b + 1].btjd, cadence * 86400.0, base, noise, mid,
         depth(mid), values.size, rows.size, depth(median(values.take(sideCount))),
