@@ -1,0 +1,84 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "boundary_results": [
+    {
+      "direct_sum_underflowed": false,
+      "log_mass_gap": 0.0,
+      "original_subtraction_is_zero": false,
+      "research_log_fraction_is_finite": true
+    },
+    {
+      "direct_sum_underflowed": false,
+      "log_mass_gap": 1.0,
+      "original_subtraction_is_zero": false,
+      "research_log_fraction_is_finite": true
+    },
+    {
+      "direct_sum_underflowed": false,
+      "log_mass_gap": 30.0,
+      "original_subtraction_is_zero": false,
+      "research_log_fraction_is_finite": true
+    },
+    {
+      "direct_sum_underflowed": false,
+      "log_mass_gap": 50.0,
+      "original_subtraction_is_zero": true,
+      "research_log_fraction_is_finite": true
+    },
+    {
+      "direct_sum_underflowed": false,
+      "log_mass_gap": 100.0,
+      "original_subtraction_is_zero": true,
+      "research_log_fraction_is_finite": true
+    },
+    {
+      "direct_sum_underflowed": false,
+      "log_mass_gap": 700.0,
+      "original_subtraction_is_zero": true,
+      "research_log_fraction_is_finite": true
+    },
+    {
+      "direct_sum_underflowed": true,
+      "log_mass_gap": 750.0,
+      "original_subtraction_is_zero": true,
+      "research_log_fraction_is_finite": true
+    },
+    {
+      "direct_sum_underflowed": true,
+      "log_mass_gap": 1000.0,
+      "original_subtraction_is_zero": true,
+      "research_log_fraction_is_finite": true
+    },
+    {
+      "direct_sum_underflowed": true,
+      "log_mass_gap": 10000.0,
+      "original_subtraction_is_zero": true,
+      "research_log_fraction_is_finite": true
+    }
+  ],
+  "calibrated": false,
+  "counts": {
+    "original_direct_sum_relative_error_gt_1_percent": 0,
+    "original_subtraction_nonpositive_while_positive": 0,
+    "original_subtraction_relative_error_gt_1_percent": 0
+  },
+  "existing_DEB_runner_already_rejects_NaN": true,
+  "kotlin_decimal_log_values": 324,
+  "marginal_source_sha256": "45a476ea8a17453580e9f561626c229c70920c839f6837ead4804e59c43659f9",
+  "math_fixture_cases": 14,
+  "max_finite_log_abs_error": 2.842170943040401e-14,
+  "max_original_direct_sum_relative_error": 2.1881852882501344e-15,
+  "max_original_subtraction_relative_error": 4.851588349896874e-07,
+  "new_photometry": false,
+  "numerical_helper_sha256": "ebb567d0bf2e411605eb6462c7466a3a7e7dedad47616762a4fffc3cbe3cee0e",
+  "protected_access": false,
+  "public_conditional_summary_arms": 148,
+  "scope": "PINNED_UPSTREAM_NUMERICS_AND_RESEARCH_LOG_MASS_FRACTIONS_ONLY",
+  "source_sha256": "4082f9c1ccde1c7e6998744a75060203ffaecbce59d039dca4fec7ce7e33aaeb",
+  "upstream_2026_log_mean_and_analytic_gaussian_integral_present": true,
+  "upstream_individual_draw_nan_and_zero_equivalence_observed": true,
+  "upstream_lettered_scenarios_not_new_validation": true,
+  "wheel_sha256": "94c090b149fdc9b82d4f93f3f3c497ae4a77ebf638128d7458f2bdd170015b39"
+}
