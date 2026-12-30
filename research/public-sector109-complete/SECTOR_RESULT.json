@@ -1,0 +1,90 @@
+{
+  "CDPP_fields": 15,
+  "CDPP_only_unpaired": 0,
+  "CDPP_rows": 11062,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "TCE_hosts_with_exact_LC_TP_CDPP": 787,
+  "TCE_rows": 1016,
+  "TCE_rows_on_exact_joined_hosts": 1016,
+  "actual_FITS_bytes_verified": false,
+  "ambiguous_lc_revisions": 0,
+  "ambiguous_tp_revisions": 0,
+  "certified_independent_nulls": 0,
+  "distinct_TCE_hosts": 787,
+  "historical_noTCE_is_not_null": true,
+  "independent_SQLite_exact_parity": true,
+  "input_hashes": {
+    "CDPP": "0accd489e2b5e5e3957265274b2f52371f59ebb541f4055d73a7f5084ad768a2",
+    "LC": "52170c6058da2efba040508c65b3fdb7c996b70be5f836a62f9ad0d1dfd11ca2",
+    "TCE": "e0a3751959fb6ec4b419a653a3faca46b2f274a23bc812a7f45992d8fb6be79c",
+    "TP": "5c845024ec0ff6ce31d8e603e4f699d086d1677f0bd0a60cf69ab6830a24b158",
+    "planned": "02319a029ebfe45cf1d5cbd520423e8efbecede35ed4121bc50b8b419a392ff9"
+  },
+  "joined_LC_TP_planned_CDPP": 11062,
+  "joined_hosts_no_selected_historical_TCE": 10275,
+  "native_LC_exact_duplicate_rows": 0,
+  "native_TP_exact_duplicate_rows": 0,
+  "native_lc_rows": 11062,
+  "native_lc_unique_TICs": 11062,
+  "native_tp_rows": 11067,
+  "native_tp_unique_TICs": 11067,
+  "paired_with_planned_detector": 11062,
+  "photometry_downloads": 0,
+  "planned_targets": 11067,
+  "planned_without_exact_pair": 5,
+  "precision_context": {
+    "rrmscdpp00p5": {
+      "at_or_below_ppm": {
+        "120": 1046,
+        "300": 3545,
+        "50": 239,
+        "80": 699,
+        "800": 4396
+      },
+      "finite_positive": 11062,
+      "median_ppm": "3831.7695",
+      "missing_or_nonpositive": 0
+    },
+    "rrmscdpp01p0": {
+      "at_or_below_ppm": {
+        "120": 1595,
+        "300": 3797,
+        "50": 316,
+        "80": 780,
+        "800": 4541
+      },
+      "finite_positive": 11062,
+      "median_ppm": "2989.2845",
+      "missing_or_nonpositive": 0
+    },
+    "rrmscdpp02p0": {
+      "at_or_below_ppm": {
+        "120": 1968,
+        "300": 3943,
+        "50": 334,
+        "80": 945,
+        "800": 4653
+      },
+      "finite_positive": 11062,
+      "median_ppm": "2478.034",
+      "missing_or_nonpositive": 0
+    },
+    "rrmscdpp03p0": {
+      "at_or_below_ppm": {
+        "120": 2021,
+        "300": 3972,
+        "50": 334,
+        "80": 1029,
+        "800": 4740
+      },
+      "finite_positive": 11062,
+      "median_ppm": "2289.533",
+      "missing_or_nonpositive": 0
+    }
+  },
+  "protected_access": false,
+  "same_revision_native_LC_TP": 11062,
+  "scope": "NEW_PUBLIC_S109_NATIVE_METADATA_FRAME"
+}

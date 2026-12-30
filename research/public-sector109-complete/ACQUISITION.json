@@ -1,0 +1,60 @@
+{
+  "plan_sha256": "e6d41717213c5c003b6b583edab9aa48e9942d118952df011dafc9e472132677",
+  "receipts": [
+    {
+      "bytes": 405497,
+      "content_type": "application/octet-stream",
+      "elapsed_s": 3.535,
+      "http": 200,
+      "label": "planned",
+      "length": "405497",
+      "outcome": "PUBLIC_INDEX_BYTES_RETAINED",
+      "sha256": "02319a029ebfe45cf1d5cbd520423e8efbecede35ed4121bc50b8b419a392ff9",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S109_v1.csv"
+    },
+    {
+      "bytes": 2179224,
+      "content_type": "application/x-sh",
+      "elapsed_s": 3.6,
+      "http": 200,
+      "label": "LC",
+      "length": "2179224",
+      "outcome": "PUBLIC_INDEX_BYTES_RETAINED",
+      "sha256": "52170c6058da2efba040508c65b3fdb7c996b70be5f836a62f9ad0d1dfd11ca2",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_109_lc.sh"
+    },
+    {
+      "bytes": 2180209,
+      "content_type": "application/x-sh",
+      "elapsed_s": 4.172,
+      "http": 200,
+      "label": "TP",
+      "length": "2180209",
+      "outcome": "PUBLIC_INDEX_BYTES_RETAINED",
+      "sha256": "5c845024ec0ff6ce31d8e603e4f699d086d1677f0bd0a60cf69ab6830a24b158",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_109_tp.sh"
+    },
+    {
+      "bytes": 1694436,
+      "content_type": "text/csv",
+      "elapsed_s": 3.215,
+      "http": 200,
+      "label": "CDPP",
+      "length": "1694436",
+      "outcome": "PUBLIC_INDEX_BYTES_RETAINED",
+      "sha256": "0accd489e2b5e5e3957265274b2f52371f59ebb541f4055d73a7f5084ad768a2",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2026278012106-s0109-s0109-01190_rms-cdpp.csv"
+    },
+    {
+      "bytes": 1816897,
+      "content_type": "text/csv",
+      "elapsed_s": 6.421,
+      "http": 200,
+      "label": "TCE",
+      "length": "1816897",
+      "outcome": "PUBLIC_INDEX_BYTES_RETAINED",
+      "sha256": "e0a3751959fb6ec4b419a653a3faca46b2f274a23bc812a7f45992d8fb6be79c",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/tce/tess2026278012106-s0109-s0109_dvr-tcestats.csv"
+    }
+  ]
+}

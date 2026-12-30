@@ -1,0 +1,51 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_early_precision_or_coverage_unknown": true,
+  "context_SPOC_SNR": 7.1,
+  "context_duration_hours": 1,
+  "context_period_days": 2,
+  "early_TIC_sector_index_links": 8875,
+  "historical_noTCE_is_not_null": true,
+  "independent_sqlite_decimal_parity": true,
+  "optimistic_max_centers": 14,
+  "prior_native_public_shards_verified": 100,
+  "protected_access": false,
+  "scope": "S109_ONE_SECTOR_OPTIMISTIC_PRECISION_CONTEXT",
+  "strata": {
+    "all_public_exact_joined": {
+      "CDPP_valid": 11062,
+      "hosts": 11062,
+      "optimistic_one_sector_counts_by_depth_ppm": {
+        "120": 547,
+        "300": 2666,
+        "50": 35,
+        "80": 182,
+        "800": 4100
+      }
+    },
+    "with_any_early_native_index": {
+      "CDPP_valid": 4723,
+      "hosts": 4723,
+      "optimistic_one_sector_counts_by_depth_ppm": {
+        "120": 538,
+        "300": 2482,
+        "50": 35,
+        "80": 182,
+        "800": 3435
+      }
+    },
+    "with_any_early_native_index_and_no_S109_TCE": {
+      "CDPP_valid": 4361,
+      "hosts": 4361,
+      "optimistic_one_sector_counts_by_depth_ppm": {
+        "120": 519,
+        "300": 2409,
+        "50": 34,
+        "80": 179,
+        "800": 3253
+      }
+    }
+  }
+}
