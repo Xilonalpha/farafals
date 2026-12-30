@@ -1,0 +1,164 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "HPIC_positive_DR3_ids": 12588,
+  "HPIC_positive_TIC_ids": 12806,
+  "HPIC_unique_DR3_keys": 12588,
+  "HPIC_unique_TIC_keys": 12796,
+  "NFPP": null,
+  "frozen_weak_25": {
+    "SQLite_exact_integer_join_parity": true,
+    "certified_nulls": 0,
+    "frame_n": 25,
+    "identity_counts": {
+      "TIC_DR3_agree_unique": 2,
+      "TIC_no_match": 22,
+      "TIC_unique": 3,
+      "at_least_one_literature_measurement": 2,
+      "public_DR3_missing_or_ambiguous": 1
+    },
+    "literature_available_counts": {
+      "activity_cycle": 1,
+      "log_RHK": 2,
+      "photometric_jitter": 1,
+      "rotation": 1,
+      "s_index": 2,
+      "vsini": 2
+    },
+    "measurement_source_counts": {
+      "activity_cycle": {
+        "2022AJ....163..183B": 1
+      },
+      "log_RHK": {
+        "2022A&A...658A..57M": 2
+      },
+      "photometric_jitter": {
+        "2023ApJS..268....4F": 1
+      },
+      "rotation": {
+        "2023ApJS..268....4F": 1
+      },
+      "s_index": {
+        "2009A&A...493.1099S": 1,
+        "2022AJ....163..183B": 1
+      },
+      "vsini": {
+        "2018A&A...615A..76S": 1,
+        "2020A&A...634A.136C": 1
+      }
+    },
+    "photometric_jitter_ppm_context_only": {
+      "max": 61.75592,
+      "median": 61.75592,
+      "min": 61.75592,
+      "n": 1
+    },
+    "rotation_days_context_only": {
+      "max": 5.119476,
+      "median": 5.119476,
+      "min": 5.119476,
+      "n": 1
+    }
+  },
+  "full_public_frame": {
+    "SQLite_exact_integer_join_parity": true,
+    "certified_nulls": 0,
+    "frame_n": 6406,
+    "identity_counts": {
+      "Gaia_only_unique_no_exact_TIC": 2,
+      "HPIC_DR3_missing": 2,
+      "TIC_DR3_agree_unique": 240,
+      "TIC_no_match": 6157,
+      "TIC_unique": 249,
+      "at_least_one_literature_measurement": 220,
+      "public_DR3_missing_or_ambiguous": 7
+    },
+    "literature_available_counts": {
+      "activity_cycle": 5,
+      "log_RHK": 58,
+      "photometric_jitter": 167,
+      "rotation": 169,
+      "s_index": 85,
+      "vsini": 131
+    },
+    "measurement_source_counts": {
+      "activity_cycle": {
+        "2018A&A...616A.108B": 4,
+        "2022AJ....163..183B": 1
+      },
+      "log_RHK": {
+        "2004ApJS..152..261W": 5,
+        "2007AJ....133.2524W": 2,
+        "2009A&A...493.1099S": 3,
+        "2016ApJS..225...32B": 8,
+        "2017ApJ...848...34H": 5,
+        "2022A&A...658A..57M": 27,
+        "2025A&A...702A..68T": 8
+      },
+      "photometric_jitter": {
+        "2022MNRAS.513..420B": 3,
+        "2022PASP..134b4201C": 2,
+        "2023A%26A...674A..20D": 4,
+        "2023ApJS..268....4F": 100,
+        "2026arXiv260305586B": 58
+      },
+      "rotation": {
+        "2006SASS...25...47W": 11,
+        "2017A&A...607A..87M": 1,
+        "2018A&A...616A.108B": 1,
+        "2022MNRAS.513..420B": 2,
+        "2023A%26A...674A..20D": 2,
+        "2023ApJS..268....4F": 100,
+        "2026arXiv260305586B": 52
+      },
+      "s_index": {
+        "1996AJ....111..439H": 7,
+        "2004ApJS..152..261W": 4,
+        "2007AJ....133.2524W": 2,
+        "2009A&A...493.1099S": 10,
+        "2016ApJS..225...32B": 2,
+        "2018A&A...616A.108B": 39,
+        "2022AJ....163..183B": 2,
+        "2025A&A...702A..68T": 19
+      },
+      "vsini": {
+        "2007A&A...475..519H": 43,
+        "2007AJ....133.2524W": 1,
+        "2009A&A...493.1099S": 4,
+        "2012A&A...537A.120Z": 7,
+        "2012A&A...542A.116A": 10,
+        "2016ApJS..225...32B": 8,
+        "2017AJ....153...21L-San": 11,
+        "2018A&A...615A..76S": 29,
+        "2020A&A...634A.136C": 2,
+        "2020ApJ...898..119R": 2,
+        "2022A&A...663A.142M": 2,
+        "2022A&A...667A..63Z": 1,
+        "2023ApJS..266...11B": 11
+      }
+    },
+    "photometric_jitter_ppm_context_only": {
+      "max": 980293.6332085287,
+      "median": 637.787399,
+      "min": 15.181189,
+      "n": 167
+    },
+    "rotation_days_context_only": {
+      "max": 22.7271,
+      "median": 5.093,
+      "min": 0.041543,
+      "n": 169
+    }
+  },
+  "plan_sha256": "bb0c2b00f6f771e393cb55cfb693fa1a8c5ff658bb8e30219712779631dc951a",
+  "protected_access": false,
+  "reference_name_and_coordinate_join": {
+    "exact_numeric_coordinate_match": 12944
+  },
+  "scope": "Literature context; no astrophysical independence or signal absence established.",
+  "source_git_blob_verified": true,
+  "source_sha256": {
+    "ARC": "21d3bc3510b0937a719f9fe04e17ab58ac47db2e19351491ca6498886ed9e31f",
+    "HPIC": "0c9d31ab6291a2a2906da1b60911e69d24c006eced39cf8e1db463522a579ad9"
+  }
+}

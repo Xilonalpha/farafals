@@ -1,0 +1,26 @@
+{
+  "ARC": {
+    "bytes": 2427663,
+    "elapsed_seconds": 1.858393,
+    "exit": 0,
+    "http_status": 200,
+    "sha256": "21d3bc3510b0937a719f9fe04e17ab58ac47db2e19351491ca6498886ed9e31f"
+  },
+  "HPIC": {
+    "bytes": 2919941,
+    "elapsed_seconds": 1.96693,
+    "exit": 0,
+    "http_status": 200,
+    "sha256": "0c9d31ab6291a2a2906da1b60911e69d24c006eced39cf8e1db463522a579ad9"
+  },
+  "TARS_public_table_attempt": {
+    "bytes": 772,
+    "counted_as_data": false,
+    "elapsed_seconds": 7.139683,
+    "http_status": 403,
+    "retried": false,
+    "sha256": "e39c3f33dc83e116522a7f5ba8abc7f68c727e7be2e3343d83174cbf39c620b9"
+  },
+  "protected_identifiers_sent": false,
+  "public_whole_table_requests": 3
+}
