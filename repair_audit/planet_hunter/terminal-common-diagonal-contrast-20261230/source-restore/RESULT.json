@@ -1,0 +1,44 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "new_provider_photometry_requests": 0,
+  "no_protected_access": true,
+  "plan_sha256": "67bdcfde877125efdc44e2c7cf0e4d67710ff042ae71b3c949b01f7905b9e401",
+  "records": [
+    {
+      "applied_mask_count": 1,
+      "detrended_rows": 3272,
+      "direct_fsum_weight_sum": 9392654988.20109,
+      "direct_ordered_weight_sum": 9392654988.20109,
+      "fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "inferred_vs_direct_weight_max_relative_error": 6.49817930358045e-15,
+      "inferred_weight_max": 9392654988.20115,
+      "inferred_weight_min": 9392654988.20115,
+      "native_rank_count_exact": 12,
+      "ordered_vs_fsum_relative_error": 0.0,
+      "prepared_input_SHA_exact": true,
+      "prepared_input_sha256": "6c9a80f21ee6715f6b08c45ed03ece9aadf953e17157bfa015c97b80a82afffe",
+      "raw_rows": 29426,
+      "residual_rows": 3084,
+      "scope": "INDEX_ROSTER"
+    },
+    {
+      "applied_mask_count": 0,
+      "detrended_rows": 30304,
+      "direct_fsum_weight_sum": 17105925243.734163,
+      "direct_ordered_weight_sum": 17105925243.734112,
+      "fits_sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "inferred_vs_direct_weight_max_relative_error": 3.4119679194460125e-14,
+      "inferred_weight_max": 17105925243.734695,
+      "inferred_weight_min": 17105925243.733541,
+      "native_rank_count_exact": 12,
+      "ordered_vs_fsum_relative_error": 3.010559928922943e-15,
+      "prepared_input_SHA_exact": true,
+      "prepared_input_sha256": "a787561281527ab2299b9c254d5dda295fea5b44d6a6af5c08cb03a41fd756ec",
+      "raw_rows": 30304,
+      "residual_rows": 30304,
+      "scope": "KNOWN_HOST_RESIDUALS"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+ "scope": "Independent raw A-weight and prepared-input reconstruction for the two existing exact public Hunter worker fixtures; no new observation requests, no protected access",
+ "terminal_artifact_sha256": "2b28d78426baeb05020261c56c38c67fcec54f0e7318a282e8c5cc728bb8e76d",
+ "original_public_artifacts": {"18071918422":"cec3f599f28d527463127e935f89907997e77f823d65b83a046ec22ea2673a32","18074932990":"4bf4a64596436808c388661d3135554506e96690c2e037f8b955f7fdbf933675"},
+ "method": "Verify source FITS byte hash and strict QUALITY0 PDCSAP time/flux/error rows, independently reproduce existing grouping/trend/clip policies and exact retained A mask sequence from verified actual terminal receipts; compare row counts, native prepared-input SHA256 on original bitwise sequence and actual rank seals, direct ordered weight sum versus inferred total from sealed native fits. Fail closed on any mismatch; no alternative detrending, no threshold change, no B fit.",
+ "source_commit":"9a30c8745c3864ed0dd327f7b77d156969946d9c",
+ "source_blobs":{"TessFitsLightCurveEngine.kt":"43eb0af55c906f971b8fb54661d3759a6c3fb89a","AstropyBls.kt":"dc30bd550cd5a368d113b4490cf98539e053102a","HunterSurveyRunner.kt":"ffe1430cdd731f6a997c3cc23c30e0ba8b86d8a1","HunterResiduals.kt":"5b1f5f8fe618b4992fbe407be87021c3c34860fd"},
+ "limits":"Purely source-backed diagonal noise contrast, not FAP, no promotion or new statistic activation; do not make a whole-family claim."
+}
