@@ -1,0 +1,210 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_source_blobs": {
+    "HunterCorrelatedTransitDiagnostic.kt": "ebe1cb567e22129d1debe695eb55c1065b652c61",
+    "HunterJointTransitDiagnostic.kt": "4e39771963b7b5e67193feaa27e5cc38840cd3c8"
+  },
+  "all_144_independent_coverages_and_fits_match": true,
+  "archive_max_abs_differences": {
+    "conditionalDepthPpm": 0.0,
+    "conditionalErrorPpm": 0.0,
+    "phase": 0.0,
+    "referenceAmplitudePpm": 0.0,
+    "referenceCorrelationDays": 0.0
+  },
+  "certified_independent_nulls": 0,
+  "distinct_clocks": 6,
+  "exact_comparison_counts": {
+    "exact_binary64": 720,
+    "exact_integer_fields": 288,
+    "exact_model_labels": 144,
+    "scalar_comparisons": 720
+  },
+  "independent_ldl_qr_max_abs_differences_ppm": {
+    "depthPpm": 1.1664269550237805e-10,
+    "errorPpm": 1.5631940186722204e-12
+  },
+  "kotlin_output_sha256": "37bc9fe577cede0cfd7e2a2320aec9d94fde87e6bc99e3ae2e1ab11c839889f3",
+  "local_input_sha256": "86e2c357d810358196e59bb619792246dafbdb582d91bce73817fcc4889c6ceb",
+  "observed_phase_fits": 144,
+  "physical_pairs": 2,
+  "primary_control_conditional_z_descriptive": [
+    {
+      "clock": 0,
+      "max_control_signed_z": [
+        0.870236269983541,
+        0.5963708492838812,
+        0.6703608911590364
+      ],
+      "primary_signed_z": [
+        4.878013640010665,
+        4.404402214234725,
+        4.055497845240318
+      ],
+      "side": "A"
+    },
+    {
+      "clock": 0,
+      "max_control_signed_z": [
+        0.8892766557979606,
+        0.9877240261667579,
+        1.066249713969476
+      ],
+      "primary_signed_z": [
+        1.503305831055424,
+        1.3471400400282034,
+        1.2366922531248006
+      ],
+      "side": "B"
+    },
+    {
+      "clock": 1,
+      "max_control_signed_z": [
+        0.7837763839627264,
+        0.730837221404741,
+        0.7335793103585572
+      ],
+      "primary_signed_z": [
+        4.888802815468481,
+        3.804778017060738,
+        2.801641154872378
+      ],
+      "side": "A"
+    },
+    {
+      "clock": 1,
+      "max_control_signed_z": [
+        0.9982213994906208,
+        0.6196774466769222,
+        0.26780054707799883
+      ],
+      "primary_signed_z": [
+        0.30701931951792943,
+        0.4008485088305666,
+        0.4597925320648515
+      ],
+      "side": "B"
+    },
+    {
+      "clock": 2,
+      "max_control_signed_z": [
+        0.6950424198154015,
+        0.5263617646157266,
+        0.46708039794884554
+      ],
+      "primary_signed_z": [
+        5.126372684989664,
+        3.4697112758674162,
+        1.264875153617388
+      ],
+      "side": "A"
+    },
+    {
+      "clock": 2,
+      "max_control_signed_z": [
+        1.2854652057125204,
+        0.9004921029132932,
+        0.5532854578474388
+      ],
+      "primary_signed_z": [
+        -1.694161278447171,
+        -1.1553663725585015,
+        -0.6938022130033489
+      ],
+      "side": "B"
+    },
+    {
+      "clock": 3,
+      "max_control_signed_z": [
+        1.3187286692896865,
+        1.378781998951603,
+        1.523661718241781
+      ],
+      "primary_signed_z": [
+        7.315334277787554,
+        4.305435136851178,
+        2.574424595054078
+      ],
+      "side": "A"
+    },
+    {
+      "clock": 3,
+      "max_control_signed_z": [
+        3.4933072719465987,
+        1.4181814540611823,
+        0.5972089953630353
+      ],
+      "primary_signed_z": [
+        0.39671810423117976,
+        -0.15243594841580388,
+        -0.5403058563392785
+      ],
+      "side": "B"
+    },
+    {
+      "clock": 4,
+      "max_control_signed_z": [
+        -1.07737113956188,
+        -0.6666049705372781,
+        0.21065703014113865
+      ],
+      "primary_signed_z": [
+        14.110181219481001,
+        8.084445936424517,
+        4.1621702205958755
+      ],
+      "side": "A"
+    },
+    {
+      "clock": 4,
+      "max_control_signed_z": [
+        1.7884660729417972,
+        1.0344838395665068,
+        0.7688924153937966
+      ],
+      "primary_signed_z": [
+        11.95662907158972,
+        6.909386266418515,
+        3.4086308903461875
+      ],
+      "side": "B"
+    },
+    {
+      "clock": 5,
+      "max_control_signed_z": [
+        1.4727985911534502,
+        1.2657641301554492,
+        1.3414685224455278
+      ],
+      "primary_signed_z": [
+        43.90124769028235,
+        25.619846976315017,
+        13.431999440471344
+      ],
+      "side": "A"
+    },
+    {
+      "clock": 5,
+      "max_control_signed_z": [
+        1.6628510888970636,
+        1.073868169258189,
+        0.7845421259860809
+      ],
+      "primary_signed_z": [
+        39.158719512227776,
+        22.069315801490006,
+        9.513897002725846
+      ],
+      "side": "B"
+    }
+  ],
+  "receipt_occurrences": {
+    "grouped_unavailable": 6,
+    "null": 3,
+    "observed": 25
+  },
+  "same_source_at_three_exact_writer_builds": true,
+  "scope": "ACTUAL_ARCHIVED_FIXED_A_POOLED_REFERENCE_GLS_NOT_FAP"
+}
