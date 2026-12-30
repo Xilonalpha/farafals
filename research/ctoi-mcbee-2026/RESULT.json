@@ -1,0 +1,98 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "free_search_recovered": 234,
+  "independent_repeats": null,
+  "initial_event_recovered": 272,
+  "inverted_identical_search_filtered": {
+    "events": 138,
+    "events_per_star_sector": 0.08502772643253234,
+    "host_count_ge1": 71,
+    "host_count_ge2": 24,
+    "host_fraction_ge1": 0.2610294117647059,
+    "kish_concentration_descriptive": 24.290816326530614,
+    "max_events_per_host": 19,
+    "top10_host_events": 62,
+    "top5_host_events": 47
+  },
+  "inverted_snr_bins_author_aggregate_only": [
+    46,
+    52,
+    21,
+    12,
+    7
+  ],
+  "paired_host_event_presence": {
+    "both": 23,
+    "inverted_only": 48,
+    "neither": 178,
+    "real_only": 23
+  },
+  "published_classes": {
+    "EB-on-target (Gaia)": 21,
+    "duotransit / narrowed": 14,
+    "event-not-recovered": 31,
+    "off-target-EB": 18,
+    "periodic (source off-target (possible))": 1,
+    "periodic-on-target": 2,
+    "repeats-inconsistent": 23,
+    "single": 193
+  },
+  "published_unique_hosts": 303,
+  "raw_extra_events": 467,
+  "real_snr_bins_reproduced": [
+    51,
+    31,
+    7,
+    14,
+    47
+  ],
+  "real_stricter_filtered_count": 117,
+  "real_two_reduction_commonmode": {
+    "events": 150,
+    "events_per_star_sector": 0.09242144177449169,
+    "host_count_ge1": 46,
+    "host_count_ge2": 18,
+    "host_fraction_ge1": 0.16911764705882354,
+    "kish_concentration_descriptive": 10.153429602888087,
+    "max_events_per_host": 30,
+    "top10_host_events": 106,
+    "top5_host_events": 90
+  },
+  "source_tree": "608118a8520f80d72d1b75a04f6926a73bb55031",
+  "sources": {
+    "classification": {
+      "blob": "0f90635b3cb7ff1c24d1e479849bb05f3fe89396",
+      "path": "singles/results/final_classification_2026-10-11_rnaas.csv",
+      "sha256": "9b71a7b6d0728729a5d7d1c61cacb8596be78610cc72c542d4ecabfe47b3f452"
+    },
+    "counts": {
+      "blob": "92ef13894fbad473da32c5887b7c5dff85f164e0",
+      "path": "singles/revision_search/control_false_alarms.csv",
+      "sha256": "360a7480a281fb221f6e7a3c2aefd2e612cee6ceb5741d0296fe960aa79f6eeb"
+    },
+    "duplicates": {
+      "blob": "5f4474d4619141dcb732a11a7eb4b04fdc615092",
+      "path": "singles/revision/audit_34.csv",
+      "sha256": "856a7164fc8d7a2218ce284c5f63e227ec0abe7b22f8b55fb67f7e42196fd193"
+    },
+    "events": {
+      "blob": "e2aab28e64994f1fb63c7ed16fbcb388b1b5a6c9",
+      "path": "singles/revision_search/extra_events.csv",
+      "sha256": "2ecaf473e2845b41578e14378a945d60178bcea7129d8858cea23bf6186566ba"
+    },
+    "recovery": {
+      "blob": "3ecc555d926aab57dc7018043bba76223d20ad41",
+      "path": "singles/revision_search/recovery_check.csv",
+      "sha256": "d8bb939dc18413a9905edf97d56277b3c54457f2040c30abd8d4582114392f00"
+    },
+    "summary": {
+      "blob": "553065caf2ad4cd6f750572edd4be85e6c22a133",
+      "path": "singles/revision_search/per_star_summary.csv",
+      "sha256": "ee4e7d10d4da1772501f94a2dadd990fb0c28e12ef63b484c9485e6f074ec0a4"
+    }
+  },
+  "star_sectors": 1623,
+  "status": "EXTERNAL_EVENT_SELECTED_CTOI_PANEL_NOT_HUNTER_NULL_OR_CALIBRATION"
+}
