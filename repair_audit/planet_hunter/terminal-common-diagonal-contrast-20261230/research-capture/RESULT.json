@@ -1,0 +1,105 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_artifact_sha256": "18696c3ac06e448c1e02cdef44c18f205a747378a8710cbe7eceecf15d8153a2",
+  "manifest_records_verified": 66,
+  "old_raw_byte_identical_counts": {
+    "coherent-original-grid-v1": 1,
+    "native-rank-status-v2": 36,
+    "ordered-grid-v1": 6,
+    "ordered-window-counts-v1": 6
+  },
+  "plan_sha256": "ba37eff39d9a92affd7eea63b2ea4a62410d19341418e65a966f21478f803eaf",
+  "protected_access": false,
+  "raw_grid_words_unchanged": 29162,
+  "records": [
+    {
+      "calibrationEligible": false,
+      "decision": "hunter1|A_BELOW_THRESHOLD",
+      "endpoint_reasons": [
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "endpoint_status": "UNRESOLVED",
+      "records": [
+        {
+          "Q": 30849.683804491204,
+          "Q_bits_exact": true,
+          "band": "STANDARD",
+          "direct_weight_bits_exact": true,
+          "old_grid_unchanged_except_research_field": true,
+          "ordered_weight_digest_exact": true,
+          "ordinals": 4096,
+          "pass": 1
+        },
+        {
+          "Q": 394.95665949502416,
+          "Q_bits_exact": true,
+          "band": "STANDARD",
+          "direct_weight_bits_exact": true,
+          "old_grid_unchanged_except_research_field": true,
+          "ordered_weight_digest_exact": true,
+          "ordinals": 4096,
+          "pass": 2
+        }
+      ],
+      "resume_exact_verified_by_real_test": true,
+      "scope": "INDEX_ROSTER"
+    },
+    {
+      "calibrationEligible": false,
+      "decision": "hunter1|B_CONTROL_ALERT",
+      "endpoint_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "endpoint_status": "UNRESOLVED",
+      "records": [
+        {
+          "Q": 237.04182147871137,
+          "Q_bits_exact": true,
+          "band": "SHORT_REVIEW_ONLY",
+          "direct_weight_bits_exact": true,
+          "old_grid_unchanged_except_research_field": true,
+          "ordered_weight_digest_exact": true,
+          "ordinals": 2823,
+          "pass": 1
+        },
+        {
+          "Q": 69.99451016924213,
+          "Q_bits_exact": true,
+          "band": "ULTRA_REVIEW_ONLY",
+          "direct_weight_bits_exact": true,
+          "old_grid_unchanged_except_research_field": true,
+          "ordered_weight_digest_exact": true,
+          "ordinals": 5860,
+          "pass": 1
+        },
+        {
+          "Q": 1824.1518246628002,
+          "Q_bits_exact": true,
+          "band": "STANDARD",
+          "direct_weight_bits_exact": true,
+          "old_grid_unchanged_except_research_field": true,
+          "ordered_weight_digest_exact": true,
+          "ordinals": 4096,
+          "pass": 1
+        },
+        {
+          "Q": 2007.8493132674357,
+          "Q_bits_exact": true,
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "direct_weight_bits_exact": true,
+          "old_grid_unchanged_except_research_field": true,
+          "ordered_weight_digest_exact": true,
+          "ordinals": 8191,
+          "pass": 1
+        }
+      ],
+      "resume_exact_verified_by_real_test": true,
+      "scope": "KNOWN_HOST_RESIDUALS"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+ "scope": "Independent readback of actual Kotlin research weight contrast run, using the prior authenticated public artifact and independently restored original A observations. No new photometry, no protected access.",
+ "new_artifact": {"id":18278427176,"run":52842120499,"job":163578158741,"sha256":"18696c3ac06e448c1e02cdef44c18f205a747378a8710cbe7eceecf15d8153a2","commit":"ad241965cab49f505e3f73e62c06522dcad37fd1"},
+ "old_artifact_sha256":"2b28d78426baeb05020261c56c38c67fcec54f0e7318a282e8c5cc728bb8e76d",
+ "prior_independent_grid_result_sha256":"8c97a14e6ac042c7523bfe12f5bc12ed3f632d29ca4dd87b1016e4ce2810a408",
+ "prior_independent_raw_source_sha256":"8e93b171101cf48d9e04070b72783d21006d605c94c2b322aa41fda382aac2bd",
+ "checks":["actual worker manifest files exact byte SHA, original FITS recovered from prior authenticated artifact","all old/new raw grid, window count, native rank and coherent archives byte-identical","each of 6 grid JSON receipts unchanged except newly added research field","independent ordered A weight digest, total W, Q compared bitwise with new fields","same terminal decision, before-history alerts, original products, and unresolved scientific reasons; original cohort not reclassified"],
+ "limits":"Not a detector sensitivity, same-FAR result, or calibrated terminal statistic; no full-family maximum, no FAP/FPP/NFPP"
+}
