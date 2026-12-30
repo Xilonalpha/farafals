@@ -1,0 +1,38 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "acquisition_sha256": "3abb9d207da6040346cdddf4ee41601c90d6c1fbc407d75ec7edcd1579e5245d",
+  "complete_all": false,
+  "completed": 200,
+  "cross_epoch_geometry_pairs": 0,
+  "cross_epoch_hosts": 0,
+  "cross_epoch_hosts_under_40MiB": 0,
+  "exact_pair_count": 200,
+  "exact_product_counts": {
+    "LC_ambiguous": 0,
+    "LC_exact_unique": 200,
+    "LC_not_exact": 0,
+    "TP_ambiguous": 0,
+    "TP_exact_unique": 200,
+    "TP_not_exact": 0
+  },
+  "hosts_with_pairs": 77,
+  "independence_certified": false,
+  "photometry_access": false,
+  "product_rows": 2250,
+  "product_types": {
+    "DVM": 311,
+    "DVR": 622,
+    "DVS": 606,
+    "DVT": 311,
+    "LC": 200,
+    "TP": 200
+  },
+  "protected_access": false,
+  "requested": 1217,
+  "scope": "PUBLIC_CAOM_LC_TP_METADATA_NOT_OBSERVATION_DATA",
+  "smallest_cross_epoch_pair_bytes": null,
+  "source_sha256": "030a8b030f157c17f1355d9d6f262354de06f1b3d692307ebd89bebeb4e42196",
+  "sqlite_parity": true
+}

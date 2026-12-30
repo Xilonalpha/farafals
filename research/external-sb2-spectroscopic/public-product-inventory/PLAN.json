@@ -1,0 +1,9 @@
+{
+  "budget": "7 requests with <=200 public obsids, 70 seconds and 4 MiB each, stop on any incomplete or failed response, no retry; no FITS data access",
+  "caom_sha256": "030a8b030f157c17f1355d9d6f262354de06f1b3d692307ebd89bebeb4e42196",
+  "metadata_only": true,
+  "requests_sha256": "dde04f00245897b97a843bc916f7ae167bf0baa0fc24c6647a5a112984262f23",
+  "scope": "Entire published public 221 SB2 catalogue, all 1217 native 120-second TESS observation groups, product metadata only",
+  "selection": "Every exact 120s native SPOC CAOM record, ascending observation ID; no protected membership or science outcomes in outbound selection",
+  "source": "https://mast.stsci.edu/api/v0/_services.html"
+}

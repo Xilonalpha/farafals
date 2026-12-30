@@ -1,0 +1,31 @@
+{
+  "complete": false,
+  "receipts": [
+    {
+      "bytes": 1484903,
+      "chunk": 1,
+      "content_type": "application/json; charset=utf-8",
+      "elapsed_s": 70.42,
+      "http": 200,
+      "outcome": "COMPLETE",
+      "paging": {
+        "page": 1,
+        "pageSize": 5000,
+        "pagesFiltered": 1,
+        "rows": 2250,
+        "rowsFiltered": 2250,
+        "rowsTotal": 2250
+      },
+      "request_sha256": "b64e4630c802325e608416f22dbd5749da593b373cc65f242b4c6b43ba4223a9",
+      "retry_after": null,
+      "rows": 2250,
+      "sha256": "fbb1f6ed22e9c50f12bc44293ee82565fee5a5bf7f2e5db1d19c0df96c4a716b"
+    },
+    {
+      "chunk": 2,
+      "error_type": "TimeoutError",
+      "outcome": "UNVERIFIED",
+      "request_sha256": "744b59607fbf96baef363da48e5f22e662b737629bb8b939503709a9fdd6359e"
+    }
+  ]
+}
