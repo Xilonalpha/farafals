@@ -1,0 +1,29 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "TICs_in_cross_release_numeric_reuse": 0,
+  "certified_independent_nulls": 0,
+  "cross_release_numeric_reuse_different_TIC": 0,
+  "frozen_weak_hosts": 25,
+  "frozen_weak_paired_aliases": 23,
+  "independent_SQLite_count_parity": true,
+  "numeric_graph_component_sizes": {
+    "1": 5985,
+    "2": 327
+  },
+  "paired_single_nominal": 6312,
+  "physical_cross_release_bridge_certified": 0,
+  "plan_sha256": "ed33c6605e8680a7c7d53c68ee4f2c2a846c8e0059efe296145d2d5ae4a91d8e",
+  "prepared_public_bridge_input_sha256": "c2c24df199b5122ec9bc45606fa931c6f8be010b5cdb69236a20c30cd562533d",
+  "protected_access": false,
+  "scientific_eligible_hosts": 0,
+  "scope": "Exact local graph of the restored complete public Gaia nominal resolver map, frozen 25 hosts, no protected comparison or targeted provider requests",
+  "single_different_numeric": 327,
+  "single_same_numeric_same_TIC": 5985,
+  "target_requests": 0,
+  "weak_TICs_cross_release_conflict": 0,
+  "weak_different_numeric": 11,
+  "weak_same_numeric": 12,
+  "whole_public_tics": 6406
+}

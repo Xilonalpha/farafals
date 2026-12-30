@@ -1,0 +1,13 @@
+{
+  "budget": "One ASTRO recovery exact request; one bridge count of full incident edge union (both directions); enumerate once only if count is provider-complete and <=1000, exact row count/unique edge verification. Each max70s/2MiB, stop on HTTP429/refusal/timeout or incomplete bridge response; one astrometry overflow with exact known IDs may be retained descriptively, not complete. No alternate provider/retry and no sky neighbourhood queries. Source ID numeric equality not sufficient for physical identity.",
+  "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+  "official_reference": "https://gea.esac.esa.int/archive/documentation/GDR3//Catalogue_consolidation/chap_cu9dr2xm/sec_cu9dr2xm_motivation/",
+  "previous_ASTRO_raw_sha256": "926f58c669d4fe5d6fdcdb1bd2f3cb62ea3fffed6a70c134d97619a12f6eb031",
+  "query_sha256": {
+    "ASTRO_RESTORE": "59315e9287e9ad1d47b1fc6bef74830be50f8add533bc382e904a576d201b3ba",
+    "BRIDGE_COUNT": "e377b3a5142020fb79838d79e2bd110e3c6a34f0a922156f7f1d7e0229a6c25c",
+    "BRIDGE_ROWS": "017e2ddc89ce166a843f3ea1dd09ddb38ce9701a522bd367518bfa3cab54f0df"
+  },
+  "scope": "PROPOSED ONLY: same frozen 23 public nominal aliases, one exact astrometry recovery and reciprocal Gaia DR2/DR3 release-bridge metadata. No protected membership or FITS. Require explicit user approval before any target-specific provider request.",
+  "source_metadata_sha256": "c2c24df199b5122ec9bc45606fa931c6f8be010b5cdb69236a20c30cd562533d"
+}
