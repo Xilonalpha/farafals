@@ -1,0 +1,133 @@
+{
+  "FAP": null,
+  "archived_occurrences": 9,
+  "calibrationEligible": false,
+  "cases": [
+    {
+      "clock_index": 2,
+      "fits": [
+        {
+          "difference_score": 5.720206998681791,
+          "first_depth_ppm": 284.0698335033164,
+          "first_score": 7.56730081630316,
+          "kind": "primarySecondary",
+          "max_independent_error_ppm": 2.2396307031158358e-11,
+          "second_depth_ppm": 4.914838606743616,
+          "shape": "UNIFORM_CENTRAL"
+        },
+        {
+          "difference_score": -7.995876928994799,
+          "first_depth_ppm": -13.962383830535806,
+          "first_score": -0.2657813163330923,
+          "kind": "evenOdd",
+          "max_independent_error_ppm": 6.366640548094438e-11,
+          "second_depth_ppm": 563.4132459320828,
+          "shape": "UNIFORM_CENTRAL"
+        },
+        {
+          "difference_score": 5.9135687316640055,
+          "first_depth_ppm": 287.0981377316917,
+          "first_score": 7.738685533851231,
+          "kind": "primarySecondary",
+          "max_independent_error_ppm": 1.734723475976807e-11,
+          "second_depth_ppm": 0.6372356620529033,
+          "shape": "QUADRATIC_B050_U030_U020"
+        },
+        {
+          "difference_score": -8.364518691948142,
+          "first_depth_ppm": -20.384901392811393,
+          "first_score": -0.3923870624671386,
+          "kind": "evenOdd",
+          "max_independent_error_ppm": 2.2385648890121956e-11,
+          "second_depth_ppm": 577.4665730778794,
+          "shape": "QUADRATIC_B050_U030_U020"
+        },
+        {
+          "difference_score": 5.942174236179681,
+          "first_depth_ppm": 341.1386660110342,
+          "first_score": 7.7461956366507,
+          "kind": "primarySecondary",
+          "max_independent_error_ppm": 2.2737367544323206e-12,
+          "second_depth_ppm": -2.344057742907006,
+          "shape": "QUADRATIC_B085_U030_U020"
+        },
+        {
+          "difference_score": -8.455272422631024,
+          "first_depth_ppm": -28.203655941068213,
+          "first_score": -0.4565441498555411,
+          "kind": "evenOdd",
+          "max_independent_error_ppm": 2.4634516648802673e-11,
+          "second_depth_ppm": 690.9569310551184,
+          "shape": "QUADRATIC_B085_U030_U020"
+        }
+      ],
+      "rows": 28918
+    },
+    {
+      "clock_index": 3,
+      "fits": [
+        {
+          "difference_score": 16.724874192780266,
+          "first_depth_ppm": 2654.0579474551373,
+          "first_score": 23.62223050672177,
+          "kind": "primarySecondary",
+          "max_independent_error_ppm": 1.6143530956469476e-10,
+          "second_depth_ppm": -90.16045547686404,
+          "shape": "UNIFORM_CENTRAL"
+        },
+        {
+          "difference_score": 0.545404769683851,
+          "first_depth_ppm": 2708.6387731081254,
+          "first_score": 18.075122235232993,
+          "kind": "evenOdd",
+          "max_independent_error_ppm": 2.837623469531536e-10,
+          "second_depth_ppm": 2585.573772366687,
+          "shape": "UNIFORM_CENTRAL"
+        },
+        {
+          "difference_score": 17.206417511480183,
+          "first_depth_ppm": 2719.5414367193607,
+          "first_score": 24.397730512943617,
+          "kind": "primarySecondary",
+          "max_independent_error_ppm": 1.07775122160092e-10,
+          "second_depth_ppm": -82.4334559360204,
+          "shape": "QUADRATIC_B050_U030_U020"
+        },
+        {
+          "difference_score": 0.4744574338831724,
+          "first_depth_ppm": 2766.6410212965634,
+          "first_score": 18.612274195372127,
+          "kind": "evenOdd",
+          "max_independent_error_ppm": 2.0372681319713593e-10,
+          "second_depth_ppm": 2660.41300139099,
+          "shape": "QUADRATIC_B050_U030_U020"
+        },
+        {
+          "difference_score": 17.21465737443185,
+          "first_depth_ppm": 3353.5546781261964,
+          "first_score": 24.38726478942675,
+          "kind": "primarySecondary",
+          "max_independent_error_ppm": 1.0186340659856796e-10,
+          "second_depth_ppm": -107.36025920620004,
+          "shape": "QUADRATIC_B085_U030_U020"
+        },
+        {
+          "difference_score": 0.36480387426404715,
+          "first_depth_ppm": 3398.3019890922446,
+          "first_score": 18.53728112996013,
+          "kind": "evenOdd",
+          "max_independent_error_ppm": 1.0322764865122736e-10,
+          "second_depth_ppm": 3297.4978615724513,
+          "shape": "QUADRATIC_B085_U030_U020"
+        }
+      ],
+      "rows": 28918
+    }
+  ],
+  "exact_binary64": 90,
+  "exact_counts": 12,
+  "max_independent_error_ppm": 2.837623469531536e-10,
+  "physical_fits": 12,
+  "protected_access": false,
+  "scope": "ACTUAL_FIXED_A_CONDITIONAL_GEOMETRY_REPLAY_NOT_CALIBRATION"
+}
