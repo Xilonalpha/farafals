@@ -1,0 +1,165 @@
+{
+  "B_blind_significant_when_A_not_significant": 1587,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "blind_qualification": {
+    "A0B0": 9926,
+    "A0B1": 14,
+    "A1B0": 22,
+    "A1B1": 16
+  },
+  "certified_nulls": 0,
+  "complete_scoped_pairs": 9978,
+  "fixed_B_censoring": {
+    "CONTROL_ALERT|MEASURED": 959,
+    "CONTROL_UNCOVERED|MEASURED": 18,
+    "NOT_RECOVERED|MEASURED": 1612,
+    "NO_COVERAGE|UNAVAILABLE": 10,
+    "ONE_EVENT|MEASURED": 1,
+    "PARTIAL|MEASURED": 167,
+    "REPEATED|MEASURED": 13,
+    "null|UNAVAILABLE": 7198
+  },
+  "groups": {
+    "A_only_qualifies": {
+      "A_state": {
+        "SIGNIFICANT_TRANSIT": 22
+      },
+      "B_blind_state": {
+        "NO_SIGNIFICANT_TRANSIT": 5,
+        "SIGNIFICANT_TRANSIT": 10,
+        "SINGLE_EVENT_ONLY": 7
+      },
+      "B_repeated": 0,
+      "first_failure": {
+        "A_ECLIPSE_WARNING": 11,
+        "B_CONTROL_ALERT": 3,
+        "B_NOT_RECOVERED": 7,
+        "B_PARTIAL": 1
+      },
+      "fixed_B_status": {
+        "CONTROL_ALERT": 11,
+        "NOT_RECOVERED": 10,
+        "PARTIAL": 1
+      },
+      "n": 22,
+      "numeric_pass": 0,
+      "period": {
+        "DIRECT_1_PERCENT_CONTEXT": 6,
+        "OTHER": 4,
+        "UNAVAILABLE": 12
+      },
+      "phase": {
+        "NOT_DIRECT": 16,
+        "OUTSIDE_SUM_HALF_DURATIONS": 3,
+        "WITHIN_SUM_HALF_DURATIONS": 3
+      }
+    },
+    "B_only_qualifies": {
+      "A_state": {
+        "NO_SIGNIFICANT_TRANSIT": 2,
+        "SIGNIFICANT_TRANSIT": 6,
+        "SINGLE_EVENT_ONLY": 6
+      },
+      "B_blind_state": {
+        "SIGNIFICANT_TRANSIT": 14
+      },
+      "B_repeated": 0,
+      "first_failure": {
+        "A_BELOW_THRESHOLD": 14
+      },
+      "fixed_B_status": {
+        "CONTROL_ALERT": 3,
+        "CONTROL_UNCOVERED": 1,
+        "NOT_RECOVERED": 2,
+        "null": 8
+      },
+      "n": 14,
+      "numeric_pass": 0,
+      "period": {
+        "DIRECT_1_PERCENT_CONTEXT": 2,
+        "OTHER": 4,
+        "UNAVAILABLE": 8
+      },
+      "phase": {
+        "NOT_DIRECT": 12,
+        "OUTSIDE_SUM_HALF_DURATIONS": 2
+      }
+    },
+    "both_qualify": {
+      "A_state": {
+        "SIGNIFICANT_TRANSIT": 16
+      },
+      "B_blind_state": {
+        "SIGNIFICANT_TRANSIT": 16
+      },
+      "B_repeated": 0,
+      "first_failure": {
+        "A_ECLIPSE_WARNING": 7,
+        "B_CONTROL_ALERT": 3,
+        "B_NOT_RECOVERED": 1,
+        "B_PARTIAL": 5
+      },
+      "fixed_B_status": {
+        "CONTROL_ALERT": 8,
+        "NOT_RECOVERED": 1,
+        "PARTIAL": 7
+      },
+      "n": 16,
+      "numeric_pass": 0,
+      "period": {
+        "DIRECT_1_PERCENT_CONTEXT": 14,
+        "OTHER": 2
+      },
+      "phase": {
+        "NOT_DIRECT": 2,
+        "OUTSIDE_SUM_HALF_DURATIONS": 9,
+        "WITHIN_SUM_HALF_DURATIONS": 5
+      }
+    },
+    "both_significant": {
+      "A_state": {
+        "SIGNIFICANT_TRANSIT": 1397
+      },
+      "B_blind_state": {
+        "SIGNIFICANT_TRANSIT": 1397
+      },
+      "B_repeated": 9,
+      "first_failure": {
+        "A_BELOW_THRESHOLD": 1371,
+        "A_ECLIPSE_WARNING": 13,
+        "B_CONTROL_ALERT": 5,
+        "B_NOT_RECOVERED": 2,
+        "B_PARTIAL": 6
+      },
+      "fixed_B_status": {
+        "CONTROL_ALERT": 580,
+        "CONTROL_UNCOVERED": 10,
+        "NOT_RECOVERED": 667,
+        "NO_COVERAGE": 4,
+        "ONE_EVENT": 1,
+        "PARTIAL": 124,
+        "REPEATED": 11
+      },
+      "n": 1397,
+      "numeric_pass": 0,
+      "period": {
+        "DIRECT_1_PERCENT_CONTEXT": 173,
+        "HARMONIC_2_CONTEXT": 36,
+        "HARMONIC_3_CONTEXT": 12,
+        "OTHER": 1176
+      },
+      "phase": {
+        "NOT_DIRECT": 1224,
+        "OUTSIDE_SUM_HALF_DURATIONS": 82,
+        "WITHIN_SUM_HALF_DURATIONS": 91
+      }
+    }
+  },
+  "new_photometry": 0,
+  "original_roster": 10000,
+  "protected_access": false,
+  "scope": "AUTHORIZED_REFERENCE_ONLY_DIRECTIONAL_CENSORING_DIAGNOSTIC",
+  "unscoped": 22
+}
