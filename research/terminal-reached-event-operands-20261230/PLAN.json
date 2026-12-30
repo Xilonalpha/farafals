@@ -1,0 +1,8 @@
+{
+  "scope": "Independent event-by-event reconstruction of actual reached Hunter fixed A/B gate operands on existing 2 public original FITS pairs; no provider, protected data, algorithm, threshold changes or APK.",
+  "inputs": "Exact 52846231023 artifact SHA 7e3b29a022fcea8ffd58964f3a17166674d8dfe083b790712ec6e51b0a7155c6 and original source manifests; reuse independently verified FITS parser, preprocessing, A-only seal clocks and exact B series fingerprints.",
+  "source": "Actual candidate 61f0eba49dafdd5d1233cc97c06784c7a8891cc9: TessFitsLightCurveEngine.kt blob 43eb0af55c906f971b8fb54661d3759a6c3fb89a supportedEpochs/predictSector; TransitShape.kt blob 66d64b3ab22acefd0e04637842d07f94f70cea69 phaseControls; HunterAlternativeCheckpoint.kt HunterFixedBGateCapture exact 77-byte event serialization.",
+  "primary": "Reconstruct every reached primary/control event (including singletons), Kotlin sequential arithmetic, robust outside baseline, actual lag-one inflation, hits and deficit, exact 77-byte digest. Compare counts, min/max and exact SHA independently; no digest claim for any mismatch.",
+  "diagnostic": "For reached covered events decompose failure of hits>=2 and deficit>=3*scale into disjoint counts; summarize primary and phase controls separately, and counts of rank boxes with only a single supported control event. Evaluate signed deficit ratios only as existing diagnostic operands, no probabilities or alternative acceptance thresholds.",
+  "stop": "No new simulations, rank searches, or production modifications. Any mismatch remains unresolved; preserve no-measurement as missing."
+}

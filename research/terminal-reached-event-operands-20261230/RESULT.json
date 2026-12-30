@@ -1,0 +1,101 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "artifact_sha256": "7e3b29a022fcea8ffd58964f3a17166674d8dfe083b790712ec6e51b0a7155c6",
+  "calibrationEligible": false,
+  "plan_sha256": "66910e618a98959120c666fb925c2b376c3162daeb6dd9419fa9d6facea03304",
+  "protected_access": false,
+  "routes": 103,
+  "summaries": {
+    "direct_FITS_A": {
+      "controls": {
+        "both_fail": 93,
+        "covered": 101,
+        "deficit_only_failure": 6,
+        "events": 101,
+        "hit_only_failure": 1,
+        "phase_digest_exact": 9,
+        "supported": 1
+      },
+      "gate_statuses": {
+        "CONTROL_ALERT": 1,
+        "NOT_RECOVERED": 1,
+        "PARTIAL": 1
+      },
+      "primary": {
+        "both_fail": 23,
+        "covered": 33,
+        "deficit_only_failure": 3,
+        "events": 33,
+        "phase_digest_exact": 3,
+        "supported": 7
+      },
+      "routes": 3,
+      "routes_any_supported_control": 1,
+      "routes_exactly_one_supported_control_event": 1
+    },
+    "direct_FITS_B": {
+      "controls": {
+        "both_fail": 688,
+        "covered": 787,
+        "deficit_only_failure": 82,
+        "events": 789,
+        "phase_digest_exact": 23,
+        "singleton": 2,
+        "supported": 17,
+        "unavailable": 1
+      },
+      "gate_statuses": {
+        "CONTROL_ALERT": 6,
+        "CONTROL_UNCOVERED": 1,
+        "REPEATED": 1
+      },
+      "primary": {
+        "both_fail": 187,
+        "covered": 265,
+        "deficit_only_failure": 20,
+        "events": 265,
+        "phase_digest_exact": 8,
+        "supported": 58
+      },
+      "routes": 8,
+      "routes_any_supported_control": 6,
+      "routes_exactly_one_supported_control_event": 4
+    },
+    "sealed_B_rank": {
+      "controls": {
+        "both_fail": 4818,
+        "covered": 6404,
+        "deficit_only_failure": 1362,
+        "events": 6424,
+        "hit_only_failure": 9,
+        "phase_digest_exact": 272,
+        "singleton": 20,
+        "supported": 215,
+        "unavailable": 4
+      },
+      "gate_statuses": {
+        "CONTROL_ALERT": 61,
+        "CONTROL_UNCOVERED": 4,
+        "NOT_RECOVERED": 7,
+        "ONE_EVENT": 2,
+        "PARTIAL": 14,
+        "REPEATED": 4
+      },
+      "primary": {
+        "both_fail": 1421,
+        "covered": 2130,
+        "deficit_only_failure": 409,
+        "events": 2135,
+        "hit_only_failure": 4,
+        "phase_digest_exact": 92,
+        "singleton": 5,
+        "supported": 296
+      },
+      "routes": 92,
+      "routes_any_supported_control": 61,
+      "routes_exactly_one_supported_control_event": 16
+    }
+  }
+}
