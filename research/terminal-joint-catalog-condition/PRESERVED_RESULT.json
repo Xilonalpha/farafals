@@ -1,0 +1,22 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "counts": {
+    "a": {
+      "estimable_sha256": "769bc73b84a862992b8370d58026a611b4b1e07441f804a120675a3bb59b071c",
+      "full_sha256": "3d664c66115afdf54e0eabea753404c98b0d96381bbdcee9dd7a54bc26e530a2",
+      "original_measured_unchanged": 744,
+      "recovered_exact_zero_column": 135,
+      "unavailable_both": 3
+    },
+    "b": {
+      "estimable_sha256": "1ba085b173481ac6ec3d91f66aee5bdcd72e486f751f589f83a052b661cfbd57",
+      "full_sha256": "1ba085b173481ac6ec3d91f66aee5bdcd72e486f751f589f83a052b661cfbd57",
+      "original_measured_unchanged": 870,
+      "recovered_exact_zero_column": 0,
+      "unavailable_both": 12
+    }
+  },
+  "scope": "EXACT_ZERO_NUISANCE_COLUMN_OMISSION_REPRODUCIBILITY"
+}

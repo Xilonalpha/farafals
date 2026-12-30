@@ -1,0 +1,308 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "catalogue_paired_finite": 744,
+  "identical_finite_pair_intersection": 744,
+  "old_paired_finite": 867,
+  "protected_access": false,
+  "same_phase_tails": {
+    "negative_z3": {
+      "by_dataset_model": {
+        "2_0": {
+          "measured_below": 9,
+          "new_above": 0,
+          "original": 11,
+          "retained": 2,
+          "unavailable": 0
+        },
+        "2_1": {
+          "measured_below": 4,
+          "new_above": 0,
+          "original": 4,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "2_2": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "3_0": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 2,
+          "retained": 0,
+          "unavailable": 2
+        },
+        "3_1": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 2,
+          "retained": 0,
+          "unavailable": 2
+        },
+        "3_2": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_0": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_1": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_2": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        }
+      },
+      "joint": 2,
+      "new_above_from_previous_measured": 0,
+      "new_above_from_previous_unavailable": 0,
+      "old_now_measured_below": 13,
+      "old_now_unavailable": 4,
+      "original": 19,
+      "same_pair_retained": 2
+    },
+    "negative_z5": {
+      "by_dataset_model": {
+        "2_0": {
+          "measured_below": 5,
+          "new_above": 0,
+          "original": 5,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "2_1": {
+          "measured_below": 1,
+          "new_above": 0,
+          "original": 1,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "2_2": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "3_0": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 1,
+          "retained": 0,
+          "unavailable": 1
+        },
+        "3_1": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "3_2": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_0": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_1": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_2": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        }
+      },
+      "joint": 0,
+      "new_above_from_previous_measured": 0,
+      "new_above_from_previous_unavailable": 0,
+      "old_now_measured_below": 6,
+      "old_now_unavailable": 1,
+      "original": 7,
+      "same_pair_retained": 0
+    },
+    "positive_z3": {
+      "by_dataset_model": {
+        "2_0": {
+          "measured_below": 1,
+          "new_above": 1,
+          "original": 2,
+          "retained": 1,
+          "unavailable": 0
+        },
+        "2_1": {
+          "measured_below": 1,
+          "new_above": 0,
+          "original": 2,
+          "retained": 1,
+          "unavailable": 0
+        },
+        "2_2": {
+          "measured_below": 1,
+          "new_above": 0,
+          "original": 2,
+          "retained": 1,
+          "unavailable": 0
+        },
+        "3_0": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 1,
+          "retained": 0,
+          "unavailable": 1
+        },
+        "3_1": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "3_2": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_0": {
+          "measured_below": 10,
+          "new_above": 0,
+          "original": 10,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_1": {
+          "measured_below": 8,
+          "new_above": 0,
+          "original": 8,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_2": {
+          "measured_below": 2,
+          "new_above": 0,
+          "original": 2,
+          "retained": 0,
+          "unavailable": 0
+        }
+      },
+      "joint": 4,
+      "new_above_from_previous_measured": 1,
+      "new_above_from_previous_unavailable": 0,
+      "old_now_measured_below": 23,
+      "old_now_unavailable": 1,
+      "original": 27,
+      "same_pair_retained": 3
+    },
+    "positive_z5": {
+      "by_dataset_model": {
+        "2_0": {
+          "measured_below": 1,
+          "new_above": 0,
+          "original": 2,
+          "retained": 1,
+          "unavailable": 0
+        },
+        "2_1": {
+          "measured_below": 1,
+          "new_above": 0,
+          "original": 2,
+          "retained": 1,
+          "unavailable": 0
+        },
+        "2_2": {
+          "measured_below": 1,
+          "new_above": 0,
+          "original": 2,
+          "retained": 1,
+          "unavailable": 0
+        },
+        "3_0": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "3_1": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "3_2": {
+          "measured_below": 0,
+          "new_above": 0,
+          "original": 0,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_0": {
+          "measured_below": 8,
+          "new_above": 0,
+          "original": 8,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_1": {
+          "measured_below": 4,
+          "new_above": 0,
+          "original": 4,
+          "retained": 0,
+          "unavailable": 0
+        },
+        "4_2": {
+          "measured_below": 2,
+          "new_above": 0,
+          "original": 2,
+          "retained": 0,
+          "unavailable": 0
+        }
+      },
+      "joint": 3,
+      "new_above_from_previous_measured": 0,
+      "new_above_from_previous_unavailable": 0,
+      "old_now_measured_below": 17,
+      "old_now_unavailable": 0,
+      "original": 20,
+      "same_pair_retained": 3
+    }
+  },
+  "scope": "A_ONLY_CATALOGUE_NUISANCE_COMPARISON_NOT_CALIBRATION"
+}

@@ -1,0 +1,12 @@
+{
+  "scope": "FIXED_A_CATALOG_CLOCK_CONDITIONED_CONTROL_POSTDETECTION_NOT_FAP",
+  "parent": "424434c891cf09dc538fee5298a374edf33a0f0c",
+  "A_input_sha256": "34ce70758aa2c918b3c5c58ae0743294061977e785227d99c2fb87b6cc61d58b",
+  "B_input_sha256": "9c2130a9ea289b4fd707c0646d3228d7c219fa0a202d7912864b2f69b873e83e",
+  "catalogue_sha256": "3b378828ab1a34d881fde166b70c8284c942e62f99bcd3badb72854ca74fded3",
+  "previous_primary_conditioned_sha256": "49065d3512ad15e34d1c9f1b09936a3d6a28f00389422dff718dab3a6a44f11d",
+  "rule": "All 98 exact previously frozen A route geometries and all three existing quarter-phase controls under three fixed reference noise models. Additional nuisance templates comprise every already conserved official S97 A-only TCE ephemeris (one for public TIC231717326, three for TOI-270 public TIC259377017), all nominal fixed periods, epochs, durations, irrespective of measured B control outcome. Fit primary A-frozen profile, all A-catalogue profiles, and shifted control jointly with baseline constant and slope independently in the original A and B observation arrays. No B optimization of timing, no B catalogue geometry, no masking or deletion. Unestimable or singular fit rejected using original solver; no missing-score imputation. Compare 867 previously measured same-phase pairs, including the 27 descriptive z>=3 joint positive pairs, before and after nuisance conditioning. Strictly numerical conditional comparison; score reductions do not identify a planet or justify excluding a control. Actual covariance and complete terminal null unverified.",
+  "source": "https://ntrs.nasa.gov/citations/20180001990",
+  "output": "Independent Python QR and original Kotlin normal-solver parity, counts of paired estimability and transition at descriptive z=3/5 thresholds; no FAP/FPP/NFPP, no production or protected data.",
+  "followup_rule": "Full-column fit rendered all 135 A residual control instances unestimable. Reuse earlier estimable-subspace method: remove only A-catalogue nuisance columns identically zero at every admitted observation in each data array; never remove a nonzero, collinear, primary/control or poorly conditioned column. This is exact likelihood-family equivalence, not imputed coefficients. Compare previously finite fits unchanged and recovered rows; leave original gate untouched."
+}
