@@ -1,0 +1,114 @@
+{
+  "A_only_top_rank_gate_counts": {
+    "A_top_HOST_ONLY/ALTERNATE": 3,
+    "A_top_HOST_ONLY/ASTROPY": 3,
+    "A_top_exact_build/ALTERNATE": 5,
+    "A_top_exact_build/ASTROPY": 5,
+    "A_top_repeat_HOST_ONLY/ALTERNATE": 0,
+    "A_top_repeat_HOST_ONLY/ASTROPY": 1,
+    "A_top_repeat_and_both_morphology_HOST_ONLY/ALTERNATE": 0,
+    "A_top_repeat_and_both_morphology_HOST_ONLY/ASTROPY": 1,
+    "A_top_repeat_and_both_morphology_exact_build/ALTERNATE": 0,
+    "A_top_repeat_and_both_morphology_exact_build/ASTROPY": 2,
+    "A_top_repeat_exact_build/ALTERNATE": 0,
+    "A_top_repeat_exact_build/ASTROPY": 2
+  },
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "conflicting_repeated_B_vectors": 0,
+  "continuous_B_uncensored_terminal_stat_recovered": false,
+  "counts": {
+    "B_phase_count_consistency": 312,
+    "exact_fixed_A_geometry_match": 312,
+    "rank_occurrences": 312,
+    "repeat_HOST_ONLY/ALTERNATE": 0,
+    "repeat_HOST_ONLY/ASTROPY": 1,
+    "repeat_and_both_morphology_HOST_ONLY/ALTERNATE": 0,
+    "repeat_and_both_morphology_HOST_ONLY/ASTROPY": 1,
+    "repeat_and_both_morphology_exact_build/ALTERNATE": 0,
+    "repeat_and_both_morphology_exact_build/ASTROPY": 2,
+    "repeat_exact_build/ALTERNATE": 0,
+    "repeat_exact_build/ASTROPY": 2
+  },
+  "distinct_exact_A_seal_B_series_pass_lane_keys": 116,
+  "photometry_accessed": false,
+  "protected_data_accessed": false,
+  "scope": "OBSERVED_FIXED_A_B_GATE_COUNTS_NOT_FAP_OR_CONTINUOUS_SCORE",
+  "status_counts": {
+    "HOST_ONLY/ALTERNATE": {
+      "CONTROL_ALERT": 48,
+      "NOT_RECOVERED": 24,
+      "ONE_EVENT": 1,
+      "PARTIAL": 7
+    },
+    "HOST_ONLY/ASTROPY": {
+      "CONTROL_ALERT": 9,
+      "CONTROL_UNCOVERED": 4,
+      "NOT_RECOVERED": 17,
+      "ONE_EVENT": 1,
+      "PARTIAL": 4,
+      "REPEATED": 1
+    },
+    "exact_build/ALTERNATE": {
+      "CONTROL_ALERT": 95,
+      "NOT_RECOVERED": 25,
+      "ONE_EVENT": 2,
+      "PARTIAL": 14
+    },
+    "exact_build/ASTROPY": {
+      "CONTROL_ALERT": 17,
+      "CONTROL_UNCOVERED": 8,
+      "NOT_RECOVERED": 23,
+      "ONE_EVENT": 2,
+      "PARTIAL": 8,
+      "REPEATED": 2
+    }
+  },
+  "unique_control_alert_phase_patterns": {
+    "ALTERNATE": {
+      "25": 10,
+      "25,50": 6,
+      "25,50,75": 13,
+      "25,75": 5,
+      "50": 6,
+      "50,75": 7,
+      "75": 1
+    },
+    "ASTROPY": {
+      "25": 2,
+      "50": 7
+    }
+  },
+  "unique_control_alert_strongest_vs_primary_counts": {
+    "ALTERNATE": {
+      "control_hits_ge_primary_supported": 33,
+      "control_hits_lt_primary_supported": 15
+    },
+    "ASTROPY": {
+      "control_hits_ge_primary_supported": 6,
+      "control_hits_lt_primary_supported": 3
+    }
+  },
+  "unique_nonconflicting_counts": {
+    "groups_has_exact_build": 116,
+    "repeat_and_both_morphology_has_exact_build": 1,
+    "repeat_has_exact_build": 1
+  },
+  "unique_status_counts_by_lane": {
+    "ALTERNATE": {
+      "CONTROL_ALERT": 48,
+      "NOT_RECOVERED": 24,
+      "ONE_EVENT": 1,
+      "PARTIAL": 7
+    },
+    "ASTROPY": {
+      "CONTROL_ALERT": 9,
+      "CONTROL_UNCOVERED": 4,
+      "NOT_RECOVERED": 17,
+      "ONE_EVENT": 1,
+      "PARTIAL": 4,
+      "REPEATED": 1
+    }
+  }
+}

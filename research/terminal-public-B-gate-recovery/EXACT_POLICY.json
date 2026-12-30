@@ -1,0 +1,26 @@
+[
+  {
+    "sha": "f2e297322167b79c278256315239c035c7225bde",
+    "policy_blob": "e133e5e7ffbc73472ee846c29c455804723a16be",
+    "residual_blob": "5b1f5f8fe618b4992fbe407be87021c3c34860fd",
+    "repeat": "fun repeatPass(status: String, covered: Int, supported: Int, controlsCovered: Boolean, control: Int): Boolean =\n        status == \"REPEATED\" && covered >= 3 && supported == covered && controlsCovered && control == 0",
+    "required": "fun requiredEvents(pass: Int): Int = if (pass == 1) 3 else 4",
+    "pass": "fun passesRepeat(pass: Int, held: SectorCheck): Boolean =\n        PlanetHunterPolicy.repeatPass(held.status, held.covered, held.supported, held.hasControlCoverage, held.control) &&\n            coveragePass(pass, held.covered)"
+  },
+  {
+    "sha": "f04134c907183a4d0bc5fe92af939d977780b3ad",
+    "policy_blob": "e133e5e7ffbc73472ee846c29c455804723a16be",
+    "residual_blob": "3092c48b66071a314d7f2709732da6948956d6e4",
+    "repeat": "fun repeatPass(status: String, covered: Int, supported: Int, controlsCovered: Boolean, control: Int): Boolean =\n        status == \"REPEATED\" && covered >= 3 && supported == covered && controlsCovered && control == 0",
+    "required": "fun requiredEvents(pass: Int): Int = if (pass == 1) 3 else 4",
+    "pass": "fun passesRepeat(pass: Int, held: SectorCheck): Boolean =\n        PlanetHunterPolicy.repeatPass(held.status, held.covered, held.supported, held.hasControlCoverage, held.control) &&\n            coveragePass(pass, held.covered)"
+  },
+  {
+    "sha": "5dff56ed0ac060376a1dd0ab2d8df57b7070b37f",
+    "policy_blob": "e133e5e7ffbc73472ee846c29c455804723a16be",
+    "residual_blob": "3092c48b66071a314d7f2709732da6948956d6e4",
+    "repeat": "fun repeatPass(status: String, covered: Int, supported: Int, controlsCovered: Boolean, control: Int): Boolean =\n        status == \"REPEATED\" && covered >= 3 && supported == covered && controlsCovered && control == 0",
+    "required": "fun requiredEvents(pass: Int): Int = if (pass == 1) 3 else 4",
+    "pass": "fun passesRepeat(pass: Int, held: SectorCheck): Boolean =\n        PlanetHunterPolicy.repeatPass(held.status, held.covered, held.supported, held.hasControlCoverage, held.control) &&\n            coveragePass(pass, held.covered)"
+  }
+]
