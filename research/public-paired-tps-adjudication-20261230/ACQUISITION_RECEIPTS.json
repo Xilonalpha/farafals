@@ -1,0 +1,172 @@
+{
+  "DRN-S105": {
+    "bytes": 1752522,
+    "exit_code": 0,
+    "header_sha256": "be7abb38419fc0c6270bb00b8b7f2a80a49d517f19745a4992733f4ffcae70e2",
+    "sha256": "48136a2ad5a2a10a528d7db0cba89b3a0c1e2d17ce7c9fbc05c306c65e107658",
+    "source": "DRN-S105",
+    "transfer": "200 2.328726 1752522",
+    "url": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_105_drn143_v01.pdf"
+  },
+  "DRN-S106": {
+    "bytes": 1680677,
+    "exit_code": 0,
+    "header_sha256": "e7ab0632057582bc4c5ba7d3904a3762366c4bed37741730e3134e48b9d8c79f",
+    "sha256": "3fc6c8f03058ae5426b7291c26a27b91e754c1e9d941c75daeebc1e18c682889",
+    "source": "DRN-S106",
+    "transfer": "200 3.537866 1680677",
+    "url": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_106_drn144_v01.pdf"
+  },
+  "DRN-S107": {
+    "bytes": 1848885,
+    "exit_code": 0,
+    "header_sha256": "fbbbb8cc562d8798ff14a9a50f0cef1041fb9793515560e100e78f4006627b0b",
+    "sha256": "0eb0a443508a67e7f2586f75f3949599762e62eed03c3eb9f42e4bf258180492",
+    "source": "DRN-S107",
+    "transfer": "200 1.802788 1848885",
+    "url": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_107_drn145_v01.pdf"
+  },
+  "DRN-S31": {
+    "bytes": 1854426,
+    "exit_code": 0,
+    "header_sha256": "a4cec1b70ce405296184612bc645ca5378fa8f2ee62c773ccfcb778ca3b86edc",
+    "sha256": "73b6716c95c84e01778deaa52d101a3e12b23b6deac9916c7b241385b209c55f",
+    "source": "DRN-S31",
+    "transfer": "200 3.894750 1854426",
+    "url": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_31_drn47_v02.pdf"
+  },
+  "DRN-S32": {
+    "bytes": 2054986,
+    "exit_code": 0,
+    "header_sha256": "d39a90c75108f8dcfd0a8adc60c5a2da977579d4814650fbdc131fb3c48b5a2b",
+    "sha256": "cf7c381663d64f7443d67a97dc16b94e4718ff42e602ee2593e9e4009abefdca",
+    "source": "DRN-S32",
+    "transfer": "200 1.834679 2054986",
+    "url": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_32_drn48_v02.pdf"
+  },
+  "DRN-S33": {
+    "bytes": 2027224,
+    "exit_code": 0,
+    "header_sha256": "ee5a98687bf9d44149506178b866376df51ca85d6e3a9e484e11700d9fb6541f",
+    "sha256": "fcefc0f96af1f05292ad86539d3a75a8a64f6dccbfe082e005f8fe97c093453e",
+    "source": "DRN-S33",
+    "transfer": "200 2.042520 2027224",
+    "url": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_33_drn49_v02.pdf"
+  },
+  "DRN-S34": {
+    "bytes": 2007444,
+    "exit_code": 0,
+    "header_sha256": "a2fdba90407eae17c1df6eed395a7bc88b0705e1fbd33076b3dc3b45753ec8a7",
+    "sha256": "0d980cb3297def8fffe709a1c400e46241b473d55bc8c18f9d375bfd93f71b9f",
+    "source": "DRN-S34",
+    "transfer": "200 2.047361 2007444",
+    "url": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_34_drn50_v02.pdf"
+  },
+  "DRN128-PDF": {
+    "bytes": 933531,
+    "exit_code": 0,
+    "header_sha256": "b45e535cb6d77f515838a0a656a7419699b4f5d3918ca4a8729f27565e98d226",
+    "sha256": "b9cb7ea9596eb535ab9f3be11500e532bcb444e84d00e13a7c14588551705f70",
+    "source": "DRN128-PDF",
+    "transfer": "200 2.498367 933531",
+    "url": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_multisector_01_92_drn128_v01.pdf"
+  },
+  "DRN128-TARGETINFO": {
+    "bytes": 967612,
+    "exit_code": 0,
+    "header_sha256": "898ceb6d0d3956186026c568cb073c3b0f6f4440e99e32e05fd8ebb98b8b451b",
+    "sha256": "2b819a79985aa8ef52e4b582625d73d28f143ab8dcbfda27880132b0e8cffeb0",
+    "source": "DRN128-TARGETINFO",
+    "transfer": "200 1.901858 967612",
+    "url": "https://archive.stsci.edu/missions/tess/catalogs/targetinfo/tess_multisector_01_92_drn128_targetinfo_v01.txt"
+  },
+  "DRN_INDEX.html": {
+    "bytes": 68159,
+    "sha256": "ba8eccc5b63454f5e44a67971804fe8fccd925ce77174a8caaa39e5a1556630f"
+  },
+  "TCE-S105": {
+    "bytes": 1375716,
+    "exit_code": 0,
+    "header_sha256": "f8878edddb5d7b33b593a28e9b569388fa969c4def2428ebcc1d9253cdab302c",
+    "sha256": "a61da1a769cb4b85686ef9158aa310e5b15947abc4ca6388dcd8612b6b288c05",
+    "source": "TCE-S105",
+    "transfer": "200 2.602190 1375716",
+    "url": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026164215111-s0105-s0105_dvr-tcestats.csv"
+  },
+  "TCE-S106": {
+    "bytes": 1165177,
+    "exit_code": 0,
+    "header_sha256": "e084da64f710af0d26dc5fb7ac37818f664e68b93fe0c63b197a76a7cbaca12c",
+    "sha256": "075d464ff562131a16e9028d921b49ebd8acc22f89532a199d926671e3694808",
+    "source": "TCE-S106",
+    "transfer": "200 3.962101 1165177",
+    "url": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026192221110-s0106-s0106_dvr-tcestats.csv"
+  },
+  "TCE-S107": {
+    "bytes": 1504070,
+    "exit_code": 0,
+    "header_sha256": "59aefa59899bfb8e73989e7f60cb63450b47ffee85744839eff4b217d5594ea1",
+    "sha256": "94a19264c671a0d3b6c1857ba4870d596bd882e05517bd599977645189947382",
+    "source": "TCE-S107",
+    "transfer": "200 1.722295 1504070",
+    "url": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026221140108-s0107-s0107_dvr-tcestats.csv"
+  },
+  "TCE-S108": {
+    "bytes": 1484602,
+    "exit_code": 0,
+    "header_sha256": "533c3db9c47675d9390b0f74d8e4af1483ddd491fc104bf9e980ab7480cf30dd",
+    "sha256": "6049cd283033e183f3b6f4435f64405fa1194c64d812995a0cfb544e2e5e9104",
+    "source": "TCE-S108",
+    "transfer": "200 1.791210 1484602",
+    "url": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026250113507-s0108-s0108_dvr-tcestats.csv"
+  },
+  "TCE-S109": {
+    "bytes": 1816897,
+    "exit_code": 0,
+    "header_sha256": "1224e3f5e2996c785750185aa9e6c40690d681e4134af19674a216cc19d39a39",
+    "sha256": "e0a3751959fb6ec4b419a653a3faca46b2f274a23bc812a7f45992d8fb6be79c",
+    "source": "TCE-S109",
+    "transfer": "200 2.061978 1816897",
+    "url": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026278012106-s0109-s0109_dvr-tcestats.csv"
+  },
+  "TCE-S31": {
+    "bytes": 1741410,
+    "exit_code": 0,
+    "header_sha256": "1a6835b02b275e198a03df1916f215af7a73d8213c7630d44210ce6396823749",
+    "sha256": "0586ac9d0637322e9696fc46f09d07f29ac05815f5761b570009c7e6d92a0301",
+    "source": "TCE-S31",
+    "transfer": "200 3.795623 1741410",
+    "url": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2020296001112-s0031-s0031_dvr-tcestats.csv"
+  },
+  "TCE-S32": {
+    "bytes": 2595728,
+    "exit_code": 0,
+    "header_sha256": "c84918bffda04df77088f3356f0e5530d85e06f0f8d8befedc21243b160ac18a",
+    "sha256": "a456db24286aa12e5b440f8bca26df6e5afc8c6ee71a3874737cd4d11f7233e7",
+    "source": "TCE-S32",
+    "transfer": "200 2.327333 2595728",
+    "url": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2020325171311-s0032-s0032_dvr-tcestats.csv"
+  },
+  "TCE-S33": {
+    "bytes": 1471976,
+    "exit_code": 0,
+    "header_sha256": "6a040f6280dbadd0fb8bca1f59c33acbc7525da0622ba7935477a2bf2bc24b87",
+    "sha256": "fb5bb64b0449b1b2cdcb5a2a628803cd04d607af893069b0cd35f102aa141a5c",
+    "source": "TCE-S33",
+    "transfer": "200 3.164099 1471976",
+    "url": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2020353052510-s0033-s0033_dvr-tcestats.csv"
+  },
+  "TCE-S34": {
+    "bytes": 2895131,
+    "exit_code": 0,
+    "header_sha256": "8370ec59b648f05b4f9d4852742249316b329925f1ea02e77cdf0df3131da18a",
+    "sha256": "0b8e9c07f8a9b522b1db7b84027301cecb19b1f4b8c39616a22254cff72f17d9",
+    "source": "TCE-S34",
+    "transfer": "200 2.450979 2895131",
+    "url": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2021014055109-s0034-s0034_dvr-tcestats.csv"
+  },
+  "TCE_INDEX.html": {
+    "bytes": 97652,
+    "sha256": "8e11d51ac959e2598ffb67abf890e7d8ff5a71259522d73ffefe0a03a75d193b"
+  }
+}

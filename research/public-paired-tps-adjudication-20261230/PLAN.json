@@ -1,0 +1,10 @@
+{
+  "scope": "Whole published SPOC TCE tables for nine sectors 31-34,105-109 of unchanged public frame 6406; newest available joint TPS release 1-92 target-info table and DRN128. No protected membership, selective target requests, or FITS.",
+  "frozen_public_frame_sha256": "c494d04abdb06e851a0568243faf1c65a3434fef9786352c82f6139a19a3d549",
+  "sectors": [31,32,33,34,105,106,107,108,109],
+  "predefined_strata_ppm": [50,80,120,300,800],
+  "source": "https://stdatu.stsci.edu/tess/bulk_downloads/bulk_downloads_tce.html and official TESS data release notes; preserve original full files.",
+  "metrics": ["complete release row counts, headers, distinct TIC/event IDs and CDPP denominator cross-check", "single-sector TCE match per public visit and paired A/B", "joint-release searched, TCE and DV status with exact effective sector mask where available; separate no record and explicit no TCE", "same counts in original frozen CDPP strata; no source selection or new exclusion"],
+  "limits": "Historical SPOC nondetection does not establish a planet-free null, equal Hunter input bytes, detector independence, actual sensitivity, or FAP. No protected registries or outcomes are read.",
+  "budget": "One GET per exact official published file, timeout 45s, 32 MiB max per file, stop upon provider error; no repeat or targeted request."
+}

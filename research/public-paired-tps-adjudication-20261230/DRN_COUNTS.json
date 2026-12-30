@@ -1,0 +1,44 @@
+{
+  "105": {
+    "events": 762,
+    "hosts_with_TCE": 567,
+    "pdf_sha256": "48136a2ad5a2a10a528d7db0cba89b3a0c1e2d17ce7c9fbc05c306c65e107658",
+    "searched": 12996
+  },
+  "106": {
+    "events": 640,
+    "hosts_with_TCE": 484,
+    "pdf_sha256": "3fc6c8f03058ae5426b7291c26a27b91e754c1e9d941c75daeebc1e18c682889",
+    "searched": 12996
+  },
+  "107": {
+    "events": 846,
+    "hosts_with_TCE": 623,
+    "pdf_sha256": "0eb0a443508a67e7f2586f75f3949599762e62eed03c3eb9f42e4bf258180492",
+    "searched": 12998
+  },
+  "31": {
+    "events": 1064,
+    "hosts_with_TCE": 773,
+    "pdf_sha256": "73b6716c95c84e01778deaa52d101a3e12b23b6deac9916c7b241385b209c55f",
+    "searched": 19995
+  },
+  "32": {
+    "events": 1537,
+    "hosts_with_TCE": 1065,
+    "pdf_sha256": "cf7c381663d64f7443d67a97dc16b94e4718ff42e602ee2593e9e4009abefdca",
+    "searched": 19992
+  },
+  "33": {
+    "events": 1522,
+    "hosts_with_TCE": 1100,
+    "pdf_sha256": "fcefc0f96af1f05292ad86539d3a75a8a64f6dccbfe082e005f8fe97c093453e",
+    "searched": 19991
+  },
+  "34": {
+    "events": 1670,
+    "hosts_with_TCE": 1221,
+    "pdf_sha256": "0d980cb3297def8fffe709a1c400e46241b473d55bc8c18f9d375bfd93f71b9f",
+    "searched": 19993
+  }
+}

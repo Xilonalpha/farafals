@@ -1,0 +1,20 @@
+{
+  "DRN-S105": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_105_drn143_v01.pdf",
+  "DRN-S106": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_106_drn144_v01.pdf",
+  "DRN-S107": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_107_drn145_v01.pdf",
+  "DRN-S31": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_31_drn47_v02.pdf",
+  "DRN-S32": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_32_drn48_v02.pdf",
+  "DRN-S33": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_33_drn49_v02.pdf",
+  "DRN-S34": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_sector_34_drn50_v02.pdf",
+  "DRN128-PDF": "https://archive.stsci.edu/missions/tess/doc/tess_drn/tess_multisector_01_92_drn128_v01.pdf",
+  "DRN128-TARGETINFO": "https://archive.stsci.edu/missions/tess/catalogs/targetinfo/tess_multisector_01_92_drn128_targetinfo_v01.txt",
+  "TCE-S105": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026164215111-s0105-s0105_dvr-tcestats.csv",
+  "TCE-S106": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026192221110-s0106-s0106_dvr-tcestats.csv",
+  "TCE-S107": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026221140108-s0107-s0107_dvr-tcestats.csv",
+  "TCE-S108": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026250113507-s0108-s0108_dvr-tcestats.csv",
+  "TCE-S109": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2026278012106-s0109-s0109_dvr-tcestats.csv",
+  "TCE-S31": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2020296001112-s0031-s0031_dvr-tcestats.csv",
+  "TCE-S32": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2020325171311-s0032-s0032_dvr-tcestats.csv",
+  "TCE-S33": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2020353052510-s0033-s0033_dvr-tcestats.csv",
+  "TCE-S34": "https://stdatu.stsci.edu/missions/tess/catalogs/tce/tess2021014055109-s0034-s0034_dvr-tcestats.csv"
+}
