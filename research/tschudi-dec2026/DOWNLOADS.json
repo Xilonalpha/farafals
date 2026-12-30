@@ -1,0 +1,79 @@
+[
+  {
+    "name": "controls_readout_signals_2026-11.csv",
+    "bytes": 22460,
+    "sha256": "ad9f910bd3757bafe5cc85c69f2a113301854370a95b5213e739232079dde762",
+    "git_blob": "5388596d69ea56dfcf17c8951835f6206e2b577b",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/5388596d69ea56dfcf17c8951835f6206e2b577b/raw"
+  },
+  {
+    "name": "controls_readout_summary_2026-11.csv",
+    "bytes": 1466,
+    "sha256": "9c2e2b16c25c1d90136b56d1add2666c03fca34d8f51dc5c094d9b73d3d14b5f",
+    "git_blob": "4f1eb1f737ac72a35c25ae8928f506bdfb5af029",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/4f1eb1f737ac72a35c25ae8928f506bdfb5af029/raw"
+  },
+  {
+    "name": "controls_readout_toi_2026-11.csv",
+    "bytes": 10366,
+    "sha256": "e92ce1dd37fae98268d6465e7203d14d7bba36691ccea7b17747e4449e73cfbf",
+    "git_blob": "ce66a8aaf7dae1e352ab97a65b8c74b34e2a6bd1",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/ce66a8aaf7dae1e352ab97a65b8c74b34e2a6bd1/raw"
+  },
+  {
+    "name": "inversion_readout_2026-11.csv",
+    "bytes": 348,
+    "sha256": "95d33bf488b92e7d43f8c1c9ad6e5f0ed74cb31f4f55bd3f41809f8bd121538a",
+    "git_blob": "20efc49955b42d87314929ccc89fe42525f7e389",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/20efc49955b42d87314929ccc89fe42525f7e389/raw"
+  },
+  {
+    "name": "inversion_readout_inverted_signals_2026-11.csv",
+    "bytes": 39915,
+    "sha256": "bd391fdbfd35ef970479fde9ba6babbef7c52b6b9ff821ff2d65307ddf3c183f",
+    "git_blob": "eefe67e167773e2a67b640cbec63b1044e2e05cf",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/eefe67e167773e2a67b640cbec63b1044e2e05cf/raw"
+  },
+  {
+    "name": "lightcurve_census_hosts_2026-11.csv",
+    "bytes": 66818,
+    "sha256": "1c72ffceb4e9ad9ed10d4169e65d65e0b8db04a94e32c67c820504f289ba9d52",
+    "git_blob": "a273ab3ff879b9f9a607de6510a7c4aef7fb7c54",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/a273ab3ff879b9f9a607de6510a7c4aef7fb7c54/raw"
+  },
+  {
+    "name": "exofop_toi_snapshot_2026-12-02.csv",
+    "bytes": 3800130,
+    "sha256": "58ebc056c2937ffec3e6201f3aa9a65cdb6f9085f7ed923b67483df69f5d2f9a",
+    "git_blob": "00e2ff1dd256533fcf4311af573f4d21fab17a00",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/00e2ff1dd256533fcf4311af573f4d21fab17a00/raw"
+  },
+  {
+    "name": "exofop_toi_snapshot_2026-12-02.provenance.txt",
+    "bytes": 468,
+    "sha256": "3ecf72cad10bbf1a97371f1774d69deeaa9efb601313aedd99d20fe6515bd0dd",
+    "git_blob": "077c344ad759f5ea17468a10f3abeaf26a2af433",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/077c344ad759f5ea17468a10f3abeaf26a2af433/raw"
+  },
+  {
+    "name": "hosts_not_injected.csv",
+    "bytes": 2007,
+    "sha256": "69b065b42a58daf78cbbbc0ed816bb296a1c02860fd78c97898797d8607354c9",
+    "git_blob": "b6490d507a15f07a6bf777b5acd2ea652b76ee74",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/b6490d507a15f07a6bf777b5acd2ea652b76ee74/raw"
+  },
+  {
+    "name": "injection_index.csv",
+    "bytes": 567466,
+    "sha256": "61d6dd44bcf4e1b0dc57d098141a1124f38dc7188ef5028fd57ae572df9040ff",
+    "git_blob": "200ead249a3506bb090be43d828fb4719f72e921",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/200ead249a3506bb090be43d828fb4719f72e921/raw"
+  },
+  {
+    "name": "injection_results.csv",
+    "bytes": 687524,
+    "sha256": "afccb2a9f9e3c074bb198da664464762e9eb50581ec3dcb44d4c190b84fb6d0e",
+    "git_blob": "8e389618d5c4c4853a1e86f82f8668836a5727ec",
+    "url": "https://gitlab.com/api/v4/projects/85939181/repository/blobs/8e389618d5c4c4853a1e86f82f8668836a5727ec/raw"
+  }
+]

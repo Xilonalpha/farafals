@@ -1,0 +1,139 @@
+{
+  "after_event_time_screen": 596,
+  "depth_ppm": {
+    "0-50": {
+      "direct": 2,
+      "direct_kept": 0,
+      "hosts": 2,
+      "injections": 2,
+      "kept": 0,
+      "recovered": 2
+    },
+    "120-300": {
+      "direct": 25,
+      "direct_kept": 7,
+      "hosts": 37,
+      "injections": 38,
+      "kept": 7,
+      "recovered": 25
+    },
+    "300-800": {
+      "direct": 84,
+      "direct_kept": 57,
+      "hosts": 108,
+      "injections": 119,
+      "kept": 57,
+      "recovered": 87
+    },
+    "50-80": {
+      "direct": 0,
+      "direct_kept": 0,
+      "hosts": 2,
+      "injections": 2,
+      "kept": 0,
+      "recovered": 0
+    },
+    "80-120": {
+      "direct": 4,
+      "direct_kept": 0,
+      "hosts": 6,
+      "injections": 6,
+      "kept": 0,
+      "recovered": 4
+    },
+    "800-inf": {
+      "direct": 513,
+      "direct_kept": 424,
+      "hosts": 410,
+      "injections": 713,
+      "kept": 427,
+      "recovered": 523
+    }
+  },
+  "fap": null,
+  "found_by": {
+    "": 239,
+    "03": 333,
+    "03+03s": 298,
+    "03s": 10
+  },
+  "fpp": null,
+  "host_multiplicity": {
+    "2": 440
+  },
+  "index_field_mismatches": {},
+  "injection_index": 882,
+  "inverted_stage_03c": {
+    "after_fa": 3,
+    "after_fa_and_clean": 1,
+    "hosts": 151,
+    "signals": 294
+  },
+  "missing_index_rows": 2,
+  "nfpp": null,
+  "note": "External benchmark, injections clustered by host; not independent Hunter controls; no Hunter run or calibrated FAP/FPP/NFPP; no protected access.",
+  "period_days": {
+    "0-1": {
+      "direct": 108,
+      "direct_kept": 72,
+      "hosts": 129,
+      "injections": 129,
+      "kept": 72,
+      "recovered": 108
+    },
+    "1-10": {
+      "direct": 338,
+      "direct_kept": 272,
+      "hosts": 354,
+      "injections": 423,
+      "kept": 273,
+      "recovered": 344
+    },
+    "10-30": {
+      "direct": 122,
+      "direct_kept": 101,
+      "hosts": 188,
+      "injections": 188,
+      "kept": 101,
+      "recovered": 125
+    },
+    "30-101": {
+      "direct": 60,
+      "direct_kept": 43,
+      "hosts": 140,
+      "injections": 140,
+      "kept": 45,
+      "recovered": 64
+    }
+  },
+  "recovered_pre_event_time_screen": 641,
+  "results": {
+    "direct": 628,
+    "direct_kept": 488,
+    "hosts": 440,
+    "injections": 880,
+    "kept": 491,
+    "recovered": 641
+  },
+  "snapshot": {
+    "control_rows_exact": 148,
+    "rows": 8175,
+    "types": {
+      "": 2,
+      "APC": 494,
+      "CP": 822,
+      "FA": 98,
+      "FP": 1322,
+      "KP": 609,
+      "PC": 4828
+    },
+    "unique_tic": 7835
+  },
+  "source": "https://arxiv.org/abs/2607.23781v4",
+  "stage": {
+    "": 239,
+    "not_run_03c_fail": 45,
+    "ok": 596
+  },
+  "version": "v2.0, paper revision 2026-12-11"
+}

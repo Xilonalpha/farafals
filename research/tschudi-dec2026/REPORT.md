@@ -1,0 +1,12 @@
+# December 2026 external sensitivity and vetting benchmark
+
+Source: Yohann Tschudi, [arXiv:2607.23781v4](https://arxiv.org/abs/2607.23781v4), revision 11 December 2026, public [v2.0 data/code](https://gitlab.com/yohanntschudi/mdwarf-transit-survey), using the 2 December ExoFOP snapshot and sectors 1–107 as available 23 October 2026. Eleven named input blobs were obtained from the tagged public repository and independently verified against their Git object IDs and SHA-256. Zenodo repository API returned HTTP 403; the GitLab tagged data path succeeded instead. All reproduced data are public; no SINTESYS protected identifiers, light curves, or results were read. Only aggregate findings and reproducibility tooling are committed here.
+
+- ExoFOP snapshot: 8,175 unique TOIs, 7,835 TICs; 148 control catalog entries match exactly by decimal TOI, integer TIC and label. Catalog labels are not per-source null certificates.
+- 882 indexed injections, 880 completed on 440 hosts (two per host); two index entries lack results. All shared index/result fields agree. 641 recovered by either direct or alias matching; 628 direct. Event-time screen leaves 596; 491 pass the reported false-alarm tests (488 direct, 3 alias). This is not completion of astrophysical validation.
+- Depth under 120 ppm: 10 completed injections (10 distinct hosts); 6 direct recoveries, **zero** passing the false-alarm tests. 120–300 ppm: 7/38 retained; 300–800 ppm: 57/119; >=800 ppm: 427/713. These are descriptive external results with very sparse weak-depth coverage and correlated trials per host across bins. No claim of equal false-alarm-rate superiority over Hunter.
+- The separate inverted survey result table contains 294 post-event-screen signals from 151 hosts, only 3 pass false-alarm tests, one subsequently classified as a planet candidate. Inversion preserves temporal sampling but is not guaranteed to preserve TESS's asymmetric systematics or signal residuals; this is a selected-event denominator, not independent target-level Hunter nulls.
+
+The freshest accessible benchmark therefore supports work on independent timing consistency and low-depth sensitivity, without justifying a gate change. It cannot provide Hunter FAP, FPP or NFPP, nor substitute for the frozen 97.5% statistical design.
+
+Run audit.py against the files specified by DOWNLOADS.json. The script rechecks both hashes, joins the catalog exactly, and independently reproduces all grouped counts using SQLite. Two runs give identical RESULT.json. No original data are redistributed in this repository.
