@@ -1,0 +1,102 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "automated_mission_counts": {
+    "CANDIDATE": 4034,
+    "FALSE POSITIVE": 4020
+  },
+  "automated_rows": 8054,
+  "certified_hunter_nulls": 0,
+  "exact_automated_to_supplement": {
+    "CANDIDATE|CANDIDATE": 3900,
+    "CANDIDATE|FALSE POSITIVE": 134,
+    "FALSE POSITIVE|CANDIDATE": 202,
+    "FALSE POSITIVE|FALSE POSITIVE": 3818
+  },
+  "legacy_auto_to_supplement": {
+    "CANDIDATE|CANDIDATE": 12,
+    "CANDIDATE|FALSE POSITIVE": 25,
+    "FALSE POSITIVE|CANDIDATE": 15,
+    "FALSE POSITIVE|FALSE POSITIVE": 515
+  },
+  "legacy_max_centi_KOI_encoding_error": "0.00200",
+  "legacy_reconciliation": {
+    "archive_CANDIDATE": 21,
+    "archive_CONFIRMED": 11,
+    "archive_FALSE POSITIVE": 567,
+    "exact_automated": 567,
+    "exact_supplement": 599,
+    "mission_CANDIDATE": 27,
+    "mission_FALSE POSITIVE": 572,
+    "supplement_only": 32
+  },
+  "legacy_rows": 599,
+  "major_flag_patterns": {
+    "CANDIDATE": {
+      "invalid_flag_rows": 1,
+      "koi_fpflag_co_missing": 0,
+      "koi_fpflag_co_set": 0,
+      "koi_fpflag_ec_missing": 0,
+      "koi_fpflag_ec_set": 0,
+      "koi_fpflag_nt_invalid_value_465": 1,
+      "koi_fpflag_nt_missing": 0,
+      "koi_fpflag_nt_set": 1,
+      "koi_fpflag_ss_missing": 0,
+      "koi_fpflag_ss_set": 10,
+      "multiple_flags_set": 0,
+      "no_flags_set": 4705,
+      "pattern_0000": 4705,
+      "pattern_0100": 10,
+      "pattern_1000": 1,
+      "rows": 4717
+    },
+    "FALSE POSITIVE": {
+      "koi_fpflag_co_missing": 0,
+      "koi_fpflag_co_set": 1889,
+      "koi_fpflag_ec_missing": 0,
+      "koi_fpflag_ec_set": 1148,
+      "koi_fpflag_nt_missing": 0,
+      "koi_fpflag_nt_set": 1529,
+      "koi_fpflag_ss_missing": 0,
+      "koi_fpflag_ss_set": 2216,
+      "multiple_flags_set": 1534,
+      "no_flags_set": 94,
+      "pattern_0000": 94,
+      "pattern_0001": 124,
+      "pattern_0010": 515,
+      "pattern_0011": 385,
+      "pattern_0100": 1458,
+      "pattern_0101": 64,
+      "pattern_0110": 351,
+      "pattern_0111": 327,
+      "pattern_1000": 1122,
+      "pattern_1001": 85,
+      "pattern_1010": 146,
+      "pattern_1011": 160,
+      "pattern_1100": 11,
+      "pattern_1110": 2,
+      "pattern_1111": 3,
+      "rows": 4847
+    }
+  },
+  "protected_access": false,
+  "scope": "PUBLIC_KEPLER_DR25_AUTOMATED_VS_SUPPLEMENTAL_EVENT_LABELS_NOT_HUNTER_NULLS",
+  "sqlite_parity": true,
+  "supplement_mission_counts": {
+    "CANDIDATE": 4717,
+    "FALSE POSITIVE": 4847
+  },
+  "supplement_mission_vs_archive": {
+    "CANDIDATE|CANDIDATE": 1977,
+    "CANDIDATE|CONFIRMED": 2739,
+    "CANDIDATE|FALSE POSITIVE": 1,
+    "FALSE POSITIVE|CONFIRMED": 9,
+    "FALSE POSITIVE|FALSE POSITIVE": 4838
+  },
+  "supplement_only": {
+    "CANDIDATE": 615,
+    "FALSE POSITIVE": 895
+  },
+  "supplement_rows": 9564
+}

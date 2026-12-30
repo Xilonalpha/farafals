@@ -1,0 +1,1 @@
+select kepid,kepoi_name,koi_disposition,koi_pdisposition,koi_fpflag_nt,koi_fpflag_ss,koi_fpflag_co,koi_fpflag_ec,koi_period,koi_comment,kepler_name from q1_q17_dr25_sup_koi order by kepoi_name
