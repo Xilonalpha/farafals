@@ -1,0 +1,75 @@
+{
+  "all_68_increase": true,
+  "caveat": "External model probabilities on selected validated candidates; no Hunter calibration or null labels. Contrast limits in native bands, not universal TESS limits. No protected data read. No production changes.",
+  "contrast_curve_rows": 53,
+  "fap": null,
+  "fpp": null,
+  "ideal_same_band_equal_throughput_limits": {
+    "1000": {
+      "curves_at_0.5_arcsec": 1,
+      "curves_at_1_arcsec": 32,
+      "required_delta_mag": 7.498913720564956
+    },
+    "10000": {
+      "curves_at_0.5_arcsec": 47,
+      "curves_at_1_arcsec": 47,
+      "required_delta_mag": 4.989087986493875
+    },
+    "120": {
+      "curves_at_0.5_arcsec": 0,
+      "curves_at_1_arcsec": 0,
+      "required_delta_mag": 9.801916588718441
+    },
+    "300": {
+      "curves_at_0.5_arcsec": 0,
+      "curves_at_1_arcsec": 3,
+      "required_delta_mag": 8.806871093471514
+    },
+    "3000": {
+      "curves_at_0.5_arcsec": 37,
+      "curves_at_1_arcsec": 44,
+      "required_delta_mag": 6.303934758979983
+    },
+    "50": {
+      "curves_at_0.5_arcsec": 0,
+      "curves_at_1_arcsec": 0,
+      "required_delta_mag": 10.7525207009925
+    },
+    "80": {
+      "curves_at_0.5_arcsec": 0,
+      "curves_at_1_arcsec": 0,
+      "required_delta_mag": 10.24218817014922
+    },
+    "800": {
+      "curves_at_0.5_arcsec": 0,
+      "curves_at_1_arcsec": 23,
+      "required_delta_mag": 7.741406095935339
+    }
+  },
+  "median_fpp_ratio": 54.24710424710425,
+  "new_planet_radius_bins": {
+    "0-1.7": {
+      "paired": 14,
+      "published_cc_dependent": 14
+    },
+    "1.7-4": {
+      "paired": 35,
+      "published_cc_dependent": 23
+    },
+    "4-99": {
+      "paired": 4,
+      "published_cc_dependent": 1
+    }
+  },
+  "nfpp": null,
+  "paired_rows": 68,
+  "preprint": "https://arxiv.org/html/2608.21560v2",
+  "published_cc_dependent": 49,
+  "rounded_equal": 1,
+  "rounded_strict_above": 49,
+  "scenario_table": "HTML appendix provides schema only; no per-scenario probabilities are inferred",
+  "source": "https://doi.org/10.3847/1538-3881/aea4aa",
+  "source_sha256": "1e70d57b9f8496acf5cc80d7b089f3caa47dd6faf0fb04f226eafb5c6ccceb20",
+  "unpaired_rows": 12,
+  "validated_rows": 80
+}
