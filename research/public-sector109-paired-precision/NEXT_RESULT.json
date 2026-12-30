@@ -1,0 +1,485 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_observing_masks_and_temporal_covariance_unverified": true,
+  "all_paired_geometry": {
+    "detector_max": 16,
+    "distinct_TIC_witness": 16,
+    "edges": 66,
+    "exact_max_with_distinct_TIC": true,
+    "hosts": 3814,
+    "independent_scipy": 16,
+    "pairs": 4453
+  },
+  "certified_independent_nulls": 0,
+  "decimal_rational_checks": 89060,
+  "design": {
+    "0.5h_120ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 52,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 281,
+        "independent_scipy": 16,
+        "pairs": 326
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 52,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 275,
+        "independent_scipy": 16,
+        "pairs": 320
+      }
+    },
+    "0.5h_300ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 62,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1489,
+        "independent_scipy": 16,
+        "pairs": 1759
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 62,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1442,
+        "independent_scipy": 16,
+        "pairs": 1704
+      }
+    },
+    "0.5h_50ppm": {
+      "all_joined": {
+        "detector_max": 6,
+        "distinct_TIC_witness": 6,
+        "edges": 11,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 12,
+        "independent_scipy": 6,
+        "pairs": 14
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 6,
+        "distinct_TIC_witness": 6,
+        "edges": 10,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 11,
+        "independent_scipy": 6,
+        "pairs": 13
+      }
+    },
+    "0.5h_800ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 65,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2733,
+        "independent_scipy": 16,
+        "pairs": 3196
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 65,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2603,
+        "independent_scipy": 16,
+        "pairs": 3038
+      }
+    },
+    "0.5h_80ppm": {
+      "all_joined": {
+        "detector_max": 12,
+        "distinct_TIC_witness": 12,
+        "edges": 29,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 68,
+        "independent_scipy": 12,
+        "pairs": 78
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 12,
+        "distinct_TIC_witness": 12,
+        "edges": 29,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 66,
+        "independent_scipy": 12,
+        "pairs": 76
+      }
+    },
+    "1h_120ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 57,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 371,
+        "independent_scipy": 16,
+        "pairs": 434
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 57,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 361,
+        "independent_scipy": 16,
+        "pairs": 423
+      }
+    },
+    "1h_300ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 63,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1958,
+        "independent_scipy": 16,
+        "pairs": 2291
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 63,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1903,
+        "independent_scipy": 16,
+        "pairs": 2227
+      }
+    },
+    "1h_50ppm": {
+      "all_joined": {
+        "detector_max": 9,
+        "distinct_TIC_witness": 9,
+        "edges": 16,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 19,
+        "independent_scipy": 9,
+        "pairs": 20
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 9,
+        "distinct_TIC_witness": 9,
+        "edges": 16,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 18,
+        "independent_scipy": 9,
+        "pairs": 19
+      }
+    },
+    "1h_800ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 65,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2772,
+        "independent_scipy": 16,
+        "pairs": 3243
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 65,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2635,
+        "independent_scipy": 16,
+        "pairs": 3076
+      }
+    },
+    "1h_80ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 40,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 105,
+        "independent_scipy": 16,
+        "pairs": 122
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 40,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 102,
+        "independent_scipy": 16,
+        "pairs": 119
+      }
+    },
+    "2h_120ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 57,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 402,
+        "independent_scipy": 16,
+        "pairs": 470
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 57,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 390,
+        "independent_scipy": 16,
+        "pairs": 457
+      }
+    },
+    "2h_300ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 64,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1948,
+        "independent_scipy": 16,
+        "pairs": 2264
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 64,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1896,
+        "independent_scipy": 16,
+        "pairs": 2205
+      }
+    },
+    "2h_50ppm": {
+      "all_joined": {
+        "detector_max": 11,
+        "distinct_TIC_witness": 11,
+        "edges": 20,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 21,
+        "independent_scipy": 11,
+        "pairs": 23
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 11,
+        "distinct_TIC_witness": 11,
+        "edges": 20,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 21,
+        "independent_scipy": 11,
+        "pairs": 23
+      }
+    },
+    "2h_800ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 66,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2803,
+        "independent_scipy": 16,
+        "pairs": 3278
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 66,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2661,
+        "independent_scipy": 16,
+        "pairs": 3108
+      }
+    },
+    "2h_80ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 44,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 114,
+        "independent_scipy": 16,
+        "pairs": 136
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 44,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 111,
+        "independent_scipy": 16,
+        "pairs": 133
+      }
+    },
+    "3h_120ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 59,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 444,
+        "independent_scipy": 16,
+        "pairs": 521
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 59,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 433,
+        "independent_scipy": 16,
+        "pairs": 508
+      }
+    },
+    "3h_300ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 63,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1900,
+        "independent_scipy": 16,
+        "pairs": 2213
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 63,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 1847,
+        "independent_scipy": 16,
+        "pairs": 2149
+      }
+    },
+    "3h_50ppm": {
+      "all_joined": {
+        "detector_max": 13,
+        "distinct_TIC_witness": 13,
+        "edges": 25,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 28,
+        "independent_scipy": 13,
+        "pairs": 30
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 13,
+        "distinct_TIC_witness": 13,
+        "edges": 25,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 28,
+        "independent_scipy": 13,
+        "pairs": 30
+      }
+    },
+    "3h_800ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 66,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2814,
+        "independent_scipy": 16,
+        "pairs": 3289
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 66,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 2675,
+        "independent_scipy": 16,
+        "pairs": 3123
+      }
+    },
+    "3h_80ppm": {
+      "all_joined": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 50,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 131,
+        "independent_scipy": 16,
+        "pairs": 153
+      },
+      "finite_pairs": 4453,
+      "without_S109_TCE": {
+        "detector_max": 16,
+        "distinct_TIC_witness": 16,
+        "edges": 50,
+        "exact_max_with_distinct_TIC": true,
+        "hosts": 127,
+        "independent_scipy": 16,
+        "pairs": 148
+      }
+    }
+  },
+  "earlier_tables": [
+    {
+      "early_CDPP_sha256": "6c6d3f10debf19cddbbcecdad207d7f87c1cd2641ca047c98b765a08cfeafe24",
+      "early_LC_detector_CDPP_exact_join": 894,
+      "early_planned_sha256": "b877e6b6a11f084d8fa0295f96e23387fa857a12f26cb911abc0e79c5e73f74f",
+      "public_early_native_common": 894,
+      "sector": 31
+    },
+    {
+      "early_CDPP_sha256": "a052888a7f4e31db42dc8f16e5413712ddd0fa6dcda1de2d1c27f6c489c15f1a",
+      "early_LC_detector_CDPP_exact_join": 1306,
+      "early_planned_sha256": "bce2eca8d562ad7eac293b1a9d2e4de69dbd3ba7d25a2bbceae369f436c0bfcf",
+      "public_early_native_common": 1306,
+      "sector": 32
+    },
+    {
+      "early_CDPP_sha256": "a6cc4777e00886b19785ddcbbc862bc65090f1eba41246fbddbc63fc803aa560",
+      "early_LC_detector_CDPP_exact_join": 1130,
+      "early_planned_sha256": "aa34e4eff87aaf58c65710f7bca57b8f53ea27c4cc3c37865b0ee7f3058294ff",
+      "public_early_native_common": 1130,
+      "sector": 33
+    },
+    {
+      "early_CDPP_sha256": "209a676d39992981bb50cfeb8d8ea7b0d37a51727499a3277c78b1f9bb139512",
+      "early_LC_detector_CDPP_exact_join": 1123,
+      "early_planned_sha256": "3d4f8b9795e9ff2c75e222420601ec34852e12e59d38b2af719938fd7ff2ac36",
+      "public_early_native_common": 1123,
+      "sector": 34
+    }
+  ],
+  "freeze_sha256": "f73f2070ad33db20dd7953f330bcdca68c9f733e4d25b2a988f92a07d9a2ea01",
+  "historical_noTCE_is_not_null": true,
+  "pairs_without_S109_TCE_geometry": {
+    "detector_max": 16,
+    "distinct_TIC_witness": 16,
+    "edges": 66,
+    "exact_max_with_distinct_TIC": true,
+    "hosts": 3544,
+    "independent_scipy": 16,
+    "pairs": 4125
+  },
+  "photometry_downloads": 0,
+  "plan_sha256": "2ad1197c2f62a0ad3f14788ffb05f50962092625c8880123d5d6779e3eb95414",
+  "previous_negative_plan_sha256": "f7a18715c8d643a84c47dba3074873fbfcd690e13680a44119567471eb632a4a",
+  "protected_access": false,
+  "scope": "NEW_PUBLIC_PAIRED_PRECISION_FROM_S109_AND_PREDECLARED_EARLY_SECTORS"
+}

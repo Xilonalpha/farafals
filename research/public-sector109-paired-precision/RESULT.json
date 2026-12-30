@@ -1,0 +1,392 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_observing_masks_and_temporal_covariance_unverified": true,
+  "all_paired_geometry": {
+    "detector_max": 0,
+    "distinct_TIC_witness": 0,
+    "edges": 0,
+    "hosts": 0,
+    "pairs": 0
+  },
+  "certified_independent_nulls": 0,
+  "decimal_rational_checks": 0,
+  "design": {
+    "0.5h_120ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "0.5h_300ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "0.5h_50ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "0.5h_800ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "0.5h_80ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "1h_120ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "1h_300ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "1h_50ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "1h_800ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "1h_80ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "2h_120ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "2h_300ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "2h_50ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "2h_800ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "2h_80ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "3h_120ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "3h_300ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "3h_50ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "3h_800ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    },
+    "3h_80ppm": {
+      "all_joined": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      },
+      "finite_pairs": 0,
+      "without_S109_TCE": {
+        "detector_max": 0,
+        "distinct_TIC_witness": 0,
+        "edges": 0,
+        "hosts": 0,
+        "pairs": 0
+      }
+    }
+  },
+  "earlier_tables": [
+    {
+      "early_CDPP_sha256": "2a5e60f02fbea429857338372c5a6f4056115209dc2e4dfc358210643f3d6bb2",
+      "early_LC_detector_CDPP_exact_join": 0,
+      "early_planned_sha256": "baea1b11782e1fb7082e19e0677e2a0d53e5478bbc94c83b3e23385ed32acf91",
+      "public_early_native_common": 0,
+      "sector": 1
+    },
+    {
+      "early_CDPP_sha256": "76ccd8bca8a49a7430267e58c291b59bf42a7985326708e36291d1f3bafa6c3d",
+      "early_LC_detector_CDPP_exact_join": 0,
+      "early_planned_sha256": "e67a035d7d1b55c85a54e725b8e69b14071ecb4e25c09e3ed10e6dee5f64531d",
+      "public_early_native_common": 0,
+      "sector": 2
+    },
+    {
+      "early_CDPP_sha256": "9678ff6ea6a33afdef5068476ab1a8a3485330f05abec66c1063fbabb449fa53",
+      "early_LC_detector_CDPP_exact_join": 0,
+      "early_planned_sha256": "4b323c92c1dad49eadb7c399f93c9e545986213d3807016d6d60913e15968df0",
+      "public_early_native_common": 0,
+      "sector": 3
+    }
+  ],
+  "historical_noTCE_is_not_null": true,
+  "pairs_without_S109_TCE_geometry": {
+    "detector_max": 0,
+    "distinct_TIC_witness": 0,
+    "edges": 0,
+    "hosts": 0,
+    "pairs": 0
+  },
+  "photometry_downloads": 0,
+  "plan_sha256": "f7a18715c8d643a84c47dba3074873fbfcd690e13680a44119567471eb632a4a",
+  "protected_access": false,
+  "scope": "NEW_S109_PAIRED_PRECISION_FROM_EXISTING_PUBLIC_S1_S3"
+}
