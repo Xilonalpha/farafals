@@ -1,0 +1,48 @@
+{
+  "Bedell_DR3_CDS_common_KIC": 196762,
+  "Bedell_DR3_CDS_disagreement": 0,
+  "Bedell_DR3_CDS_exact_id_agreement": 196762,
+  "Bedell_DR3_rows": 196762,
+  "Bedell_DR3_unique_KIC": 196762,
+  "Berger_DR2_shared_across_KICs": 7,
+  "Berger_rows": 177911,
+  "Berger_unique_DR2": 177904,
+  "Berger_unique_KIC": 177911,
+  "DR2_DR3_DR4_numeric_diagnostic": {
+    "DR2_DR3_nominal_both": 805,
+    "DR2_DR3_numeric_different_or_ambiguous": 16,
+    "DR2_DR3_numeric_equal": 789,
+    "all_three_numeric_equal": 780
+  },
+  "DR2_status": {
+    "DR2_KIC_absent": 380,
+    "DR2_KIC_present": 809,
+    "binary_flag_missing_all": 0,
+    "binary_flag_nonzero": 9,
+    "multiple_DR2_associations": 0,
+    "shared_DR2_across_public_KICs": 0
+  },
+  "DR3_RA_DEC_error_columns_present": false,
+  "DR3_metadata_matched": 1162,
+  "DR3_metadata_status": {
+    "finite_PM_and_positive_PM_errors": 1141,
+    "finite_RUWE": 1141,
+    "finite_parallax_positive_error": 1141,
+    "finite_position": 1162,
+    "same_DR3_as_CDS": 1162
+  },
+  "DR3_source_covariance_present": false,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_nulls": 0,
+  "cohort_size": 1189,
+  "independently_parsed_FITS_column_values": 2557906,
+  "photometry_downloads": 0,
+  "private_nominal_DR2_frame_bytes": 47033,
+  "private_nominal_DR2_frame_count": 809,
+  "private_nominal_DR2_frame_sha256": "ed71106c4526eec9d6b164639dbd576e25faf5e8075978b1f2950f772e113d96",
+  "protected_data_accessed": false,
+  "scope": "PUBLIC_KEPLER_DR2_DR3_IDENTITY_EXTENSION_ONLY",
+  "targeted_outbound_requests": 0
+}

@@ -1,0 +1,18 @@
+{
+  "Bedell_DR2_1arcsec_http_status": 404,
+  "Bedell_DR2_4arcsec_http_status": 404,
+  "Bedell_DR3": {
+    "bytes": 95264640,
+    "etag": "6b0ef9e1-5ad9f80",
+    "http_status": 200,
+    "last_modified": "Tue, 01 Dec 2026 16:46:25 GMT",
+    "sha256": "ce5837a112f3b973e3f67e4b8ca6140a9dabdf92c5c4274d2bac23f927a5a3b0"
+  },
+  "Berger": {
+    "bytes": 5517165,
+    "http_status": 200,
+    "sha256": "965f04497293312272c46511510ae474aa2cb019164e053e0462a1d2b270cbca"
+  },
+  "protected_data_accessed": false,
+  "targeted_outbound_requests": 0
+}
