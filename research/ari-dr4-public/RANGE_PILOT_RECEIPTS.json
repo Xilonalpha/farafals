@@ -1,0 +1,20 @@
+[
+  {
+    "bytes": 131072,
+    "end": 17932146,
+    "etag_matches_official_md5": true,
+    "exact_local_bytes": true,
+    "sha256": "fa8b14ddde1579e7d880b4e31ddf5b0684c00f6debaf9d1caa72350ac6afe961",
+    "start": 17801075,
+    "tag": "tail"
+  },
+  {
+    "bytes": 9003741,
+    "end": 9003740,
+    "etag_matches_official_md5": true,
+    "exact_local_bytes": true,
+    "sha256": "2ed8eb344c9a58ae715c592e25da115810d1aa1bc642656d9b61d180a939b053",
+    "start": 0,
+    "tag": "column-chunks"
+  }
+]

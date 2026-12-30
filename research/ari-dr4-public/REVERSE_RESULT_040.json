@@ -1,0 +1,38 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "distinct_associated_dr4_sources": 2854,
+  "dr4_with_multiple_dr3_links": 136,
+  "dr4_with_multiple_probable_dr3_links": 0,
+  "dr4_with_nonpublic_any_dr3_link": 130,
+  "dr4_with_nonpublic_probable_dr3_link": 0,
+  "independent_nulls_certified": 0,
+  "primary_angular_distance_catalogue_units": {
+    "max": 58.19084548950195,
+    "median": 0.21712113171815872,
+    "min": 0.0013206121511757374,
+    "n": 2854,
+    "p95": 5.4173674583434925
+  },
+  "primary_magnitude_difference_catalogue_units": {
+    "max": 0.2569007873535156,
+    "median": 0.017647266387939453,
+    "min": -0.10063838958740234,
+    "n": 2854,
+    "p95": 0.036877441406249996
+  },
+  "public_alias_collisions_same_dr4": 0,
+  "public_forward_probable_aliases": 2854,
+  "reverse_link_count_histogram": {
+    "1": 2718,
+    "2": 133,
+    "3": 3
+  },
+  "reverse_probable_count_histogram": {
+    "1": 2854
+  },
+  "reverse_rows": 2993,
+  "rows_checked": 52768308,
+  "scope": "COMPLETE_REVERSE_LINKS_FOR_DR4_IDS_IN_40_ADMITTED_TILES_NOT_GLOBAL_FORWARD_CERTIFICATION"
+}

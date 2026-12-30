@@ -1,0 +1,28 @@
+{
+  "EB_candidate_aliases": 32,
+  "EB_candidate_new_prior_flags": 24,
+  "EB_candidate_new_prior_noTCE_no_warning": 2,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "full_files": 90,
+  "independent_nulls_certified": 0,
+  "local_multiple_probable": 0,
+  "local_probable": 3174,
+  "local_unique_probable": 3174,
+  "new_actual_transfer_bytes": 56111322,
+  "new_full_size_bytes": 136956519,
+  "nominal_aliases": 3217,
+  "nominal_local_probable": 3174,
+  "nominal_without_local_probable": 43,
+  "outside_nominal_local_probable": 0,
+  "partial_neighbourhood_files": 10,
+  "public_any_link": 3216,
+  "public_links": 3759,
+  "raw_rows": {
+    "Dr3Neighbourhood": 64846949,
+    "VariEclipsingBinary": 72067
+  },
+  "scope": "MIXED_FULL_MD5_AND_ETAG_BOUND_PARTIAL_COLUMN_PUBLIC_QUALIFICATION_NOT_NULL_CERTIFICATION",
+  "unique_changed_ids": 93
+}

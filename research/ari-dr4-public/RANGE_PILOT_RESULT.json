@@ -1,0 +1,16 @@
+{
+  "FAP": null,
+  "certified_independent_nulls": 0,
+  "columns_exact": [
+    "source_id",
+    "dr3_source_id",
+    "probable_match"
+  ],
+  "footer_metadata_equal": true,
+  "full_bytes": 17932147,
+  "independent_full_md5_for_new_partial_files": false,
+  "range_requests": 2,
+  "rows_exact": 1383676,
+  "scope": "ONE_PREVIOUSLY_FULLY_VERIFIED_PUBLIC_FILE_RANGE_PARITY_ONLY",
+  "transfer_bytes": 9134813
+}
