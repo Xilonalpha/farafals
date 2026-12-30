@@ -1,0 +1,341 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "activity_lower_limit": 33,
+  "age_unreliable": 21,
+  "certified_independent_nulls": 0,
+  "epoch_uncertainties_present": 221,
+  "geometry_conflicts_or_missing": 0,
+  "geometry_cross_era_hosts": 137,
+  "geometry_multiple_sector_hosts": 169,
+  "independent_sqlite_parity": true,
+  "kepler_mass_relative_absolute_error_max": 0.003195373356111508,
+  "kepler_mass_relative_absolute_error_median": 0.0006246013834832022,
+  "native_hosts": 199,
+  "native_index_shards": 100,
+  "native_multisector_hosts": 169,
+  "native_target_sector_instances": 1159,
+  "period_days_range": [
+    0.477772,
+    20.852902
+  ],
+  "period_uncertainties_present": 0,
+  "photometry_access": false,
+  "pins": {
+    "../public-precision-frame/NATIVE_FRAME_ACQUISITION.json": "b902bf8a18b182dd8822dbf551a250a7b08b47bde445e6086f73815632cf94f4",
+    "../public-precision-frame/analyse.py": "b63d18ba715042271ea330d7b4d995d3cdbcae616e84417b15e3f7eff2a1c315",
+    "../public-s99-s100-tce/S100.csv": "89d79839b0841ad2aaf449662e6f9663b72ffae2259e1be733149cadad9bebbf",
+    "../public-s99-s100-tce/S99.csv": "1ee422f5bd1afb047cd1f49d92d59ebb6d924cad4444d476b5b64f486eea56ef",
+    "../public-sector-gaia-source/PUBLIC_S99_S100_NOMINAL_GAIA_MAP.json": "8d45d30140f710f7b1d992b110e88859c95a7b56ca6c2bca6fe9e9e9d46683b0",
+    "table2.txt": "2768f92accbd26b58de424435f5c8dd4e100cf271a899e474fb112a7b0a035ac",
+    "table3.txt": "7d9b949d13a2a95ba4ec8d13120f6636e5df0e4c164f0968bac169bc18a25f1a"
+  },
+  "planned_available_sectors": 99,
+  "protected_access": false,
+  "public_cross_era_frame_sha256": "efe5641bf2e254de9a6be778b693d2eb5198f899b1b574818a0779923a75b2ca",
+  "public_event_descriptive": [
+    {
+      "absolute_primary_phase_difference": 0.4885642645483959,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 6.237473004227035e-05,
+        "1": 0.4999688126349789,
+        "2": 0.7499844063174894
+      },
+      "reference_epoch_error_days": 0.001352,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.4604482176548359,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.00038291625827077875,
+        "1": 0.5001914581291353,
+        "2": 0.7500957290645677
+      },
+      "reference_epoch_error_days": 0.001352,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.4477742504027589,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.00034790482941871,
+        "1": 0.49982604758529064,
+        "2": 0.7499130237926454
+      },
+      "reference_epoch_error_days": 0.001352,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.0011598298096603596,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 2.999661391970903,
+        "1": 0.9998306959854515,
+        "2": 8.465200727423456e-05
+      },
+      "reference_epoch_error_days": 0.00026,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.47750268973128696,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.9996803214688724,
+        "1": 0.00015983926556378458,
+        "2": 0.5000799196327819
+      },
+      "reference_epoch_error_days": 0.00026,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.010572285823501998,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.00043043184567290323,
+        "1": 0.5002152159228365,
+        "2": 0.7501076079614182
+      },
+      "reference_epoch_error_days": 6.1e-05,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.012666844725115332,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.00046603934628826365,
+        "1": 0.49976698032685585,
+        "2": 0.7498834901634279
+      },
+      "reference_epoch_error_days": 6.1e-05,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.4977466558969012,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 1.239804160534802e-06,
+        "1": 0.4999993800979197,
+        "2": 0.7499996900489598
+      },
+      "reference_epoch_error_days": 1.2e-05,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.0006227072391008469,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 3.940367384358292e-05,
+        "1": 0.4999802981630782,
+        "2": 0.7499901490815392
+      },
+      "reference_epoch_error_days": 5.5e-05,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.044594623433300236,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.00032362689500994456,
+        "1": 0.499838186552495,
+        "2": 0.7499190932762475
+      },
+      "reference_epoch_error_days": 5.5e-05,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.0026071020277388945,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.0005690924041989459,
+        "1": 0.4997154537979005,
+        "2": 0.7498577268989502
+      },
+      "reference_epoch_error_days": 5.5e-05,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.0010808759847791393,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 4.429819774876559e-06,
+        "1": 0.5000022149098874,
+        "2": 0.7500011074549437
+      },
+      "reference_epoch_error_days": 0.000192,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.036258573277559665,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.9993260848979104,
+        "1": 0.0003369575510447859,
+        "2": 0.5001684787755224
+      },
+      "reference_epoch_error_days": 6.7e-05,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.49577966523083267,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.9997912000875354,
+        "1": 0.00010439995623227584,
+        "2": 0.5000521999781161
+      },
+      "reference_epoch_error_days": 6.7e-05,
+      "sector": 99
+    },
+    {
+      "absolute_primary_phase_difference": 0.0025150579998933224,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.9998395415452503,
+        "1": 8.022922737484926e-05,
+        "2": 0.5000401146136875
+      },
+      "reference_epoch_error_days": 0.00026,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.4775216192027196,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.9999456882628356,
+        "1": 2.7155868582225716e-05,
+        "2": 0.5000135779342911
+      },
+      "reference_epoch_error_days": 0.00026,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.0010034148339261664,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 7.0255569097798645e-06,
+        "1": 0.5000035127784549,
+        "2": 0.7500017563892274
+      },
+      "reference_epoch_error_days": 1.2e-05,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.09002424647802633,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 11.647242241615515,
+        "1": 5.323621120807758,
+        "2": 2.161810560403879
+      },
+      "reference_epoch_error_days": 1.2e-05,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.12721837125274357,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 10.92889971100165,
+        "1": 4.964449855500825,
+        "2": 1.9822249277504123
+      },
+      "reference_epoch_error_days": 1.2e-05,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.09404823747374198,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 13.55083754970065,
+        "1": 6.275418774850325,
+        "2": 2.6377093874251627
+      },
+      "reference_epoch_error_days": 1.2e-05,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.4937219127011013,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.0002468303898311395,
+        "1": 0.49987658480508446,
+        "2": 0.7499382924025422
+      },
+      "reference_epoch_error_days": 1.5e-05,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.0024053873200230408,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 3.657925297117997e-05,
+        "1": 0.4999817103735144,
+        "2": 0.7499908551867572
+      },
+      "reference_epoch_error_days": 2e-05,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.49788838543539693,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 1.1678615769957043e-05,
+        "1": 0.499994160692115,
+        "2": 0.7499970803460575
+      },
+      "reference_epoch_error_days": 0.000192,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.49996105883979414,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 7.490103560936837e-05,
+        "1": 0.5000374505178047,
+        "2": 0.7500187252589023
+      },
+      "reference_epoch_error_days": 2.3e-05,
+      "sector": 100
+    },
+    {
+      "absolute_primary_phase_difference": 0.4864302699827541,
+      "catalogue_period_error_available": false,
+      "period_error_ratios": {
+        "0.5": 0.001963099452721879,
+        "1": 0.5009815497263609,
+        "2": 0.7504907748631805
+      },
+      "reference_epoch_error_days": 0.000255,
+      "sector": 100
+    }
+  ],
+  "public_native_records_checked": 1644081,
+  "public_s99_s100_DR3_join": {
+    "exact_DR3": 3
+  },
+  "public_s99_s100_exact_tic_matches": 3,
+  "public_tce": {
+    "100": {
+      "matched_hosts": 7,
+      "matched_rows": 11,
+      "rows": 2108
+    },
+    "99": {
+      "matched_hosts": 7,
+      "matched_rows": 14,
+      "rows": 1365
+    }
+  },
+  "quality_flags": {
+    "0": 196,
+    "1": 25
+  },
+  "scope": "PUBLIC_SPECTROSCOPIC_BINARY_EVENT_CHALLENGE_NOT_HOST_NULL_OR_FPP",
+  "table2_rows": 221,
+  "table3_rows": 44,
+  "third_light_fitted": 20,
+  "unique_Gaia_DR3": 221,
+  "unique_TICs": 221
+}

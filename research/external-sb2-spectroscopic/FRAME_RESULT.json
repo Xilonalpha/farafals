@@ -1,0 +1,21 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_nulls": 0,
+  "complete_exclusion_count": 14918,
+  "denominator": 1000000,
+  "exact_optimum": true,
+  "excluded_from_frame": 2,
+  "frame_sha256": "b9179a6fde4cc0135fc4157742769ba2d93c9d736cbf3d688ea68588a8483977",
+  "frozen_hosts": 135,
+  "integer_upper": 126,
+  "original_cross_era": 137,
+  "photometry_access": false,
+  "prior_development_exclusion_count": 12897,
+  "protected_access": false,
+  "rational_dual_numerator": 126000000,
+  "scope": "FROZEN_PUBLIC_SPECTROSCOPIC_BINARY_EVENT_FRAME_NOT_INDEPENDENT_SAMPLE",
+  "triples": 5034,
+  "verified_feasible": 126
+}
