@@ -1,0 +1,8 @@
+{
+  "scope": "Offline exact odd/even and secondary morphology operand verification on existing actual Kotlin worker capture, with explicit distinction between missing coverage and measured veto.",
+  "inputs": "Artifact 52846231023 SHA 7e3b29a022fcea8ffd58964f3a17166674d8dfe083b790712ec6e51b0a7155c6 and original authenticated public four FITS, prior exact preprocessing/mask and sealed clock records. No new public/provider/ protected data query.",
+  "source": "Actual candidate 61f0eba49dafdd5d1233cc97c06784c7a8891cc9: engine blob 43eb0af55c906f971b8fb54661d3759a6c3fb89a, computeOddEvenAndSecondary; PlanetHunterPolicy blob e133e5e7ffbc73472ee846c29c455804723a16be, passesVeto/morphologyEvidenceStatus; exact morphology receipt in HunterAlternativeCheckpoint blob da17d18d9539109e5e0ff92f61175e03a1de8a68.",
+  "primary": "Deduplicate by exact canonical receipt; bind each to an independently reconstructed original or original A-mask residual series via its exact input SHA. Reconstruct the binary64 operands, result and veto; if cross-trend inputs are not independently bound, report unavailable, never substitute series or repeat trend optimization.",
+  "loss": "Classify each actual morphology decision as PASS, measured threshold breach only, coverage/estimate unavailable only, or both breach and unavailable, with A/B rank pair combinations. Existing rules unchanged: odd-even <=3 and secondary <3 conditional screening scores. No probability or astrophysical binary classification.",
+  "limits": "Two development fixtures, not independent samples; rank decisions share observations, no full family calibration or independent FAP."
+}

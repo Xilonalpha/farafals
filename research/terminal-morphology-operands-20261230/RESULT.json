@@ -1,0 +1,112 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "artifact_sha256": "7e3b29a022fcea8ffd58964f3a17166674d8dfe083b790712ec6e51b0a7155c6",
+  "bound_routes": {
+    "COHERENT_FIXED_A": {
+      "PASS": 1,
+      "raw_bit_exact": 1
+    },
+    "COHERENT_FIXED_B": {
+      "PASS": 1,
+      "raw_bit_exact": 1
+    },
+    "DENSE_FIXED_A": {
+      "PASS": 1,
+      "raw_bit_exact": 1
+    },
+    "DENSE_FIXED_B": {
+      "PASS": 1,
+      "raw_bit_exact": 1
+    },
+    "RANK_A": {
+      "BOTH_MEASURED_BREACH_AND_UNAVAILABLE": 4,
+      "MEASURED_BREACH_ONLY": 10,
+      "PASS": 65,
+      "UNAVAILABLE_ONLY": 13,
+      "raw_bit_exact": 92
+    },
+    "RANK_B": {
+      "BOTH_MEASURED_BREACH_AND_UNAVAILABLE": 3,
+      "MEASURED_BREACH_ONLY": 7,
+      "PASS": 68,
+      "UNAVAILABLE_ONLY": 14,
+      "raw_bit_exact": 92
+    },
+    "REFERENCE_CROSS_TREND_0": {
+      "PASS": 2,
+      "raw_bit_exact": 2
+    },
+    "REFERENCE_CROSS_TREND_1": {
+      "MEASURED_BREACH_ONLY": 1,
+      "PASS": 1,
+      "raw_bit_exact": 2
+    },
+    "SHORT_FIXED_B_REVIEW_A": {
+      "PASS": 1,
+      "raw_bit_exact": 1
+    },
+    "SHORT_FIXED_B_REVIEW_B": {
+      "MEASURED_BREACH_ONLY": 1,
+      "raw_bit_exact": 1
+    },
+    "STANDARD_A": {
+      "PASS": 2,
+      "raw_bit_exact": 2
+    },
+    "STANDARD_B": {
+      "PASS": 2,
+      "raw_bit_exact": 2
+    },
+    "STANDARD_DIAGNOSTIC_A": {
+      "PASS": 1,
+      "UNAVAILABLE_ONLY": 1,
+      "raw_bit_exact": 2
+    },
+    "STANDARD_DIAGNOSTIC_B": {
+      "PASS": 2,
+      "raw_bit_exact": 2
+    },
+    "ULTRA_FIXED_B_REVIEW_A": {
+      "PASS": 1,
+      "raw_bit_exact": 1
+    },
+    "ULTRA_FIXED_B_REVIEW_B": {
+      "PASS": 1,
+      "raw_bit_exact": 1
+    },
+    "WOTAN_CROSS_TREND_0": {
+      "PASS": 2,
+      "raw_bit_exact": 2
+    },
+    "WOTAN_CROSS_TREND_1": {
+      "MEASURED_BREACH_ONLY": 1,
+      "PASS": 1,
+      "raw_bit_exact": 2
+    }
+  },
+  "calibrationEligible": false,
+  "matched_exact_input_receipts": 208,
+  "plan_sha256": "d57e6f70f8bfc795591a45153795f75371a89375771be55ea1712588a1973428",
+  "protected_access": false,
+  "raw_bit_mismatches_by_field": {},
+  "sealed_rank_A_B_veto_pairs": {
+    "BOTH_MEASURED_BREACH_AND_UNAVAILABLE__BOTH_MEASURED_BREACH_AND_UNAVAILABLE": 3,
+    "BOTH_MEASURED_BREACH_AND_UNAVAILABLE__UNAVAILABLE_ONLY": 1,
+    "MEASURED_BREACH_ONLY__MEASURED_BREACH_ONLY": 7,
+    "MEASURED_BREACH_ONLY__PASS": 2,
+    "MEASURED_BREACH_ONLY__UNAVAILABLE_ONLY": 1,
+    "PASS__PASS": 59,
+    "PASS__UNAVAILABLE_ONLY": 6,
+    "UNAVAILABLE_ONLY__PASS": 7,
+    "UNAVAILABLE_ONLY__UNAVAILABLE_ONLY": 6
+  },
+  "source_unbound_receipts_by_route": {
+    "REFERENCE_CROSS_TREND_2": 2,
+    "REFERENCE_CROSS_TREND_3": 2,
+    "WOTAN_CROSS_TREND_2": 2,
+    "WOTAN_CROSS_TREND_3": 2
+  },
+  "unique_receipts": 216
+}
