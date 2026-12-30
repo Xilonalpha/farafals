@@ -1,0 +1,144 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "calibration": null,
+  "exact_rational_oracle_pair_ratios": 617322,
+  "nominal_nonrogue_hosts": 16736,
+  "nominal_rogue_events_excluded": 1498,
+  "photometry_downloads": 0,
+  "protected_access": false,
+  "runs": {
+    "inv": {
+      "counts": {
+        "eligible_events": 15031,
+        "geometry_unavailable": 2,
+        "period_continuity_any": 4825,
+        "period_ratio_1": 4207,
+        "period_ratio_2": 707,
+        "period_ratio_3": 151,
+        "phase_continuity_any": 109,
+        "phase_ratio_1": 77,
+        "phase_ratio_2": 25,
+        "phase_ratio_3": 7,
+        "released_metadata_events": 19531,
+        "with_nominal_nonrogue_TCE_host": 15033
+      },
+      "distinct_hosts": {
+        "eligible_events": 7181,
+        "period_continuity_any": 3674,
+        "period_ratio_1": 3273,
+        "period_ratio_2": 586,
+        "period_ratio_3": 119,
+        "phase_continuity_any": 109,
+        "phase_ratio_1": 77,
+        "phase_ratio_2": 25,
+        "phase_ratio_3": 7,
+        "with_nominal_nonrogue_TCE_host": 7182
+      },
+      "labels": {
+        "FP": {
+          "eligible_events": 15014,
+          "period_continuity_any": 4814,
+          "phase_continuity_any": 109
+        },
+        "PC": {
+          "eligible_events": 17,
+          "period_continuity_any": 11
+        }
+      },
+      "phase_comparable": true
+    },
+    "scr1": {
+      "counts": {
+        "eligible_events": 21534,
+        "period_continuity_any": 1669,
+        "period_ratio_1": 1408,
+        "period_ratio_2": 263,
+        "period_ratio_3": 76,
+        "released_metadata_events": 24209,
+        "with_nominal_nonrogue_TCE_host": 21534
+      },
+      "distinct_hosts": {
+        "eligible_events": 8897,
+        "period_continuity_any": 1403,
+        "period_ratio_1": 1193,
+        "period_ratio_2": 244,
+        "period_ratio_3": 70,
+        "with_nominal_nonrogue_TCE_host": 8897
+      },
+      "labels": {
+        "FP": {
+          "eligible_events": 20878,
+          "period_continuity_any": 1605
+        },
+        "PC": {
+          "eligible_events": 656,
+          "period_continuity_any": 64
+        }
+      },
+      "phase_comparable": false
+    },
+    "scr2": {
+      "counts": {
+        "eligible_events": 21533,
+        "period_continuity_any": 1880,
+        "period_ratio_1": 1553,
+        "period_ratio_2": 309,
+        "period_ratio_3": 97,
+        "released_metadata_events": 24217,
+        "with_nominal_nonrogue_TCE_host": 21533
+      },
+      "distinct_hosts": {
+        "eligible_events": 8846,
+        "period_continuity_any": 1515,
+        "period_ratio_1": 1253,
+        "period_ratio_2": 276,
+        "period_ratio_3": 92,
+        "with_nominal_nonrogue_TCE_host": 8846
+      },
+      "labels": {
+        "FP": {
+          "eligible_events": 20891,
+          "period_continuity_any": 1814
+        },
+        "PC": {
+          "eligible_events": 642,
+          "period_continuity_any": 66
+        }
+      },
+      "phase_comparable": false
+    },
+    "scr3": {
+      "counts": {
+        "eligible_events": 17335,
+        "period_continuity_any": 323,
+        "period_ratio_1": 264,
+        "period_ratio_2": 57,
+        "period_ratio_3": 13,
+        "released_metadata_events": 19811,
+        "with_nominal_nonrogue_TCE_host": 17335
+      },
+      "distinct_hosts": {
+        "eligible_events": 6323,
+        "period_continuity_any": 281,
+        "period_ratio_1": 231,
+        "period_ratio_2": 56,
+        "period_ratio_3": 13,
+        "with_nominal_nonrogue_TCE_host": 6323
+      },
+      "labels": {
+        "FP": {
+          "eligible_events": 16615,
+          "period_continuity_any": 317
+        },
+        "PC": {
+          "eligible_events": 720,
+          "period_continuity_any": 6
+        }
+      },
+      "phase_comparable": false
+    }
+  },
+  "scope": "PUBLIC_KEPLER_CLOCK_CONTINUITY_DIAGNOSTIC_NOT_NULL_NOT_FAP"
+}

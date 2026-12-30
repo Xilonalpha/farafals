@@ -1,0 +1,17 @@
+{
+  "scope": "PUBLIC_KEPLER_CLOCK_CONTINUITY_DIAGNOSTIC_NOT_NULL_NOT_FAP",
+  "parent": "35654594b09bc920c75845da66b7a60e48a5e382",
+  "source": "https://exoplanetarchive.ipac.caltech.edu/docs/KSCI-19114-002.pdf",
+  "paper": "https://doi.org/10.3847/1538-4365/aab4f9",
+  "source_simulated_plan_sha": "17bf38bd7ac740802694ebbf015cfa8cb7bdc4b54cb8fd40ca0a1b87f688c66a",
+  "source_nominal_tce_sha": "111be8b5cec3d504460e7ce26a2a9bc750d2542ea9f75761645ed20ec513a8a1",
+  "source_stellar_sha": "1e072e37e31868a75dc9eb57b880b5c1ac6bc5baddd4c48982e094b7943fc8c5",
+  "rules": [
+    "Read only archived whole public Kepler event tables. No identities from protected or private scopes.",
+    "Reference nominal TCEs only rogue_flag=0; transformed rows retain published PC/FP.",
+    "Same KIC pairs only; skip absent or nonfinite periods, epochs, durations, nominal data span.",
+    "Period continuity at 1:1, 2:1, 3:1 ratios: absolute period drift after floor(nominal span / longer period) complete longer-period cycles <= half shorter of the two published durations. Require >=2 cycles. Report each ratio, at least one match, count rows and hosts; do not infer independence or a null probability.",
+    "INV only phase continuity: nearest shorter-period epoch at longer-period epoch, propagate signed phase residual over those cycles, maximum absolute endpoint difference <= min duration/2. For scrambled reordering phase comparisons deliberately unavailable.",
+    "Compare pairs against independent exact rational arithmetic oracle, do not treat matched clocks as confirmed planets or classify false alarms. No thresholds in engine changed. No target identifiers in output."
+  ]
+}
