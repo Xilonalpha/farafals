@@ -1,0 +1,8 @@
+{
+  "scope": "Extract target-specific two-minute no-light-curve and aperture/blend warnings and 2026 ACS pointing/manual-exclusion regime from the seven exact official DRNs already acquired; compare entire frozen public frame and five unchanged CDPP strata. No new network data, no protected membership or FITS.",
+  "frozen_roster_sha256": "c494d04abdb06e851a0568243faf1c65a3434fef9786352c82f6139a19a3d549",
+  "source": "Existing public-tps-adjudication receipts and verified raw DRN PDF bytes, exact prior CDPP files, actual Kotlin source from authorized research HEAD 1ff83c6cd95fed94b37b4f5ef0b2f4d026e01dbe",
+  "rules": ["separate no generated light curve, warnings for measured target apertures, explicit ADC/cadence scopes (2-minute versus 20-second), unavailable sector release notes", "separate per-target warnings from common spacecraft ACS 5.11 pointing-excursion regime; count visits and pairs, no inferred actual mask or independence", "numeric count from fixed public stratum, no outcome-based removal or thresholds", "no TCE label, no DRN warning or QUALITY mask implies absence of signal"],
+  "metrics": ["complete explicit target-flag counts and exact public-frame intersections", "paired source counts for sectors with available/no available release notes", "number of visits/pairs exposed to documented ACS 5.11 common manual-exclusion regime", "fraction of stated science acquisition time flagged and source-level Hunter handling of bit 8"],
+  "stop": "No new providers or repeated catalog sweep. Preserve all roster members. This is instrumental qualification, not independent null calibration."
+}

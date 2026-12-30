@@ -1,0 +1,178 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_nulls": 0,
+  "common_ACS_regime": {
+    "106": {
+      "fraction_of_reported_science_days": 0.13330711757766417,
+      "manual_exclude_days_reported": "339/100",
+      "pointing_excursion_threshold_arcsec": 3,
+      "public_document_criterion": "reported pointing-excursion and reaction-wheel frequency-crossing criteria; additional frequency >15Hz condition S106 only; no reconstruction of actual per-cadence mask or logical combination",
+      "quality_bit_one_indexed": 8,
+      "science_days_collected": "2543/100"
+    },
+    "107": {
+      "fraction_of_reported_science_days": 0.07231920199501247,
+      "manual_exclude_days_reported": "203/100",
+      "pointing_excursion_threshold_arcsec": 3,
+      "public_document_criterion": "reported pointing-excursion and reaction-wheel frequency-crossing criteria; additional frequency >15Hz condition S106 only; no reconstruction of actual per-cadence mask or logical combination",
+      "quality_bit_one_indexed": 8,
+      "science_days_collected": "2807/100"
+    }
+  },
+  "independent_SQLite_count_parity": true,
+  "plan_sha256": "33a7e819ce0feb92078213c9b64cb8eceedc5a3f886b1dd2fcb5b75ca178a392",
+  "protected_access": false,
+  "public_strata": {
+    "120": {
+      "ACS_5_11_flagged_regime_distinct_visits": 289,
+      "ACS_5_11_flagged_regime_hosts": 209,
+      "ACS_5_11_flagged_regime_pairs": 348,
+      "hosts": 547,
+      "pairs": 1221,
+      "pairs_DRN_unavailable_one_side": 829,
+      "pairs_both_DRN_available": 392,
+      "warned_distinct_visits": 1,
+      "warned_hosts": 1,
+      "warned_pairs": 1
+    },
+    "300": {
+      "ACS_5_11_flagged_regime_distinct_visits": 1618,
+      "ACS_5_11_flagged_regime_hosts": 1138,
+      "ACS_5_11_flagged_regime_pairs": 1915,
+      "hosts": 2933,
+      "pairs": 6585,
+      "pairs_DRN_unavailable_one_side": 4398,
+      "pairs_both_DRN_available": 2187,
+      "warned_distinct_visits": 3,
+      "warned_hosts": 3,
+      "warned_pairs": 3
+    },
+    "50": {
+      "ACS_5_11_flagged_regime_distinct_visits": 9,
+      "ACS_5_11_flagged_regime_hosts": 8,
+      "ACS_5_11_flagged_regime_pairs": 13,
+      "hosts": 25,
+      "pairs": 52,
+      "pairs_DRN_unavailable_one_side": 38,
+      "pairs_both_DRN_available": 14,
+      "warned_distinct_visits": 0,
+      "warned_hosts": 0,
+      "warned_pairs": 0
+    },
+    "80": {
+      "ACS_5_11_flagged_regime_distinct_visits": 55,
+      "ACS_5_11_flagged_regime_hosts": 45,
+      "ACS_5_11_flagged_regime_pairs": 66,
+      "hosts": 148,
+      "pairs": 302,
+      "pairs_DRN_unavailable_one_side": 233,
+      "pairs_both_DRN_available": 69,
+      "warned_distinct_visits": 1,
+      "warned_hosts": 1,
+      "warned_pairs": 1
+    },
+    "800": {
+      "ACS_5_11_flagged_regime_distinct_visits": 2717,
+      "ACS_5_11_flagged_regime_hosts": 1928,
+      "ACS_5_11_flagged_regime_pairs": 3172,
+      "hosts": 4502,
+      "pairs": 10064,
+      "pairs_DRN_unavailable_one_side": 6215,
+      "pairs_both_DRN_available": 3849,
+      "warned_distinct_visits": 9,
+      "warned_hosts": 8,
+      "warned_pairs": 15
+    },
+    "all": {
+      "ACS_5_11_flagged_regime_distinct_visits": 4453,
+      "ACS_5_11_flagged_regime_hosts": 3108,
+      "ACS_5_11_flagged_regime_pairs": 5230,
+      "hosts": 6406,
+      "pairs": 14869,
+      "pairs_DRN_unavailable_one_side": 8629,
+      "pairs_both_DRN_available": 6240,
+      "warned_distinct_visits": 20,
+      "warned_hosts": 14,
+      "warned_pairs": 30
+    }
+  },
+  "scientific_eligible_hosts": 0,
+  "scope": "Extract target-specific two-minute no-light-curve and aperture/blend warnings and 2026 ACS pointing/manual-exclusion regime from the seven exact official DRNs already acquired; compare entire frozen public frame and five unchanged CDPP strata. No new network data, no protected membership or FITS.",
+  "sector_target_flags": {
+    "105": {
+      "no_LC_intersection_CDPP": 0,
+      "published_no_LC": 4,
+      "published_warning": 4,
+      "warning_categories": {
+        "APERTURE_DISCONTINUOUS_OR_CLIPPED": 4
+      },
+      "warning_intersection_CDPP": 4
+    },
+    "106": {
+      "no_LC_intersection_CDPP": 0,
+      "published_no_LC": 4,
+      "published_warning": 2,
+      "warning_categories": {
+        "APERTURE_DISCONTINUOUS_OR_CLIPPED": 2
+      },
+      "warning_intersection_CDPP": 2
+    },
+    "107": {
+      "no_LC_intersection_CDPP": 0,
+      "published_no_LC": 2,
+      "published_warning": 4,
+      "warning_categories": {
+        "APERTURE_DISCONTINUOUS_OR_CLIPPED": 4
+      },
+      "warning_intersection_CDPP": 4
+    },
+    "108": {
+      "state": "NO_PUBLISHED_DRN_IN_AVAILABLE_INDEX"
+    },
+    "109": {
+      "state": "NO_PUBLISHED_DRN_IN_AVAILABLE_INDEX"
+    },
+    "31": {
+      "no_LC_intersection_CDPP": 0,
+      "published_no_LC": 5,
+      "published_warning": 12,
+      "warning_categories": {
+        "COMPARABLY_BRIGHT_BLEND": 12
+      },
+      "warning_intersection_CDPP": 12
+    },
+    "32": {
+      "no_LC_intersection_CDPP": 0,
+      "published_no_LC": 8,
+      "published_warning": 7,
+      "warning_categories": {
+        "BLEED_TRAIL": 1,
+        "COMPARABLY_BRIGHT_BLEND": 3,
+        "DISJOINT_BRIGHT_NEIGHBOUR_APERTURE": 4
+      },
+      "warning_intersection_CDPP": 7
+    },
+    "33": {
+      "no_LC_intersection_CDPP": 0,
+      "published_no_LC": 9,
+      "published_warning": 12,
+      "warning_categories": {
+        "COMPARABLY_BRIGHT_BLEND": 8,
+        "DISJOINT_BRIGHT_NEIGHBOUR_APERTURE": 4
+      },
+      "warning_intersection_CDPP": 12
+    },
+    "34": {
+      "no_LC_intersection_CDPP": 0,
+      "published_no_LC": 7,
+      "published_warning": 8,
+      "warning_categories": {
+        "COMPARABLY_BRIGHT_BLEND": 8
+      },
+      "warning_intersection_CDPP": 8
+    }
+  },
+  "source_tps_audit_sha256": "ddfc897725f79d72012d58c6938a8dc562e721dce71a98d19d5b4b13195841ec"
+}

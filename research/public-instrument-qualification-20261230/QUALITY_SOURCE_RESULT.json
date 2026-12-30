@@ -1,0 +1,20 @@
+{
+  "conclusion": "Any nonzero quality, including bit 8, is rejected before detrending. Missing/unknown QUALITY does not form an admissible Hunter observation. Source proof only; actual sector 106/107 per-cadence masks have not been opened and prior Kotlin tests were not repeated. No code change.",
+  "git_blob_sha1": "43eb0af55c906f971b8fb54661d3759a6c3fb89a",
+  "lines": {
+    "full_64_bit": 1270,
+    "missing_quality_column_not_certified": 1131,
+    "reject_any_nonzero_quality": 1091,
+    "reject_unverified_quality_before_detrending": 203,
+    "unknown_quality_decode_fails_closed": 1090,
+    "unknown_quality_type_null": 1272,
+    "unsigned_16_bit": 1269,
+    "unsigned_32_bit": 1268,
+    "unsigned_8_bit": 1271
+  },
+  "manifested_manual_exclusion_bit_one_indexed": 8,
+  "manual_exclusion_value": 128,
+  "sha256": "5560b4481f4deaeea840a14c433e62306c6093e281dab2cc29ca51f496c46701",
+  "source_commit": "1ff83c6cd95fed94b37b4f5ef0b2f4d026e01dbe",
+  "source_path": "app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt"
+}
