@@ -1,0 +1,163 @@
+{
+  "FAP": null,
+  "Kotlin_sha256": "f718174418913db4b934807701dd8f0048184476bffeb4c6de7a62aa26f98050",
+  "calibrationEligible": false,
+  "cases": [
+    {
+      "clock_index": 2,
+      "votes": [
+        {
+          "A_morphologyPass": true,
+          "B_controlCoverage": true,
+          "B_controls": 2,
+          "B_covered": 72,
+          "B_morphologyPass": false,
+          "B_status": "CONTROL_ALERT",
+          "B_supported": 9,
+          "corroboratedReviewOnly": false,
+          "side": "ORIGINAL",
+          "trend": "REFERENCE"
+        },
+        {
+          "A_morphologyPass": true,
+          "B_controlCoverage": true,
+          "B_controls": 1,
+          "B_covered": 72,
+          "B_morphologyPass": true,
+          "B_status": "CONTROL_ALERT",
+          "B_supported": 8,
+          "corroboratedReviewOnly": false,
+          "side": "ALTERNATE",
+          "trend": "REFERENCE"
+        },
+        {
+          "A_morphologyPass": true,
+          "B_controlCoverage": true,
+          "B_controls": 2,
+          "B_covered": 72,
+          "B_morphologyPass": false,
+          "B_status": "CONTROL_ALERT",
+          "B_supported": 9,
+          "corroboratedReviewOnly": false,
+          "side": "ORIGINAL",
+          "trend": "WOTAN"
+        },
+        {
+          "A_morphologyPass": true,
+          "B_controlCoverage": true,
+          "B_controls": 1,
+          "B_covered": 72,
+          "B_morphologyPass": false,
+          "B_status": "CONTROL_ALERT",
+          "B_supported": 8,
+          "corroboratedReviewOnly": false,
+          "side": "ALTERNATE",
+          "trend": "WOTAN"
+        }
+      ]
+    },
+    {
+      "clock_index": 3,
+      "votes": [
+        {
+          "A_morphologyPass": true,
+          "B_controlCoverage": true,
+          "B_controls": 1,
+          "B_covered": 7,
+          "B_morphologyPass": true,
+          "B_status": "CONTROL_ALERT",
+          "B_supported": 7,
+          "corroboratedReviewOnly": false,
+          "side": "ORIGINAL",
+          "trend": "REFERENCE"
+        },
+        {
+          "A_morphologyPass": true,
+          "B_controlCoverage": true,
+          "B_controls": 0,
+          "B_covered": 7,
+          "B_morphologyPass": true,
+          "B_status": "REPEATED",
+          "B_supported": 7,
+          "corroboratedReviewOnly": false,
+          "side": "ALTERNATE",
+          "trend": "REFERENCE"
+        },
+        {
+          "A_morphologyPass": true,
+          "B_controlCoverage": true,
+          "B_controls": 1,
+          "B_covered": 7,
+          "B_morphologyPass": true,
+          "B_status": "CONTROL_ALERT",
+          "B_supported": 7,
+          "corroboratedReviewOnly": false,
+          "side": "ORIGINAL",
+          "trend": "WOTAN"
+        },
+        {
+          "A_morphologyPass": true,
+          "B_controlCoverage": true,
+          "B_controls": 0,
+          "B_covered": 7,
+          "B_morphologyPass": true,
+          "B_status": "REPEATED",
+          "B_supported": 7,
+          "corroboratedReviewOnly": false,
+          "side": "ALTERNATE",
+          "trend": "WOTAN"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "exact_corroboration": 8,
+    "exact_morphology_binary64s": 80,
+    "exact_morphology_vetoes": 16,
+    "exact_vote_fields": 56
+  },
+  "occurrences": {
+    "EVALUATED": 9,
+    "NULL": 14,
+    "UNAVAILABLE_NON_NATIVE_OR_RESIDUAL": 3
+  },
+  "scope": "ACTUAL_FIXED_A_CROSS_TREND_CUSTODY_NOT_CALIBRATION",
+  "series": [
+    {
+      "rows": 30304,
+      "sha256": "9c33199c191806ade33a36369593a5dbaba2d4309eca431d885f7605fa7384a8",
+      "side": "A",
+      "trend": "ORIGINAL"
+    },
+    {
+      "rows": 30304,
+      "sha256": "b359e69f54b9fd3a57d436031038d813bc41a3f66e47223c057995ca05ab6b1d",
+      "side": "A",
+      "trend": "REFERENCE"
+    },
+    {
+      "rows": 30304,
+      "sha256": "113578476659d71fd5b7b191d5bdeb0500e523c8921d327dbef4c29c35960ad7",
+      "side": "A",
+      "trend": "WOTAN"
+    },
+    {
+      "rows": 28918,
+      "sha256": "64a94ecb42825d1c6ee7cf0bd57fd39e6c267cd69581fdb36c051b68aa1dc8dc",
+      "side": "B",
+      "trend": "ORIGINAL"
+    },
+    {
+      "rows": 28918,
+      "sha256": "6f56d46905ca2f92534df20806c76bfcaac77aecaf009daa8f24c5018c1d41a9",
+      "side": "B",
+      "trend": "REFERENCE"
+    },
+    {
+      "rows": 28918,
+      "sha256": "0b980ba8923adfa6ea498d31f0d4820d60790891b4d09613d4b38a1b3cbc2f70",
+      "side": "B",
+      "trend": "WOTAN"
+    }
+  ]
+}
