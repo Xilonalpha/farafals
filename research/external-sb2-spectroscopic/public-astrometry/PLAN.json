@@ -1,0 +1,11 @@
+{
+  "budget": "One exact known-schema astrometry query for 221; one neighbourhood count and one enumerated query if count complete and <=20000; 70s and 5MB per request, stop on any rate-limit/unverified result, no repeated queries. Only whole public catalogue; no protected data or subset in outbound requests. No geometry-only exclusion. Use covariance and reciprocal alias evidence, not equality across releases.",
+  "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+  "queries_sha256": {
+    "ASTRO": "bec569597bb7b979d536169aaa39f6070cdb24471fe54ad8b9dec19f5ac8596d",
+    "BRIDGE": "cdf73c23a9b23d6a7bdd94dddebe32ff5cd8e98b4a35718787de652ef5f98390",
+    "BRIDGE_COUNT": "52da3947824cd8ebc162eeadafa0b3441ff78c44e0f2a946c9e742b12ca9f006"
+  },
+  "scope": "WHOLE_PUBLIC_221_SB2_ASTRONOMICAL_IDENTITY_AND_ASTROMETRIC_COVARIANCE_ONLY",
+  "source_map_sha256": "538431c4e7e3f8f2dac7fd791261273167203864c40a5b5a75e8fa90e6458ab0"
+}
