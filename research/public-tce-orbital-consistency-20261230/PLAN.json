@@ -1,0 +1,10 @@
+{
+  "scope": "Offline orbital consistency of already authenticated public SPOC TCE tables; unchanged 6406 host frame, no protected access and no new provider query.",
+  "primary": "All sector pairs and one fixed lexicographic early/late pair per distinct host with both historical count-reconciled denominators, selected without TCE outcomes.",
+  "pairing": "For each same-TIC pair with TCEs in both sectors compare all pairs of full transit fits, and separately all trapezoid fits. Report combinations and host-pair-level categories; neither method changes production.",
+  "period": "Relative difference abs(Pb/Pa-1) <= 0.01, the existing historical benchmark's period tolerance, as descriptive not an acceptance rule. Separately report 1:2,2:1,1:3,3:1 ratios, no new harmonic acceptance.",
+  "epoch": "For directly period-compatible fits use A-only nominal extrapolation to B epoch; symmetric diagnostic also report B-only extrapolation to A. Compare absolute residual with half the sum of transit durations. Never refit on B or treat any residual as significance. No named time system assumed beyond the same TCE tables' BT offset; verify full epoch minus offset, preserving finite printed precision.",
+  "uncertainty": "For valid positive period and epoch standard errors, report diagonal-only predicted 1-sigma at B, no formal confidence due unknown covariance and catalogue fitting errors. No extrapolation of FAP.",
+  "sources": ["https://archive.stsci.edu/tess/bulk_downloads/bulk_downloads_tce.html","https://archive.stsci.edu/files/live/sites/mast/files/home/missions-and-data/active-missions/tess/_documents/EXP-TESS-ARC-ICD-TM-0014-Rev-F.pdf","https://exoplanetarchive.ipac.caltech.edu/docs/API_tce_columns.html"],
+  "limits": "TCE metadata is not confirmed astrophysical identity, actual light-curve coverage, independent null, or Hunter terminal statistic. No selection, exclusion, or threshold changes."
+}

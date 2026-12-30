@@ -1,0 +1,525 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "all_pairs": {
+    "tce": {
+      "TCE_states": {
+        "A_only": 446,
+        "B_only": 254,
+        "both": 806,
+        "neither": 13363
+      },
+      "all_combinations": {
+        "different_period": 675,
+        "direct_A_phase": 155,
+        "direct_B_phase": 143,
+        "direct_both_phase": 265,
+        "direct_no_phase": 569,
+        "harmonic": 150
+      },
+      "best_category_per_both_listed_pair": {
+        "different_period": 172,
+        "direct_A_phase": 109,
+        "direct_B_phase": 89,
+        "direct_both_phase": 228,
+        "direct_no_phase": 173,
+        "harmonic": 35
+      },
+      "by_sector_pair": {
+        "31-105": {
+          "different_period": 13,
+          "direct_A_phase": 5,
+          "direct_B_phase": 3,
+          "direct_both_phase": 13,
+          "direct_no_phase": 5,
+          "harmonic": 2
+        },
+        "31-106": {
+          "different_period": 14,
+          "direct_A_phase": 7,
+          "direct_B_phase": 6,
+          "direct_both_phase": 19,
+          "direct_no_phase": 10,
+          "harmonic": 5
+        },
+        "31-107": {
+          "different_period": 13,
+          "direct_A_phase": 6,
+          "direct_B_phase": 7,
+          "direct_both_phase": 21,
+          "direct_no_phase": 14,
+          "harmonic": 3
+        },
+        "31-108": {
+          "different_period": 9,
+          "direct_A_phase": 9,
+          "direct_B_phase": 8,
+          "direct_both_phase": 18,
+          "direct_no_phase": 13,
+          "harmonic": 5
+        },
+        "31-109": {
+          "different_period": 5,
+          "direct_A_phase": 4,
+          "direct_B_phase": 6,
+          "direct_both_phase": 15,
+          "direct_no_phase": 5,
+          "harmonic": 1
+        },
+        "32-105": {
+          "direct_both_phase": 1
+        },
+        "32-106": {
+          "different_period": 7,
+          "direct_A_phase": 7,
+          "direct_B_phase": 4,
+          "direct_both_phase": 10,
+          "direct_no_phase": 5,
+          "harmonic": 2
+        },
+        "32-107": {
+          "different_period": 20,
+          "direct_A_phase": 9,
+          "direct_B_phase": 6,
+          "direct_both_phase": 27,
+          "direct_no_phase": 19,
+          "harmonic": 2
+        },
+        "32-108": {
+          "different_period": 12,
+          "direct_A_phase": 4,
+          "direct_B_phase": 10,
+          "direct_both_phase": 15,
+          "direct_no_phase": 18,
+          "harmonic": 1
+        },
+        "32-109": {
+          "different_period": 17,
+          "direct_A_phase": 7,
+          "direct_B_phase": 10,
+          "direct_both_phase": 17,
+          "direct_no_phase": 13,
+          "harmonic": 2
+        },
+        "33-107": {
+          "different_period": 10,
+          "direct_A_phase": 6,
+          "direct_B_phase": 2,
+          "direct_both_phase": 16,
+          "direct_no_phase": 12,
+          "harmonic": 1
+        },
+        "33-108": {
+          "different_period": 20,
+          "direct_A_phase": 9,
+          "direct_B_phase": 7,
+          "direct_both_phase": 14,
+          "direct_no_phase": 18,
+          "harmonic": 3
+        },
+        "33-109": {
+          "different_period": 12,
+          "direct_A_phase": 16,
+          "direct_B_phase": 12,
+          "direct_both_phase": 17,
+          "direct_no_phase": 16,
+          "harmonic": 4
+        },
+        "34-107": {
+          "direct_both_phase": 1
+        },
+        "34-108": {
+          "different_period": 9,
+          "direct_A_phase": 9,
+          "direct_B_phase": 3,
+          "direct_both_phase": 3,
+          "direct_no_phase": 4,
+          "harmonic": 3
+        },
+        "34-109": {
+          "different_period": 11,
+          "direct_A_phase": 11,
+          "direct_B_phase": 5,
+          "direct_both_phase": 21,
+          "direct_no_phase": 21,
+          "harmonic": 1
+        }
+      },
+      "direct_combinations": 1132,
+      "direct_combinations_with_diagonal_error": 1132,
+      "distinct_hosts_per_category_nonexclusive": {
+        "different_period": 108,
+        "direct_A_phase": 69,
+        "direct_B_phase": 58,
+        "direct_both_phase": 120,
+        "direct_no_phase": 100,
+        "harmonic": 23
+      },
+      "hosts": 6406,
+      "median_A_epoch_residual_hours": 2.702160000001673,
+      "median_B_epoch_residual_hours": 3.001920000014215,
+      "median_diagonal_error_hours": 35.73262236297395,
+      "pairs": 14869
+    },
+    "tcet": {
+      "TCE_states": {
+        "A_only": 446,
+        "B_only": 254,
+        "both": 806,
+        "neither": 13363
+      },
+      "all_combinations": {
+        "different_period": 669,
+        "direct_A_phase": 165,
+        "direct_B_phase": 130,
+        "direct_both_phase": 97,
+        "direct_no_phase": 716,
+        "harmonic": 147,
+        "invalid": 33
+      },
+      "best_category_per_both_listed_pair": {
+        "different_period": 171,
+        "direct_A_phase": 105,
+        "direct_B_phase": 65,
+        "direct_both_phase": 91,
+        "direct_no_phase": 338,
+        "harmonic": 35,
+        "invalid": 1
+      },
+      "by_sector_pair": {
+        "31-105": {
+          "different_period": 13,
+          "direct_A_phase": 3,
+          "direct_B_phase": 3,
+          "direct_both_phase": 6,
+          "direct_no_phase": 14,
+          "harmonic": 2
+        },
+        "31-106": {
+          "different_period": 14,
+          "direct_A_phase": 6,
+          "direct_B_phase": 7,
+          "direct_both_phase": 8,
+          "direct_no_phase": 21,
+          "harmonic": 5
+        },
+        "31-107": {
+          "different_period": 13,
+          "direct_A_phase": 10,
+          "direct_B_phase": 4,
+          "direct_both_phase": 9,
+          "direct_no_phase": 25,
+          "harmonic": 3
+        },
+        "31-108": {
+          "different_period": 9,
+          "direct_A_phase": 5,
+          "direct_B_phase": 7,
+          "direct_both_phase": 4,
+          "direct_no_phase": 32,
+          "harmonic": 5
+        },
+        "31-109": {
+          "different_period": 5,
+          "direct_A_phase": 3,
+          "direct_B_phase": 3,
+          "direct_both_phase": 8,
+          "direct_no_phase": 16,
+          "harmonic": 1
+        },
+        "32-105": {
+          "direct_A_phase": 1
+        },
+        "32-106": {
+          "different_period": 7,
+          "direct_A_phase": 7,
+          "direct_B_phase": 1,
+          "direct_both_phase": 3,
+          "direct_no_phase": 15,
+          "harmonic": 2
+        },
+        "32-107": {
+          "different_period": 20,
+          "direct_A_phase": 10,
+          "direct_B_phase": 7,
+          "direct_both_phase": 12,
+          "direct_no_phase": 32,
+          "harmonic": 2
+        },
+        "32-108": {
+          "different_period": 12,
+          "direct_A_phase": 10,
+          "direct_B_phase": 4,
+          "direct_both_phase": 7,
+          "direct_no_phase": 26,
+          "harmonic": 1
+        },
+        "32-109": {
+          "different_period": 17,
+          "direct_A_phase": 10,
+          "direct_B_phase": 6,
+          "direct_both_phase": 4,
+          "direct_no_phase": 27,
+          "harmonic": 2
+        },
+        "33-107": {
+          "different_period": 10,
+          "direct_A_phase": 4,
+          "direct_B_phase": 4,
+          "direct_both_phase": 7,
+          "direct_no_phase": 21,
+          "harmonic": 1
+        },
+        "33-108": {
+          "different_period": 20,
+          "direct_A_phase": 7,
+          "direct_B_phase": 5,
+          "direct_both_phase": 6,
+          "direct_no_phase": 30,
+          "harmonic": 3
+        },
+        "33-109": {
+          "different_period": 12,
+          "direct_A_phase": 13,
+          "direct_B_phase": 4,
+          "direct_both_phase": 8,
+          "direct_no_phase": 36,
+          "harmonic": 4
+        },
+        "34-107": {
+          "direct_no_phase": 1
+        },
+        "34-108": {
+          "different_period": 8,
+          "direct_A_phase": 2,
+          "direct_B_phase": 6,
+          "direct_both_phase": 2,
+          "direct_no_phase": 9,
+          "harmonic": 3,
+          "invalid": 1
+        },
+        "34-109": {
+          "different_period": 11,
+          "direct_A_phase": 14,
+          "direct_B_phase": 4,
+          "direct_both_phase": 7,
+          "direct_no_phase": 33,
+          "harmonic": 1
+        }
+      },
+      "direct_combinations": 1108,
+      "direct_combinations_with_diagonal_error": 0,
+      "distinct_hosts_per_category_nonexclusive": {
+        "different_period": 107,
+        "direct_A_phase": 72,
+        "direct_B_phase": 49,
+        "direct_both_phase": 57,
+        "direct_no_phase": 177,
+        "harmonic": 23,
+        "invalid": 1
+      },
+      "hosts": 6406,
+      "median_A_epoch_residual_hours": 4.729481009544936,
+      "median_B_epoch_residual_hours": 5.441776601242264,
+      "median_diagonal_error_hours": null,
+      "pairs": 14869
+    }
+  },
+  "certified_nulls": 0,
+  "fixed_pair_per_host_count_reconciled": {
+    "tce": {
+      "TCE_states": {
+        "A_only": 104,
+        "B_only": 50,
+        "both": 167,
+        "neither": 2928
+      },
+      "all_combinations": {
+        "different_period": 120,
+        "direct_A_phase": 38,
+        "direct_B_phase": 28,
+        "direct_both_phase": 64,
+        "direct_no_phase": 123,
+        "harmonic": 29
+      },
+      "best_category_per_both_listed_pair": {
+        "different_period": 37,
+        "direct_A_phase": 22,
+        "direct_B_phase": 11,
+        "direct_both_phase": 55,
+        "direct_no_phase": 35,
+        "harmonic": 7
+      },
+      "by_sector_pair": {
+        "31-105": {
+          "different_period": 13,
+          "direct_A_phase": 5,
+          "direct_B_phase": 3,
+          "direct_both_phase": 13,
+          "direct_no_phase": 5,
+          "harmonic": 2
+        },
+        "31-106": {
+          "different_period": 5,
+          "direct_A_phase": 3,
+          "direct_B_phase": 3,
+          "direct_both_phase": 9,
+          "direct_no_phase": 6,
+          "harmonic": 3
+        },
+        "31-107": {
+          "direct_A_phase": 2,
+          "direct_both_phase": 3,
+          "direct_no_phase": 2
+        },
+        "32-106": {
+          "different_period": 3,
+          "direct_A_phase": 6,
+          "direct_B_phase": 1,
+          "direct_both_phase": 8,
+          "direct_no_phase": 4,
+          "harmonic": 1
+        },
+        "32-107": {
+          "different_period": 9,
+          "direct_A_phase": 3,
+          "direct_B_phase": 3,
+          "direct_both_phase": 10,
+          "direct_no_phase": 11,
+          "harmonic": 1
+        },
+        "33-107": {
+          "different_period": 7,
+          "direct_A_phase": 3,
+          "direct_B_phase": 1,
+          "direct_both_phase": 12,
+          "direct_no_phase": 7
+        }
+      },
+      "direct_combinations": 253,
+      "direct_combinations_with_diagonal_error": 253,
+      "distinct_hosts_per_category_nonexclusive": {
+        "different_period": 37,
+        "direct_A_phase": 22,
+        "direct_B_phase": 11,
+        "direct_both_phase": 55,
+        "direct_no_phase": 35,
+        "harmonic": 7
+      },
+      "hosts": 3249,
+      "median_A_epoch_residual_hours": 2.5103999999832363,
+      "median_B_epoch_residual_hours": 2.483400000013074,
+      "median_diagonal_error_hours": 17.68809932202783,
+      "pairs": 3249
+    },
+    "tcet": {
+      "TCE_states": {
+        "A_only": 104,
+        "B_only": 50,
+        "both": 167,
+        "neither": 2928
+      },
+      "all_combinations": {
+        "different_period": 119,
+        "direct_A_phase": 35,
+        "direct_B_phase": 25,
+        "direct_both_phase": 26,
+        "direct_no_phase": 161,
+        "harmonic": 29,
+        "invalid": 7
+      },
+      "best_category_per_both_listed_pair": {
+        "different_period": 37,
+        "direct_A_phase": 19,
+        "direct_B_phase": 10,
+        "direct_both_phase": 24,
+        "direct_no_phase": 70,
+        "harmonic": 7
+      },
+      "by_sector_pair": {
+        "31-105": {
+          "different_period": 13,
+          "direct_A_phase": 3,
+          "direct_B_phase": 3,
+          "direct_both_phase": 6,
+          "direct_no_phase": 14,
+          "harmonic": 2
+        },
+        "31-106": {
+          "different_period": 5,
+          "direct_A_phase": 4,
+          "direct_B_phase": 2,
+          "direct_both_phase": 4,
+          "direct_no_phase": 11,
+          "harmonic": 3
+        },
+        "31-107": {
+          "direct_A_phase": 2,
+          "direct_no_phase": 5
+        },
+        "32-106": {
+          "different_period": 3,
+          "direct_A_phase": 6,
+          "direct_B_phase": 1,
+          "direct_both_phase": 1,
+          "direct_no_phase": 11,
+          "harmonic": 1
+        },
+        "32-107": {
+          "different_period": 9,
+          "direct_A_phase": 3,
+          "direct_B_phase": 2,
+          "direct_both_phase": 7,
+          "direct_no_phase": 15,
+          "harmonic": 1
+        },
+        "33-107": {
+          "different_period": 7,
+          "direct_A_phase": 1,
+          "direct_B_phase": 2,
+          "direct_both_phase": 6,
+          "direct_no_phase": 14
+        }
+      },
+      "direct_combinations": 247,
+      "direct_combinations_with_diagonal_error": 0,
+      "distinct_hosts_per_category_nonexclusive": {
+        "different_period": 37,
+        "direct_A_phase": 19,
+        "direct_B_phase": 10,
+        "direct_both_phase": 24,
+        "direct_no_phase": 70,
+        "harmonic": 7
+      },
+      "hosts": 3249,
+      "median_A_epoch_residual_hours": 4.081600260939264,
+      "median_B_epoch_residual_hours": 4.378429076698512,
+      "median_diagonal_error_hours": null,
+      "pairs": 3249
+    }
+  },
+  "fixed_selection_sqlite_parity": true,
+  "plan_sha256": "1950b3b29fdddaf6d944b9f89750ece059997f2b3d87c16f576d92b2b7933273",
+  "protected_access": false,
+  "source_hashes": {
+    "CDPP105": "8ffc33db13ab401c07b99ada232ad847a0e5eb1a5babca1d9ab97c3e7049c93d",
+    "CDPP106": "5397b02269b0de4e1891664b4252dd6285ae6a10e561f868b7a05eff279b3769",
+    "CDPP107": "155c02b4a55e33d56a6f5c7520aaaf9ba84fb8451c8965df8373eeb4b51822a3",
+    "CDPP108": "81e4e52e5d2ec3cf02fd63bde6cba697f512753dfb255402735f88ee03138b11",
+    "CDPP109": "0accd489e2b5e5e3957265274b2f52371f59ebb541f4055d73a7f5084ad768a2",
+    "CDPP31": "6c6d3f10debf19cddbbcecdad207d7f87c1cd2641ca047c98b765a08cfeafe24",
+    "CDPP32": "a052888a7f4e31db42dc8f16e5413712ddd0fa6dcda1de2d1c27f6c489c15f1a",
+    "CDPP33": "a6cc4777e00886b19785ddcbbc862bc65090f1eba41246fbddbc63fc803aa560",
+    "CDPP34": "209a676d39992981bb50cfeb8d8ea7b0d37a51727499a3277c78b1f9bb139512",
+    "TCE105": "a61da1a769cb4b85686ef9158aa310e5b15947abc4ca6388dcd8612b6b288c05",
+    "TCE106": "075d464ff562131a16e9028d921b49ebd8acc22f89532a199d926671e3694808",
+    "TCE107": "94a19264c671a0d3b6c1857ba4870d596bd882e05517bd599977645189947382",
+    "TCE108": "6049cd283033e183f3b6f4435f64405fa1194c64d812995a0cfb544e2e5e9104",
+    "TCE109": "e0a3751959fb6ec4b419a653a3faca46b2f274a23bc812a7f45992d8fb6be79c",
+    "TCE31": "0586ac9d0637322e9696fc46f09d07f29ac05815f5761b570009c7e6d92a0301",
+    "TCE32": "a456db24286aa12e5b440f8bca26df6e5afc8c6ee71a3874737cd4d11f7233e7",
+    "TCE33": "fb5bb64b0449b1b2cdcb5a2a628803cd04d607af893069b0cd35f102aa141a5c",
+    "TCE34": "0b8e9c07f8a9b522b1db7b84027301cecb19b1f4b8c39616a22254cff72f17d9"
+  }
+}
