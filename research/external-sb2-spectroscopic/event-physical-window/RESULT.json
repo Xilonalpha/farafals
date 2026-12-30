@@ -1,0 +1,711 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "all_rows": [
+    {
+      "epoch_uncertainty_days": 0.001352,
+      "modes": {
+        "nominal": {
+          "common_width": 0.09325287359943402,
+          "half_orbit_extra_width": 0.012266903740081384,
+          "outside_both": false,
+          "p_distance": 0.39531139094892453,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.09460311761475879,
+          "half_orbit_extra_width": 0.013024331732772686,
+          "outside_both": false,
+          "p_distance": 0.39396114693359974,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.011435735451641449,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.5000311873650212,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 0.001352,
+      "modes": {
+        "nominal": {
+          "common_width": 0.09380088319120586,
+          "half_orbit_extra_width": 0.012266903740081384,
+          "outside_both": false,
+          "p_distance": 0.36664733446359454,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.09515112720653063,
+          "half_orbit_extra_width": 0.013024331732772686,
+          "outside_both": false,
+          "p_distance": 0.36529709044826975,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.039551782345199626,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.49980854187086465,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 0.001352,
+      "modes": {
+        "nominal": {
+          "common_width": 0.09394796801670305,
+          "half_orbit_extra_width": 0.012266903740081384,
+          "outside_both": false,
+          "p_distance": 0.35382628238604164,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.09529821203202783,
+          "half_orbit_extra_width": 0.013024331732772686,
+          "outside_both": false,
+          "p_distance": 0.35247603837071684,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.052225749597255344,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.5001739524147094,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 0.00026,
+      "modes": {
+        "nominal": {
+          "common_width": 0.048984156482785535,
+          "half_orbit_extra_width": 0.12472293318617503,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.3251330805213737,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.04983680257905429,
+          "half_orbit_extra_width": 0.1248976813853191,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.3241056862259608,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 2.0,
+      "nearest_half_cycle_phase_distance": 0.00115982980966578,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 1.9998306959854515,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 0.00026,
+      "modes": {
+        "nominal": {
+          "common_width": 0.055660545451653026,
+          "half_orbit_extra_width": 0.12472293318617503,
+          "outside_both": false,
+          "p_distance": 0.4218421442796425,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.05651319154792178,
+          "half_orbit_extra_width": 0.1248976813853191,
+          "outside_both": false,
+          "p_distance": 0.4209894981833737,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 1.0,
+      "nearest_half_cycle_phase_distance": 0.022497310268704496,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.9998401607344363,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 6.1e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.06735024390113595,
+          "half_orbit_extra_width": 0.0008785350070200829,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.42119893526832997,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.06788214299791102,
+          "half_orbit_extra_width": 0.0009994926320085508,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.42054607854656645,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.010572285823513994,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.49978478407716354,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 6.1e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.10488866596521897,
+          "half_orbit_extra_width": 0.0008785350070200829,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.3815659543026433,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.10542056506199404,
+          "half_orbit_extra_width": 0.0009994926320085508,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.3809130975808797,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.012666844725117699,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.5002330196731442,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 1.2e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.08105937111995987,
+          "half_orbit_extra_width": 0.0010249573907127672,
+          "outside_both": false,
+          "p_distance": 0.41668728477693007,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.08202609474264172,
+          "half_orbit_extra_width": 0.0014451256421743979,
+          "outside_both": false,
+          "p_distance": 0.4157205611542482,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.0022533441031100665,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.5000006199020802,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 5.5e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.0656321904611507,
+          "half_orbit_extra_width": 0.00028647888789674853,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.4334586234119351,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.06687525270810851,
+          "half_orbit_extra_width": 0.0004965633720951779,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.4320054766807788,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.0006227072390174726,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.5000197018369218,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 5.5e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.06899657518139646,
+          "half_orbit_extra_width": 0.00028647888789674853,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.3861223224973663,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.07023963742835428,
+          "half_orbit_extra_width": 0.0004965633720951779,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.38466917576621,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.04459462343334053,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.500161813447505,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 5.5e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.13600435277758718,
+          "half_orbit_extra_width": 0.00028647888789674853,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.36110206630682024,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.13724741502454502,
+          "half_orbit_extra_width": 0.0004965633720951779,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.3596489195756639,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.0026071020276958734,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.5002845462020995,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 0.000192,
+      "modes": {
+        "nominal": {
+          "common_width": 0.09683794216542833,
+          "half_orbit_extra_width": 0.000273746493682105,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.4018074353561204,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.09760343248929398,
+          "half_orbit_extra_width": 0.0004838309804225577,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.40083186054551434,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.0010808759847691363,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.49999778509011256,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 6.7e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.1366470540661549,
+          "half_orbit_extra_width": 0.0021263060863237265,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.32496806656995714,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.13939787404952245,
+          "half_orbit_extra_width": 0.002221798495257487,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.3221217541776559,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 1.0,
+      "nearest_half_cycle_phase_distance": 0.03625857327756421,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.9996630424489553,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 6.7e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.11573360129525627,
+          "half_orbit_extra_width": 0.0021263060863237265,
+          "outside_both": false,
+          "p_distance": 0.3800460639355712,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.1184844212786238,
+          "half_orbit_extra_width": 0.002221798495257487,
+          "outside_both": false,
+          "p_distance": 0.3772952439522037,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 1.0,
+      "nearest_half_cycle_phase_distance": 0.004220334769172496,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.9998956000437678,
+      "period_uncertainty_available": false,
+      "sector": 99
+    },
+    {
+      "epoch_uncertainty_days": 0.00026,
+      "modes": {
+        "nominal": {
+          "common_width": 0.04621991904566972,
+          "half_orbit_extra_width": 0.12472293318617503,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.3265420897682687,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.04707256514193848,
+          "half_orbit_extra_width": 0.1248976813853191,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.32551469547285594,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 1.0,
+      "nearest_half_cycle_phase_distance": 0.002515057999886494,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.9999197707726252,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 0.00026,
+      "modes": {
+        "nominal": {
+          "common_width": 0.05558310994691462,
+          "half_orbit_extra_width": 0.12472293318617503,
+          "outside_both": false,
+          "p_distance": 0.4219385092557757,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.05643575604318338,
+          "half_orbit_extra_width": 0.1248976813853191,
+          "outside_both": false,
+          "p_distance": 0.4210858631595069,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 1.0,
+      "nearest_half_cycle_phase_distance": 0.022478380797309683,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.9999728441314178,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 1.2e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.08106178185027202,
+          "half_orbit_extra_width": 0.0010249573907127672,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.4169098459249842,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.08202850547295387,
+          "half_orbit_extra_width": 0.0014451256421743979,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.4155229540508407,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.0010034148340309912,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.4999964872215451,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 1.2e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.06438624369605664,
+          "half_orbit_extra_width": 0.0010249573907127672,
+          "outside_both": true,
+          "p_distance": 0.025638002781867314,
+          "s_distance": 0.34456455243530665,
+          "unexplained_phase": 0.025638002781867314
+        },
+        "quoted_box": {
+          "common_width": 0.06535296731873849,
+          "half_orbit_extra_width": 0.0014451256421743979,
+          "outside_both": true,
+          "p_distance": 0.02467127915918546,
+          "s_distance": 0.3431776605611631,
+          "unexplained_phase": 0.02467127915918546
+        }
+      },
+      "nearest_alias": 2.0,
+      "nearest_half_cycle_phase_distance": 0.09002424647792395,
+      "period_alias_at_existing_1pct": false,
+      "period_ratio": 6.323621120807758,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 1.2e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.06241696976256717,
+          "half_orbit_extra_width": 0.0010249573907127672,
+          "outside_both": true,
+          "p_distance": 0.0648014014900713,
+          "s_distance": 0.3093397015940816,
+          "unexplained_phase": 0.0648014014900713
+        },
+        "quoted_box": {
+          "common_width": 0.06338369338524903,
+          "half_orbit_extra_width": 0.0014451256421743979,
+          "outside_both": true,
+          "p_distance": 0.06383467786738943,
+          "s_distance": 0.3079528097199381,
+          "unexplained_phase": 0.06383467786738943
+        }
+      },
+      "nearest_alias": 2.0,
+      "nearest_half_cycle_phase_distance": 0.12721837125263846,
+      "period_alias_at_existing_1pct": false,
+      "period_ratio": 5.964449855500825,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 1.2e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.0666173745999524,
+          "half_orbit_extra_width": 0.0010249573907127672,
+          "outside_both": true,
+          "p_distance": 0.027430862873818823,
+          "s_distance": 0.33830943053556356,
+          "unexplained_phase": 0.027430862873818823
+        },
+        "quoted_box": {
+          "common_width": 0.06758409822263425,
+          "half_orbit_extra_width": 0.0014451256421743979,
+          "outside_both": true,
+          "p_distance": 0.02646413925113697,
+          "s_distance": 0.33692253866142013,
+          "unexplained_phase": 0.02646413925113697
+        }
+      },
+      "nearest_alias": 2.0,
+      "nearest_half_cycle_phase_distance": 0.09404823747377122,
+      "period_alias_at_existing_1pct": false,
+      "period_ratio": 7.275418774850325,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 1.5e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.12937402293543607,
+          "half_orbit_extra_width": 0.0007766759296209496,
+          "outside_both": false,
+          "p_distance": 0.36434788976565446,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.1358433337078191,
+          "half_orbit_extra_width": 0.0008658026235216654,
+          "outside_both": false,
+          "p_distance": 0.35787857899327147,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.0062780872989094405,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.5001234151949155,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 2e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.11140973803863055,
+          "half_orbit_extra_width": 0.0006493520552172496,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.38553552258617035,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.11258408962191158,
+          "half_orbit_extra_width": 0.0007448449637336181,
+          "outside_both": false,
+          "p_distance": 0.0,
+          "s_distance": 0.38426567809437295,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.0024053873199818554,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.5000182896264856,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 0.000192,
+      "modes": {
+        "nominal": {
+          "common_width": 0.0968023274212162,
+          "half_orbit_extra_width": 0.000273746493682105,
+          "outside_both": false,
+          "p_distance": 0.4010860580142146,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.09756781774508186,
+          "half_orbit_extra_width": 0.0004838309804225577,
+          "outside_both": false,
+          "p_distance": 0.40032056769034896,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.0021116145645692086,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.500005839307885,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 2.3e-05,
+      "modes": {
+        "nominal": {
+          "common_width": 0.12156877221256836,
+          "half_orbit_extra_width": 7.639437250076327e-05,
+          "outside_both": false,
+          "p_distance": 0.378392286627233,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.12289438139309652,
+          "half_orbit_extra_width": 0.00013369015121456946,
+          "outside_both": false,
+          "p_distance": 0.37706667744670486,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 3.8941160198646685e-05,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.4999625494821953,
+      "period_uncertainty_available": false,
+      "sector": 100
+    },
+    {
+      "epoch_uncertainty_days": 0.000255,
+      "modes": {
+        "nominal": {
+          "common_width": 0.04331304649287084,
+          "half_orbit_extra_width": 0.008765977225139485,
+          "outside_both": false,
+          "p_distance": 0.4431172234898768,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        },
+        "quoted_box": {
+          "common_width": 0.0452931137228187,
+          "half_orbit_extra_width": 0.00902060028251833,
+          "outside_both": false,
+          "p_distance": 0.44113715625992894,
+          "s_distance": 0.0,
+          "unexplained_phase": 0.0
+        }
+      },
+      "nearest_alias": 0.5,
+      "nearest_half_cycle_phase_distance": 0.013569730017252368,
+      "period_alias_at_existing_1pct": true,
+      "period_ratio": 0.49901845027363906,
+      "period_uncertainty_available": false,
+      "sector": 100
+    }
+  ],
+  "independent_quadrature_parity": true,
+  "nominal_additional_possible_due_to_eccentricity": 0,
+  "nominal_alias_compatible_outside": 0,
+  "nominal_outside_both": 3,
+  "nominal_outside_both_unique_host_sectors": 1,
+  "nominal_outside_both_unique_hosts": 1,
+  "nominal_primary_possible": 11,
+  "nominal_secondary_extra_width_range": [
+    7.639437250076327e-05,
+    0.12472293318617503
+  ],
+  "nominal_secondary_possible": 11,
+  "period_alias_compatible": 22,
+  "period_uncertainty_missing": 25,
+  "photometry_access": false,
+  "protected_access": false,
+  "quoted_box_alias_compatible_outside": 0,
+  "quoted_box_outside_both": 3,
+  "rows": 25,
+  "scientific_association_certified": 0,
+  "scope": "PUBLIC_OFFICIAL_TCE_ON_SB2_NECESSARY_NOMINAL_PHYSICAL_WINDOW_ONLY",
+  "source_pins": {
+    "../public-s99-s100-tce/S100.csv": "89d79839b0841ad2aaf449662e6f9663b72ffae2259e1be733149cadad9bebbf",
+    "../public-s99-s100-tce/S99.csv": "1ee422f5bd1afb047cd1f49d92d59ebb6d924cad4444d476b5b64f486eea56ef",
+    "table2.txt": "2768f92accbd26b58de424435f5c8dd4e100cf271a899e474fb112a7b0a035ac"
+  },
+  "source_sha256": "a67f323651740e9af8d397a0024868552c7821410df6071cf08c3fb3a548c77a",
+  "unique_host_sectors": 14,
+  "unique_hosts": 11
+}

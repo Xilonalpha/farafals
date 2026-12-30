@@ -1,0 +1,8 @@
+{
+  "scope": "all 25 public official S99/S100 TCE rows on the published 221 SB2 host catalogue; no filtering by result and no protected access",
+  "hypothesis": "Half-orbit ephemeris comparison misses possible eccentric secondary eclipses. Require a conservative necessary geometric condition, not a binary classification.",
+  "inputs": "original pinned Chen et al 2026 table2 and two official NASA TCE statistics tables; existing 1% period alias summary only, no new threshold",
+  "rules": "Use nominal parameters and a separate illustrative componentwise marginal error box; quote no joint confidence. Primary T0 printed precision plus its reported uncertainty for box only. No orbital period uncertainty published, no omega, no real cadence/TPF or fit covariance, so no event association or exclusion is definitive. TCE center windows include half reported model duration; no interpretation as an independent event.",
+  "validation": "analytic angular and exact Kepler time bounds, compare extrema using independent numerical integration of orbital phase density and verify all rows with standalone Kotlin; no observational data acquisition",
+  "no_fap": true
+}
