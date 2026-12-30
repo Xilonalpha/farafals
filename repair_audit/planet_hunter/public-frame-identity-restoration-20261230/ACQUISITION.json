@@ -1,0 +1,14 @@
+{
+  "bytes": 387895,
+  "checkpoint_bytes": 141894,
+  "checkpoint_sha256": "dd322cfd3f4acf44066f166820781ec7e6bf835f7885416c60e9c75fc56d13e3",
+  "elapsed_s": 69.200957,
+  "headers_sha256": "a91bbc9a40f8253758df866f7d8a1dc6621c4afa1f64b2657919507ca5075710",
+  "http_status": 200,
+  "photometry_downloads": 0,
+  "prior_exact_sha_verified": true,
+  "private_readback_byte_identical": true,
+  "protected_access": false,
+  "request_count": 1,
+  "response_sha256": "d35827a6359fd34bd0bdf18a5dc05bbcabb932b4f8d3adf2c0042d0ab5b58e42"
+}

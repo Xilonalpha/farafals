@@ -1,0 +1,129 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_nulls": 0,
+  "complete_public_roster_sha256": "c494d04abdb06e851a0568243faf1c65a3434fef9786352c82f6139a19a3d549",
+  "exact_prior_cardinalities_and_roster_digest": true,
+  "exact_prior_weak_roster_digest": true,
+  "independent_SQLite_count_parity": true,
+  "photometry_downloads": 0,
+  "plan_sha256": "1cc9b4479a591548aaf46dc36cf5d4c91b8aa1bda5505e636129e64716615609",
+  "protected_access": false,
+  "public_hosts": 6406,
+  "public_paired_visits": 14869,
+  "scientific_eligible_hosts": 0,
+  "scope": "Exact recovery of previously frozen 6406 PUBLIC hosts and full paired CDPP frame from nine original SHA-matched published tables, no protected records. Restore previously acquired whole public ExoFOP nominal alias response only if its exact original SHA matches; no target subset or protected data. One bounded full public request solely for lost local evidence.",
+  "strata": {
+    "120ppm": {
+      "HALO_exact_host_matches": 3,
+      "HALO_quality_margins": {
+        "H_gt_P": 2,
+        "P_gt_H": 1,
+        "equal": 0,
+        "good_halo": 7,
+        "good_pipeline": 6,
+        "historical_sectors": 12,
+        "hosts": 3,
+        "variability_nonblank": 3
+      },
+      "HALO_raw_label_counts": {
+        "Be": 1,
+        "SLF": 1,
+        "|$\\beta$| Cep": 1
+      },
+      "hosts": 547
+    },
+    "300ppm": {
+      "HALO_exact_host_matches": 4,
+      "HALO_quality_margins": {
+        "H_gt_P": 2,
+        "P_gt_H": 1,
+        "equal": 1,
+        "good_halo": 12,
+        "good_pipeline": 11,
+        "historical_sectors": 17,
+        "hosts": 4,
+        "variability_nonblank": 4
+      },
+      "HALO_raw_label_counts": {
+        "Be": 1,
+        "SLF": 2,
+        "|$\\beta$| Cep": 1
+      },
+      "hosts": 2933
+    },
+    "50ppm": {
+      "HALO_exact_host_matches": 1,
+      "HALO_quality_margins": {
+        "H_gt_P": 0,
+        "P_gt_H": 1,
+        "equal": 0,
+        "good_halo": 0,
+        "good_pipeline": 5,
+        "historical_sectors": 5,
+        "hosts": 1,
+        "variability_nonblank": 1
+      },
+      "HALO_raw_label_counts": {
+        "Be": 1
+      },
+      "hosts": 25
+    },
+    "800ppm": {
+      "HALO_exact_host_matches": 5,
+      "HALO_quality_margins": {
+        "H_gt_P": 2,
+        "P_gt_H": 2,
+        "equal": 1,
+        "good_halo": 19,
+        "good_pipeline": 19,
+        "historical_sectors": 25,
+        "hosts": 5,
+        "variability_nonblank": 5
+      },
+      "HALO_raw_label_counts": {
+        "Be": 1,
+        "SLF": 3,
+        "|$\\beta$| Cep": 1
+      },
+      "hosts": 4502
+    },
+    "80ppm": {
+      "HALO_exact_host_matches": 1,
+      "HALO_quality_margins": {
+        "H_gt_P": 0,
+        "P_gt_H": 1,
+        "equal": 0,
+        "good_halo": 0,
+        "good_pipeline": 5,
+        "historical_sectors": 5,
+        "hosts": 1,
+        "variability_nonblank": 1
+      },
+      "HALO_raw_label_counts": {
+        "Be": 1
+      },
+      "hosts": 148
+    },
+    "all_hosts": {
+      "HALO_exact_host_matches": 5,
+      "HALO_quality_margins": {
+        "H_gt_P": 2,
+        "P_gt_H": 2,
+        "equal": 1,
+        "good_halo": 19,
+        "good_pipeline": 19,
+        "historical_sectors": 25,
+        "hosts": 5,
+        "variability_nonblank": 5
+      },
+      "HALO_raw_label_counts": {
+        "Be": 1,
+        "SLF": 3,
+        "|$\\beta$| Cep": 1
+      },
+      "hosts": 6406
+    }
+  }
+}
