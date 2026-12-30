@@ -1,0 +1,473 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_complete_searched_identity_rosters_available": false,
+  "certified_nulls": 0,
+  "conditional_TCE_dispositions_not_unconditional_FAP": true,
+  "cross_run_summary": {
+    "alias_809": {
+      "frozen_hosts_without_released_transformed_TCE": 747,
+      "host_run_multiplicity": {
+        "1": 50,
+        "2": 9,
+        "3": 3
+      },
+      "pairwise_host_overlap": {
+        "inv_scr1": 1,
+        "inv_scr2": 3,
+        "inv_scr3": 5,
+        "scr1_scr2": 2,
+        "scr1_scr3": 4,
+        "scr2_scr3": 3
+      },
+      "unique_hosts_with_any_PC": 4,
+      "unique_hosts_with_any_transformed_TCE": 62,
+      "unique_transformed_TCE_hosts_without_nominal_TCE": 62
+    },
+    "all_public_detected": {
+      "host_run_multiplicity": {
+        "1": 9487,
+        "2": 3608,
+        "3": 4456,
+        "4": 2795
+      },
+      "pairwise_host_overlap": {
+        "inv_scr1": 5226,
+        "inv_scr2": 5202,
+        "inv_scr3": 3467,
+        "scr1_scr2": 8143,
+        "scr1_scr3": 5846,
+        "scr2_scr3": 5862
+      },
+      "unique_hosts_with_any_PC": 1478,
+      "unique_hosts_with_any_transformed_TCE": 20346,
+      "unique_transformed_TCE_hosts_without_nominal_TCE": 7902
+    },
+    "cohort_1189": {
+      "frozen_hosts_without_released_transformed_TCE": 1109,
+      "host_run_multiplicity": {
+        "1": 66,
+        "2": 11,
+        "3": 3
+      },
+      "pairwise_host_overlap": {
+        "inv_scr1": 1,
+        "inv_scr2": 3,
+        "inv_scr3": 5,
+        "scr1_scr2": 3,
+        "scr1_scr3": 4,
+        "scr2_scr3": 4
+      },
+      "unique_hosts_with_any_PC": 4,
+      "unique_hosts_with_any_transformed_TCE": 80,
+      "unique_transformed_TCE_hosts_without_nominal_TCE": 80
+    }
+  },
+  "photometry_downloads": 0,
+  "protected_data_accessed": false,
+  "runs": {
+    "inv": {
+      "actual_metadata_rows": 19531,
+      "common_TCE_ids": 19531,
+      "common_label_differences": {
+        "disposition": 0,
+        "four_flags": 0,
+        "score": 0
+      },
+      "declared_metadata_rows": 19536,
+      "metadata_missing_TCE_ids": 5,
+      "metadata_only_TCE_ids": 0,
+      "missing_metadata_FP_count": 5,
+      "missing_metadata_PC_count": 0,
+      "official_output_rows": 19536,
+      "output_hosts_not_in_public_stellar": 0,
+      "output_unique_hosts": 10416,
+      "scopes": {
+        "alias_809": {
+          "FP_events": 48,
+          "PC_events": 3,
+          "PC_hosts": 3,
+          "events_with_metadata": 51,
+          "flag_counts": {
+            "CO": 4,
+            "EM": 0,
+            "NTL": 48,
+            "SS": 0
+          },
+          "median_MES": 9.0576,
+          "median_period_days": 302.90441184,
+          "missing_metadata_events": 0,
+          "period_counts": {
+            "100_to_300": 12,
+            "10_to_100": 7,
+            "300_to_500": 16,
+            "<10": 6,
+            ">=500": 10,
+            "annual_350_to_390": 4
+          },
+          "released_TCE_events": 51,
+          "unique_TCE_hosts": 33,
+          "valid_MES": 51,
+          "valid_period": 51
+        },
+        "all_public_detected": {
+          "FP_events": 19441,
+          "PC_events": 95,
+          "PC_hosts": 95,
+          "events_with_metadata": 19531,
+          "flag_counts": {
+            "CO": 2344,
+            "EM": 440,
+            "NTL": 19337,
+            "SS": 73
+          },
+          "median_MES": 10.2951,
+          "median_period_days": 20.09209042,
+          "missing_metadata_events": 5,
+          "period_counts": {
+            "100_to_300": 2494,
+            "10_to_100": 3647,
+            "300_to_500": 3559,
+            "<10": 8898,
+            ">=500": 933,
+            "annual_350_to_390": 1623
+          },
+          "released_TCE_events": 19536,
+          "unique_TCE_hosts": 10416,
+          "valid_MES": 19531,
+          "valid_period": 19531
+        },
+        "cohort_1189": {
+          "FP_events": 58,
+          "PC_events": 3,
+          "PC_hosts": 3,
+          "events_with_metadata": 61,
+          "flag_counts": {
+            "CO": 4,
+            "EM": 0,
+            "NTL": 57,
+            "SS": 1
+          },
+          "median_MES": 9.1251,
+          "median_period_days": 255.32770155,
+          "missing_metadata_events": 0,
+          "period_counts": {
+            "100_to_300": 13,
+            "10_to_100": 10,
+            "300_to_500": 18,
+            "<10": 9,
+            ">=500": 11,
+            "annual_350_to_390": 6
+          },
+          "released_TCE_events": 61,
+          "unique_TCE_hosts": 41,
+          "valid_MES": 61,
+          "valid_period": 61
+        }
+      }
+    },
+    "scr1": {
+      "actual_metadata_rows": 24209,
+      "common_TCE_ids": 24209,
+      "common_label_differences": {
+        "disposition": 0,
+        "four_flags": 0,
+        "score": 0
+      },
+      "declared_metadata_rows": 24213,
+      "metadata_missing_TCE_ids": 4,
+      "metadata_only_TCE_ids": 0,
+      "missing_metadata_FP_count": 4,
+      "missing_metadata_PC_count": 0,
+      "official_output_rows": 24213,
+      "output_hosts_not_in_public_stellar": 0,
+      "output_unique_hosts": 11195,
+      "scopes": {
+        "alias_809": {
+          "FP_events": 13,
+          "PC_events": 0,
+          "PC_hosts": 0,
+          "events_with_metadata": 13,
+          "flag_counts": {
+            "CO": 0,
+            "EM": 0,
+            "NTL": 13,
+            "SS": 0
+          },
+          "median_MES": 7.9539,
+          "median_period_days": 452.35564264,
+          "missing_metadata_events": 0,
+          "period_counts": {
+            "100_to_300": 2,
+            "300_to_500": 6,
+            "<10": 1,
+            ">=500": 4,
+            "annual_350_to_390": 2
+          },
+          "released_TCE_events": 13,
+          "unique_TCE_hosts": 12,
+          "valid_MES": 13,
+          "valid_period": 13
+        },
+        "all_public_detected": {
+          "FP_events": 23526,
+          "PC_events": 687,
+          "PC_hosts": 616,
+          "events_with_metadata": 24209,
+          "flag_counts": {
+            "CO": 0,
+            "EM": 449,
+            "NTL": 22777,
+            "SS": 1000
+          },
+          "median_MES": 11.3299,
+          "median_period_days": 211.56228507,
+          "missing_metadata_events": 4,
+          "period_counts": {
+            "100_to_300": 3190,
+            "10_to_100": 2642,
+            "300_to_500": 7022,
+            "<10": 8101,
+            ">=500": 3254,
+            "annual_350_to_390": 1905
+          },
+          "released_TCE_events": 24213,
+          "unique_TCE_hosts": 11195,
+          "valid_MES": 24209,
+          "valid_period": 24209
+        },
+        "cohort_1189": {
+          "FP_events": 16,
+          "PC_events": 0,
+          "PC_hosts": 0,
+          "events_with_metadata": 16,
+          "flag_counts": {
+            "CO": 0,
+            "EM": 0,
+            "NTL": 16,
+            "SS": 0
+          },
+          "median_MES": 7.98875,
+          "median_period_days": 407.88854270499996,
+          "missing_metadata_events": 0,
+          "period_counts": {
+            "100_to_300": 3,
+            "10_to_100": 1,
+            "300_to_500": 7,
+            "<10": 1,
+            ">=500": 4,
+            "annual_350_to_390": 2
+          },
+          "released_TCE_events": 16,
+          "unique_TCE_hosts": 15,
+          "valid_MES": 16,
+          "valid_period": 16
+        }
+      }
+    },
+    "scr2": {
+      "actual_metadata_rows": 24217,
+      "common_TCE_ids": 24217,
+      "common_label_differences": {
+        "disposition": 0,
+        "four_flags": 0,
+        "score": 0
+      },
+      "declared_metadata_rows": 24222,
+      "metadata_missing_TCE_ids": 5,
+      "metadata_only_TCE_ids": 0,
+      "missing_metadata_FP_count": 5,
+      "missing_metadata_PC_count": 0,
+      "official_output_rows": 24222,
+      "output_hosts_not_in_public_stellar": 0,
+      "output_unique_hosts": 11080,
+      "scopes": {
+        "alias_809": {
+          "FP_events": 13,
+          "PC_events": 0,
+          "PC_hosts": 0,
+          "events_with_metadata": 13,
+          "flag_counts": {
+            "CO": 0,
+            "EM": 0,
+            "NTL": 13,
+            "SS": 0
+          },
+          "median_MES": 8.1884,
+          "median_period_days": 354.46768537,
+          "missing_metadata_events": 0,
+          "period_counts": {
+            "100_to_300": 4,
+            "300_to_500": 5,
+            "<10": 1,
+            ">=500": 3,
+            "annual_350_to_390": 1
+          },
+          "released_TCE_events": 13,
+          "unique_TCE_hosts": 13,
+          "valid_MES": 13,
+          "valid_period": 13
+        },
+        "all_public_detected": {
+          "FP_events": 23537,
+          "PC_events": 685,
+          "PC_hosts": 608,
+          "events_with_metadata": 24217,
+          "flag_counts": {
+            "CO": 0,
+            "EM": 373,
+            "NTL": 22762,
+            "SS": 1048
+          },
+          "median_MES": 11.4515,
+          "median_period_days": 217.94041035,
+          "missing_metadata_events": 5,
+          "period_counts": {
+            "100_to_300": 3169,
+            "10_to_100": 2668,
+            "300_to_500": 7315,
+            "<10": 7980,
+            ">=500": 3085,
+            "annual_350_to_390": 2150
+          },
+          "released_TCE_events": 24222,
+          "unique_TCE_hosts": 11080,
+          "valid_MES": 24217,
+          "valid_period": 24217
+        },
+        "cohort_1189": {
+          "FP_events": 20,
+          "PC_events": 0,
+          "PC_hosts": 0,
+          "events_with_metadata": 20,
+          "flag_counts": {
+            "CO": 0,
+            "EM": 0,
+            "NTL": 20,
+            "SS": 0
+          },
+          "median_MES": 8.41455,
+          "median_period_days": 399.08272936000003,
+          "missing_metadata_events": 0,
+          "period_counts": {
+            "100_to_300": 5,
+            "300_to_500": 9,
+            "<10": 1,
+            ">=500": 5,
+            "annual_350_to_390": 3
+          },
+          "released_TCE_events": 20,
+          "unique_TCE_hosts": 17,
+          "valid_MES": 20,
+          "valid_period": 20
+        }
+      }
+    },
+    "scr3": {
+      "actual_metadata_rows": 19811,
+      "common_TCE_ids": 19811,
+      "common_label_differences": {
+        "disposition": 0,
+        "four_flags": 0,
+        "score": 0
+      },
+      "declared_metadata_rows": 19811,
+      "metadata_missing_TCE_ids": 0,
+      "metadata_only_TCE_ids": 0,
+      "missing_metadata_FP_count": 0,
+      "missing_metadata_PC_count": 0,
+      "official_output_rows": 19811,
+      "output_hosts_not_in_public_stellar": 0,
+      "output_unique_hosts": 8560,
+      "scopes": {
+        "alias_809": {
+          "FP_events": 18,
+          "PC_events": 1,
+          "PC_hosts": 1,
+          "events_with_metadata": 19,
+          "flag_counts": {
+            "CO": 0,
+            "EM": 0,
+            "NTL": 18,
+            "SS": 0
+          },
+          "median_MES": 8.147,
+          "median_period_days": 354.72864501,
+          "missing_metadata_events": 0,
+          "period_counts": {
+            "100_to_300": 3,
+            "10_to_100": 2,
+            "300_to_500": 11,
+            "<10": 1,
+            ">=500": 2,
+            "annual_350_to_390": 3
+          },
+          "released_TCE_events": 19,
+          "unique_TCE_hosts": 19,
+          "valid_MES": 19,
+          "valid_period": 19
+        },
+        "all_public_detected": {
+          "FP_events": 19049,
+          "PC_events": 762,
+          "PC_hosts": 577,
+          "events_with_metadata": 19811,
+          "flag_counts": {
+            "CO": 0,
+            "EM": 147,
+            "NTL": 18581,
+            "SS": 541
+          },
+          "median_MES": 12.7698,
+          "median_period_days": 366.8624077,
+          "missing_metadata_events": 0,
+          "period_counts": {
+            "100_to_300": 3184,
+            "10_to_100": 474,
+            "300_to_500": 9644,
+            "<10": 3050,
+            ">=500": 3459,
+            "annual_350_to_390": 3292
+          },
+          "released_TCE_events": 19811,
+          "unique_TCE_hosts": 8560,
+          "valid_MES": 19811,
+          "valid_period": 19811
+        },
+        "cohort_1189": {
+          "FP_events": 27,
+          "PC_events": 1,
+          "PC_hosts": 1,
+          "events_with_metadata": 28,
+          "flag_counts": {
+            "CO": 0,
+            "EM": 0,
+            "NTL": 27,
+            "SS": 0
+          },
+          "median_MES": 8.1299,
+          "median_period_days": 368.732057355,
+          "missing_metadata_events": 0,
+          "period_counts": {
+            "100_to_300": 5,
+            "10_to_100": 2,
+            "300_to_500": 15,
+            "<10": 1,
+            ">=500": 5,
+            "annual_350_to_390": 5
+          },
+          "released_TCE_events": 28,
+          "unique_TCE_hosts": 24,
+          "valid_MES": 28,
+          "valid_period": 28
+        }
+      }
+    }
+  },
+  "scope": "PUBLIC_KEPLER_INVERSION_SCRAMBLE_FALSE_ALARM_METADATA_NOT_HUNTER_FAP",
+  "targeted_outbound_requests": 0,
+  "total_metadata_rows": 87768,
+  "total_missing_metadata_rows": 14,
+  "total_released_robovetter_events": 87782
+}
