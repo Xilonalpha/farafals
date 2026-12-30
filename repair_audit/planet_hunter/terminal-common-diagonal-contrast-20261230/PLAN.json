@@ -1,0 +1,6 @@
+{
+ "scope": "Exact actual worker receipt audit of nomination-family comparability, without changing production or ranking: compare each terminal branch's candidate-level Astropy fixed likelihood and Kotlin alternate fixed signal residue",
+ "artifact": {"id":18267015563,"run":52810766364,"sha256":"2b28d78426baeb05020261c56c38c67fcec54f0e7318a282e8c5cc728bb8e76d","source_commit":"9a30c8745c3864ed0dd327f7b77d156969946d9c"},
+ "metrics": ["verify content hash and A-only seals for every returned rank in terminal branch reviews","exact bitwise trial-period overlap between engines per fixture","native likelihood versus conditional half-squared SNR ratios, ordering inversions and equality diagnostics","same-period A-fitted duration, epoch, depth differences if overlap exists","native and alternate holdout outcomes, no outcome-based selection"],
+ "limits": "Only already-authorized public fixture worker receipts; no new photometry, no protected data access, no scientific validation or calibration. Ratio is descriptive and does not imply a likelihood transformation for Kotlin. No new scores/pragmatic ranking rule activated, no inference that alternative tests are independent."
+}

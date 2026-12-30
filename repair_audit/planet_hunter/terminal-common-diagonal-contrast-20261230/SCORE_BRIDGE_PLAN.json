@@ -1,0 +1,13 @@
+{
+ "scope": "Supplementary source-backed algebraic comparison of sealed A-only fixed-box scores on the same residualA; report inferred weight consistency and exact shared-period comparisons, not a proposed ranking or calibration.",
+ "source_commit":"9a30c8745c3864ed0dd327f7b77d156969946d9c",
+ "sources": {
+  "app/src/main/cpp/astropy/bls.c": "16bd0ed655a418185be116290dd740474b44761d",
+  "app/src/main/cpp/astropy/bridge.c": "a5ec2dc96fbf1b3e9a3e1b58644b5e020c8fa724",
+  "app/src/main/java/com/synthesis/engine/xilon/AstropyBls.kt": "dc30bd550cd5a368d113b4490cf98539e053102a",
+  "app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt": "43eb0af55c906f971b8fb54661d3759a6c3fb89a",
+  "app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt": "ffe1430cdd731f6a997c3cc23c30e0ba8b86d8a1"
+ },
+ "algebra": "For a selected fixed window with positive dip and diagonal weights, Astropy L=Win*d^2/2; depth_err^2=1/Win+1/Wout; Q=d^2/depth_err^2; Kotlin SR=abs(sSum)/sqrt(Win*Wout); Q=W*SR^2 with W=Win+Wout. On the common residualA, infer W from native sealed depth,error,likelihood; report dispersion, verify independently with Decimal exact binary operands, use median W purely descriptively. For selected windows only, this places quantities on a common diagonal weighted two-level contrast scale; not a whole-family score, red-noise likelihood, or FAP.",
+ "checks": ["independent Python float and Decimal 80-digit computation","source confirms identical residualA and unmodified diagonal error weights, receipt states WEIGHTED_FLUX_ERR","retain exact A seal validation, no B use; report in-weight fraction, reconstructed W dispersion, observed common-period contrast ratios and restricted-lane maxima","do not confuse re-inferred W with independently verified raw weights"]
+}

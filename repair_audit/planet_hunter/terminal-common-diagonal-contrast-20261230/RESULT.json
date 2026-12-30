@@ -1,0 +1,99 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "new_photometry": false,
+  "plan_sha256": "218b0f2ac0be43c6fbbf9dd1ec13a1c2fbeabc721dbb2750b1e017330bc313cc",
+  "protected_access": false,
+  "records": [
+    {
+      "alternate_holdout_status_counts": {
+        "CONTROL_ALERT": 1,
+        "NOT_RECOVERED": 1,
+        "PARTIAL": 1
+      },
+      "alternate_rank_count": 3,
+      "exact_period_SQLite_parity": true,
+      "exact_period_common_count": 0,
+      "fixture_scope": "INDEX_ROSTER",
+      "native_SNR_vs_depth_over_error_max_abs": 0.0,
+      "native_holdout_status_counts": {
+        "CONTROL_ALERT": 2,
+        "CONTROL_UNCOVERED": 4,
+        "NOT_RECOVERED": 6
+      },
+      "native_likelihood_div_half_z_squared": {
+        "max": 1.0019229009321449,
+        "median": 1.0019229009321449,
+        "min": 1.0019229009321449,
+        "n": 12
+      },
+      "native_likelihood_vs_z_squared_order_inversions": 0,
+      "native_rank_count": 12,
+      "native_rank_pairs": 66,
+      "overlap_depth_difference_ppm": {
+        "n": 0
+      },
+      "overlap_duration_difference_minutes": {
+        "n": 0
+      },
+      "overlap_epoch_circular_difference_minutes": {
+        "n": 0
+      },
+      "rank_union_count": 15,
+      "terminal_calibration_eligible": false,
+      "terminal_decision": "hunter1|A_BELOW_THRESHOLD",
+      "terminal_family_maximum": null
+    },
+    {
+      "alternate_holdout_status_counts": {
+        "CONTROL_ALERT": 46,
+        "ONE_EVENT": 1,
+        "PARTIAL": 6
+      },
+      "alternate_rank_count": 53,
+      "exact_period_SQLite_parity": true,
+      "exact_period_common_count": 3,
+      "fixture_scope": "KNOWN_HOST_RESIDUALS",
+      "native_SNR_vs_depth_over_error_max_abs": 0.0,
+      "native_holdout_status_counts": {
+        "CONTROL_ALERT": 6,
+        "ONE_EVENT": 1,
+        "PARTIAL": 4,
+        "REPEATED": 1
+      },
+      "native_likelihood_div_half_z_squared": {
+        "max": 1.0245482327412463,
+        "median": 1.0110066882912405,
+        "min": 1.0041230253670717,
+        "n": 12
+      },
+      "native_likelihood_vs_z_squared_order_inversions": 0,
+      "native_rank_count": 12,
+      "native_rank_pairs": 66,
+      "overlap_depth_difference_ppm": {
+        "max": 155.04677155100217,
+        "median": 45.92913641876703,
+        "min": 10.1591044252325,
+        "n": 3
+      },
+      "overlap_duration_difference_minutes": {
+        "max": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "n": 3
+      },
+      "overlap_epoch_circular_difference_minutes": {
+        "max": 9.553074556170031,
+        "median": 6.367440022149822,
+        "min": 1.5913121771154692,
+        "n": 3
+      },
+      "rank_union_count": 62,
+      "terminal_calibration_eligible": false,
+      "terminal_decision": "hunter1|B_CONTROL_ALERT",
+      "terminal_family_maximum": null
+    }
+  ],
+  "source_artifact_sha256": "2b28d78426baeb05020261c56c38c67fcec54f0e7318a282e8c5cc728bb8e76d"
+}

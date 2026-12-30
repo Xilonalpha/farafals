@@ -1,0 +1,68 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "no_B_optimization": true,
+  "not_calibration": true,
+  "plan_sha256": "85bdb77a62642ba16348246ee995e31ee75afd8b9c120b597936817a2dedefba",
+  "protected_access": false,
+  "records": [
+    {
+      "alternate_rank_count": 3,
+      "common_period_kotlin_to_native_z_ratios": [],
+      "exact_common_period_count": 0,
+      "inferred_in_weight_fraction": {
+        "max": 0.0019192104805229137,
+        "median": 0.0019192104805229137,
+        "min": 0.0019192104805229137,
+        "n": 12
+      },
+      "kotlin_conditional_z_decimal_relative_error_max": 1.0486360024049731e-14,
+      "kotlin_max_inferred_conditional_z_on_its_selected_ranks": 14.939238888238945,
+      "native_inferred_total_inverse_variance": {
+        "max": 9392654988.20115,
+        "median": 9392654988.20115,
+        "min": 9392654988.20115,
+        "n": 12
+      },
+      "native_max_conditional_z_on_its_selected_ranks": 19.873516535705754,
+      "native_rank_count": 12,
+      "native_total_weight_relative_spread": 0.0,
+      "raw_weights_independent_readback": false,
+      "scope": "INDEX_ROSTER",
+      "weight_float_vs_exact_decimal_relative_error_max": 2.0916014633399e-14,
+      "whole_family_score": null
+    },
+    {
+      "alternate_rank_count": 53,
+      "common_period_kotlin_to_native_z_ratios": [
+        0.9525967657851715,
+        0.9915187811056203,
+        0.9925430384645139
+      ],
+      "exact_common_period_count": 3,
+      "inferred_in_weight_fraction": {
+        "max": 0.02396005571701182,
+        "median": 0.010886859005707076,
+        "min": 0.004106095829805672,
+        "n": 12
+      },
+      "kotlin_conditional_z_decimal_relative_error_max": 3.764794267644788e-15,
+      "kotlin_max_inferred_conditional_z_on_its_selected_ranks": 31.832729944098617,
+      "native_inferred_total_inverse_variance": {
+        "max": 17105925243.734695,
+        "median": 17105925243.734114,
+        "min": 17105925243.733541,
+        "n": 12
+      },
+      "native_max_conditional_z_on_its_selected_ranks": 44.759504358952675,
+      "native_rank_count": 12,
+      "native_total_weight_relative_spread": 6.745884285179207e-14,
+      "raw_weights_independent_readback": false,
+      "scope": "KNOWN_HOST_RESIDUALS",
+      "weight_float_vs_exact_decimal_relative_error_max": 1.5052799644614953e-14,
+      "whole_family_score": null
+    }
+  ],
+  "source_artifact_sha256": "2b28d78426baeb05020261c56c38c67fcec54f0e7318a282e8c5cc728bb8e76d"
+}
