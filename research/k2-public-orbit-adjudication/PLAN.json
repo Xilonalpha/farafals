@@ -1,0 +1,17 @@
+{
+  "scope": "K2_CATALOG_ADJUDICATION_REFERENCE_ONLY_NOT_FAP",
+  "parent": "dd500bb444ceb9e26325b7d4c4ab21122533edd8",
+  "source": "https://exoplanetarchive.ipac.caltech.edu/docs/API_k2pandc_columns.html",
+  "doi": "10.26133/NEA19",
+  "crossmission_pipeline": "https://doi.org/10.3847/2515-5172/ac3419",
+  "reference_sha256": "88ae2b9312ac308e07f574dd671495500ee19ae8b7492670173c8e6f966e0771",
+  "crossmatch_sha256": "b45566820464f76e2f8a02be9f67088663c57c7661c5591cf41dc9fe1ce59ffc",
+  "count_sha256": "3d9aa75ffda068d8ff64adc50df5c7a6e70bb2c5858add5f529952f8e6b90e1a",
+  "rows_sha256": "4240d71ea0a4dda0342be415c28d07d31fdc19903d17d0f34403430b7b59b8c5",
+  "rule": [
+    "Authenticate complete snapshot by COUNT, rows and SHA. One default solution per source planet name; all publication solutions retained as distinct parameter records; do not merge on period or hostname.",
+    "Match 10000 previously authorized reference rows by direct or possible TIC only through full local ExoFOP EPIC map; separately match NASA direct TIC; exact overlap and conflicts reported; no external private ID requests.",
+    "Report events by archive disposition and independent parameter solution disposition, conflicts across publication rows, time reference standard, explicit BJD-TDB only admitted for potential timing; positive periods and durations, published uncertainties, unknowns retained, no timing conversion or removal of sources.",
+    "Report complete identity intersection and unresolved links; no true null certification or protected data. No new photometry, no target IDs in output."
+  ]
+}

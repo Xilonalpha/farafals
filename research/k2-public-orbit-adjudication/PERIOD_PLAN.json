@@ -1,0 +1,7 @@
+{
+  "scope": "THREE_CROSSMISSION_K2_CANDIDATES_PERIOD_ONLY_ARCHIVED_KOTLIN",
+  "join_result_sha256": "9a7e7377f1c458981c5dc0e3b61b774937cb7a9102170fd176fe422bff0f0f7b",
+  "prior_reference_checkpoint_sha256": "5571f0b36ef32f6bd3fd0985ce60b455fd477e461dbed7a2f8732e609e188f9a",
+  "prior_reference_audit_sha256": "8183178fc96b6c1f6eebec8dd305ef5c37f494b687845663757f67d3f55b3653",
+  "rule": "Use all three positively joined candidate names, no selection on Kotlin result. Exact one-to-one direct EPIC and NASA TIC route agreement. Read only manifest-allowed REFERENCE-QUEUE, A-frozen/B-fixed/A-SEAL in the existing authorized checkpoint. Compare period-only diagnostic and fit with preexisting 1% descriptive tolerance and harmonics 1/3,1/2,2,3. BJD without a declared standard is not BJD-TDB, do not propagate epoch or infer phase, transits, masking or source identity. No outcome changes, threshold relaxation or FAP."
+}

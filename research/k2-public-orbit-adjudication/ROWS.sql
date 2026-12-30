@@ -1,0 +1,1 @@
+select pl_name,hostname,epic_hostname,tic_id,gaia_dr2_id,gaia_dr3_id,gaia_dr4_id,default_flag,disposition,soltype,tran_flag,ttv_flag,pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tsystemref,pl_trandur,pl_trandep,pl_refname,rowupdate from k2pandc order by pl_name,default_flag,pl_refname,rowupdate

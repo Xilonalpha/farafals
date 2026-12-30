@@ -1,0 +1,74 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "catalog_default_rows": 1806,
+  "catalog_nondefault_rows": 2280,
+  "catalog_rows": 4086,
+  "catalog_summary": {
+    "default_CANDIDATE": 975,
+    "default_CONFIRMED": 581,
+    "default_FALSE POSITIVE": 242,
+    "default_REFUTED": 8,
+    "default_explicit_BJD_TDB": 115,
+    "default_explicit_BJD_TDB_geometry_errors": 95,
+    "default_geometry_complete": 1317,
+    "disposition_conflicting_within_name": 0,
+    "distinct_planet_names": 1806,
+    "multiple_EPIC_ids_within_name": 0,
+    "multiple_TIC_ids_within_name": 0,
+    "multiple_publication_solutions": 785
+  },
+  "certified_independent_nulls": 0,
+  "default_time_system_counts": {
+    "BJD": 1532,
+    "BJD-TDB": 115,
+    "HJD": 25,
+    "JD": 70,
+    "UNSPECIFIED": 64
+  },
+  "joined_by_archive_disposition": {
+    "CANDIDATE": {
+      "default_TTV_flag": 0,
+      "default_complete_errors": 1,
+      "default_complete_geometry": 3,
+      "default_transiting": 3,
+      "distinct_reference_hosts": 3,
+      "explicit_BJD_TDB": 0,
+      "names": 3,
+      "parameter_rows": 3
+    }
+  },
+  "photometry_downloads": 0,
+  "protected_access": false,
+  "reference_EPIC_linked_hosts": 82,
+  "reference_hosts_with_any_catalogued_event": 3,
+  "reference_join_default_time_system_counts": {
+    "BJD": 3
+  },
+  "reference_match_methods": {
+    "Already matched": 3,
+    "EPIC to TIC via 2MASS match": 63,
+    "Single TIC matched to EPIC ID using aliases": 13,
+    "Single TIC matched to EPIC ID using position and 5 arcsec radius": 3
+  },
+  "reference_orbital_join": {
+    "EPIC_only": 0,
+    "NASA_TIC_only": 0,
+    "both_direct_routes_same_reference": 3,
+    "both_routes_same_reference": 3,
+    "brute_force_verified_joined_planet_names": 3,
+    "crossmatch_other_TIC": 0,
+    "joined_EPIC_names": 3,
+    "joined_NASA_TIC_names": 3,
+    "joined_alternative_solutions": 0,
+    "joined_conflicting_disposition": 0,
+    "joined_distinct_planet_names": 3,
+    "joined_explicit_BJD_TDB_geometry_errors": 0,
+    "joined_geometry_complete": 3,
+    "multiple_reference_owners": 0
+  },
+  "reference_rows": 10000,
+  "scope": "K2_CATALOG_ADJUDICATION_REFERENCE_ONLY_NOT_FAP",
+  "targeted_private_requests": 0
+}
