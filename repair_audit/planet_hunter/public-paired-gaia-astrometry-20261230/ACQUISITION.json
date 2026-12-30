@@ -1,0 +1,13 @@
+{
+  "bytes": 461,
+  "elapsed_s": 2.530808,
+  "headers_sha256": "64e4594e8dd8c01f230f355234533a794644d4852f895955f571290cf8a1ffbc",
+  "http_status": 500,
+  "plan_sha256": "1982d60a6241a3971a6a3dc97f06099a4b7c1e8b41eb07f1a0e0c1b14eea8597",
+  "protected_access": false,
+  "provider_status": "ERROR",
+  "request_count": 1,
+  "response_sha256": "d8e7552cf91c240d2b28537f5eb9d6a4676f401303af68ba21e8e5537d765ec8",
+  "retry": false,
+  "rows": 0
+}

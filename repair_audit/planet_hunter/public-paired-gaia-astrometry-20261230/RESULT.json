@@ -1,0 +1,73 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "SB2_conditional_sigma_mas_max_across_epoch_hypotheses": 11.74813251683441,
+  "SB2_covariance_complete": 7,
+  "SB2_measured_radial_velocity": 0,
+  "SB2_nominal_planned_visits": 23,
+  "SB2_nominal_residual_arcsec_by_hypothetical_epoch": {
+    "2000": {
+      "max": 1.7421017181929703,
+      "median": 0.33197675938306753
+    },
+    "2016": {
+      "max": 0.7007866388419661,
+      "median": 0.11553254683030004
+    },
+    "2021": {
+      "max": 0.43880421768534056,
+      "median": 0.0877085476167744
+    },
+    "2026": {
+      "max": 0.5265151557629794,
+      "median": 0.07592912304346607
+    }
+  },
+  "SB2_proper_motion_mas_per_year": {
+    "max": 68.24709723277334,
+    "min": 9.614522455249226
+  },
+  "any_matched_public_hosts": 7,
+  "any_matched_weak_hosts": 0,
+  "astrometry_source_overflow_not_certified": true,
+  "certified_independent_nulls": 0,
+  "new_provider_request": {
+    "body_sha256": "d8e7552cf91c240d2b28537f5eb9d6a4676f401303af68ba21e8e5537d765ec8",
+    "http": 500,
+    "query_status": "ERROR",
+    "retry": false,
+    "rows": 0
+  },
+  "photometry_downloads": 0,
+  "planned_epoch_unverified": true,
+  "protected_access": false,
+  "public_retained_catalogues": {
+    "Bedell_public_DR3": {
+      "distinct_source_ids": 196750,
+      "exact_same_release_alias_matches": 0,
+      "source_sha256": "ce5837a112f3b973e3f67e4b8ca6140a9dabdf92c5c4274d2bac23f927a5a3b0",
+      "weak_hosts_matched": 0
+    },
+    "Berger_public_DR2": {
+      "distinct_source_ids": 177904,
+      "exact_same_release_alias_matches": 0,
+      "source_sha256": "965f04497293312272c46511510ae474aa2cb019164e053e0462a1d2b270cbca",
+      "weak_hosts_matched": 0
+    },
+    "Godoy_public_DR3": {
+      "distinct_source_ids": 196750,
+      "exact_same_release_alias_matches": 0,
+      "source_sha256": "e32570e52b8a45a245f39ee8e688962b633fc6b1c8994ba8585a7f24dbc62087",
+      "weak_hosts_matched": 0
+    },
+    "SB2_exact_rows_DR3_overflow_descriptive": {
+      "distinct_source_ids": 221,
+      "exact_same_release_alias_matches": 7,
+      "source_sha256": "25ba5a33066786b3d130b472869723238d96a1f093f92faa47cdfb4d3314f686",
+      "weak_hosts_matched": 0
+    }
+  },
+  "scope": "LOCAL_PUBLIC_SAME_RELEASE_ID_COVERAGE_AND_CONDITIONAL_SB2_PROPAGATION_ONLY",
+  "weak_hosts_with_astrometry_from_retained_resources": 0
+}
