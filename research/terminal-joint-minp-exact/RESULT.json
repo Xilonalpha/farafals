@@ -1,0 +1,13 @@
+{
+  "FPP": null,
+  "NFPP": null,
+  "actual_Hunter_terminal_FAP": null,
+  "conditional_rank_inequality_checks": 111537,
+  "digest": "744afb70e86382286be0a259769a22144dd03599c26fc26ed6d1c8da1a767cd2",
+  "exhaustive_matrices": 26244,
+  "invalid_inputs_rejected_in_Kotlin": 5,
+  "production_changed": false,
+  "protected_data_accessed": false,
+  "python_brute_force_parity": true,
+  "scientific_exchangeability_demonstrated": false
+}
