@@ -1,0 +1,51 @@
+{
+  "DR4_EB_candidate_distinct_DR4_sources": 7,
+  "DR4_EB_candidate_public_DR3_aliases": 7,
+  "EB_candidate_classes": {
+    "2G-A": 4,
+    "2G-X": 1,
+    "2GE-A": 2
+  },
+  "EB_candidate_prior_flags": {
+    "confirmed_transiting_ps": 0,
+    "ctois": 0,
+    "eb": 1,
+    "tois": 0
+  },
+  "EB_candidates_in_previous_TESS_EB_catalogue": 1,
+  "EB_candidates_in_prior_no_TCE_no_warning_public_stratum": 1,
+  "EB_candidates_new_flag_in_prior_no_TCE_no_warning_stratum": 1,
+  "EB_candidates_not_in_any_prior_four_catalogues": 6,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_nulls": 0,
+  "complete_original_files": 10,
+  "download_bytes": 86751318,
+  "local_probable_aliases": 632,
+  "locally_multiple_probable_DR4": 0,
+  "locally_unique_id_changed": 19,
+  "locally_unique_id_unchanged": 613,
+  "locally_unique_probable_DR4": 632,
+  "nominal_local_probable_aliases": 632,
+  "nominal_public_aliases_in_regions": 643,
+  "nominal_without_local_probable_alias": 11,
+  "outside_nominal_with_local_probable_alias": 0,
+  "public_dr3_aliases_with_any_local_link": 643,
+  "public_dr3_neighbour_rows": 757,
+  "public_nominal_gaia_dr3_aliases": 5515,
+  "raw_rows": {
+    "Dr3Neighbourhood": 6800660,
+    "VariEclipsingBinary": 6437
+  },
+  "regions_examined": [
+    "9111",
+    "9112",
+    "9130",
+    "A2021",
+    "9113"
+  ],
+  "scope": "PARTIAL_PUBLIC_DR4_METADATA_POSITIVE_MATCHES_ONLY_NOT_NULL_CERTIFICATION",
+  "source_coverage_not_global": true,
+  "source_id_partition_checks": 6807097
+}

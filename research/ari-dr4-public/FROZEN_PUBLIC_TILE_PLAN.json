@@ -1,0 +1,87 @@
+{
+  "all_nominal_regions_dr3_neighbourhood_bytes": 2904705319,
+  "all_nominal_regions_eb_bytes": 49172120,
+  "files": [
+    {
+      "bytes": 17932147,
+      "kind": "Dr3Neighbourhood",
+      "md5": "68d1c9c30db9d420fe51a5bdd932309a",
+      "region": "9111",
+      "relative_path": "./data/region=9111/sector_001/Dr3Neighbourhood_9111_001_001.parquet"
+    },
+    {
+      "bytes": 206243,
+      "kind": "VariEclipsingBinary",
+      "md5": "7fc490d376cf5fefef93ff2e122894eb",
+      "region": "9111",
+      "relative_path": "./data/region=9111/sector_001/VariEclipsingBinary_9111_001_001.parquet"
+    },
+    {
+      "bytes": 20435301,
+      "kind": "Dr3Neighbourhood",
+      "md5": "afb57fd2d984afe1b4a2c07cd8496e58",
+      "region": "9112",
+      "relative_path": "./data/region=9112/sector_001/Dr3Neighbourhood_9112_001_001.parquet"
+    },
+    {
+      "bytes": 271908,
+      "kind": "VariEclipsingBinary",
+      "md5": "832360170551f270d5f92560171bccf0",
+      "region": "9112",
+      "relative_path": "./data/region=9112/sector_001/VariEclipsingBinary_9112_001_001.parquet"
+    },
+    {
+      "bytes": 14633420,
+      "kind": "Dr3Neighbourhood",
+      "md5": "37218b7e27fd061d110b76bb261a590e",
+      "region": "9130",
+      "relative_path": "./data/region=9130/sector_001/Dr3Neighbourhood_9130_001_001.parquet"
+    },
+    {
+      "bytes": 175107,
+      "kind": "VariEclipsingBinary",
+      "md5": "e2e32bb0170d5b9407ad6de381920249",
+      "region": "9130",
+      "relative_path": "./data/region=9130/sector_001/VariEclipsingBinary_9130_001_001.parquet"
+    },
+    {
+      "bytes": 20805716,
+      "kind": "Dr3Neighbourhood",
+      "md5": "6dbdffd6ca23d2a25f380e60d4e48dfb",
+      "region": "A2021",
+      "relative_path": "./data/region=A2021/sector_001/Dr3Neighbourhood_A2021_001_001.parquet"
+    },
+    {
+      "bytes": 326595,
+      "kind": "VariEclipsingBinary",
+      "md5": "6c677dad89074cbb01d2deb72f321ee8",
+      "region": "A2021",
+      "relative_path": "./data/region=A2021/sector_001/VariEclipsingBinary_A2021_001_001.parquet"
+    },
+    {
+      "bytes": 11831643,
+      "kind": "Dr3Neighbourhood",
+      "md5": "dd14733eb5095aefef6203e1b44c4be0",
+      "region": "9113",
+      "relative_path": "./data/region=9113/sector_001/Dr3Neighbourhood_9113_001_001.parquet"
+    },
+    {
+      "bytes": 133238,
+      "kind": "VariEclipsingBinary",
+      "md5": "503a260f38593097fb4200ea8a8e4efe",
+      "region": "9113",
+      "relative_path": "./data/region=9113/sector_001/VariEclipsingBinary_9113_001_001.parquet"
+    }
+  ],
+  "public_aliases": 5515,
+  "public_aliases_nominal_region": 643,
+  "regions_in_frame": 184,
+  "selected_regions": [
+    "9111",
+    "9112",
+    "9130",
+    "A2021",
+    "9113"
+  ],
+  "total_planned_bytes": 86751318
+}
