@@ -1,0 +1,14 @@
+{
+  "AIP": false,
+  "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+  "expected_count": 23,
+  "explicit_user_approval": "Sentinel_51b6ba6a07948191873ba927bc260bc3",
+  "photometry": false,
+  "protected_access": false,
+  "query_sha256": "59315e9287e9ad1d47b1fc6bef74830be50f8add533bc382e904a576d201b3ba",
+  "request_budget": "One exact known-schema astrometry query. 70 seconds, 2 MiB. Stop on rate limit, timeout, non-200, refused or partial/overflow response. No retry or bridge/neighbour request. Preserve raw bytes. Provider OVERFLOW never implies completeness; exact expected source rows may be described but not certified.",
+  "scope": "ONLY_23_PUBLIC_NOMINAL_GAIA_DR3_ASTROMETRIC_ROWS_OF_FROZEN_25_WEAK_HOSTS",
+  "selection": "Exactly the 23 previously available single DR2/DR3 associations of the immutable public 25-host set; no protected membership or data consulted. No additional target, no substitutions.",
+  "source_map_sha256": "f5801b12985e94bfd90bdce356d689904b279ac16be9678fab3c40079a244dbc",
+  "weak_roster_sha256": "9e9faab88c819a44f633f3e8eeebce66434a8e9725c8e84684bd04f58b84f7d2"
+}

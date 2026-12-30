@@ -1,0 +1,17 @@
+{
+  "approval_message": "Sentinel_51b6ba6a07948191873ba927bc260bc3",
+  "bytes": 24344,
+  "elapsed_s": 2.141952,
+  "exact_ID_set_matches": 23,
+  "headers_sha256": "305b09a5b37ac1b17edc0a1159de9d0458e2d14b74eaf176221d5909ff81d120",
+  "http_status": 200,
+  "plan_sha256": "829e2c01dd4207a222188c75d7c4925e4c2a2cbafd4d46aaae312ffe8bf69d65",
+  "protected_access": false,
+  "provider_statuses": [
+    "OK",
+    "OVERFLOW"
+  ],
+  "request_count": 1,
+  "response_sha256": "926f58c669d4fe5d6fdcdb1bd2f3cb62ea3fffed6a70c134d97619a12f6eb031",
+  "retry": false
+}

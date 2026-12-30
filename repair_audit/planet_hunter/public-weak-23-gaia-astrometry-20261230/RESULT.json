@@ -1,0 +1,92 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "HTTP_status": 200,
+  "NFPP": null,
+  "RV_missing": 9,
+  "RV_present": 14,
+  "astrometric_parameter_solutions": {
+    "31": 12,
+    "95": 11
+  },
+  "certified_independent_nulls": 0,
+  "complete_positive_covariance": 23,
+  "conditional_astrometric_visits": 74,
+  "conditional_pair_comparisons": 56,
+  "conditional_trajectory_covariance_sigma_mas_max_hypotheses": 10.147253078747022,
+  "duplicated_source_flag_rows": 0,
+  "exact_expected_ID_set_matches": 23,
+  "fitted_epoch_cross_track_residual_arcsec": {
+    "fit_at_bound": 10,
+    "max": 0.19792067570667615,
+    "median": 0.06622503896017726
+  },
+  "independent_SQLite_count_parity": true,
+  "jacobian_step_halving_max_abs_error": 7.663601231389094e-08,
+  "largest_nominal_discrepancy": {
+    "RV_measured": true,
+    "absolute_separation_residual_arcsec": 0.0018514480583746717,
+    "conditional_model_separation_arcsec": 24.29278777360553,
+    "conditional_model_sigma_mas_early_late": [
+      0.748908701770622,
+      1.5804484255043338
+    ],
+    "early_cross_track_arcsec": 0.19792067570667615,
+    "early_fitted_epoch_hypothesis": 2020.9362109284925,
+    "fitted_epoch_difference_years": 5.9389816501641235,
+    "late_cross_track_arcsec": 0.10274404695302031,
+    "late_fitted_epoch_hypothesis": 2026.8751925786567,
+    "no_observation_epoch_certification": true,
+    "nominal_separation_arcsec": 24.294639221663903,
+    "observed_DR3_proper_motion_mas_per_year": 4089.835567370949,
+    "physical_association_not_certified": true
+  },
+  "no_aperture_or_neighbourhood_certification": true,
+  "no_physical_cross_release_bridge": true,
+  "no_spacecraft_parallax_projection": true,
+  "nonpositive_covariance": 0,
+  "observation_epoch_not_certified": true,
+  "photometry_downloads": 0,
+  "plan_sha256": "829e2c01dd4207a222188c75d7c4925e4c2a2cbafd4d46aaae312ffe8bf69d65",
+  "planned_coordinate_residual_arcsec_by_hypothetical_epoch": {
+    "2000": {
+      "max": 109.91028158987754,
+      "median": 0.5183604979385692
+    },
+    "2016": {
+      "max": 44.48206138135799,
+      "median": 0.19921497835663438
+    },
+    "2021": {
+      "max": 24.032098090656095,
+      "median": 0.14899120958484469
+    },
+    "2026": {
+      "max": 20.713682808794037,
+      "median": 0.16240429919522856
+    }
+  },
+  "proper_motion_mas_per_year": {
+    "max": 4089.835567370949,
+    "median": 16.042978520264956,
+    "min": 3.631508533272766
+  },
+  "protected_access": false,
+  "provider_completion_asserted": false,
+  "provider_statuses": [
+    "OK",
+    "OVERFLOW"
+  ],
+  "response_bytes": 24344,
+  "response_sha256": "926f58c669d4fe5d6fdcdb1bd2f3cb62ea3fffed6a70c134d97619a12f6eb031",
+  "ruwe_range": [
+    0.9147531986236572,
+    6.036254405975342
+  ],
+  "scientific_eligible_hosts": 0,
+  "scope": "ONLY_23_PUBLIC_NOMINAL_GAIA_DR3_ASTROMETRIC_ROWS_OF_FROZEN_25_WEAK_HOSTS",
+  "weak_hosts": 25,
+  "weak_pairs": 64,
+  "weak_targets_without_nominal_DR3": 2,
+  "weak_visits": 82
+}

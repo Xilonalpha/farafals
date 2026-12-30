@@ -1,0 +1,41 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_FITS_epoch_verified": false,
+  "calendar_plan_sha256": "0e6e863e170453aa29c80347b97d19ef8e212772a8bad27f01c018e364a6651e",
+  "certified_independent_nulls": 0,
+  "fixed_midpoint_residual_arcsec": {
+    "max": 0.40930963770029466,
+    "median": 0.14006914857563973
+  },
+  "free_fitted_epoch_outside_calendar_interval": 72,
+  "largest_nominal_discrepancy": {
+    "absolute_difference_arcsec": 0.27303082812279555,
+    "early_free_epoch_inside_calendar_interval": true,
+    "early_midpoint_residual_arcsec": 0.20712287923324718,
+    "early_min_calendar_interval_residual_arcsec": 0.19792067550594497,
+    "early_sector": 32,
+    "endpoint_combinations_separation_arcsec": [
+      23.719239060827086,
+      24.323977711905435
+    ],
+    "fits_within_endpoint_range": true,
+    "fixed_calendar_midpoint_separation_arcsec": 24.021608393541108,
+    "late_free_epoch_inside_calendar_interval": false,
+    "late_midpoint_residual_arcsec": 0.34774659070845426,
+    "late_min_calendar_interval_residual_arcsec": 0.21304149476718343,
+    "late_sector": 109,
+    "observed_nominal_separation_arcsec": 24.294639221663903
+  },
+  "min_calendar_interval_residual_arcsec": {
+    "max": 0.4077824008563929,
+    "median": 0.1372532670549022
+  },
+  "new_target_requests": 0,
+  "protected_access": false,
+  "scientific_eligible_hosts": 0,
+  "scope": "Fixed mission sector-day calendar timing hypothesis, no target requests, no fit to observation epochs",
+  "target_list_coordinate_epoch_verified": false,
+  "visits": 74
+}

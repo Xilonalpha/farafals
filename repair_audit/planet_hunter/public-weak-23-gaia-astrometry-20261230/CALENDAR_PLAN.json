@@ -1,0 +1,49 @@
+{
+  "prior_audit_sha256": "7819c17440653251b3512a07800ad6257fcaf5d54c84982480c487163b089ce2",
+  "prior_result_sha256": "29a4211d8db649699ffe87e072aef8e2f09af9f67299f569a8f363ec0bb87a9e",
+  "rule": "For all 74 available public nominal visits compare Gaia propagated barycentric direction against planned position at official sector date midpoint, endpoints and closest point constrained to scheduled interval. Use entire calendar intervals and no fitted free epoch for independent fixed midpoint. Year 9 calendar is provisional; sector-level dates, not exact FITS times, and do not imply target-list catalogue position epoch. No spacecraft parallax projection, no certification.",
+  "scope": "Fixed mission sector-day calendar timing hypothesis, no target requests, no fit to observation epochs",
+  "sector_calendar_UTC_day_resolution": {
+    "105": [
+      "2026-06-13",
+      "2026-07-11"
+    ],
+    "106": [
+      "2026-07-11",
+      "2026-08-09"
+    ],
+    "107": [
+      "2026-08-09",
+      "2026-09-07"
+    ],
+    "108": [
+      "2026-09-07",
+      "2026-10-05"
+    ],
+    "109": [
+      "2026-10-05",
+      "2026-10-31"
+    ],
+    "31": [
+      "2020-10-21",
+      "2020-11-19"
+    ],
+    "32": [
+      "2020-11-19",
+      "2020-12-17"
+    ],
+    "33": [
+      "2020-12-17",
+      "2021-01-13"
+    ],
+    "34": [
+      "2021-01-13",
+      "2021-02-09"
+    ]
+  },
+  "sources": {
+    "S105-107": "https://tess.mit.edu/tess-year-8-observations/",
+    "S108-109": "https://tess.mit.edu/tess-year-9-observations/",
+    "S31-34": "https://tess.mit.edu/tess-year-3-observations/"
+  }
+}
