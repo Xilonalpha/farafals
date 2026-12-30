@@ -1,0 +1,9 @@
+{
+  "scope": "Research-only joint weighted phase-template identifiability on every distinct reached fixed-clock rank/direct gate in exact actual worker artifact 52846231023. No new candidate selection, data, threshold, model activation, or probabilities.",
+  "hypothesis": "Separately fitted one-box phase scores share out-of-window cadences and omit other fixed phase templates; their apparent evidence is dependent even under diagonal noise. A joint model may isolate a primary from control phase depth, but may be ill-identified by coverage.",
+  "geometry": "Original sealed A period/epoch/duration, all four existing phase clocks; no B optimization. Missing phase partition is typed non-estimable; joint fit may retain remaining estimable columns but is not complete four-phase evidence.",
+  "metrics": ["weighted phase template overlap", "minimum and maximum signed correlations of normalized marginal scores under diagonal noise", "rank and condition of joint design", "primary effective information ratio conditional on other estimable phases", "marginal vs joint signed primary depth and unitless diagonal contrast", "signed primary/control change and ranking change"],
+  "method": "Weighted least squares with common intercept and the existing four binary dip templates; profile one coefficient against other fixed columns, as linear algebra only. Exact membership-cell aggregation and independent weighted direct QR/SVD least-squares cross-check; neither Gaussianity nor independence of real residuals assumed.",
+  "references": ["https://arxiv.org/abs/1302.7029", "https://doi.org/10.1088/1538-3881/ae070a", "https://doi.org/10.3847/1538-4365/ae96ad"],
+  "stop": "One bounded pass and deterministic verification only; do not activate or tune; actual correlated noise, null controls, full-family calibration and independent sensitivity still required."
+}
