@@ -1,0 +1,74 @@
+{
+  "DR25_period_relation": {
+    "direct_multiple": 170,
+    "direct_unique": 358,
+    "harmonic_only": 38,
+    "no_DR25_TCE": 16,
+    "no_orbit_match": 17
+  },
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "TAP_schema_tables": 46,
+  "all_update_dates": [
+    "2012-08-06 10:41:37.170000000"
+  ],
+  "certified_nulls": 0,
+  "column_count": 21,
+  "distinct_KIC": 592,
+  "distinct_hosts_with_DR25_TCE": 576,
+  "explicit_FPWG_disposition_present": false,
+  "host_alias_counts": {
+    "DR3_mapped": 583,
+    "NSS_flag": 17,
+    "both_single": 582,
+    "single_DR3": 583,
+    "single_TIC": 582
+  },
+  "legacy_comment_top10": [
+    [
+      "APO",
+      239
+    ],
+    [
+      "Binary",
+      89
+    ],
+    [
+      "APO Binary",
+      73
+    ],
+    [
+      "Binary occultation",
+      15
+    ],
+    [
+      "EB: secondary",
+      9
+    ],
+    [
+      "SB1",
+      8
+    ],
+    [
+      "Contact binary",
+      6
+    ],
+    [
+      "Spurious Detection",
+      5
+    ],
+    [
+      "EB: odd-even",
+      5
+    ],
+    [
+      "SB2",
+      4
+    ]
+  ],
+  "observed_rows": 599,
+  "protected_access": false,
+  "scope": "WHOLE_PUBLIC_LEGACY_KEPLER_FALSE_POSITIVE_EVENT_METADATA_NOT_NULL_CONTROL",
+  "sqlite_period_join_parity": true
+}
