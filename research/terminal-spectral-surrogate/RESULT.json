@@ -1,0 +1,32 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "distinct_segments": 77,
+  "error_association_comparable_series": 308,
+  "groups_by_channel": {
+    "PDCSAP_FLUX": 77,
+    "SAP_FLUX": 77
+  },
+  "max_KS": 0.16666666666666669,
+  "max_absolute_error_correlation_change": 0.4352401198677908,
+  "max_absolute_negative_3_tail_change": 0.009191176470588236,
+  "max_absolute_skew_change": 1.057632450942764,
+  "max_cross_spectrum_error": 1.4368028403407647e-15,
+  "max_power_error": 1.2692951930886739e-15,
+  "mean_KS": 0.04761360093715056,
+  "mean_abs_observed_skew": 0.13067016009802024,
+  "mean_abs_surrogate_mean_skew": 0.029294332993620498,
+  "median_KS": 0.04268292682926833,
+  "median_absolute_error_correlation_change": 0.0467969737128157,
+  "observed_mean_kurtosis": 2.965050335779652,
+  "observed_negative_3_tail": 0.0013638260570147881,
+  "observed_positive_3_tail": 0.0011588940208593188,
+  "paired_cadences_once": 44174,
+  "scope": "FOURIER_SURROGATE_NONCALIBRATING_DIAGNOSTIC",
+  "segment_channel_groups": 154,
+  "surrogate_mean_kurtosis": 2.938482550745956,
+  "surrogate_negative_3_tail": 0.0011514072987247254,
+  "surrogate_positive_3_tail": 0.001184077421495112,
+  "surrogates": 2464
+}
