@@ -1,0 +1,11 @@
+{
+  "scope": "Descriptive duration-dependent CDPP on the unchanged exact public 6406-host / 14869-pair frame and existing five nominal-depth strata, not cohort selection or calibration",
+  "frozen_depths_ppm": [50,80,120,300,800],
+  "fixed_period_days": 2,
+  "illustrative_events_per_sector": 14,
+  "historical_contextual_mes": 7.1,
+  "durations_hours": [0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.5,5.0,6.0,7.5,9.0,10.5,12.5,15.0],
+  "primary_metrics": ["finite positive paired data count", "pair and host counts satisfying the same numerical descriptive inequality used in the original 1 h contextual screen, on the immutable original stratum", "distribution of CDPP(duration)*sqrt(duration/1h)/CDPP(1h) for unique sector visits in each original stratum"],
+  "interpretation": "CDPP is an official filtered duration-specific noise summary, not a Hunter score. Scaling ratio is contextual relative to ideal white noise, not an estimator of autocorrelation. 14 fully covered equal transit centers is illustrative; no actual coverage, depth recovery, FAP, probability, physical qualification, new target selection, or independent null status inferred. Longer durations may not be physically compatible with a particular star/period and are not an optimized search or a proposed threshold.",
+  "inputs": "Nine restored public CDPP CSV bytes, exact SHA checks in RECOVERY_PLAN.json. Original strata defined only by 1 h CDPP; no protected identities or photometry; no provider requests."
+}
