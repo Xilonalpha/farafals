@@ -915,17 +915,8 @@ internal object HunterTargetOutcomeReceipt {
                 .put("ordinal",transitions.size.toLong()+1)
             if(detail!=null){
                 transition.put("detailSha256",hashText(detail.toString()))
-                if(lane in setOf("RESIDUAL_CONTINUATION","PASS_BRANCH_END"))
-                    transition.put("detailCanonicalSha256V1",canonicalEvidenceSha256(detail))
-                val compact=JSONObject()
-                for(key in listOf("reason","reviewStatus","requested","returned","completedAlternatives",
-                    "requiredAlternatives","completedGridPoints","requiredGridPoints","requestedGridPoints",
-                    "spectrumIdentitySha256","reviewReceiptSha256","nominationSha256","identitySha256",
-                    "gateA","gateB","remainingA","remainingB","holdoutStatus")){
-                    if(detail.has(key))compact.put(key,detail.opt(key))
-                }
-                val refs=detail.optJSONArray("receipts")
-                if(refs!=null&&refs.length()>0)compact.put("latestReceipt",refs.optJSONObject(refs.length()-1))
+                transition.put("detailCanonicalSha256V1",canonicalEvidenceSha256(detail))
+                val compact=compactTransitionDetail(detail)
                 if(compact.length()>0)transition.put("compactDetail",compact)
             }
             transitions.add(transition)
@@ -993,6 +984,7 @@ internal object HunterTargetOutcomeReceipt {
             .put("lanes",JSONArray(states.values.map{JSONObject(it.toString())}))
             .put("transitions",JSONArray(transitions.map{JSONObject(it.toString())}))
             .put("transitionScope","CURRENT_ATTEMPT_ONLY_NOT_MERGED_WITH_RESTARTS")
+            .put("transitionDetailBindingPolicy","CANONICAL_ALL_RETAINED_DETAILS_V1")
             .put("completeFamilyStatus","UNRESOLVED_NOT_FULL_WORKER")
             .put("completeFamilyMaximum",JSONObject.NULL)
     }
@@ -2507,6 +2499,71 @@ internal object HunterTargetOutcomeReceipt {
         return descriptive to status
     }
 
+    /** The compact transition is the exact projection used by the trace writer;
+     * full current lane details remain separately available for verification. */
+    private fun compactTransitionDetail(detail:JSONObject):JSONObject {
+        val compact=JSONObject()
+        for(key in listOf("reason","reviewStatus","requested","returned","completedAlternatives",
+            "requiredAlternatives","completedGridPoints","requiredGridPoints","requestedGridPoints",
+            "spectrumIdentitySha256","reviewReceiptSha256","nominationSha256","identitySha256",
+            "gateA","gateB","remainingA","remainingB","holdoutStatus")){
+            if(detail.has(key))compact.put(key,detail.opt(key))
+        }
+        val refs=detail.optJSONArray("receipts")
+        if(refs!=null&&refs.length()>0)compact.put("latestReceipt",refs.optJSONObject(refs.length()-1))
+        return compact
+    }
+
+    /** Verify the actual final lane roster against exact, consecutive typed
+     * transition ordinals and the last transition of each lane. Legacy raw
+     * detail hashes retain their original byte semantics; the cross-runtime
+     * canonical hash can be verified wherever retained. Earlier compact-only
+     * transitions are not claimed to contain full scientific evidence. */
+    private fun validAttemptTransitionHistory(trace:JSONObject,lanes:List<JSONObject>?,transitions:List<JSONObject>?):Boolean {
+        if(lanes==null||transitions.isNullOrEmpty())return false
+        val policy=trace.opt("transitionDetailBindingPolicy")
+        val canonicalRequired=policy=="CANONICAL_ALL_RETAINED_DETAILS_V1"
+        if(trace.has("transitionDetailBindingPolicy")&&!canonicalRequired)return false
+        fun key(row:JSONObject):Pair<Int,String>? {
+            val p=exactInt(row.opt("pass"))?.takeIf{it>=0}?:return null
+            val lane=(row.opt("lane") as? String)?.takeIf{it.isNotBlank()}?:return null
+            if((row.opt("status") as? String).isNullOrBlank())return null
+            return p to lane
+        }
+        val current=linkedMapOf<Pair<Int,String>,JSONObject>()
+        for(row in lanes){val k=key(row)?:return false;if(current.put(k,row)!=null)return false}
+        val last=linkedMapOf<Pair<Int,String>,JSONObject>()
+        for((i,row) in transitions.withIndex()){
+            val k=key(row)?:return false
+            if(exactLong(row.opt("ordinal"))!=i+1L)return false
+            for(hash in listOf("detailSha256","detailCanonicalSha256V1"))
+                if(row.has(hash)&&!(row.opt(hash) as? String).orEmpty().matches(identityPattern))return false
+            if(row.has("compactDetail")&&row.optJSONObject("compactDetail")==null)return false
+            if(canonicalRequired&&row.has("detailSha256")!=row.has("detailCanonicalSha256V1"))return false
+            last[k]=row
+        }
+        if(last.keys!=current.keys)return false
+        for((k,row) in current){
+            val t=last.getValue(k)
+            if(row.opt("status")!=t.opt("status"))return false
+            val detail=row.optJSONObject("detail")
+            if(row.has("detail")&&detail==null)return false
+            if(detail==null){
+                if(t.has("detailSha256")||t.has("detailCanonicalSha256V1")||t.has("compactDetail"))return false
+            }else{
+                if(!t.has("detailSha256"))return false
+                val canonical=t.opt("detailCanonicalSha256V1")
+                if(canonicalRequired||t.has("detailCanonicalSha256V1")){
+                    if(canonical!=runCatching{canonicalEvidenceSha256(detail)}.getOrNull())return false
+                }
+                val compact=compactTransitionDetail(detail)
+                if(compact.length()==0){if(t.has("compactDetail"))return false}
+                else if(!sameGridValue(compact,t.opt("compactDetail")))return false
+            }
+        }
+        return true
+    }
+
     private data class TerminalClosure(val status:String,val reasons:List<String>,val unresolved:List<JSONObject>)
 
     /** The trace-derived status and reasons are deterministic, including explicit
@@ -2533,8 +2590,7 @@ internal object HunterTargetOutcomeReceipt {
         if(gridEvidence?.optInt("uniqueFiniteScoredGridInputCount",0)==0)reasons.add("NO_FINITE_COMPLETED_PERIODIC_GRID")
         val laneRows=arrayObjects(trace.optJSONArray("lanes"))
         val transitions=arrayObjects(trace.optJSONArray("transitions"))
-        if(laneRows==null||transitions==null||transitions.isEmpty()||
-            transitions.indices.any{(transitions[it].opt("ordinal") as? Number)?.toLong()!=it+1L})
+        if(!validAttemptTransitionHistory(trace,laneRows,transitions))
             reasons.add("MISSING_OR_INVALID_ATTEMPT_TRANSITION_HISTORY")
         val unresolved=(laneRows?:emptyList()).filter{row->
             row.optString("status") in setOf("NOT_REACHED_OR_POLICY_UNRESOLVED","NOT_VISITED_BEFORE_PASS_BRANCH_END",
@@ -2562,7 +2618,7 @@ internal object HunterTargetOutcomeReceipt {
         val status=when{
             excluded->"OUT_OF_SCOPE"
             !terminal||binding==null||incompleteLane||"SCIENTIFIC_INPUT_OR_COVERAGE_UNAVAILABLE" in reasons||
-                "PENDING_GRID_OR_REVIEW" in reasons->"INCOMPLETE"
+                "PENDING_GRID_OR_REVIEW" in reasons||"MISSING_OR_INVALID_ATTEMPT_TRANSITION_HISTORY" in reasons->"INCOMPLETE"
             else->"UNRESOLVED"
         }
         return TerminalClosure(status,reasons.toList(),unresolved)

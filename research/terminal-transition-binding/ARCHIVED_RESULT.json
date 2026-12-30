@@ -1,0 +1,92 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "archives": 7,
+  "calibration_eligible_count": 0,
+  "distinct_receipts": 8,
+  "protected_data_accessed": false,
+  "records": [
+    {
+      "canonical_detail_digest_matches": 2,
+      "compact_projection_matches": 23,
+      "exact_raw_detail_digest_matches": 22,
+      "exact_transition_ordinals": 57,
+      "receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "structural_detail_absence_matches": 1,
+      "terminal_lane_pairs": 23
+    },
+    {
+      "canonical_detail_digest_matches": 4,
+      "compact_projection_matches": 39,
+      "exact_raw_detail_digest_matches": 19,
+      "exact_transition_ordinals": 68,
+      "receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "structural_detail_absence_matches": 20,
+      "terminal_lane_pairs": 39
+    },
+    {
+      "canonical_detail_digest_matches": 4,
+      "compact_projection_matches": 39,
+      "exact_raw_detail_digest_matches": 19,
+      "exact_transition_ordinals": 68,
+      "receipt_sha256": "7c59abb85df63c854b8a20d5bbc7e75d17ce6eb31858880fded57158724f9383",
+      "structural_detail_absence_matches": 20,
+      "terminal_lane_pairs": 39
+    },
+    {
+      "canonical_detail_digest_matches": 2,
+      "compact_projection_matches": 23,
+      "exact_raw_detail_digest_matches": 22,
+      "exact_transition_ordinals": 57,
+      "receipt_sha256": "ce2b5e62067178c9e4b4f996a375557c64a01e50bfe389b8a21337fe6d157a7b",
+      "structural_detail_absence_matches": 1,
+      "terminal_lane_pairs": 23
+    },
+    {
+      "canonical_detail_digest_matches": 2,
+      "compact_projection_matches": 22,
+      "exact_raw_detail_digest_matches": 21,
+      "exact_transition_ordinals": 54,
+      "receipt_sha256": "522c23c2a1e84817de2a54793fc3dc79eba1cf24d9121bab2f872d3ef0f7d0ab",
+      "structural_detail_absence_matches": 1,
+      "terminal_lane_pairs": 22
+    },
+    {
+      "canonical_detail_digest_matches": 4,
+      "compact_projection_matches": 39,
+      "exact_raw_detail_digest_matches": 19,
+      "exact_transition_ordinals": 68,
+      "receipt_sha256": "72e502fd45296d79520e4878dd3474bbd0dabd916053743a06ec460a5a56d3d8",
+      "structural_detail_absence_matches": 20,
+      "terminal_lane_pairs": 39
+    },
+    {
+      "canonical_detail_digest_matches": 2,
+      "compact_projection_matches": 23,
+      "exact_raw_detail_digest_matches": 22,
+      "exact_transition_ordinals": 57,
+      "receipt_sha256": "3ee89666fa715ec540756f873300de84132a3c43f3e5a5a3005a5b1de96cfd2b",
+      "structural_detail_absence_matches": 1,
+      "terminal_lane_pairs": 23
+    },
+    {
+      "canonical_detail_digest_matches": 2,
+      "compact_projection_matches": 22,
+      "exact_raw_detail_digest_matches": 21,
+      "exact_transition_ordinals": 54,
+      "receipt_sha256": "fdb7de7c6a46cfddf2bc3a70a2cf9c6b4415ac068ef7006738d6375ddbb7a56f",
+      "structural_detail_absence_matches": 1,
+      "terminal_lane_pairs": 22
+    }
+  ],
+  "scope": "HISTORICAL_FINAL_TRANSITION_BINDING_ONLY_NOT_FULL_SCIENTIFIC_TRACE",
+  "total": {
+    "canonical_detail_digest_matches": 22,
+    "compact_projection_matches": 230,
+    "exact_raw_detail_digest_matches": 165,
+    "exact_transition_ordinals": 483,
+    "structural_detail_absence_matches": 65,
+    "terminal_lane_pairs": 230
+  }
+}
