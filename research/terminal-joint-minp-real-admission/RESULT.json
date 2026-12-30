@@ -1,0 +1,46 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "admitted_cells_by_column": {
+    "ALTERNATE_REFIT": 5,
+    "ASTROPY_REFIT": 8,
+    "DENSE_PHASE_REVIEW_ONLY": 5,
+    "SHORT_REVIEW_ONLY": 5,
+    "STANDARD": 8,
+    "ULTRA_REVIEW_ONLY": 5
+  },
+  "campaign_count": {
+    "INDEX_ROSTER": 3,
+    "KNOWN_HOST_RESIDUALS": 3,
+    "NO_RECORDED_EVENTS": 2
+  },
+  "complete_full_family_rows": 0,
+  "complete_partial_rows": 5,
+  "independent_python_integer_rank_parity": true,
+  "missing_cells_by_column": {
+    "ALTERNATE_REFIT": 3,
+    "DENSE_PHASE_REVIEW_ONLY": 3,
+    "SHORT_REVIEW_ONLY": 3,
+    "ULTRA_REVIEW_ONLY": 3
+  },
+  "no_joint_tail_fraction_computed_for_output": true,
+  "pairwise_order_inversions": 0,
+  "partial_cell_count_distribution": {
+    "2": 3,
+    "6": 5
+  },
+  "partial_input_sha256": "1f0997332387a88759d9f46a26a375b58b6a20753ceccc4b78bc75b95b61ef4e",
+  "partial_min_rank_histogram": {
+    "3": 3,
+    "5": 2
+  },
+  "partial_rows_with_changed_min_rank": 0,
+  "photometry_accessed": false,
+  "protected_data_accessed": false,
+  "public_receipts": 8,
+  "scientific_exchangeability_certified": false,
+  "scope": "NONINDEPENDENT_OBSERVED_PARTIAL_LANE_RANKS_ONLY_NOT_FAP",
+  "unique_underlying_product_pair_sets": 3,
+  "unique_underlying_product_sets_in_partial_rows": 2
+}
