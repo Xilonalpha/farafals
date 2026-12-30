@@ -1,0 +1,7 @@
+{
+  "budget": "one query 70s max 5MB. On incomplete pagination report incomplete, do not count as absent. No FITS or protected membership request",
+  "endpoint": "https://mast.stsci.edu/api/v0/invoke",
+  "public_input_sha256": "9272e6a7029ab659ed2165948efda8f83699338c1b65f18d529a702066053fe2",
+  "request_sha256": "d4a4f7275505202e19f296be923b506384a806a7db7860bc6b7c3b6135696ff7",
+  "scope": "one whole published 221 catalog native CAOM public metadata request only"
+}

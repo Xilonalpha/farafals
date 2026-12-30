@@ -1,0 +1,9 @@
+{
+  "budget": "One complete request with 100 s timeout, max 2 MB; no retry on timeout or rate limit; exact same-release aliases checked against published table, no protected comparison.",
+  "endpoint": "https://exofop.ipac.caltech.edu/tess/targets_resolve.php",
+  "list_count": 221,
+  "list_sha256": "9272e6a7029ab659ed2165948efda8f83699338c1b65f18d529a702066053fe2",
+  "method": "official ExoFOP Find TIC IDs whole published table, multipart file_name, no protected or private identifiers, no survivor selection in outbound request",
+  "scope": "ENTIRE_PUBLISHED_SB2_CATALOG_PUBLIC_IDENTITY_ONLY",
+  "table_sha256": "2768f92accbd26b58de424435f5c8dd4e100cf271a899e474fb112a7b0a035ac"
+}

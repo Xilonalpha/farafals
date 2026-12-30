@@ -1,0 +1,50 @@
+{
+  "CAOM_120_before_101_not_in_historic_index": 0,
+  "CAOM_120_hosts": 199,
+  "CAOM_120_sectors_range": [
+    1,
+    109
+  ],
+  "CAOM_120_target_sector_multi_versions": 0,
+  "CAOM_120_target_sector_rows": 1217,
+  "CAOM_120_target_sector_rows_after_100": 58,
+  "CAOM_exposure_counts": {
+    "120": 1685,
+    "20": 72
+  },
+  "CAOM_observation_kinds": {
+    "multisector_DV": 468,
+    "native120": 1217,
+    "native20": 72
+  },
+  "CAOM_total": 1757,
+  "CAOM_unique_hosts": 199,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "cohort_released_for_FITS": false,
+  "denominator": 1000000,
+  "exact_maximum": true,
+  "frozen_frame_index_status": {
+    "exact_unique_match": 1042,
+    "historic_target_sector_rows": 1042
+  },
+  "frozen_frame_sha256": "b9179a6fde4cc0135fc4157742769ba2d93c9d736cbf3d688ea68588a8483977",
+  "geometry_triples": 5034,
+  "hosts_with_verified_metadata_both_halves": 135,
+  "independent_sqlite_parity": true,
+  "native_index_acquisition_sha256": "b902bf8a18b182dd8822dbf551a250a7b08b47bde445e6086f73815632cf94f4",
+  "photometry_access": false,
+  "physical_independence_certified": false,
+  "protected_access": false,
+  "rational_dual_numerator": 126000000,
+  "rational_upper": 126,
+  "scope": "PUBLIC_CAOM_METADATA_ONLY_NOT_ORIGINAL_FITS_OR_INDEPENDENCE",
+  "source_sha256": "030a8b030f157c17f1355d9d6f262354de06f1b3d692307ebd89bebeb4e42196",
+  "verified_feasible": 126,
+  "whole_catalog_index_status": {
+    "exact_unique_match": 1159,
+    "historic_target_sector_rows": 1159
+  },
+  "witness_sha256": "d7443c4680301a85339799afe77821d028dff8287e21435047845e74a007cb2e"
+}
