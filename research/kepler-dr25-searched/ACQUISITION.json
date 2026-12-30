@@ -1,0 +1,64 @@
+{
+  "photometry_downloads": 0,
+  "prior_failed_public_CDS_ReadMe": {
+    "headers_sha256": "238456943b6145366c516d8f04737d2f7bdfb36d61607e0f1a3f545038d61813",
+    "status": 404
+  },
+  "private_ids_sent": 0,
+  "protected_data_accessed": false,
+  "requests": [
+    {
+      "bytes": 16,
+      "format": "csv",
+      "headers_sha256": "035191b9b999718c26f7acead6d96bb3db51ea93ded8780281ba2eec5f62d7d5",
+      "http_dates": [
+        "date: Wed, 30 Dec 2026 00:13:07 GMT",
+        "date: Wed, 30 Dec 2026 00:13:09 GMT"
+      ],
+      "public_endpoint": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+      "query": "select count(*) from q1_q17_dr25_ks",
+      "sha256": "071a1a06151eb1c3427909ebe6fd085731e4cc901d87b2df0e5886a34391d93b",
+      "status": 200
+    },
+    {
+      "bytes": 15,
+      "format": "csv",
+      "headers_sha256": "2f704c35f2e544fa5babe28abb4e8ffa7c1b7f357a836c2932b265b4eb902192",
+      "http_dates": [
+        "date: Wed, 30 Dec 2026 00:13:15 GMT",
+        "date: Wed, 30 Dec 2026 00:13:17 GMT"
+      ],
+      "public_endpoint": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+      "query": "select count(*) from q1_q17_dr25_tce",
+      "sha256": "643cb52908a34b113be538cb142332e535987f73b598d3a88f6b1423b86cd088",
+      "status": 200
+    },
+    {
+      "bytes": 21184842,
+      "format": "csv",
+      "headers_sha256": "d01c92f9f651ab8b339dc0578f9d9433aa17326ea091d8a2235c58326b2d2a7c",
+      "http_dates": [
+        "date: Wed, 30 Dec 2026 00:13:37 GMT",
+        "date: Wed, 30 Dec 2026 00:13:47 GMT"
+      ],
+      "public_endpoint": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+      "query": "select kepid,ntce,nkoi,nconfp,st_quarters,dutycycle,dataspan,mesthres01p5,mesthres02p0,mesthres03p0,mesthres06p0,rrmscdpp01p5,rrmscdpp02p0,rrmscdpp03p0,rrmscdpp06p0 from q1_q17_dr25_ks order by kepid",
+      "sha256": "1e072e37e31868a75dc9eb57b880b5c1ac6bc5baddd4c48982e094b7943fc8c5",
+      "status": 200
+    },
+    {
+      "bytes": 1354932,
+      "format": "csv",
+      "headers_sha256": "a86828007b7e67f9726c9648818610799b395eb577411628a594f1c8e4ac6bfc",
+      "http_dates": [
+        "date: Wed, 30 Dec 2026 00:13:49 GMT",
+        "date: Wed, 30 Dec 2026 00:13:51 GMT"
+      ],
+      "public_endpoint": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+      "query": "select kepid,tce_plnt_num,tce_rogue_flag,tce_period,tce_time0bk,tce_duration,tce_depth from q1_q17_dr25_tce order by kepid,tce_plnt_num",
+      "sha256": "111be8b5cec3d504460e7ce26a2a9bc750d2542ea9f75761645ed20ec513a8a1",
+      "status": 200
+    }
+  ],
+  "scope": "COMPLETE_PUBLIC_CATALOG_METADATA_ONLY"
+}
