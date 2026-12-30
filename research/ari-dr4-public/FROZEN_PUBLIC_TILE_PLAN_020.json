@@ -1,0 +1,312 @@
+{
+  "all_nominal_regions_dr3_neighbourhood_bytes": 2904705319,
+  "all_nominal_regions_eb_bytes": 49172120,
+  "files": [
+    {
+      "bytes": 17932147,
+      "kind": "Dr3Neighbourhood",
+      "md5": "68d1c9c30db9d420fe51a5bdd932309a",
+      "region": "9111",
+      "relative_path": "./data/region=9111/sector_001/Dr3Neighbourhood_9111_001_001.parquet"
+    },
+    {
+      "bytes": 206243,
+      "kind": "VariEclipsingBinary",
+      "md5": "7fc490d376cf5fefef93ff2e122894eb",
+      "region": "9111",
+      "relative_path": "./data/region=9111/sector_001/VariEclipsingBinary_9111_001_001.parquet"
+    },
+    {
+      "bytes": 20435301,
+      "kind": "Dr3Neighbourhood",
+      "md5": "afb57fd2d984afe1b4a2c07cd8496e58",
+      "region": "9112",
+      "relative_path": "./data/region=9112/sector_001/Dr3Neighbourhood_9112_001_001.parquet"
+    },
+    {
+      "bytes": 271908,
+      "kind": "VariEclipsingBinary",
+      "md5": "832360170551f270d5f92560171bccf0",
+      "region": "9112",
+      "relative_path": "./data/region=9112/sector_001/VariEclipsingBinary_9112_001_001.parquet"
+    },
+    {
+      "bytes": 14633420,
+      "kind": "Dr3Neighbourhood",
+      "md5": "37218b7e27fd061d110b76bb261a590e",
+      "region": "9130",
+      "relative_path": "./data/region=9130/sector_001/Dr3Neighbourhood_9130_001_001.parquet"
+    },
+    {
+      "bytes": 175107,
+      "kind": "VariEclipsingBinary",
+      "md5": "e2e32bb0170d5b9407ad6de381920249",
+      "region": "9130",
+      "relative_path": "./data/region=9130/sector_001/VariEclipsingBinary_9130_001_001.parquet"
+    },
+    {
+      "bytes": 20805716,
+      "kind": "Dr3Neighbourhood",
+      "md5": "6dbdffd6ca23d2a25f380e60d4e48dfb",
+      "region": "A2021",
+      "relative_path": "./data/region=A2021/sector_001/Dr3Neighbourhood_A2021_001_001.parquet"
+    },
+    {
+      "bytes": 326595,
+      "kind": "VariEclipsingBinary",
+      "md5": "6c677dad89074cbb01d2deb72f321ee8",
+      "region": "A2021",
+      "relative_path": "./data/region=A2021/sector_001/VariEclipsingBinary_A2021_001_001.parquet"
+    },
+    {
+      "bytes": 11831643,
+      "kind": "Dr3Neighbourhood",
+      "md5": "dd14733eb5095aefef6203e1b44c4be0",
+      "region": "9113",
+      "relative_path": "./data/region=9113/sector_001/Dr3Neighbourhood_9113_001_001.parquet"
+    },
+    {
+      "bytes": 133238,
+      "kind": "VariEclipsingBinary",
+      "md5": "503a260f38593097fb4200ea8a8e4efe",
+      "region": "9113",
+      "relative_path": "./data/region=9113/sector_001/VariEclipsingBinary_9113_001_001.parquet"
+    },
+    {
+      "bytes": 12995126,
+      "kind": "Dr3Neighbourhood",
+      "md5": "2332cf5c52e4744009eaa1ebe6705a81",
+      "region": "A2023",
+      "relative_path": "./data/region=A2023/sector_001/Dr3Neighbourhood_A2023_001_001.parquet"
+    },
+    {
+      "bytes": 195562,
+      "kind": "VariEclipsingBinary",
+      "md5": "207a166fd5446de63935542b793176ba",
+      "region": "A2023",
+      "relative_path": "./data/region=A2023/sector_001/VariEclipsingBinary_A2023_001_001.parquet"
+    },
+    {
+      "bytes": 12727769,
+      "kind": "Dr3Neighbourhood",
+      "md5": "b7ccd83ba43964e8ad60b4b7faef8945",
+      "region": "A2200",
+      "relative_path": "./data/region=A2200/sector_001/Dr3Neighbourhood_A2200_001_001.parquet"
+    },
+    {
+      "bytes": 202481,
+      "kind": "VariEclipsingBinary",
+      "md5": "e30635dfbbd17c41afd6ed9c5b60dfb7",
+      "region": "A2200",
+      "relative_path": "./data/region=A2200/sector_001/VariEclipsingBinary_A2200_001_001.parquet"
+    },
+    {
+      "bytes": 23608383,
+      "kind": "Dr3Neighbourhood",
+      "md5": "a193e2ef5199e26447ff9589af15d36b",
+      "region": "A2012",
+      "relative_path": "./data/region=A2012/sector_001/Dr3Neighbourhood_A2012_001_001.parquet"
+    },
+    {
+      "bytes": 371167,
+      "kind": "VariEclipsingBinary",
+      "md5": "1628b887e75432b66945ca37c43d9a1c",
+      "region": "A2012",
+      "relative_path": "./data/region=A2012/sector_001/VariEclipsingBinary_A2012_001_001.parquet"
+    },
+    {
+      "bytes": 8378970,
+      "kind": "Dr3Neighbourhood",
+      "md5": "c29f8fb28e902798deae03fb48baab03",
+      "region": "A2201",
+      "relative_path": "./data/region=A2201/sector_001/Dr3Neighbourhood_A2201_001_001.parquet"
+    },
+    {
+      "bytes": 131783,
+      "kind": "VariEclipsingBinary",
+      "md5": "b1c91b71503a2ebd82e7155cdaa2b3c3",
+      "region": "A2201",
+      "relative_path": "./data/region=A2201/sector_001/VariEclipsingBinary_A2201_001_001.parquet"
+    },
+    {
+      "bytes": 9036218,
+      "kind": "Dr3Neighbourhood",
+      "md5": "3f6910768f456363b0bd9526de531617",
+      "region": "9131",
+      "relative_path": "./data/region=9131/sector_001/Dr3Neighbourhood_9131_001_001.parquet"
+    },
+    {
+      "bytes": 104227,
+      "kind": "VariEclipsingBinary",
+      "md5": "a70182d29983cb7130d08c27c4ce7ced",
+      "region": "9131",
+      "relative_path": "./data/region=9131/sector_001/VariEclipsingBinary_9131_001_001.parquet"
+    },
+    {
+      "bytes": 6424711,
+      "kind": "Dr3Neighbourhood",
+      "md5": "4316d6d9f0f47e6f2bcb0226625a300d",
+      "region": "9311",
+      "relative_path": "./data/region=9311/sector_001/Dr3Neighbourhood_9311_001_001.parquet"
+    },
+    {
+      "bytes": 82596,
+      "kind": "VariEclipsingBinary",
+      "md5": "0950fbb3fc5c2830141b952c23147f41",
+      "region": "9311",
+      "relative_path": "./data/region=9311/sector_001/VariEclipsingBinary_9311_001_001.parquet"
+    },
+    {
+      "bytes": 18616363,
+      "kind": "Dr3Neighbourhood",
+      "md5": "ae23db746995f4a211ccd4bddf08e7f5",
+      "region": "A0032",
+      "relative_path": "./data/region=A0032/sector_001/Dr3Neighbourhood_A0032_001_001.parquet"
+    },
+    {
+      "bytes": 275510,
+      "kind": "VariEclipsingBinary",
+      "md5": "ed4be5c91dcd06eb3e5b12e4597e72ba",
+      "region": "A0032",
+      "relative_path": "./data/region=A0032/sector_001/VariEclipsingBinary_A0032_001_001.parquet"
+    },
+    {
+      "bytes": 19941908,
+      "kind": "Dr3Neighbourhood",
+      "md5": "d16ec252a2478e9df51fbdb7f807adef",
+      "region": "A0201",
+      "relative_path": "./data/region=A0201/sector_001/Dr3Neighbourhood_A0201_001_001.parquet"
+    },
+    {
+      "bytes": 310063,
+      "kind": "VariEclipsingBinary",
+      "md5": "17bf913f9e3c7780f6e654df20d4f07a",
+      "region": "A0201",
+      "relative_path": "./data/region=A0201/sector_001/VariEclipsingBinary_A0201_001_001.parquet"
+    },
+    {
+      "bytes": 15214277,
+      "kind": "Dr3Neighbourhood",
+      "md5": "b36829e4abcc089ad6cac72c5d2ae5e9",
+      "region": "A0031",
+      "relative_path": "./data/region=A0031/sector_001/Dr3Neighbourhood_A0031_001_001.parquet"
+    },
+    {
+      "bytes": 214406,
+      "kind": "VariEclipsingBinary",
+      "md5": "f40115378df7cf2cb04fd4bd65126be8",
+      "region": "A0031",
+      "relative_path": "./data/region=A0031/sector_001/VariEclipsingBinary_A0031_001_001.parquet"
+    },
+    {
+      "bytes": 8202582,
+      "kind": "Dr3Neighbourhood",
+      "md5": "41c1e7729e545eb1b203493da2882948",
+      "region": "A2202",
+      "relative_path": "./data/region=A2202/sector_001/Dr3Neighbourhood_A2202_001_001.parquet"
+    },
+    {
+      "bytes": 122193,
+      "kind": "VariEclipsingBinary",
+      "md5": "617b45901f0e9b041e45714d8d98d24a",
+      "region": "A2202",
+      "relative_path": "./data/region=A2202/sector_001/VariEclipsingBinary_A2202_001_001.parquet"
+    },
+    {
+      "bytes": 13148097,
+      "kind": "Dr3Neighbourhood",
+      "md5": "9c57a4ebcabeca286d94653f2d13340b",
+      "region": "A2030",
+      "relative_path": "./data/region=A2030/sector_001/Dr3Neighbourhood_A2030_001_001.parquet"
+    },
+    {
+      "bytes": 194469,
+      "kind": "VariEclipsingBinary",
+      "md5": "af015ebed09f6a5760f119beddf01cef",
+      "region": "A2030",
+      "relative_path": "./data/region=A2030/sector_001/VariEclipsingBinary_A2030_001_001.parquet"
+    },
+    {
+      "bytes": 18162143,
+      "kind": "Dr3Neighbourhood",
+      "md5": "d75db5f850c46122057077b18783ddcd",
+      "region": "A222",
+      "relative_path": "./data/region=A222/sector_001/Dr3Neighbourhood_A222_001_001.parquet"
+    },
+    {
+      "bytes": 197606,
+      "kind": "VariEclipsingBinary",
+      "md5": "353bf276f108b441a9078c2ba9594bb8",
+      "region": "A222",
+      "relative_path": "./data/region=A222/sector_001/VariEclipsingBinary_A222_001_001.parquet"
+    },
+    {
+      "bytes": 7359939,
+      "kind": "Dr3Neighbourhood",
+      "md5": "7225b671870f17f6f0abf27b0453ef1f",
+      "region": "9133",
+      "relative_path": "./data/region=9133/sector_001/Dr3Neighbourhood_9133_001_001.parquet"
+    },
+    {
+      "bytes": 83609,
+      "kind": "VariEclipsingBinary",
+      "md5": "37a445f639e9b166ba351c0af6c5e322",
+      "region": "9133",
+      "relative_path": "./data/region=9133/sector_001/VariEclipsingBinary_9133_001_001.parquet"
+    },
+    {
+      "bytes": 26730915,
+      "kind": "Dr3Neighbourhood",
+      "md5": "063b00bf197c4767edb2c8b54e3b84b0",
+      "region": "A2011",
+      "relative_path": "./data/region=A2011/sector_001/Dr3Neighbourhood_A2011_001_001.parquet"
+    },
+    {
+      "bytes": 416815,
+      "kind": "VariEclipsingBinary",
+      "md5": "0f23ba8d1c49eae50ccfd6f0b9fed9d7",
+      "region": "A2011",
+      "relative_path": "./data/region=A2011/sector_001/VariEclipsingBinary_A2011_001_001.parquet"
+    },
+    {
+      "bytes": 22040758,
+      "kind": "Dr3Neighbourhood",
+      "md5": "4cdf2f114dd39367f8871f3ac9fccf36",
+      "region": "A2022",
+      "relative_path": "./data/region=A2022/sector_001/Dr3Neighbourhood_A2022_001_001.parquet"
+    },
+    {
+      "bytes": 370062,
+      "kind": "VariEclipsingBinary",
+      "md5": "31038f91902785b0333e183a49c2f6e5",
+      "region": "A2022",
+      "relative_path": "./data/region=A2022/sector_001/VariEclipsingBinary_A2022_001_001.parquet"
+    }
+  ],
+  "public_aliases": 5515,
+  "public_aliases_nominal_region": 1927,
+  "regions_in_frame": 184,
+  "selected_regions": [
+    "9111",
+    "9112",
+    "9130",
+    "A2021",
+    "9113",
+    "A2023",
+    "A2200",
+    "A2012",
+    "A2201",
+    "9131",
+    "9311",
+    "A0032",
+    "A0201",
+    "A0031",
+    "A2202",
+    "A2030",
+    "A222",
+    "9133",
+    "A2011",
+    "A2022"
+  ],
+  "total_planned_bytes": 312612026
+}
