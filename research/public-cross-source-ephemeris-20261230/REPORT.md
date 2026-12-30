@@ -1,0 +1,16 @@
+# Public cross-source SPOC ephemeris coincidence diagnostic
+
+The already authenticated nine full TCE, CDPP, and planned-target CSV releases were reused (S31–34 and S105–109). The unchanged public frame has 6,406 TICs, 14,869 early/late pairs and 20,154 distinct source-sector visits. For each same-sector pair of different TICs with at least one endpoint in that frame, the predeclared narrow 1%-period and two-direction nominal epoch-window overlap diagnostic was evaluated on both full and trapezoid fits. This is motivated by published ephemeris matching for detecting contamination (Coughlin et al., https://arxiv.org/abs/1401.1240), but is not a reproduction of their statistical matching threshold or validation of contamination.
+
+| Fit | Candidate distinct-TIC event pairs | Direct period and phase matches | Same planned CCD | Other CCD, same camera | Different camera | Nominal separation <=120 arcsec | >1 degree |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Full | 1,960,506 | 1,275 | 146 | 248 | 881 | 54 | 1,220 |
+| Trapezoid | 1,934,451 | 1,270 | 136 | 260 | 874 | 55 | 1,214 |
+
+The full-fit denominator by detector is 114,204 same CCD, 352,628 different CCD/same camera, 1,493,674 different camera; all have unambiguous planned metadata. Descriptive coincidence rates are approximately 1,278, 703 and 590 per million event pairs, respectively. Their ratios are not probabilities of contamination or false alarm; many pairs share a source or observation, period distributions are nonuniform, and the same sector may contain common systematic events or unrelated signals. Planned detector and position metadata do not establish actual aperture or pixel geometry.
+
+For the known common pointing-excursion regime, S106 and S107 respectively yield 83/129 full-fit matching event pairs, 74/111 distinct TIC pairs, and 55/94 frame-host endpoints, before any cause adjudication. This does not identify those matches as caused by that regime. The majority of nominally matching event pairs have separations greater than 1 degree; the diagnostic cannot on its own establish a common source or a contamination mechanism. Only 54 full-fit event pairs fall within the earlier contextual 120-arcsecond neighborhood, including possible aliases. No source was removed and no physical contamination was asserted.
+
+Independent NumPy brute-force comparisons across all 18 sector/fit combinations exactly reproduce the denominator, period comparison count, and period-plus-phase count of the Decimal sorted implementation. The full audit is byte-reproducible, with original source SHA-256 digests, exact aggregate counts and the predeclared plan. No protected data or fresh provider requests were used. This is evidence against treating source and detector labels as sufficient independence criteria; it is not a measured Hunter terminal dependence law or a calibrated FAP. No null population was certified, and FAP/FPP/NFPP remain unavailable. Production, protected cohorts, and criteria are untouched.
+
+Sources: [TCE bulk tables](https://archive.stsci.edu/tess/bulk_downloads/bulk_downloads_tce.html), [TESS data release notes](https://archive.stsci.edu/tess/tess_drn.html), [public planned lists](https://tess.mit.edu/public/target_lists/), and [Coughlin et al.](https://arxiv.org/abs/1401.1240).
