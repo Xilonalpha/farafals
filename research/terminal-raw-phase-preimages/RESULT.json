@@ -1,0 +1,32 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "counts": {
+    "event_instances": 9747,
+    "event_support": 594,
+    "finite_ratios": 9747,
+    "measured": 407,
+    "nonrepresentable_ratios": 0,
+    "phase_receipts": 412,
+    "raw_bytes": 750519,
+    "singleton_instances": 27,
+    "unavailable": 5
+  },
+  "local_preimage_gzip_sha256": "34ef41ffd5ad75aaa834af7b555fc395439864bcf7bf816b7b4d521d28a50a6d",
+  "local_preimage_uncompressed_sha256": "4110086e7df80284d5f4eca098fdfe6f0ca2a457c79309e8d806340e93ff918c",
+  "measured_by_phase": {
+    "0": 103,
+    "25": 98,
+    "50": 103,
+    "75": 103
+  },
+  "measured_by_side": {
+    "A": 12,
+    "B": 395
+  },
+  "original_verified_replay_matches": true,
+  "protected_access": false,
+  "scope": "RECOVERED_ACTUAL_VISITED_EVENT_WORDS_NOT_FULL_FAMILY_OR_FAP",
+  "source_sha256": "9039965394fbc5cc2d97744af41adc1214c2b83d78b0ff285f1b95c66611793b"
+}
