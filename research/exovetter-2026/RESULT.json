@@ -1,0 +1,131 @@
+{
+  "KOI_targets": 7572,
+  "after_snr": [
+    1894,
+    4605,
+    72886
+  ],
+  "exclusive_rejection_bounds": {
+    "federated": {
+      "CHI": [
+        0,
+        254
+      ],
+      "DMM": [
+        0,
+        113
+      ],
+      "LPP": [
+        0,
+        138
+      ],
+      "MES": [
+        0,
+        203
+      ],
+      "ModShift": [
+        0,
+        91
+      ],
+      "SHP": [
+        0,
+        203
+      ]
+    },
+    "no_KOI": {
+      "CHI": [
+        0,
+        1136
+      ],
+      "DMM": [
+        0,
+        1136
+      ],
+      "LPP": [
+        0,
+        1136
+      ],
+      "MES": [
+        0,
+        1136
+      ],
+      "ModShift": [
+        0,
+        19475
+      ],
+      "SHP": [
+        0,
+        1136
+      ]
+    },
+    "not_federated": {
+      "CHI": [
+        0,
+        1508
+      ],
+      "DMM": [
+        0,
+        1045
+      ],
+      "LPP": [
+        0,
+        1045
+      ],
+      "MES": [
+        0,
+        1045
+      ],
+      "ModShift": [
+        0,
+        1045
+      ],
+      "SHP": [
+        0,
+        1045
+      ]
+    }
+  },
+  "external_no_KOI_event_per_curve": 0.0005106284583837806,
+  "external_no_KOI_host_fraction_upper_bound": 0.0008940118077031206,
+  "fap": null,
+  "fpp": null,
+  "high_snr_short_period_denominator_discrepancies": [
+    {
+      "group": "High SNR, Short Period",
+      "implied_E_survivors": 2,
+      "reported_per_lc_numerator": 65
+    },
+    {
+      "group": "High SNR, Short Period, Bright",
+      "implied_E_survivors": 1,
+      "reported_per_lc_numerator": 10
+    },
+    {
+      "group": "High SNR, Short Period, Dim",
+      "implied_E_survivors": 1,
+      "reported_per_lc_numerator": 55
+    }
+  ],
+  "initial_by_group": [
+    1976,
+    17215,
+    380497
+  ],
+  "integer_endpoint_feasibility_checks": 36,
+  "light_curves": 324530,
+  "nfpp": null,
+  "no_KOI_targets": 177850,
+  "note": "External in-sample TGLC/Corazon/ExoVetter metrics; no-KOI does not mean true-null; host-level distinct count unavailable. The deterministic bound is not probabilistic, not independent validation, not Hunter FAP. No protected data read. Individual metric rejection sets overlap.",
+  "removed_post_snr": [
+    467,
+    4127,
+    72727
+  ],
+  "source": "https://doi.org/10.1088/1538-3873/aeab34",
+  "source_html_sha256": "cc4e516c8c3fb3ed8f539ac7c49814a163290df352f5d7d3e466bdcadf83e11c",
+  "survived": [
+    1427,
+    478,
+    159
+  ]
+}
