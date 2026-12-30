@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   exact-app-residuals:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '640634c4254341f4d904184625f1ea81d15a97e4' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '581b71399de24e8c0234d6f99091ad306d0e556b' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -19,14 +19,21 @@ jobs:
       - name: Pin source and verify exact restricted diff
         run: |
           set -euo pipefail
-          BASE=640634c4254341f4d904184625f1ea81d15a97e4
+          BASE=581b71399de24e8c0234d6f99091ad306d0e556b
           test "$(git rev-parse HEAD^)" = "$BASE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
           test -z "$(git ls-files --others --exclude-standard -- app gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew gradlew.bat buildSrc build-logic libs)"
-          printf '%s\n' '.github/workflows/research-hunter-exact-app-residuals.yml' 'app/src/test/java/com/synthesis/service/worker/HunterExactAppResidualReplayTest.kt' | sort > "$RUNNER_TEMP/expected"
+          printf '%s\n' '.github/workflows/research-hunter-exact-app-residuals.yml' | sort > "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
           cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt)" = "36536a38f2c38835cd46bdfcb1049d3a3349e6e6"
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/engine/xilon/HunterNoiseEstimator.kt)" = "74c3cc209d802205ce6d82801f55e294d456106c"
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/engine/xilon/HunterSecondaryModelShift.kt)" = "71694cee7931ba23754cafe045b85988212acf61"
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt)" = "43eb0af55c906f971b8fb54661d3759a6c3fb89a"
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/service/worker/HunterMonoReceipt.kt)" = "8ca33795959f2e4fc5fab939601e7b542bf1b2f9"
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt)" = "ffe1430cdd731f6a997c3cc23c30e0ba8b86d8a1"
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt)" = "9b7a8d2f9b016a6f1195099a3bf12e61fca39288"
           cat <<'PINS' | sha256sum -c -
           7fc3f25d8b99484db2b9f1730d0a470ed334e635c061c71f7cc0eec31ca7679f  research/hunter-science-d3fd/public-terminal-inputs.py
           e6a56361429f7bab5cdacd1a3c26d5c7a8891e667478d5ed8c3f97385fbd80b3  research/native-window-status-standalone-v1/generate-status-copy.py
@@ -234,6 +241,56 @@ jobs:
             no_apk_files
           done
           test "$failed" = 0
+      - name: Verify newly instrumented actual worker terminal custody
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/terminal-output" "$RUNNER_TEMP/terminal-new-custody.json" <<'PYTHON'
+          import collections, json, pathlib, re, sys, hashlib
+          root, out = map(pathlib.Path,sys.argv[1:])
+          scopes = {
+              'ACTUAL_A_SECONDARY_CENTER_VISITS_NOT_CALIBRATED_FAP':'secondary',
+              'DISCOVERY_A_ONLY_ORDERED_NOISE_TRIAL_CUSTODY':'noise',
+              'COHERENT_A_ONLY_SIGNED_TEMPLATE_CUSTODY_NOT_CALIBRATION':'coherent'}
+          totals=collections.Counter(); distinct={k:set() for k in scopes.values()}
+          by_target={}
+          sha=lambda x:isinstance(x,str) and re.fullmatch(r'[0-9a-f]{64}',x)
+          def visit(v,c):
+              if isinstance(v,list):
+                  for x in v:visit(x,c)
+              elif isinstance(v,dict):
+                  scope=v.get('scope')
+                  if scope in scopes:
+                      kind=scopes[scope];assert v['calibrationEligible'] is False
+                      if kind=='secondary':
+                          n=v['visitedCenters']; fin=v['finiteCenters']
+                          assert n==fin+v['unavailableCenters']+v['nonrepresentableCenters'] and 0<=v['positiveDepthCenters']<=fin
+                          digest=v['orderedAOperandsSha256'];assert v['recordBytes']==41 and v['nominationUsesHoldoutFlux'] is False
+                      elif kind=='noise':
+                          n=v['visited']; assert n==v['finite']+v['unavailable']
+                          digest=v['orderedTrialsSha256'];assert v['nominationUsesHoldoutFlux'] is False
+                      else:
+                          n=v['visited'];fin=v['finite']
+                          assert n==fin+v['structurallyUnavailable']+v['nonrepresentable'] and 0<=v['positive']<=fin
+                          digest=v['orderedSha256'];assert v['recordBytes']==37
+                      assert n>=0 and sha(digest)
+                      c[kind]+=1;c[kind+'_visited']+=n;distinct[kind].add(digest)
+                  for k,x in v.items():
+                      if k=='candidateRawJson' and isinstance(x,str):
+                          assert hashlib.sha256(x.encode()).hexdigest()==v['candidateBytesSha256'];visit(json.loads(x),c)
+                      else:visit(x,c)
+          for tic in ('231717326','259377017'):
+              d=root/tic;c=collections.Counter()
+              status=json.loads((d/'result.json').read_bytes());assert status['calibrationEligible'] is False and status['fap'] is None
+              assert status['actualGradleAppBytecode'] is True and status['actualWorkManagerDeviceExecuted'] is False
+              assert status['resumedWithoutAdditionalSourceCalls'] is True
+              visit(json.loads((d/'custody/terminal-receipt.json').read_bytes()),c)
+              for f in sorted((d/'custody/reviews').rglob('*.json')):visit(json.loads(f.read_bytes()),c)
+              totals.update(c);by_target[tic]=dict(c)
+          result={'scope':'ACTUAL_PUBLIC_DEVELOPMENT_WORKER_NEW_CUSTODY_NOT_CALIBRATION','occurrences':dict(totals),'distinct_ordered_digests':{k:len(v) for k,v in distinct.items()},'by_target':by_target,'calibrationEligible':False,'protectedAccess':False,'FAP':None,'FPP':None,'NFPP':None}
+          out.write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
+          print('NEW_ACTUAL_WORKER_CUSTODY',json.dumps(result,sort_keys=True))
+          assert all(totals[k]>0 for k in distinct), 'EXPECTED_REACHED_NEW_CUSTODY_ABSENT'
+          PYTHON
       - name: Retain exact public target evidence and aggregate receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -243,6 +300,7 @@ jobs:
             ${{ runner.temp }}/terminal-output
             ${{ runner.temp }}/exact-app-terminal-*.log
             ${{ runner.temp }}/exact-app-origins.json
+            ${{ runner.temp }}/terminal-new-custody.json
             ${{ runner.temp }}/public-build-identity.txt
             ${{ runner.temp }}/native-receipt.txt
             ${{ runner.temp }}/public-fixture/*/source-receipt.json
