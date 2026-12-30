@@ -1,0 +1,589 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_one_sigma_depth_functions_available": false,
+  "actual_window_functions_available": false,
+  "by_duration": {
+    "alias_809": {
+      "01p5": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 0,
+        "MES_missing": 0,
+        "MES_nominal": 809,
+        "timeout0": 809,
+        "timeout1": 0,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "02p0": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 0,
+        "MES_missing": 0,
+        "MES_nominal": 809,
+        "timeout0": 809,
+        "timeout1": 0,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "02p5": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 2,
+        "MES_missing": 0,
+        "MES_nominal": 807,
+        "timeout0": 807,
+        "timeout1": 2,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "03p0": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 0,
+        "MES_missing": 0,
+        "MES_nominal": 809,
+        "timeout0": 809,
+        "timeout1": 0,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "03p5": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 13,
+        "MES_missing": 0,
+        "MES_nominal": 796,
+        "timeout0": 796,
+        "timeout1": 13,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "04p5": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 15,
+        "MES_missing": 0,
+        "MES_nominal": 794,
+        "timeout0": 794,
+        "timeout1": 15,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "05p0": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 5,
+        "MES_missing": 0,
+        "MES_nominal": 804,
+        "timeout0": 804,
+        "timeout1": 5,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "06p0": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 0,
+        "MES_missing": 0,
+        "MES_nominal": 809,
+        "timeout0": 809,
+        "timeout1": 0,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "07p5": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 13,
+        "MES_missing": 0,
+        "MES_nominal": 796,
+        "timeout0": 796,
+        "timeout1": 13,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "09p0": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 20,
+        "MES_missing": 0,
+        "MES_nominal": 789,
+        "timeout0": 789,
+        "timeout1": 20,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "10p5": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 17,
+        "MES_missing": 0,
+        "MES_nominal": 792,
+        "timeout0": 792,
+        "timeout1": 17,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "12p0": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 19,
+        "MES_missing": 0,
+        "MES_nominal": 790,
+        "timeout0": 790,
+        "timeout1": 19,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "12p5": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 23,
+        "MES_missing": 0,
+        "MES_nominal": 786,
+        "timeout0": 786,
+        "timeout1": 23,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "15p0": {
+        "CDPP_positive": 809,
+        "MES_above_nominal": 35,
+        "MES_missing": 0,
+        "MES_nominal": 774,
+        "timeout0": 774,
+        "timeout1": 35,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      }
+    },
+    "cohort_1189": {
+      "01p5": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 0,
+        "MES_missing": 0,
+        "MES_nominal": 1189,
+        "timeout0": 1189,
+        "timeout1": 0,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "02p0": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 0,
+        "MES_missing": 0,
+        "MES_nominal": 1189,
+        "timeout0": 1189,
+        "timeout1": 0,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "02p5": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 4,
+        "MES_missing": 0,
+        "MES_nominal": 1185,
+        "timeout0": 1185,
+        "timeout1": 4,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "03p0": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 0,
+        "MES_missing": 0,
+        "MES_nominal": 1189,
+        "timeout0": 1189,
+        "timeout1": 0,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "03p5": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 15,
+        "MES_missing": 0,
+        "MES_nominal": 1174,
+        "timeout0": 1174,
+        "timeout1": 15,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "04p5": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 17,
+        "MES_missing": 0,
+        "MES_nominal": 1172,
+        "timeout0": 1172,
+        "timeout1": 17,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "05p0": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 6,
+        "MES_missing": 0,
+        "MES_nominal": 1183,
+        "timeout0": 1183,
+        "timeout1": 6,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "06p0": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 0,
+        "MES_missing": 0,
+        "MES_nominal": 1189,
+        "timeout0": 1189,
+        "timeout1": 0,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "07p5": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 13,
+        "MES_missing": 0,
+        "MES_nominal": 1176,
+        "timeout0": 1176,
+        "timeout1": 13,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "09p0": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 21,
+        "MES_missing": 0,
+        "MES_nominal": 1168,
+        "timeout0": 1168,
+        "timeout1": 21,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "10p5": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 17,
+        "MES_missing": 0,
+        "MES_nominal": 1172,
+        "timeout0": 1172,
+        "timeout1": 17,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "12p0": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 19,
+        "MES_missing": 0,
+        "MES_nominal": 1170,
+        "timeout0": 1170,
+        "timeout1": 19,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "12p5": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 24,
+        "MES_missing": 0,
+        "MES_nominal": 1165,
+        "timeout0": 1165,
+        "timeout1": 24,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      },
+      "15p0": {
+        "CDPP_positive": 1189,
+        "MES_above_nominal": 35,
+        "MES_missing": 0,
+        "MES_nominal": 1154,
+        "timeout0": 1154,
+        "timeout1": 35,
+        "timeout2": 0,
+        "timeout_missing_invalid": 0
+      }
+    },
+    "whole_public": {
+      "01p5": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 4830,
+        "MES_missing": 1336,
+        "MES_nominal": 193872,
+        "timeout0": 196145,
+        "timeout1": 1058,
+        "timeout2": 1499,
+        "timeout_missing_invalid": 1336
+      },
+      "02p0": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 5117,
+        "MES_missing": 1336,
+        "MES_nominal": 193585,
+        "timeout0": 195815,
+        "timeout1": 2053,
+        "timeout2": 834,
+        "timeout_missing_invalid": 1336
+      },
+      "02p5": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 5572,
+        "MES_missing": 1336,
+        "MES_nominal": 193130,
+        "timeout0": 195621,
+        "timeout1": 2553,
+        "timeout2": 528,
+        "timeout_missing_invalid": 1336
+      },
+      "03p0": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 7446,
+        "MES_missing": 1336,
+        "MES_nominal": 191256,
+        "timeout0": 193860,
+        "timeout1": 4496,
+        "timeout2": 346,
+        "timeout_missing_invalid": 1336
+      },
+      "03p5": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 8858,
+        "MES_missing": 1336,
+        "MES_nominal": 189844,
+        "timeout0": 192320,
+        "timeout1": 6194,
+        "timeout2": 188,
+        "timeout_missing_invalid": 1336
+      },
+      "04p5": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 8802,
+        "MES_missing": 1336,
+        "MES_nominal": 189900,
+        "timeout0": 192370,
+        "timeout1": 6224,
+        "timeout2": 108,
+        "timeout_missing_invalid": 1336
+      },
+      "05p0": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 7189,
+        "MES_missing": 1336,
+        "MES_nominal": 191513,
+        "timeout0": 193912,
+        "timeout1": 4720,
+        "timeout2": 70,
+        "timeout_missing_invalid": 1336
+      },
+      "06p0": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 7528,
+        "MES_missing": 1336,
+        "MES_nominal": 191174,
+        "timeout0": 193436,
+        "timeout1": 5217,
+        "timeout2": 49,
+        "timeout_missing_invalid": 1336
+      },
+      "07p5": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 8356,
+        "MES_missing": 1336,
+        "MES_nominal": 190346,
+        "timeout0": 192571,
+        "timeout1": 6095,
+        "timeout2": 36,
+        "timeout_missing_invalid": 1336
+      },
+      "09p0": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 9460,
+        "MES_missing": 1336,
+        "MES_nominal": 189242,
+        "timeout0": 191353,
+        "timeout1": 7321,
+        "timeout2": 28,
+        "timeout_missing_invalid": 1336
+      },
+      "10p5": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 7907,
+        "MES_missing": 1336,
+        "MES_nominal": 190795,
+        "timeout0": 192958,
+        "timeout1": 5723,
+        "timeout2": 21,
+        "timeout_missing_invalid": 1336
+      },
+      "12p0": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 8873,
+        "MES_missing": 1336,
+        "MES_nominal": 189829,
+        "timeout0": 192026,
+        "timeout1": 6662,
+        "timeout2": 14,
+        "timeout_missing_invalid": 1336
+      },
+      "12p5": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 9390,
+        "MES_missing": 1336,
+        "MES_nominal": 189312,
+        "timeout0": 191313,
+        "timeout1": 7383,
+        "timeout2": 6,
+        "timeout_missing_invalid": 1336
+      },
+      "15p0": {
+        "CDPP_positive": 198702,
+        "MES_above_nominal": 10648,
+        "MES_missing": 1336,
+        "MES_nominal": 188054,
+        "timeout0": 189932,
+        "timeout1": 8769,
+        "timeout2": 1,
+        "timeout_missing_invalid": 1336
+      }
+    }
+  },
+  "certified_nulls": 0,
+  "exact_public_KIC_roster_parity": true,
+  "groups": {
+    "alias_809": {
+      "all_14_MES_nominal": 751,
+      "all_14_positive_CDPP": 809,
+      "all_14_three_conditions": 751,
+      "all_14_timeout_zero": 751,
+      "all_four_previous_nominal": 809,
+      "any_above_nominal_MES": 58,
+      "any_below_nominal_MES": 0,
+      "any_missing_MES": 0,
+      "any_timeout_1": 58,
+      "any_timeout_2": 0,
+      "any_timeout_unknown": 0,
+      "finite_long_CDPP_slope": 809,
+      "finite_positive_long_CDPP_slope": 95,
+      "finite_short_CDPP_slope": 809,
+      "old_four_nominal_but_not_14_complete": 58,
+      "published_noisy_model_flag": 28,
+      "published_noisy_model_flag_and_14_complete": 15,
+      "published_summary_one": 751,
+      "rows": 809,
+      "summary_conflict_with_all_nominal_and_timeout0": 0,
+      "summary_missing_or_invalid": 0,
+      "summary_zero": 58
+    },
+    "cohort_1189": {
+      "all_14_MES_nominal": 1125,
+      "all_14_positive_CDPP": 1189,
+      "all_14_three_conditions": 1125,
+      "all_14_timeout_zero": 1125,
+      "all_four_previous_nominal": 1189,
+      "any_above_nominal_MES": 64,
+      "any_below_nominal_MES": 0,
+      "any_missing_MES": 0,
+      "any_timeout_1": 64,
+      "any_timeout_2": 0,
+      "any_timeout_unknown": 0,
+      "finite_long_CDPP_slope": 1189,
+      "finite_positive_long_CDPP_slope": 120,
+      "finite_short_CDPP_slope": 1189,
+      "old_four_nominal_but_not_14_complete": 64,
+      "published_noisy_model_flag": 36,
+      "published_noisy_model_flag_and_14_complete": 22,
+      "published_summary_one": 1125,
+      "rows": 1189,
+      "summary_conflict_with_all_nominal_and_timeout0": 0,
+      "summary_missing_or_invalid": 0,
+      "summary_zero": 64
+    },
+    "whole_public": {
+      "all_14_MES_nominal": 178899,
+      "all_14_positive_CDPP": 198702,
+      "all_14_three_conditions": 178899,
+      "all_14_timeout_zero": 179386,
+      "all_four_previous_nominal": 188040,
+      "any_above_nominal_MES": 19803,
+      "any_below_nominal_MES": 0,
+      "any_missing_MES": 1336,
+      "any_timeout_1": 19211,
+      "any_timeout_2": 1499,
+      "any_timeout_unknown": 1336,
+      "finite_long_CDPP_slope": 198702,
+      "finite_positive_long_CDPP_slope": 37804,
+      "finite_short_CDPP_slope": 198702,
+      "old_four_nominal_but_not_14_complete": 9141,
+      "published_noisy_model_flag": 8629,
+      "published_noisy_model_flag_and_14_complete": 3317,
+      "published_summary_one": 178899,
+      "rows": 200038,
+      "summary_conflict_with_all_nominal_and_timeout0": 0,
+      "summary_missing_or_invalid": 1336,
+      "summary_zero": 19803
+    }
+  },
+  "long_CDPP_slope_distribution": {
+    "alias_809": {
+      "max": 0.54837,
+      "median": -0.26824,
+      "min": -0.55743,
+      "n": 809,
+      "p95": 0.24149799999999974
+    },
+    "cohort_1189": {
+      "max": 0.54837,
+      "median": -0.27906,
+      "min": -0.67974,
+      "n": 1189,
+      "p95": 0.21913799999999986
+    },
+    "whole_public": {
+      "max": 0.70814,
+      "median": -0.29656,
+      "min": -0.88965,
+      "n": 198702,
+      "p95": 0.23711
+    }
+  },
+  "long_CDPP_slope_recomputed_abs_difference": {
+    "alias_809": {
+      "max": 0.00014707047853768085,
+      "median": 3.1343254885502977e-06,
+      "min": 4.424204669284393e-09,
+      "n": 809,
+      "p95": 1.5353820050079102e-05
+    },
+    "cohort_1189": {
+      "max": 0.00014707047853768085,
+      "median": 3.0498201848416784e-06,
+      "min": 4.424204669284393e-09,
+      "n": 1189,
+      "p95": 1.3296128419565386e-05
+    },
+    "whole_public": {
+      "max": 0.00023685171704843078,
+      "median": 3.958888647459524e-06,
+      "min": 1.700378726710028e-11,
+      "n": 198702,
+      "p95": 1.5566457481405724e-05
+    }
+  },
+  "noisy_list_KICs_in_public_stellar": 8629,
+  "noisy_list_rows": 8629,
+  "photometry_downloads": 0,
+  "protected_data_accessed": false,
+  "scope": "HISTORICAL_KEPLER_TPS_COMPLETENESS_METADATA_NOT_HUNTER_FAP",
+  "short_CDPP_slope_distribution": {
+    "alias_809": {
+      "max": 1.23493,
+      "median": -0.62494,
+      "min": -0.79286,
+      "n": 809,
+      "p95": 0.26915599999999756
+    },
+    "cohort_1189": {
+      "max": 1.23493,
+      "median": -0.62871,
+      "min": -0.96499,
+      "n": 1189,
+      "p95": 0.210071999999999
+    },
+    "whole_public": {
+      "max": 3.03061,
+      "median": -0.65012,
+      "min": -1.31103,
+      "n": 198702,
+      "p95": 0.7063074999999991
+    }
+  },
+  "source_bytes": 38349437,
+  "source_rows": 200038,
+  "source_sha256": "bdb8e3a521e116bad2f4373787c6944bc808593499809c0e93b5e290346d00e7",
+  "targeted_outbound_requests": 0
+}

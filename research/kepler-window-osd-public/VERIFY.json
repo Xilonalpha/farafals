@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "alias_809": {
+      "aggregate_counts_verified": 7,
+      "complete_without_published_noisy_flag": 736,
+      "duration_counts_verified": 112
+    },
+    "cohort_1189": {
+      "aggregate_counts_verified": 7,
+      "complete_without_published_noisy_flag": 1103,
+      "duration_counts_verified": 112
+    },
+    "whole_public": {
+      "aggregate_counts_verified": 7,
+      "complete_without_published_noisy_flag": 175582,
+      "duration_counts_verified": 112
+    }
+  },
+  "independent_vectorized_parity": true,
+  "protected_data_accessed": false
+}

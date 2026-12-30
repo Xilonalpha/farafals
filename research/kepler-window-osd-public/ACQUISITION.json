@@ -1,0 +1,23 @@
+{
+  "NASA_noisy_list": {
+    "bytes": 86664,
+    "git_blob": "aeb11287b65119480c6913be82de401d5d823ad5",
+    "http_status": 200,
+    "sha256": "4bae9edae6bbb3961bcf30ee86fcc4e4a05d026252966e84ec2af82ffb9f398a"
+  },
+  "Penn_State_OSD_FGK_http_status": 503,
+  "Penn_State_OSD_full_http_status": 503,
+  "SysSim_window": {
+    "media_http_status": 404,
+    "public_pointer_sha256_oid": "fb6b34b633dcc04e70fda2ad5590e39700f736f1cec8e9d14cde7619eea68623",
+    "size": 14646599
+  },
+  "TPS_supplement": {
+    "bytes": 38349437,
+    "http_status": 200,
+    "sha256": "bdb8e3a521e116bad2f4373787c6944bc808593499809c0e93b5e290346d00e7",
+    "whole_public_rows": 200038
+  },
+  "protected_data_accessed": false,
+  "targeted_outbound_requests": 0
+}
