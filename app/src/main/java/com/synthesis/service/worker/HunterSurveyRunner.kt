@@ -1744,6 +1744,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 val domain="HUNTER_FIXED_GATE_RESEARCH_V1:$route:${epoch.toRawBits()}:${hours.toRawBits()}:${depth.toRawBits()}"
                 val series=HunterBlsCheckpoint.identity(domain,pass,period,period,1,points,checkActive=check)
                 return capture.receipt(result)
+                    .put("researchDiagonalContrast",fixedDiagonalContrastResearch(points,epoch,period,hours,check))
                     .put("scope",if(route=="COHERENT_FIXED_A" || route.startsWith("A_THIRD_ALIAS_")) "ACTUAL_FIXED_A_GATE_OPERANDS_NOT_FAP" else "ACTUAL_FIXED_B_GATE_OPERANDS_NOT_FAP")
                     .put("route",route).put("gateStatus",result.status)
                     .put("epochBits",epoch.toRawBits().toString()).put("periodBits",period.toRawBits().toString())

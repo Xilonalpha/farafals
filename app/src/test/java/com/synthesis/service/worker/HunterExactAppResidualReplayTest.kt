@@ -265,6 +265,8 @@ class HunterExactAppResidualReplayTest {
         val counts=linkedMapOf<String,Int>()
         val routeSets=linkedMapOf<String,MutableSet<String>>()
         var unavailableGaia=0
+        val uniqueRankContrasts=linkedMapOf<String,JSONObject>()
+        val rankLanes=linkedMapOf<String,String>()
         fun count(k:String){counts[k]=(counts[k]?:0)+1}
         fun visit(v:Any?) {
             when(v) {
@@ -279,6 +281,26 @@ class HunterExactAppResidualReplayTest {
                     if(scope in setOf("ACTUAL_FIXED_A_GATE_OPERANDS_NOT_FAP","ACTUAL_FIXED_B_GATE_OPERANDS_NOT_FAP")){
                         check(v.opt("calibrationEligible")==false&&v.getJSONArray("phases").length()==4)
                         count("fixedGateReceiptOccurrences")
+                        val contrast=v.getJSONObject("researchDiagonalContrast")
+                        check(contrast.getString("scope")=="FIXED_CLOCK_DIAGONAL_CONTRAST_RESEARCH_V1"&&
+                            !contrast.getBoolean("calibrationEligible")&&!contrast.getBoolean("geometryRefitted")&&
+                            contrast.isNull("wholeFamilyMaximum"))
+                        if(contrast.getString("status")=="FIXED_CLOCK_PHASE_CONTRASTS_RECORDED"){
+                            val p=contrast.getJSONArray("phases")
+                            check(p.length()==4)
+                            for(j in 0..3){
+                                val c=p.getJSONObject(j)
+                                check(c.getInt("percent")==j*25&&
+                                    c.getInt("insideRows")+c.getInt("outsideRows")==contrast.getInt("rows"))
+                                if(c.getString("status")=="FINITE_CONDITIONAL_CONTRAST"){
+                                    val wi=c.getDouble("insideWeight");val wo=c.getDouble("outsideWeight")
+                                    val dep=c.getDouble("signedDepth");val v2=1.0/wi+1.0/wo
+                                    check(wi>0&&wo>0&&c.getDouble("conditionalVariance")==v2&&
+                                        c.getDouble("diagonalContrastQ")==dep*dep/v2)
+                                }else check(c.getString("status").startsWith("UNAVAILABLE_"))
+                            }
+                            count("fixedDiagonalContrastOccurrences")
+                        }else check(contrast.getString("status").startsWith("UNAVAILABLE_")&&contrast.isNull("phases"))
                     }
                     if(scope=="ACTUAL_REVIEW_GATE_VISITS_NOT_FAP")count("splitOrThirdAliasReviewOccurrences")
                     if(scope=="GAIA_G_POSITIONAL_PROXY_NOT_CALIBRATION"){
@@ -287,6 +309,23 @@ class HunterExactAppResidualReplayTest {
                             check(v.getString("status").startsWith("UNAVAILABLE_"));unavailableGaia++
                         }
                         count("gaiaFieldReceiptOccurrences")
+                    }
+                    val seal=v.optString("aSealSha256")
+                    val box=v.optJSONObject("box")
+                    val fixed=box?.optJSONObject("B_gateWindowEvidence")?.optJSONObject("researchDiagonalContrast")
+                    if(seal.matches(Regex("[0-9a-f]{64}"))&&fixed!=null){
+                        val payload=v.getString("aSealPayload")
+                        check(hash(payload.toByteArray(Charsets.UTF_8))==seal)
+                        val sealed=JSONObject(payload).getJSONObject("row")
+                        val clock=sealed.getJSONObject("geometry")
+                        val lane=sealed.getString("lane")
+                        val priorLane=rankLanes.putIfAbsent(seal,lane)
+                        check(priorLane==null||priorLane==lane)
+                        check(fixed.getString("periodBits")==clock.getDouble("periodDays").toRawBits().toString()&&
+                            fixed.getString("epochBits")==clock.getDouble("epochBtjd").toRawBits().toString()&&
+                            fixed.getString("durationHoursBits")==clock.getDouble("durationHours").toRawBits().toString())
+                        val prior=uniqueRankContrasts.putIfAbsent(seal,fixed)
+                        check(prior==null||prior.toString()==fixed.toString())
                     }
                     for(k in v.keys()) {
                         val item=v.opt(k)
@@ -304,6 +343,37 @@ class HunterExactAppResidualReplayTest {
         check((counts["fixedGateReceiptOccurrences"]?:0)>0)
         check((counts["splitOrThirdAliasReviewOccurrences"]?:0)>0)
         if(known)check(unavailableGaia>0)
+        // Counts independently obtained from the exact original B FITS (no new search).
+        check(uniqueRankContrasts.size==if(known)27 else 65)
+        var positive=0;var estimableControls=0;var strongerControl=0
+        val maxima=linkedMapOf<String,Double>()
+        for((seal,c) in uniqueRankContrasts){
+            check(c.getString("status")=="FIXED_CLOCK_PHASE_CONTRASTS_RECORDED")
+            val p=c.getJSONArray("phases")
+            val primary=p.getJSONObject(0)
+            check(primary.getString("status")=="FINITE_CONDITIONAL_CONTRAST")
+            val primaryPositive=primary.getDouble("signedDepth")>0
+            if(primaryPositive)positive++
+            val controls=(1..3).map{p.getJSONObject(it)}
+            if(controls.all{it.getString("status")=="FINITE_CONDITIONAL_CONTRAST"})estimableControls++
+            val pc=if(primaryPositive)primary.getDouble("diagonalContrastQ") else 0.0
+            val key=c.getInt("rows").toString()+":"+rankLanes.getValue(seal)
+            maxima[key]=maxOf(maxima[key]?:0.0,pc)
+            if(controls.any{it.getString("status")=="FINITE_CONDITIONAL_CONTRAST"&&
+                    it.getDouble("signedDepth")>0&&it.getDouble("diagonalContrastQ")>pc})strongerControl++
+        }
+        val expectedMaxima=if(known)mapOf(
+            "3227:ASTROPY_FIXED_LOGLIKELIHOOD_V1" to 29453.405211614474,
+            "3011:ASTROPY_FIXED_LOGLIKELIHOOD_V1" to 0.12995457186431644,
+            "3011:KOTLIN_FIXED_SIGNAL_RESIDUE_V1" to 4.684205328973397) else mapOf(
+            "28918:ASTROPY_FIXED_LOGLIKELIHOOD_V1" to 1054.1072571591685,
+            "28918:KOTLIN_FIXED_SIGNAL_RESIDUE_V1" to 625.8674137523751)
+        check(maxima.keys==expectedMaxima.keys)
+        for((key,value) in maxima)check(kotlin.math.abs(value-expectedMaxima.getValue(key))<=1e-8*maxOf(1.0,expectedMaxima.getValue(key)))
+        check(positive==if(known)14 else 52)
+        check(estimableControls==if(known)23 else 65)
+        check(strongerControl==if(known)12 else 27)
+        check((counts["fixedDiagonalContrastOccurrences"]?:0)>0)
         return JSONObject().put("scope","ACTUAL_PUBLIC_FIXTURE_CUMULATIVE_CUSTODY_NOT_CALIBRATION")
             .put("calibrationEligible",false).put("maskTransitions",mask.size).put("unavailableGaiaOccurrences",unavailableGaia)
             .put("receiptOccurrences",JSONObject(counts))

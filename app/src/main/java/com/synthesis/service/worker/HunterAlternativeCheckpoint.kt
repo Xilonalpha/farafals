@@ -1006,6 +1006,74 @@ internal fun validMorphologyOperandsReceipt(e:JSONObject):Boolean {
     } catch(_:Exception){false}
 }
 
+/** Conditional fixed-clock two-mean contrast, using the actual admitted series.
+ * Research custody only: no B fit, no threshold, no selection and no p-value.
+ * The caller binds this to the existing sealed rank or fixed-gate route identity.
+ */
+internal fun fixedDiagonalContrastResearch(
+    rows:List<RawFitsCadence>, epoch:Double, period:Double, hours:Double,
+    checkActive:()->Unit
+):JSONObject {
+    val result=JSONObject().put("scope","FIXED_CLOCK_DIAGONAL_CONTRAST_RESEARCH_V1")
+        .put("calibrationEligible",false).put("wholeFamilyMaximum",JSONObject.NULL)
+        .put("geometryRefitted",false).put("rows",rows.size)
+        .put("periodBits",period.toRawBits().toString()).put("epochBits",epoch.toRawBits().toString())
+        .put("durationHoursBits",hours.toRawBits().toString())
+    fun unavailable(reason:String)=result.put("status",reason).put("phases",JSONObject.NULL)
+    if(!period.isFinite()||period<=0||!epoch.isFinite()||!hours.isFinite()||hours<=0||hours>=6*period||rows.isEmpty())
+        return unavailable("UNAVAILABLE_GEOMETRY_OR_INPUT")
+    class Sum {
+        var value=0.0
+        private var c=0.0
+        fun add(x:Double){val y=x-c;val t=value+y;c=(t-value)-y;value=t}
+    }
+    class Group {
+        var n=0
+        val w=Sum()
+        val wy=Sum()
+        fun add(weight:Double,y:Double){n++;w.add(weight);wy.add(weight*y)}
+    }
+    val inside=Array(4){Group()};val outside=Array(4){Group()}
+    val phases=intArrayOf(0,25,50,75)
+    val clocks=DoubleArray(4){epoch+(phases[it]/100.0)*period}
+    val half=hours/(48.0*period)
+    var previous=Double.NEGATIVE_INFINITY
+    for((i,row) in rows.withIndex()){
+        if((i and 2047)==0)checkActive()
+        val t=row.btjd;val y=row.detrendedFlux;val e=row.fluxError
+        if(!t.isFinite()||t<=previous||!y.isFinite()||e==null||!e.isFinite()||e<=0)
+            return unavailable("UNAVAILABLE_INVALID_WEIGHTED_SERIES")
+        previous=t
+        val w=1.0/(e*e)
+        if(!w.isFinite()||w<=0||!(w*y).isFinite())return unavailable("UNAVAILABLE_NONREPRESENTABLE_WEIGHT")
+        for(j in phases.indices){
+            val cycle=(t-clocks[j])/period
+            if(!cycle.isFinite()||kotlin.math.abs(cycle)>=4503599627370496.0)
+                return unavailable("UNAVAILABLE_NONREPRESENTABLE_CYCLE")
+            val fraction=cycle-kotlin.math.floor(cycle+0.5)
+            (if(fraction>=-half&&fraction<half)inside[j] else outside[j]).add(w,y)
+        }
+    }
+    checkActive()
+    val values=org.json.JSONArray()
+    for(j in phases.indices){
+        val a=inside[j];val b=outside[j];val wi=a.w.value;val wo=b.w.value
+        val rec=JSONObject().put("percent",phases[j]).put("insideRows",a.n).put("outsideRows",b.n)
+        if(a.n==0||b.n==0){values.put(rec.put("status","UNAVAILABLE_EMPTY_PARTITION"));continue}
+        val depth=b.wy.value/wo-a.wy.value/wi
+        val variance=(1.0/wi)+(1.0/wo)
+        val q=depth*depth/variance
+        if(!wi.isFinite()||!wo.isFinite()||wi<=0||wo<=0||!depth.isFinite()||
+            !variance.isFinite()||variance<=0||!q.isFinite()){
+            values.put(rec.put("status","UNAVAILABLE_NONREPRESENTABLE_CONTRAST"));continue
+        }
+        values.put(rec.put("status","FINITE_CONDITIONAL_CONTRAST")
+            .put("insideWeight",wi).put("outsideWeight",wo).put("signedDepth",depth)
+            .put("conditionalVariance",variance).put("diagonalContrastQ",q))
+    }
+    return result.put("status","FIXED_CLOCK_PHASE_CONTRASTS_RECORDED").put("phases",values)
+}
+
 /** Fixed-A Kotlin alternative review. Geometry comes from the same sealed
  * result as the native path; A and B morphology predicates are unchanged. */
 internal fun evaluateSealedKotlinTrial(
@@ -1040,7 +1108,7 @@ internal fun evaluateSealedKotlinTrial(
         .put("holdoutStatus",check.status).put("holdoutCovered",check.covered).put("holdoutSupported",check.supported)
         .put("A_morphologyPass",av).put("B_morphologyPass",bv)
         .put("pooledConditionalEvidenceStatus","NOT_EVALUATED_IN_ALTERNATIVE_RANK_RECEIPT")
-        .also { if(capture!=null)it.put("B_gateWindowEvidence",capture.receipt(check)) }
+        .also { if(capture!=null)it.put("B_gateWindowEvidence",capture.receipt(check).put("researchDiagonalContrast",fixedDiagonalContrastResearch(holdout,epoch,period,hours,checkActive))) }
 }
 
 /** Fixed-A native review from a sealed JSON geometry; no call to the fitter. */
@@ -1075,7 +1143,7 @@ internal fun evaluateSealedNativeTrial(
         .put("B_controlCoverage",validation.hasControlCoverage)
         .put("B_phaseControls",fixedRankHoldoutControls(validation))
         .put("A_morphologyPass",av).put("B_morphologyPass",bv)
-        .also { if(capture!=null)it.put("B_gateWindowEvidence",capture.receipt(validation)) }
+        .also { if(capture!=null)it.put("B_gateWindowEvidence",capture.receipt(validation).put("researchDiagonalContrast",fixedDiagonalContrastResearch(holdout,epoch,period,hours,check))) }
 }
 
 /** The full A-nominated shortlist remains review evidence. B results are recorded,
