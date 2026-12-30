@@ -1,0 +1,642 @@
+[
+  {
+    "bytes": 17932147,
+    "file": "Dr3Neighbourhood_9111_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "68d1c9c30db9d420fe51a5bdd932309a",
+    "region": "9111",
+    "sha256": "015c0c4e91e9e93e4d93b05973f34c09e54c2eb416f52e0819700a333209169c"
+  },
+  {
+    "bytes": 206243,
+    "file": "VariEclipsingBinary_9111_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "7fc490d376cf5fefef93ff2e122894eb",
+    "region": "9111",
+    "sha256": "4c42beb7ea10f991f00c35ab71b657cf53e0a1ea92b088ea4774c9f66984f7a2"
+  },
+  {
+    "bytes": 20435301,
+    "file": "Dr3Neighbourhood_9112_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "afb57fd2d984afe1b4a2c07cd8496e58",
+    "region": "9112",
+    "sha256": "fe659fe98502e89a1a3dadde53b58e473991e423e50ee66acff3ab74faf12db6"
+  },
+  {
+    "bytes": 271908,
+    "file": "VariEclipsingBinary_9112_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "832360170551f270d5f92560171bccf0",
+    "region": "9112",
+    "sha256": "34fa597083b3ffc8094df7095d45a8f4faf73600dda0585006977e6480834684"
+  },
+  {
+    "bytes": 14633420,
+    "file": "Dr3Neighbourhood_9130_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "37218b7e27fd061d110b76bb261a590e",
+    "region": "9130",
+    "sha256": "25f6d76685123dabc68466911ba7b103b852da5539cf2712e511abba9cd8c3d2"
+  },
+  {
+    "bytes": 175107,
+    "file": "VariEclipsingBinary_9130_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "e2e32bb0170d5b9407ad6de381920249",
+    "region": "9130",
+    "sha256": "bf80fd5c55670f20d9591330fd58f58b92a68922a4b4ac48796d14469ba7639d"
+  },
+  {
+    "bytes": 20805716,
+    "file": "Dr3Neighbourhood_A2021_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "6dbdffd6ca23d2a25f380e60d4e48dfb",
+    "region": "A2021",
+    "sha256": "64814c3e9e976eada454f2ca2b06ddee33cf15e8bb311b2e8d079089cc7ad028"
+  },
+  {
+    "bytes": 326595,
+    "file": "VariEclipsingBinary_A2021_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "6c677dad89074cbb01d2deb72f321ee8",
+    "region": "A2021",
+    "sha256": "a8bb6e5a1a7c63907ba3248bb21194c714e58abc60694419a53e8bca951dc1fe"
+  },
+  {
+    "bytes": 11831643,
+    "file": "Dr3Neighbourhood_9113_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "dd14733eb5095aefef6203e1b44c4be0",
+    "region": "9113",
+    "sha256": "75b0ff0807999cf9b38a4033c000a01776217d936b84c46890696b838e962ef2"
+  },
+  {
+    "bytes": 133238,
+    "file": "VariEclipsingBinary_9113_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "503a260f38593097fb4200ea8a8e4efe",
+    "region": "9113",
+    "sha256": "33fd1acc91c46967362b3ca83b199cc8f0620adbb3396f62828cf6a6485d077e"
+  },
+  {
+    "bytes": 12995126,
+    "file": "Dr3Neighbourhood_A2023_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "2332cf5c52e4744009eaa1ebe6705a81",
+    "region": "A2023",
+    "sha256": "5251f567d65209f9d3d5bdfaa5d429eda10b7391a92aef74cfb2b763c4e62d3b"
+  },
+  {
+    "bytes": 195562,
+    "file": "VariEclipsingBinary_A2023_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "207a166fd5446de63935542b793176ba",
+    "region": "A2023",
+    "sha256": "d4019481e92e1d376a1196927eab6936945caefbff2d205970026bed16b5dcf1"
+  },
+  {
+    "bytes": 12727769,
+    "file": "Dr3Neighbourhood_A2200_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "b7ccd83ba43964e8ad60b4b7faef8945",
+    "region": "A2200",
+    "sha256": "98b9a2548ed0adcc207daa7863b0034938f64dd3b68726a0f9a55f6d1cebccfc"
+  },
+  {
+    "bytes": 202481,
+    "file": "VariEclipsingBinary_A2200_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "e30635dfbbd17c41afd6ed9c5b60dfb7",
+    "region": "A2200",
+    "sha256": "fd76d56d1a9f1acbac9461b34a982b9a63d643b6ea071d2e53619daf89b93f0d"
+  },
+  {
+    "bytes": 23608383,
+    "file": "Dr3Neighbourhood_A2012_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "a193e2ef5199e26447ff9589af15d36b",
+    "region": "A2012",
+    "sha256": "3a84e55ea7e56afed356919ab3b3be099980808d4ab4e496f68dfb2437aefd7c"
+  },
+  {
+    "bytes": 371167,
+    "file": "VariEclipsingBinary_A2012_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "1628b887e75432b66945ca37c43d9a1c",
+    "region": "A2012",
+    "sha256": "2ea00c90e34b63ef90c94f42e1cdb9d4257ca40bc5470d18000cf900dc941864"
+  },
+  {
+    "bytes": 8378970,
+    "file": "Dr3Neighbourhood_A2201_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "c29f8fb28e902798deae03fb48baab03",
+    "region": "A2201",
+    "sha256": "2551294a4e16f345e83dc536ccdd982902ede2095302daa7936bfff62649f00d"
+  },
+  {
+    "bytes": 131783,
+    "file": "VariEclipsingBinary_A2201_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "b1c91b71503a2ebd82e7155cdaa2b3c3",
+    "region": "A2201",
+    "sha256": "182a3c31202b2275fb928d7bd9001130f5dd9d83cbde372385a508d56a341a0d"
+  },
+  {
+    "bytes": 9036218,
+    "file": "Dr3Neighbourhood_9131_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "3f6910768f456363b0bd9526de531617",
+    "region": "9131",
+    "sha256": "efeebc87d71d439a4110c6dcf2234bb3847cc18aba2f91ba3c799186d9c79a94"
+  },
+  {
+    "bytes": 104227,
+    "file": "VariEclipsingBinary_9131_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "a70182d29983cb7130d08c27c4ce7ced",
+    "region": "9131",
+    "sha256": "1ededd69d2383871e021ac902812e542a2880e31f2290e67420422c651a7b525"
+  },
+  {
+    "bytes": 6424711,
+    "file": "Dr3Neighbourhood_9311_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "4316d6d9f0f47e6f2bcb0226625a300d",
+    "region": "9311",
+    "sha256": "2a40f58907ab5f7c232b3b0cde77a2b59ae3821632cebcd9ed6268f1f6527e96"
+  },
+  {
+    "bytes": 82596,
+    "file": "VariEclipsingBinary_9311_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "0950fbb3fc5c2830141b952c23147f41",
+    "region": "9311",
+    "sha256": "509e3d27119544b1d477b0fb39e88fbfc3cea06e4618b3f1ca6735073a27b89e"
+  },
+  {
+    "bytes": 18616363,
+    "file": "Dr3Neighbourhood_A0032_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "ae23db746995f4a211ccd4bddf08e7f5",
+    "region": "A0032",
+    "sha256": "0efe2deaea298618944d91378dd32b9a6c18ea5eaf0a65db6053fe520b765ecf"
+  },
+  {
+    "bytes": 275510,
+    "file": "VariEclipsingBinary_A0032_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "ed4be5c91dcd06eb3e5b12e4597e72ba",
+    "region": "A0032",
+    "sha256": "336a3d01869edbf1cfcbfc2d74c7d51e6beb909e7ee08740b419892a26b36478"
+  },
+  {
+    "bytes": 19941908,
+    "file": "Dr3Neighbourhood_A0201_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "d16ec252a2478e9df51fbdb7f807adef",
+    "region": "A0201",
+    "sha256": "6a730a14b274585652e0816bba40f895aa418b876a859eafa9f498bf3f39528f"
+  },
+  {
+    "bytes": 310063,
+    "file": "VariEclipsingBinary_A0201_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "17bf913f9e3c7780f6e654df20d4f07a",
+    "region": "A0201",
+    "sha256": "c694fc23154ca4a371edc806e45206fd98606198e7cc41d7fd1dffe973f41a6b"
+  },
+  {
+    "bytes": 15214277,
+    "file": "Dr3Neighbourhood_A0031_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "b36829e4abcc089ad6cac72c5d2ae5e9",
+    "region": "A0031",
+    "sha256": "55f27a48262689f282a5feb17be3a5248b00d0999db824dfb58d9e8ea0fc140e"
+  },
+  {
+    "bytes": 214406,
+    "file": "VariEclipsingBinary_A0031_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "f40115378df7cf2cb04fd4bd65126be8",
+    "region": "A0031",
+    "sha256": "62b5a999bbfca5bfe11dabe3fc2091c3c9c6c333f370522041d341a7390b6371"
+  },
+  {
+    "bytes": 8202582,
+    "file": "Dr3Neighbourhood_A2202_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "41c1e7729e545eb1b203493da2882948",
+    "region": "A2202",
+    "sha256": "1e635816abbb73943d086faf31fcb111c24fce748d06b9f3874639f81eb2ed9f"
+  },
+  {
+    "bytes": 122193,
+    "file": "VariEclipsingBinary_A2202_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "617b45901f0e9b041e45714d8d98d24a",
+    "region": "A2202",
+    "sha256": "7f09c1a61850a9850f30dd1e07f044b5a56368a6ddd490b870e84923b9109654"
+  },
+  {
+    "bytes": 13148097,
+    "file": "Dr3Neighbourhood_A2030_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "9c57a4ebcabeca286d94653f2d13340b",
+    "region": "A2030",
+    "sha256": "eb2e561d56e1bf4ebd713347deb38957051d36f0add102e5d36ef73886b705bb"
+  },
+  {
+    "bytes": 194469,
+    "file": "VariEclipsingBinary_A2030_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "af015ebed09f6a5760f119beddf01cef",
+    "region": "A2030",
+    "sha256": "d4f98550044322bd1b365c0c5c9e5e3cfffb4a930a351a14f5b8bdd524d41098"
+  },
+  {
+    "bytes": 18162143,
+    "file": "Dr3Neighbourhood_A222_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "d75db5f850c46122057077b18783ddcd",
+    "region": "A222",
+    "sha256": "c72b0f396a0bab6a9f694e1ea8872f63625f58cc2f38be214d22ea45d20af633"
+  },
+  {
+    "bytes": 197606,
+    "file": "VariEclipsingBinary_A222_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "353bf276f108b441a9078c2ba9594bb8",
+    "region": "A222",
+    "sha256": "5fb4ae0863094e471035701ffb55cfc38ce0041ebc6dcfa3da3c70b56123980c"
+  },
+  {
+    "bytes": 7359939,
+    "file": "Dr3Neighbourhood_9133_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "7225b671870f17f6f0abf27b0453ef1f",
+    "region": "9133",
+    "sha256": "09a089f73f34a856492c72ab8cc628fc2c0a92257dbd156fbdab87ccad3139fd"
+  },
+  {
+    "bytes": 83609,
+    "file": "VariEclipsingBinary_9133_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "37a445f639e9b166ba351c0af6c5e322",
+    "region": "9133",
+    "sha256": "78f43e13660df2cadf96d02d66606f8c23246c3fecde6f074d003ee268dc790b"
+  },
+  {
+    "bytes": 26730915,
+    "file": "Dr3Neighbourhood_A2011_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "063b00bf197c4767edb2c8b54e3b84b0",
+    "region": "A2011",
+    "sha256": "9c269a70bde91489d516227282e9fd32a99ded290ddf46650fd1fce2795ff1f5"
+  },
+  {
+    "bytes": 416815,
+    "file": "VariEclipsingBinary_A2011_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "0f23ba8d1c49eae50ccfd6f0b9fed9d7",
+    "region": "A2011",
+    "sha256": "c06366d1d2a5e39c3ba67f9904920bbc5adf3008845f2c0b02aaaa24bd321925"
+  },
+  {
+    "bytes": 22040758,
+    "file": "Dr3Neighbourhood_A2022_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "4cdf2f114dd39367f8871f3ac9fccf36",
+    "region": "A2022",
+    "sha256": "3aece63ecffe7285a1066f3d8c853e884771442b511252307b96c77d91a48a4e"
+  },
+  {
+    "bytes": 370062,
+    "file": "VariEclipsingBinary_A2022_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "31038f91902785b0333e183a49c2f6e5",
+    "region": "A2022",
+    "sha256": "3c5f432590a3f1086787a286ed20e59ec209955d0bb05b427c926704508e2e5e"
+  },
+  {
+    "bytes": 29096621,
+    "file": "Dr3Neighbourhood_A0033_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "b8944c7b11c253aa07ae183829f4855a",
+    "region": "A0033",
+    "sha256": "d871566b7d85a1237168dd782ed53baa1429a243e4c1d414349f110a06999ff8"
+  },
+  {
+    "bytes": 420605,
+    "file": "VariEclipsingBinary_A0033_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "7e89d0b9cb166119ee767404aa952971",
+    "region": "A0033",
+    "sha256": "48e968eb50dd8f4343c4c9198d54f9de65898f6299688125cc800aa7dd8abd77"
+  },
+  {
+    "bytes": 11521402,
+    "file": "Dr3Neighbourhood_9132_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "7e5bbc1c19eafb31234b128138f288f7",
+    "region": "9132",
+    "sha256": "80a564262e11c6ca06570a9fe690d97a3b9ebe9ca00bb27d04e963231386bf32"
+  },
+  {
+    "bytes": 143260,
+    "file": "VariEclipsingBinary_9132_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "a38d74e09cc050e8bb89159245b57769",
+    "region": "9132",
+    "sha256": "f3a629e14725ecc69bf6456d113a879e90cf63c96ab6d8a3ccc73a6fb2c7faeb"
+  },
+  {
+    "bytes": 18148042,
+    "file": "Dr3Neighbourhood_A0202_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "9720de093e5c4f626417cc6d8e4b3c6f",
+    "region": "A0202",
+    "sha256": "a5ace852c08d57fb6eca719a850ee5bbdcc8d3640fd0c1f5b3c4c9e746e8fb0d"
+  },
+  {
+    "bytes": 302627,
+    "file": "VariEclipsingBinary_A0202_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "b08779d4e88ca56077ea4f23688873fc",
+    "region": "A0202",
+    "sha256": "e0e86253b0aa9c196c1aa8707966227d0caab2f39cc4ff24639645724663ed56"
+  },
+  {
+    "bytes": 13265187,
+    "file": "Dr3Neighbourhood_91100_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "92712ed82d9e962932c4095a2d432b46",
+    "region": "91100",
+    "sha256": "1cea30a58585f405aeba1655b212499cc2d33395c3ea183e69fe10b77151836f"
+  },
+  {
+    "bytes": 211075,
+    "file": "VariEclipsingBinary_91100_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "eeb1a77d92d02e2cc1c15635cd7348cb",
+    "region": "91100",
+    "sha256": "e3d3351df878e5f9324812029418b4256593a0ad4772cf8e1d081a46b0695eaa"
+  },
+  {
+    "bytes": 15708154,
+    "file": "Dr3Neighbourhood_A2013_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "6d1709e1422db6e14561f6a01bb282b2",
+    "region": "A2013",
+    "sha256": "210765397df5be342fd843ced4a728250f577d895759baa764c472d04da173ca"
+  },
+  {
+    "bytes": 222759,
+    "file": "VariEclipsingBinary_A2013_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "1b5198e3180328cdd7ef8ca47d255710",
+    "region": "A2013",
+    "sha256": "d6890c184cff1e282ddd3252c3106620eeaffce542557424916b754fc4b24753"
+  },
+  {
+    "bytes": 22172114,
+    "file": "Dr3Neighbourhood_91011_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "e9380a899493c30c210f8017c1292708",
+    "region": "91011",
+    "sha256": "2718a1ef7ea7143689cbe5514e5cde9040ebfccc3b85a34dbded783c963ffcb9"
+  },
+  {
+    "bytes": 396220,
+    "file": "VariEclipsingBinary_91011_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "494bb1cf0782bcf0373e7eebf97911a3",
+    "region": "91011",
+    "sha256": "f968cce5f8bf31f273955b9a65e03541f6a9eb45ad1ce94bb2a3e3240aea3885"
+  },
+  {
+    "bytes": 8464889,
+    "file": "Dr3Neighbourhood_91101_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "9608f2401aebc148e6fc0aaacabbe6aa",
+    "region": "91101",
+    "sha256": "333f78d3dd5e10cde210bb19c376c673d7545a16c3eb16e8780b49d26ba19aa6"
+  },
+  {
+    "bytes": 137815,
+    "file": "VariEclipsingBinary_91101_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "b95d185b6f0a9b6904f9850f0335d2c3",
+    "region": "91101",
+    "sha256": "02a1737dd952a77da2a3f8a319c4749658fc3e94fae9648034e34922fdff0054"
+  },
+  {
+    "bytes": 25659018,
+    "file": "Dr3Neighbourhood_91012_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "4914a031a5f5ad4a64ee11030e0ffb41",
+    "region": "91012",
+    "sha256": "479724816d8d8219fa71ef16069c52508e00ea24138e8dd40b99e8adee7d74cd"
+  },
+  {
+    "bytes": 491631,
+    "file": "VariEclipsingBinary_91012_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "500bd9c878878f8e76da619f81e52f08",
+    "region": "91012",
+    "sha256": "2af1fc125a71878c9f60ec1d994636ad53e7231f60b92a2b30e06b21e45e3508"
+  },
+  {
+    "bytes": 14786273,
+    "file": "Dr3Neighbourhood_91030_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "fc4fd88776493ec2b7f915cd9da894bb",
+    "region": "91030",
+    "sha256": "4c4b080de14b1cdd8ecab09eeae6ddcf8ed298209836021de32ab02d727881a1"
+  },
+  {
+    "bytes": 297489,
+    "file": "VariEclipsingBinary_91030_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "74b4359878c7269a186859196c7b37ca",
+    "region": "91030",
+    "sha256": "1bbee736f678f14e81be940f91749972647d087be32ad334658ec2d0ef48c822"
+  },
+  {
+    "bytes": 17641466,
+    "file": "Dr3Neighbourhood_910021_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "0fe897253aa614e697207c28c1409f3e",
+    "region": "910021",
+    "sha256": "33423aab834aec65f5e10d49c275f60a4a901ffcf8cd5151eea50d7eeca00cb9"
+  },
+  {
+    "bytes": 360702,
+    "file": "VariEclipsingBinary_910021_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "e9ffce3d75a88df4c63aeb17b44cd8c3",
+    "region": "910021",
+    "sha256": "9bc694745904dc0b284b83bd5feba9f882a70baccd0db2d2b8420910dd66bed8"
+  },
+  {
+    "bytes": 8943976,
+    "file": "Dr3Neighbourhood_91102_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "a0a7ba14bf856b43e207da8553616a3c",
+    "region": "91102",
+    "sha256": "e7e3409123afc0daa68d43cc0534006f21a1affe6dac4798b5a453ba8ee94bdd"
+  },
+  {
+    "bytes": 147915,
+    "file": "VariEclipsingBinary_91102_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "f794f0c061392915776d26a8ad4cbc1b",
+    "region": "91102",
+    "sha256": "4b7f1c84ed0856d534f53af94014997aeaeeeeadb776aae455dca66cd8845398"
+  },
+  {
+    "bytes": 11353219,
+    "file": "Dr3Neighbourhood_A0030_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "cb597fd04c5b71321df9a5e3f4671426",
+    "region": "A0030",
+    "sha256": "95e3406a5333faef5af6781c657c66012cebd9ab62662d86ea34c4bee0a21c9c"
+  },
+  {
+    "bytes": 165870,
+    "file": "VariEclipsingBinary_A0030_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "9da657d72d143bf558d438ffa1b7cf5c",
+    "region": "A0030",
+    "sha256": "2c437c95c5d83fa91d4f84284b32a1c179b3217a1f0cf88233e18e7a8c9a003d"
+  },
+  {
+    "bytes": 6189823,
+    "file": "Dr3Neighbourhood_9313_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "49be0a804ac9de94a0fe74bc04b6cf17",
+    "region": "9313",
+    "sha256": "a48bcea982b219ce8f57fd322926d3702560feaeddda27b7eaf0678c3ff268ae"
+  },
+  {
+    "bytes": 85283,
+    "file": "VariEclipsingBinary_9313_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "9e8068e998dcdc8b6a8ce17673054a45",
+    "region": "9313",
+    "sha256": "92973f4e22778aa9583c23c832f52c2b1471f5145af64ac043bbef1be5f91f90"
+  },
+  {
+    "bytes": 13629077,
+    "file": "Dr3Neighbourhood_91013_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "e0b4ff46b484df853693636cd289dd98",
+    "region": "91013",
+    "sha256": "297491a1954a198de43ae86ecab51c206bb77c0f6063adb098928ad5f3eab2ef"
+  },
+  {
+    "bytes": 250227,
+    "file": "VariEclipsingBinary_91013_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "678ac3d83cf0c46b9d1438cdd05b990c",
+    "region": "91013",
+    "sha256": "86114ab7b98ae88a9428d2d5f687ccd8627091224afe35bc1bcfb26b9364a6a5"
+  },
+  {
+    "bytes": 6024508,
+    "file": "Dr3Neighbourhood_91103_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "01a718a2e9a2452afcb0576bd21f61cd",
+    "region": "91103",
+    "sha256": "abdd3ee05c8982400e00d6d9036d08d42e281db906dec3d1c25c10093591dfc1"
+  },
+  {
+    "bytes": 100518,
+    "file": "VariEclipsingBinary_91103_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "d434f53177083eb29f4c154e97e9c6e2",
+    "region": "91103",
+    "sha256": "fd39658465a431f04aa2c7e0f1ccf4f6a7517e63fbbd9a937c1e71afee883126"
+  },
+  {
+    "bytes": 11784583,
+    "file": "Dr3Neighbourhood_910003_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "d07f4b20bccd9191292574f14ee62759",
+    "region": "910003",
+    "sha256": "972acf77bef608823693775e6881999d23de56297ef82c663f42d6cd2613cad9"
+  },
+  {
+    "bytes": 259540,
+    "file": "VariEclipsingBinary_910003_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "10fcb06837d09955de0a4424bb83d0f6",
+    "region": "910003",
+    "sha256": "2723ac97567de3556526ca23a91ad6f99a02ae50198d90c2370fe1dc49669ab3"
+  },
+  {
+    "bytes": 18987218,
+    "file": "Dr3Neighbourhood_A20002_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "51ab2835f78d3f4765ec11cbe319a67e",
+    "region": "A20002",
+    "sha256": "4f0145dc366b1aa65df8d3578f07c4cd2a64c7ceafe5e326c4e09ce14459d700"
+  },
+  {
+    "bytes": 353956,
+    "file": "VariEclipsingBinary_A20002_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "a1af73d873f3862dc6557d05b50beefe",
+    "region": "A20002",
+    "sha256": "540bbf7c1594fa871029dd08cadc48770c7b59205dc5c8383f6654eefd0d6e09"
+  },
+  {
+    "bytes": 8183972,
+    "file": "Dr3Neighbourhood_A01220_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "15677d9cd85b56cbec16e7e66471242c",
+    "region": "A01220",
+    "sha256": "3d2433b44a3cb0a4b468c094d983b937900270af1529ba37eb0402eae4f281b0"
+  },
+  {
+    "bytes": 128711,
+    "file": "VariEclipsingBinary_A01220_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "e26efc095975e124d3c97af575131401",
+    "region": "A01220",
+    "sha256": "df723bfca982c0682c337a859b232da625d65cb0871c1fb05a4ed20ab72da2ff"
+  },
+  {
+    "bytes": 32187243,
+    "file": "Dr3Neighbourhood_91021_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "1eb8c8886ceb91b071ccbd322a098f39",
+    "region": "91021",
+    "sha256": "a481d88d227f2ef578eb854ee556bdbea7ec753dd098b39e90da3dde3f275139"
+  },
+  {
+    "bytes": 669784,
+    "file": "VariEclipsingBinary_91021_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "c861afd46c2d02530db3f4ca7846b6e0",
+    "region": "91021",
+    "sha256": "011f1c85d2df7c86e14ec6194e578a14b62b0fe76125f9cb0f78ee237bcd25c8"
+  },
+  {
+    "bytes": 9842759,
+    "file": "Dr3Neighbourhood_A02201_001_001.parquet",
+    "kind": "Dr3Neighbourhood",
+    "md5": "91d0a93845281a34c9a3f1f61938332e",
+    "region": "A02201",
+    "sha256": "b5304516f181ae0b5f83056d278b2387c6aafcb2fc560b979c3fdb5b9cbe3e5b"
+  },
+  {
+    "bytes": 191998,
+    "file": "VariEclipsingBinary_A02201_001_001.parquet",
+    "kind": "VariEclipsingBinary",
+    "md5": "0aa8da1830e80ce6aa49773de0b80673",
+    "region": "A02201",
+    "sha256": "ed8bf393a438fe9d076faaecc88a8cd301ccaca7eb6623241f2a1541279ee580"
+  }
+]
