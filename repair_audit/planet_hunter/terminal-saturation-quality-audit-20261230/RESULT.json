@@ -1,0 +1,251 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "bit_16384_is_rejected_if_set": true,
+  "bit_totals_nonexclusive": {
+    "128": 970,
+    "16": 174,
+    "16384": 1251,
+    "32": 154,
+    "32768": 2488,
+    "4": 26,
+    "4096": 37833,
+    "8": 4150
+  },
+  "certified_independent_nulls": 0,
+  "current_source_header_crowdsap_referenced": false,
+  "current_source_header_flfrcsap_referenced": false,
+  "exact_research_source_blobs": {
+    "HunterSurveyRunner.kt": "ffe1430cdd731f6a997c3cc23c30e0ba8b86d8a1",
+    "HunterTargetOutcomeReceipt.kt": "9b7a8d2f9b016a6f1195099a3bf12e61fca39288",
+    "TessFitsLightCurveEngine.kt": "43eb0af55c906f971b8fb54661d3759a6c3fb89a"
+  },
+  "four_public_original_products": [
+    {
+      "actual_receipt_exact_row_parity": true,
+      "counts": {
+        "bit_16384": 0,
+        "bit_16384_with_other_bits": 0,
+        "fits_rows": 39335,
+        "invalid_error_after_parser": 0,
+        "measured_rows": 29426,
+        "only_bit_16384": 0,
+        "parser_survivors": 29426,
+        "quality_nonzero": 9909,
+        "quality_zero": 29426,
+        "quality_zero_invalid_time_or_flux": 0,
+        "retained_detrended": 3272
+      },
+      "exact_measured_cadence_order_digest": "5ebe64ec6a7cc588d33519cd0b9d01cdb8cf0043aa32ededa946ff1cdd37f1d0",
+      "exact_ordered_receipt_digest_parity": true,
+      "exact_parser_cadence_order_digest": "5ebe64ec6a7cc588d33519cd0b9d01cdb8cf0043aa32ededa946ff1cdd37f1d0",
+      "header_context": {
+        "CROWDSAP": {
+          "aperture": null,
+          "light_curve": "0.88142329",
+          "primary": null
+        },
+        "FLFRCSAP": {
+          "aperture": null,
+          "light_curve": "0.79740655",
+          "primary": null
+        },
+        "TESSMAG": {
+          "aperture": null,
+          "light_curve": null,
+          "primary": "10.91269970"
+        }
+      },
+      "independent_scalar_quality_parity": true,
+      "no_aperture_certification": true,
+      "product_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "quality_bit_counts_nonexclusive": {
+        "128": 397,
+        "16": 1,
+        "32": 36,
+        "32768": 967,
+        "4": 4,
+        "4096": 7497,
+        "8": 1020
+      },
+      "raw_quality_word_sha256": "64e28d552cae6751f8f0844aca22a3626f29670eccd48d04c457e142845623de",
+      "receipt_has_individual_raw_quality_counts": false,
+      "sector": 97
+    },
+    {
+      "actual_receipt_exact_row_parity": true,
+      "counts": {
+        "bit_16384": 0,
+        "bit_16384_with_other_bits": 0,
+        "fits_rows": 41332,
+        "invalid_error_after_parser": 0,
+        "measured_rows": 25802,
+        "only_bit_16384": 0,
+        "parser_survivors": 25802,
+        "quality_nonzero": 15530,
+        "quality_zero": 25802,
+        "quality_zero_invalid_time_or_flux": 0,
+        "retained_detrended": 3227
+      },
+      "exact_measured_cadence_order_digest": "5c63114860a21d5c3de03fcd0072ecdd792c22288bb4b9ce022f95b5bc1541c5",
+      "exact_ordered_receipt_digest_parity": true,
+      "exact_parser_cadence_order_digest": "5c63114860a21d5c3de03fcd0072ecdd792c22288bb4b9ce022f95b5bc1541c5",
+      "header_context": {
+        "CROWDSAP": {
+          "aperture": null,
+          "light_curve": "0.82402200",
+          "primary": null
+        },
+        "FLFRCSAP": {
+          "aperture": null,
+          "light_curve": "0.77852798",
+          "primary": null
+        },
+        "TESSMAG": {
+          "aperture": null,
+          "light_curve": null,
+          "primary": "10.91269970"
+        }
+      },
+      "independent_scalar_quality_parity": true,
+      "no_aperture_certification": true,
+      "product_sha256": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "quality_bit_counts_nonexclusive": {
+        "128": 88,
+        "16": 1,
+        "32": 41,
+        "32768": 672,
+        "4": 9,
+        "4096": 13683,
+        "8": 1055
+      },
+      "raw_quality_word_sha256": "7e54913ed80ab993725019003df9a0533a7981978427da6edfd98cc73f0bc88f",
+      "receipt_has_individual_raw_quality_counts": false,
+      "sector": 98
+    },
+    {
+      "actual_receipt_exact_row_parity": true,
+      "counts": {
+        "bit_16384": 1251,
+        "bit_16384_with_other_bits": 98,
+        "fits_rows": 39335,
+        "invalid_error_after_parser": 0,
+        "measured_rows": 30304,
+        "only_bit_16384": 1153,
+        "parser_survivors": 30304,
+        "quality_nonzero": 9031,
+        "quality_zero": 30304,
+        "quality_zero_invalid_time_or_flux": 0,
+        "retained_detrended": 30304
+      },
+      "exact_measured_cadence_order_digest": "e4afbcff7c680e878882729ca26c9db9e8b04784c5ddf9584be23d8de7b752aa",
+      "exact_ordered_receipt_digest_parity": true,
+      "exact_parser_cadence_order_digest": "e4afbcff7c680e878882729ca26c9db9e8b04784c5ddf9584be23d8de7b752aa",
+      "header_context": {
+        "CROWDSAP": {
+          "aperture": null,
+          "light_curve": "0.98200625",
+          "primary": null
+        },
+        "FLFRCSAP": {
+          "aperture": null,
+          "light_curve": "0.90479195",
+          "primary": null
+        },
+        "TESSMAG": {
+          "aperture": null,
+          "light_curve": null,
+          "primary": "10.49810028"
+        }
+      },
+      "independent_scalar_quality_parity": true,
+      "no_aperture_certification": true,
+      "product_sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "quality_bit_counts_nonexclusive": {
+        "128": 397,
+        "16": 171,
+        "16384": 1251,
+        "32": 36,
+        "32768": 5,
+        "4": 4,
+        "4096": 6258,
+        "8": 1020
+      },
+      "raw_quality_word_sha256": "09ac0f79e3643516c0d664e6240911c46c0e04d1d114679102ff614653d17fc4",
+      "receipt_has_individual_raw_quality_counts": false,
+      "sector": 97
+    },
+    {
+      "actual_receipt_exact_row_parity": true,
+      "counts": {
+        "bit_16384": 0,
+        "bit_16384_with_other_bits": 0,
+        "fits_rows": 41332,
+        "invalid_error_after_parser": 0,
+        "measured_rows": 28918,
+        "only_bit_16384": 0,
+        "parser_survivors": 28918,
+        "quality_nonzero": 12414,
+        "quality_zero": 28918,
+        "quality_zero_invalid_time_or_flux": 0,
+        "retained_detrended": 28918
+      },
+      "exact_measured_cadence_order_digest": "ecb8e3af7c0ea0d37a6c9a1d782fcb4801bbe13bbeb8e288fb66be39486b6ffc",
+      "exact_ordered_receipt_digest_parity": true,
+      "exact_parser_cadence_order_digest": "ecb8e3af7c0ea0d37a6c9a1d782fcb4801bbe13bbeb8e288fb66be39486b6ffc",
+      "header_context": {
+        "CROWDSAP": {
+          "aperture": null,
+          "light_curve": "0.98396045",
+          "primary": null
+        },
+        "FLFRCSAP": {
+          "aperture": null,
+          "light_curve": "0.90744913",
+          "primary": null
+        },
+        "TESSMAG": {
+          "aperture": null,
+          "light_curve": null,
+          "primary": "10.49810028"
+        }
+      },
+      "independent_scalar_quality_parity": true,
+      "no_aperture_certification": true,
+      "product_sha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "quality_bit_counts_nonexclusive": {
+        "128": 88,
+        "16": 1,
+        "32": 41,
+        "32768": 844,
+        "4": 9,
+        "4096": 10395,
+        "8": 1055
+      },
+      "raw_quality_word_sha256": "8f5686587849a698bbf9633725eb1f2a5880e020b3fcc228784ec832f23c70dc",
+      "receipt_has_individual_raw_quality_counts": false,
+      "sector": 98
+    }
+  ],
+  "new_photometry_downloads": 0,
+  "plan_sha256": "d42efb8b9f0b11332f29d9bd946493453374a31a1676955ef873c8c2db7a019d",
+  "protected_access": false,
+  "raw_quality_counts_not_in_terminal_receipt": true,
+  "scope": "Two pre-existing authorized public regression targets only, four original LC FITS and actual Kotlin terminal receipt. No new photometry downloads, protected roster or selected weak-target access.",
+  "strict_all_nonzero_quality_rejected": true,
+  "totals": {
+    "bit_16384": 1251,
+    "bit_16384_with_other_bits": 98,
+    "fits_rows": 161334,
+    "invalid_error_after_parser": 0,
+    "measured_rows": 114450,
+    "only_bit_16384": 1153,
+    "parser_survivors": 114450,
+    "quality_nonzero": 46884,
+    "quality_zero": 114450,
+    "quality_zero_invalid_time_or_flux": 0,
+    "retained_detrended": 65721
+  },
+  "weak_host_photometry_access": false
+}

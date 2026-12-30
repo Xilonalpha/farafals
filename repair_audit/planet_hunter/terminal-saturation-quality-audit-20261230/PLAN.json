@@ -1,0 +1,20 @@
+{
+  "official_quality_flag_source": "https://heasarc.gsfc.nasa.gov/docs/tess/telescope_information.html",
+  "research_head": "21ee376523c34e855a5753ec2ddccc6570c0c41a",
+  "rule": "Pin current research source blobs and public archive hashes. Independently parse original FITS QUALITY including bit value 16384; reproduce raw parser survivors and measured rows separately. Report rejection reasons/non-exclusive flag counts and whether current receipt records them. Inspect CROWDSAP, FLFRCSAP and TESSMAG header fields as conditional context only; no aperture certification or threshold changes. Public regression cases are not saturated weak cohort or calibration controls. Rebuild exact producer cadence order digest from raw admitted TIME and CADENCENO and compare persisted Kotlin receipt; preserve raw integer quality word digest.",
+  "scope": "Two pre-existing authorized public regression targets only, four original LC FITS and actual Kotlin terminal receipt. No new photometry downloads, protected roster or selected weak-target access.",
+  "source_blobs": {
+    "HunterSurveyRunner.kt": "ffe1430cdd731f6a997c3cc23c30e0ba8b86d8a1",
+    "HunterTargetOutcomeReceipt.kt": "9b7a8d2f9b016a6f1195099a3bf12e61fca39288",
+    "TessFitsLightCurveEngine.kt": "43eb0af55c906f971b8fb54661d3759a6c3fb89a"
+  },
+  "sources": {
+    "audit_sap_depth.py": "0dfc03840cc9848a7ad7a39a22b9263382cbe3583ff48532fda9f3940166a505",
+    "public-terminal-231717326-52347294161.zip": "cec3f599f28d527463127e935f89907997e77f823d65b83a046ec22ea2673a32",
+    "public-terminal-259377017-52355857752.zip": "4bf4a64596436808c388661d3135554506e96690c2e037f8b955f7fdbf933675",
+    "terminal-actual-new-custody/new-52810766364.zip": "2b28d78426baeb05020261c56c38c67fcec54f0e7318a282e8c5cc728bb8e76d",
+    "terminal-coherent-template-replay/HunterSurveyRunner.kt": "3a3cefb3831c0524652b357edaa16a76a52b29e98691b534c2219a6528e995bc",
+    "terminal-mono-capture/TessFitsLightCurveEngine.kt": "5560b4481f4deaeea840a14c433e62306c6093e281dab2cc29ca51f496c46701",
+    "terminal-transition-binding/HunterTargetOutcomeReceipt.kt": "cc8cc5f41554c51fb70f9ae823812bfb808019a360d546466ab74d9b9d9139f3"
+  }
+}
