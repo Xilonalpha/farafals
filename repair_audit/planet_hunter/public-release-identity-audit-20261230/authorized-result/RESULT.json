@@ -1,0 +1,51 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "astrometry": {
+    "bytes": 24344,
+    "exact_previous_raw_bytes": true,
+    "expected_ID_count": 23,
+    "fields": 31,
+    "http": 200,
+    "provider_completeness": false,
+    "query_echo_exact": true,
+    "query_sha256": "59315e9287e9ad1d47b1fc6bef74830be50f8add533bc382e904a576d201b3ba",
+    "query_status": [
+      "OK",
+      "OVERFLOW"
+    ],
+    "raw_sha256": "926f58c669d4fe5d6fdcdb1bd2f3cb62ea3fffed6a70c134d97619a12f6eb031",
+    "rows": 23,
+    "seconds": 8.898176,
+    "set_match": true,
+    "sqlite_parity": true
+  },
+  "bridge_count": {
+    "admissible_to_enumerate": false,
+    "bytes": 1638,
+    "fields": 1,
+    "http": 200,
+    "provider_complete": false,
+    "query_echo_exact": true,
+    "query_sha256": "e377b3a5142020fb79838d79e2bd110e3c6a34f0a922156f7f1d7e0229a6c25c",
+    "query_status": [
+      "OK",
+      "OVERFLOW"
+    ],
+    "raw_sha256": "e680f6b4c4d58198d95b6fbccf24b273deb3d536f3cf4a0641f01b428d42e6c6",
+    "reason": "OVERFLOW despite HTTP 200 and numeric count; frozen budget disallows enumeration",
+    "reported_count": 23,
+    "row_query_executed": false,
+    "rows": 1,
+    "seconds": 1.825417
+  },
+  "bridge_pairs_certified": 0,
+  "certified_independent_nulls": 0,
+  "photometry_downloads": 0,
+  "physical_identity_certified": 0,
+  "plan_sha256": "1539314711c6a19f7454b930f265239c2eb48a12966c208e7d3794c3490b0c0a",
+  "protected_access": false,
+  "requests": 2,
+  "scientific_eligible_hosts": 0
+}
