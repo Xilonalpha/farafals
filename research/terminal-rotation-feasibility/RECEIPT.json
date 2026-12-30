@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "A_noiseAmplitudePpm": 386.5731755568456,
+      "A_noiseCorrelationDays": 0.0019816784497603407,
+      "A_noiseJitterPpm": 118.30070673667325,
+      "B_sector": 11,
+      "case": 0,
+      "dataset": 0,
+      "excluded_primary_and_catalogue": 786,
+      "rows": 10914
+    },
+    {
+      "A_noiseAmplitudePpm": 387.53901985724445,
+      "A_noiseCorrelationDays": 0.0019816784497603407,
+      "A_noiseJitterPpm": 118.31119115834143,
+      "B_sector": 11,
+      "case": 1,
+      "dataset": 0,
+      "excluded_primary_and_catalogue": 789,
+      "rows": 10911
+    },
+    {
+      "A_noiseAmplitudePpm": 292.921730484813,
+      "A_noiseCorrelationDays": 0.03528216983063463,
+      "A_noiseJitterPpm": 0.0,
+      "B_sector": 98,
+      "case": 2,
+      "dataset": 1,
+      "excluded_primary_and_catalogue": 3523,
+      "rows": 25395
+    },
+    {
+      "A_noiseAmplitudePpm": 302.60318937645883,
+      "A_noiseCorrelationDays": 0.038278358659064864,
+      "A_noiseJitterPpm": 0.0,
+      "B_sector": 98,
+      "case": 3,
+      "dataset": 1,
+      "excluded_primary_and_catalogue": 1048,
+      "rows": 27870
+    },
+    {
+      "A_noiseAmplitudePpm": 303.47265591786066,
+      "A_noiseCorrelationDays": 0.03761560162505893,
+      "A_noiseJitterPpm": 0.0,
+      "B_sector": 98,
+      "case": 4,
+      "dataset": 1,
+      "excluded_primary_and_catalogue": 1013,
+      "rows": 27905
+    }
+  ],
+  "input_sha256": "62e7e51fa11e88b1a3d40de8b43e38fbd1c381b320236b058733157e84365bea",
+  "pins": {
+    "audit_grouped_b_covariance.py": "f5ef24ca58875f3e3f0d0629941de093166185320b29c9a89c03e1556c24c4cd",
+    "terminal-joint-catalog-condition/KNOWN.tsv": "d3a77634d06ebe66ec3078c63a43f333188bc1ecc90101033c612ef5197332b1",
+    "terminal-joint-stack-reconstruction/KOTLIN.jsonl": "ac740e76ada803c861a2b0005140d5be7bf7cb863154cad9dba369fa75548b10",
+    "terminal-joint-stack-reconstruction/LOCAL_EXPECTED.json": "b72bba1d487b00ea880299ee7049032c7a4c2c18dc66ee092583160feabf2dff",
+    "terminal-pooled-gls-reconstruction/LOCAL_INPUT.bin": "86e2c357d810358196e59bb619792246dafbdb582d91bce73817fcc4889c6ceb"
+  }
+}
