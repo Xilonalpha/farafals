@@ -1,0 +1,12 @@
+{
+  "body_bytes": 387895,
+  "complete_exact_tic_matches": 6406,
+  "elapsed_s": 56.938952,
+  "headers_sha256": "cb5eb6113c948a95f60569f277955752d75d2ccf5af2cbbea0480110e0655580",
+  "http_status": 200,
+  "no_retries": true,
+  "plan_sha256": "2935600b8b06bdf4d25ecd52ec32326d88111432389d249da7e34e2db009fc72",
+  "request_count": 1,
+  "request_scope": "entire public paired host frame, no protected roster read or transmitted",
+  "response_sha256": "d35827a6359fd34bd0bdf18a5dc05bbcabb932b4f8d3adf2c0042d0ab5b58e42"
+}

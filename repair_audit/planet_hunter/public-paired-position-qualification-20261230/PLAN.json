@@ -1,0 +1,30 @@
+{
+  "rule": "Use only authenticated full public 2-minute planned target lists; freeze complete 6406 unique TIC roster before any positional or catalogue filtering. Compare exact detector assignments and nominal coordinate consistency; report nearest planned neighbours only, not a complete Gaia neighbourhood. Radius 21/42/60 arcsec descriptive, not new thresholds. Do not select or replace targets based on results. No outward request in this stage.",
+  "scope": "All 6406 publicly derived hosts and 14869 exact pairs, position and planned-neighbour audit; no protected roster read, no photometry",
+  "sources": {
+    "public-early-pixel-completeness/RESULT.json": "fae61297793b2b6cdb887bdfdfed127e278181b4949ba20e3baeeca383a8feb9",
+    "public-late-multisector-precision/RESULT.json": "814a9ae6d0b1242d80246fafd3640c3da0f1af30e56e7dc5b9e6603980a4d597",
+    "public-late-multisector-precision/audit.py": "f993f7986648cbe1f9619d5f32dbfdf5c4ae720eb6089d4121ba65e4600927a5",
+    "public-paired-astronomical-qualification/LOCAL_FROZEN_WEAK_50PPM.json": "9e9faab88c819a44f633f3e8eeebce66434a8e9725c8e84684bd04f58b84f7d2",
+    "public-paired-astronomical-qualification/RESULT.json": "1dec1e53464f66c795e9ed2ffe67db125d6c96f375f17724876c26f2109d8390",
+    "public-precision-frame/analyse.py": "b63d18ba715042271ea330d7b4d995d3cdbcae616e84417b15e3f7eff2a1c315",
+    "public-precision-frame/raw/targetlist-S031.csv": "b877e6b6a11f084d8fa0295f96e23387fa857a12f26cb911abc0e79c5e73f74f",
+    "public-precision-frame/raw/targetlist-S031.json": "5d61238561b403a21ac74c5edad7ad01737c9d6f0b0467a06bb7091bddeadb4a",
+    "public-precision-frame/raw/targetlist-S032.csv": "bce2eca8d562ad7eac293b1a9d2e4de69dbd3ba7d25a2bbceae369f436c0bfcf",
+    "public-precision-frame/raw/targetlist-S032.json": "98ae70c430c1aad8c6602dc40fac3e182064eda96e3496b2500a64123e09c94a",
+    "public-precision-frame/raw/targetlist-S033.csv": "aa34e4eff87aaf58c65710f7bca57b8f53ea27c4cc3c37865b0ee7f3058294ff",
+    "public-precision-frame/raw/targetlist-S033.json": "1a186dbd3e380686c39b96d503ceb4788e19aa5caca033c3a3a608e2cb31752b",
+    "public-precision-frame/raw/targetlist-S034.csv": "3d4f8b9795e9ff2c75e222420601ec34852e12e59d38b2af719938fd7ff2ac36",
+    "public-precision-frame/raw/targetlist-S034.json": "713ee48b545940f5d0f1110f8783e143d632b4c257f3ab104660d318285280f4",
+    "public-precision-frame/raw/targetlist-S105.csv": "33c5913544446d3e52fd181c099a966c09e58a415ed2e98d750e0c507db49a69",
+    "public-precision-frame/raw/targetlist-S105.json": "b2032871ec646e4cb08e5b68a243ede67cd37a7a3fd09c0bbbc77d1e79d2b129",
+    "public-precision-frame/raw/targetlist-S106.csv": "dc8eb3f1d0777a907da6ba36e7d136bb5ed57e96b6f6eaedb049bbde3b34e14a",
+    "public-precision-frame/raw/targetlist-S106.json": "f290732ac1f21ba60cf4a76942077af28c55a633b0614ada0c3ce5e9892b5cb3",
+    "public-precision-frame/raw/targetlist-S107.csv": "b03ff304e6fc2a1353512a7aeca19afe77dde8067df6695f46af7c9bfbf2c498",
+    "public-precision-frame/raw/targetlist-S107.json": "faee2be39bbd1a8e49d322ca98d6a8373d5601c11af360df51e6ae15a8f80bdf",
+    "public-precision-frame/raw/targetlist-S108.csv": "0f9e31c61c3bf4fdc808238672bf6b81a70c55534be2598b24486ad3f8c48e3d",
+    "public-precision-frame/raw/targetlist-S108.json": "5705658daf7e0c09aff0566dc235e771e379384cc6e4c1f3cbaca5e93af41fdb",
+    "public-sector109-complete/ACQUISITION.json": "d5e7e6110766fcefc2d4b53b22988bc36309ffc55176d027a83a8153b63ad445",
+    "public-sector109-complete/planned.txt": "02319a029ebfe45cf1d5cbd520423e8efbecede35ed4121bc50b8b419a392ff9"
+  }
+}

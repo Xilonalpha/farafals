@@ -1,0 +1,9 @@
+{
+  "body": "Official public multipart/form-data file_name (public roster only)",
+  "budget": "One request; stop on HTTP 429, ambiguous timeout, any non-200 or unexpected result. No retries. Retain bytes and SHA. No photometry or protected access.",
+  "count": 6406,
+  "endpoint": "https://exofop.ipac.caltech.edu/tess/targets_resolve.php",
+  "list_sha256": "c494d04abdb06e851a0568243faf1c65a3434fef9786352c82f6139a19a3d549",
+  "scope": "COMPLETE_PUBLIC_PAIRED_LC_TP_CDPP_FRAME_6406",
+  "selection": "Entire set of 6406 distinct TIC hosts from public exact 14869 pairs before catalogue or protected overlap checks, no protected data used or read. No weak-subset or development-membership filtered query."
+}

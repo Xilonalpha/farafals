@@ -1,0 +1,59 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_nulls": 0,
+  "photometry_access": false,
+  "physical_cross_release_bridge_certified": false,
+  "protected_access": false,
+  "results": {
+    "public_S99_S100": {
+      "counts": {
+        "different_TIC_shared_dr2": 0,
+        "different_TIC_shared_dr3": 0,
+        "same_TIC_conflicting_dr2": 0,
+        "same_TIC_conflicting_dr3": 0,
+        "same_TIC_matching_dr2": 0,
+        "same_TIC_matching_dr3": 0
+      },
+      "exact_TIC_intersection": 0,
+      "public_map_rows": 5578,
+      "weak_counts": {
+        "different_TIC_shared_dr2": 0,
+        "different_TIC_shared_dr3": 0,
+        "same_TIC_conflicting_dr2": 0,
+        "same_TIC_conflicting_dr3": 0,
+        "same_TIC_matching_dr2": 0,
+        "same_TIC_matching_dr3": 0
+      },
+      "weak_exact_TIC_intersection": 0
+    },
+    "public_SB2": {
+      "counts": {
+        "different_TIC_shared_dr2": 0,
+        "different_TIC_shared_dr3": 0,
+        "same_TIC_conflicting_dr2": 0,
+        "same_TIC_conflicting_dr3": 0,
+        "same_TIC_matching_dr2": 7,
+        "same_TIC_matching_dr3": 7
+      },
+      "exact_TIC_intersection": 7,
+      "public_map_rows": 221,
+      "weak_counts": {
+        "different_TIC_shared_dr2": 0,
+        "different_TIC_shared_dr3": 0,
+        "same_TIC_conflicting_dr2": 0,
+        "same_TIC_conflicting_dr3": 0,
+        "same_TIC_matching_dr2": 0,
+        "same_TIC_matching_dr3": 0
+      },
+      "weak_exact_TIC_intersection": 0
+    }
+  },
+  "scope": "FULL_PUBLIC_MAPS_ONLY; no protected membership inference",
+  "source_hashes": [
+    "f5801b12985e94bfd90bdce356d689904b279ac16be9678fab3c40079a244dbc",
+    "8d45d30140f710f7b1d992b110e88859c95a7b56ca6c2bca6fe9e9e9d46683b0",
+    "538431c4e7e3f8f2dac7fd791261273167203864c40a5b5a75e8fa90e6458ab0"
+  ]
+}

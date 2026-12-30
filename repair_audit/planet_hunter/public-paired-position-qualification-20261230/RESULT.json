@@ -1,0 +1,117 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "all": {
+    "brighter_planned_visits": {
+      "21": 431,
+      "42": 601,
+      "60": 624
+    },
+    "hosts": 6406,
+    "nearby_planned_hosts": {
+      "21": 343,
+      "42": 462,
+      "60": 488
+    },
+    "nearby_planned_visits": {
+      "21": 916,
+      "42": 1206,
+      "60": 1263
+    },
+    "nearest_planned_neighbor_arcsec": {
+      "median": 644.7680322529948,
+      "min": 0.0
+    },
+    "nominal_cross_visit_coord_delta_arcsec": {
+      "gt_1_arcsec": 871,
+      "gt_21_arcsec": 1,
+      "max": 24.294639221663903,
+      "median": 0.2931884541492341,
+      "zero": 7018
+    },
+    "pairs": 14869,
+    "visits": 20154
+  },
+  "certified_independent_nulls": 0,
+  "complete_public_resolver_roster_count": 6406,
+  "complete_public_resolver_roster_sha256": "c494d04abdb06e851a0568243faf1c65a3434fef9786352c82f6139a19a3d549",
+  "frozen_weak_50ppm": {
+    "brighter_planned_visits": {
+      "21": 0,
+      "42": 0,
+      "60": 0
+    },
+    "hosts": 25,
+    "nearby_planned_hosts": {
+      "21": 0,
+      "42": 0,
+      "60": 0
+    },
+    "nearby_planned_visits": {
+      "21": 0,
+      "42": 0,
+      "60": 0
+    },
+    "nearest_planned_neighbor_arcsec": {
+      "median": 580.1236656775532,
+      "min": 78.0737552242874
+    },
+    "nominal_cross_visit_coord_delta_arcsec": {
+      "gt_1_arcsec": 5,
+      "gt_21_arcsec": 1,
+      "max": 24.294639221663903,
+      "median": 0.29597540862146887,
+      "zero": 28
+    },
+    "pairs": 64,
+    "visits": 82
+  },
+  "network_requests": 0,
+  "photometry_downloads": 0,
+  "physical_neighborhood_incomplete": true,
+  "plan_sha256": "0dcc530817c3a41d0a73c8db37d506629f30102e843dfafb46ef0f4ff7026f8e",
+  "position_reference_epoch_not_certified": true,
+  "protected_access": false,
+  "public_sector_rows": 140869,
+  "scope": "All 6406 publicly derived hosts and 14869 exact pairs, position and planned-neighbour audit; no protected roster read, no photometry",
+  "sector_detail": {
+    "31": {
+      "exact_paired_unique_visits": 2691,
+      "public_rows": 20000
+    },
+    "32": {
+      "exact_paired_unique_visits": 2049,
+      "public_rows": 20000
+    },
+    "33": {
+      "exact_paired_unique_visits": 1513,
+      "public_rows": 20000
+    },
+    "34": {
+      "exact_paired_unique_visits": 1242,
+      "public_rows": 20000
+    },
+    "105": {
+      "exact_paired_unique_visits": 1002,
+      "public_rows": 13000
+    },
+    "106": {
+      "exact_paired_unique_visits": 1873,
+      "public_rows": 13000
+    },
+    "107": {
+      "exact_paired_unique_visits": 2580,
+      "public_rows": 13000
+    },
+    "108": {
+      "exact_paired_unique_visits": 3390,
+      "public_rows": 10802
+    },
+    "109": {
+      "exact_paired_unique_visits": 3814,
+      "public_rows": 11067
+    }
+  },
+  "weak_bruteforce_neighbour_parity": true
+}
