@@ -1,0 +1,34 @@
+{
+  "FAP": null,
+  "archived_occurrences": 5,
+  "calibrationEligible": false,
+  "cases": [
+    {
+      "archived_grid_sha256": "865892e2c7844bfc30dfe83d554d9684469b8a461459bd508b0b961117bf0a18",
+      "dataset": 0,
+      "finite_templates": 3072,
+      "frequencies": 6,
+      "max_independent_signed_error": 0.0,
+      "max_signed": 5.62806351963036,
+      "min_signed": -3.8631769766626127,
+      "ordered_trace_sha256": "5c32549bfe578088380f5b1921e6b92333faae21eed88f63487ad89f9cb27ce5",
+      "positive_templates": 1355,
+      "visited_templates": 3072
+    },
+    {
+      "archived_grid_sha256": "7baaa5cdbf9f9e4302cbbdf84ec4abd27f1057c0ab3a36ee100869162093ff7f",
+      "dataset": 1,
+      "finite_templates": 12800,
+      "frequencies": 25,
+      "max_independent_signed_error": 0.0,
+      "max_signed": 45.82743462221212,
+      "min_signed": -4.553823411160189,
+      "ordered_trace_sha256": "ebeaff2a802bf2040ddde1adcdc41664c8a940c0e6ac768e0a26a4bd42a9ad6b",
+      "positive_templates": 3954,
+      "visited_templates": 12800
+    }
+  ],
+  "old_nomination_unchanged": true,
+  "scope": "A_ONLY_FULL_COHERENT_SIGNED_TEMPLATE_CUSTODY_NOT_CALIBRATION",
+  "visited_templates": 15872
+}

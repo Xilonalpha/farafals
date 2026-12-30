@@ -2231,6 +2231,15 @@ internal class HunterSurveyRunner @Inject constructor(
                             else shadow.evaluatedFiniteInformationTemplates>0L&&
                                 shadow.nonrepresentableInformationTemplates==0L&&
                                 shadow.maximumConditionalWhiteGain?.isFinite()==true)
+                    researchGrid?.templateEvidence?.let { ev ->
+                        nomination.put("orderedTemplateResearchEvidence",JSONObject()
+                            .put("scope","COHERENT_A_ONLY_SIGNED_TEMPLATE_CUSTODY_NOT_CALIBRATION")
+                            .put("visited",ev.visited).put("structurallyUnavailable",ev.structurallyUnavailable)
+                            .put("finite",ev.finite).put("nonrepresentable",ev.nonrepresentable)
+                            .put("positive",ev.positive).put("orderedSha256",ev.orderedSha256)
+                            .put("minSigned",ev.minSigned?:JSONObject.NULL).put("maxSigned",ev.maxSigned?:JSONObject.NULL)
+                            .put("recordBytes",37).put("calibrationEligible",false))
+                    }
                     val box = shadow.best
                     if (box != null) {
                         val period = box.periodDays
