@@ -2845,8 +2845,11 @@ internal class HunterSurveyRunner @Inject constructor(
             state.checkActive()
             currentCoroutineContext().ensureActive()
             val one = photometry(product, state, HunterDownloadProduct.FITS_A, nativeSampling = true)
-            if (one.data.first().btjd <= previousEnd || !hashes.add(one.digest))
+            if (one.data.first().btjd <= previousEnd || !hashes.add(one.digest)) {
+                if(state.researchCapture!=null)state.analysisTrace.note("MONO_SCREEN","SCREEN_INCOMPLETE_OVERLAPPING",
+                    HunterMonoReceipt.researchScreenDetail(products.size,receipts,events,false),0)
                 return Search(HunterStatus.of(Kind.OVERLAPPING))
+            }
             previousEnd = one.data.last().btjd
             val productReceipt = Group(listOf(SectorData(product, one))).receipt().getJSONObject(0)
             receipts.put(productReceipt)
@@ -2875,7 +2878,9 @@ internal class HunterSurveyRunner @Inject constructor(
             .put("periodDays",JSONObject.NULL).put("physicalOrbitStatus", "NOT_INFERRED_FROM_ONE_SCREEN_DIP").put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
             .put("fppStatus","UNAVAILABLE_NOT_ESTIMATED").put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED")
             .put("coverage","SELECTED_PRODUCTS_ONLY").put("reviewedAt",System.currentTimeMillis())
-        state.analysisTrace.note("MONO_SCREEN","SCREEN_RETURNED",JSONObject().put("returnedProducts",receipts.length()).put("candidateDips",events.length()),0)
+        val screenDetail=if(state.researchCapture!=null)HunterMonoReceipt.researchScreenDetail(products.size,receipts,events,true)
+            else JSONObject().put("returnedProducts",receipts.length()).put("candidateDips",events.length())
+        state.analysisTrace.note("MONO_SCREEN","SCREEN_RETURNED",screenDetail,0)
         return Search(HunterStatus.of(if (events.length() == 1) Kind.MONO_SCREEN_REVIEW else Kind.MONO_SCREEN_UNRESOLVED),
             monoScreen = trace)
     }
