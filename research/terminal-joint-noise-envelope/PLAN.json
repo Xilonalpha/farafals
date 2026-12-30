@@ -1,0 +1,9 @@
+{
+ "scope":"CONDITIONAL_COMMON_DEPTH_UNCERTAINTY_ENVELOPE_NOT_FAP",
+ "parent":"1c36d99e0617de36ab3d2e2ebee52412998bae0f",
+ "source_A_sha256":"b5f3b4674690095624a0428ffbd2a5a18a128516a5adddd235043be72b62b3cc",
+ "source_AB_sha256":"71772c2f947f2b11e09df6841f0cfc2355a3c971bce619a175561f97b9b9ef17",
+ "primary_reference":"https://ntrs.nasa.gov/citations/20180001990",
+ "rule":"All 297 same-route primary-only A/B model instances, 294 distinct geometries/model inputs; no B fitting or selection. Existing signed depth/error per section. Compute diagnostic inverse-variance weighted common depth and conditional standardization under rho=0 and rho=+1 (worst-case positive weights), and exact critical rho at which pooled positive standardized contrast exceeds best positive component. Analyze all instances and deduplicated same geometry/model separately; actual repeat/morphology-pass counts separate. No treating marginal covariance as actual cross-section covariance, no probability, score combination or promotion in Hunter. Compare Kotlin numeric implementation with independent exact rational inequality and high-precision decimal computation; both deterministic executions agree.",
+ "limits":"This is a fixed-clock conditional evidence envelope; preselection, uncertainty of model and global null joint law remain unresolved. Best component is a retrospective benchmark, not a selection rule."
+}
