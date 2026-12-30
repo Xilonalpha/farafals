@@ -1,0 +1,58 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "archived_and_reconstructed_group_status": "NOT_ALL_FAVOR_HARMONIC",
+  "archived_receipt_sha256": {
+    "exact-app-cumulative-replay/new.zip": "a6a09d246c470095f50d2938fc2a02b1ba2e6c5f8249a5928e29681d2157d2cd",
+    "exact-app-residual-success.zip": "bc0db68480932b646fc59e17576a32fa2a4c9e5114933dcf441e4acb1f3e0918",
+    "public-terminal-259377017-52355857752.zip": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5"
+  },
+  "certified_independent_nulls": 0,
+  "compiled_original_source_git_blob": "dc6f6ccca4bd7c3c3494deb8f9c8ad6dd0a1cca3",
+  "distinct_physical_FITS_pairs": 1,
+  "exact_binary64_metrics_total": 8,
+  "exact_writer_builds": 2,
+  "fixed_A_clock_no_B_optimization": true,
+  "host_only_writer_builds": 1,
+  "in_transit_total": 661,
+  "kotlin_output_sha256": "5644b0215e883b4f4ab92edbbd739bd9e2597a02a1247a362906f3f1882b07a4",
+  "local_input_sha256": "23d35e540191e81db2f1c972f1c88ad16d8561b6ae26a0b6026a0e65e271b2f9",
+  "receipt_occurrences": 3,
+  "rows_total": 59222,
+  "same_exact_blob_at_two_writer_commits": true,
+  "scope": "ONE_PUBLIC_FIXED_A_CLOCK_HARMONIC_REVIEW_RECONSTRUCTED_NOT_FULL_FAMILY_OR_FAP",
+  "sides": [
+    {
+      "exact_binary64_metrics": 4,
+      "harmonic_minus_box_white_log_likelihood": -961.7928619453342,
+      "in_transit_count": 331,
+      "independent_absolute_differences": {
+        "boxConditionalWhiteErrorPpm": 2.842170943040401e-14,
+        "boxDepthPpm": 2.7284841053187847e-12,
+        "harmonicAmplitudePpm": 3.410605131648481e-13,
+        "harmonicMinusBoxWhiteLogLikelihood": 1.9281287677586079e-10
+      },
+      "rows": 30304,
+      "side": "A"
+    },
+    {
+      "exact_binary64_metrics": 4,
+      "harmonic_minus_box_white_log_likelihood": -782.6096243162465,
+      "in_transit_count": 330,
+      "independent_absolute_differences": {
+        "boxConditionalWhiteErrorPpm": 1.4210854715202004e-14,
+        "boxDepthPpm": 3.183231456205249e-12,
+        "harmonicAmplitudePpm": 1.8474111129762605e-13,
+        "harmonicMinusBoxWhiteLogLikelihood": 1.0186340659856796e-10
+      },
+      "rows": 28918,
+      "side": "B"
+    }
+  ],
+  "source_archive_sha256": {
+    "exact-app-cumulative-replay/new.zip": "723c99ba0769ed1339a648472335999b550783b6f26a593fff28cb3c057d0d18",
+    "exact-app-residual-success.zip": "44c80870a5fd78a5dc51c625227742ae1be07ba5868339d0a071fa4f8ff882e0",
+    "public-terminal-259377017-52355857752.zip": "4bf4a64596436808c388661d3135554506e96690c2e037f8b955f7fdbf933675"
+  }
+}
