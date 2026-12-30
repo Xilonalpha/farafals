@@ -1,0 +1,102 @@
+{
+  "DR3_same_source_bridge_verified_count": 0,
+  "DR4_KIC_matches": 1186,
+  "DR4_KIC_unmatched": 3,
+  "FAP": null,
+  "FITS_checksum_present": false,
+  "FPP": null,
+  "NFPP": null,
+  "actual_TESS_aperture_PRF_verified_count": 0,
+  "angular_distance_arcsec": {
+    "count": 1186,
+    "maximum": 2.780681209635209,
+    "median": 0.09859863857491391,
+    "minimum": 0.0029757034866513027,
+    "positive": 1186,
+    "zero": 0
+  },
+  "catalog_bytes": 97974720,
+  "catalog_rows": 197877,
+  "certified_nulls": 0,
+  "cohort_released_for_FITS": false,
+  "gaia_planet_status": {
+    "candidate": 2,
+    "none": 1184
+  },
+  "hosts": 1189,
+  "independent_CFITSIO_matches": {
+    "ang_dist": 197877,
+    "contamination_20arcsec": 197877,
+    "dec": 197877,
+    "kepid": 197877,
+    "parallax": 197877,
+    "pmdec": 197877,
+    "pmra": 197877,
+    "ra": 197877,
+    "ruwe": 197877,
+    "source_id": 197877
+  },
+  "match_methods": {
+    "magsep": 1186
+  },
+  "nasa_planet_status": {
+    "none": 1186
+  },
+  "non_single_star_flags": {
+    "astrometric": 159,
+    "eclipsing": 0,
+    "nonzero_any": 284,
+    "resolved": 127,
+    "spectroscopic": 13
+  },
+  "photometry_downloads": 0,
+  "plan_sha256": "5ba658159db704b40406fe6dcac0e300b2b6ad88436f947ca5d5080b5f8acc15",
+  "protected_data_accessed": false,
+  "proxy_contamination_G_flux": {
+    "1": {
+      "count": 1178,
+      "maximum": 0.7823878001523393,
+      "median": 0.0,
+      "minimum": 0.0,
+      "positive": 137,
+      "zero": 1041
+    },
+    "20": {
+      "count": 1186,
+      "maximum": 0.9885324877251186,
+      "median": 0.23672052747147299,
+      "minimum": 0.0,
+      "positive": 1135,
+      "zero": 51
+    },
+    "4": {
+      "count": 1186,
+      "maximum": 0.8519116261384774,
+      "median": 0.0,
+      "minimum": 0.0,
+      "positive": 340,
+      "zero": 846
+    }
+  },
+  "scope": "DR4_PUBLIC_KIC_SOURCE_METADATA_ONLY_NOT_DR3_PROTOCOL_REPLACEMENT",
+  "source_covariance_available": false,
+  "status": {
+    "both_finite_proper_motion": 1123,
+    "finite_G": 1186,
+    "finite_parallax": 1123,
+    "finite_position": 1186,
+    "proper_motion_corrected": 1186,
+    "vari_summary_available": 1039
+  },
+  "targeted_outbound_requests": 0,
+  "unique_Gaia_DR4_count": 197877,
+  "unique_KIC_count": 197877,
+  "variability_table_flags": {
+    "classifier_result": 527,
+    "flaring_star": 7,
+    "long_period_variable": 5,
+    "rotation_modulation": 834,
+    "short_timescale": 27,
+    "yso": 2
+  }
+}

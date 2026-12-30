@@ -1,0 +1,23 @@
+{
+  "DR3": {
+    "headers_sha256": "def58ad303a005ccef02e09db60370c22f7edca8b4337f0373b90318d42d423d",
+    "retried": false,
+    "status": 403,
+    "url": "https://zenodo.org/records/14774100/files/GodoyRivera25_TableA1.csv?download=1"
+  },
+  "DR4": {
+    "GET_headers_sha256": "ea1f5bb8bac780c9d2f78a4013fa2a16ea17f1ca1c5f645c57c1fa1d44dc4dc5",
+    "GET_status": 200,
+    "HEAD_headers_sha256": "8b084d67ea39f7ccfdf0770343adedc3f29aa22a96e79e77afe74d8ce2489ba8",
+    "HEAD_status": 200,
+    "bytes": 97974720,
+    "etag": "6b123434-5d6f9c0",
+    "last_modified": "2026-12-04T03:32:04Z",
+    "published_checksum_available": false,
+    "sha256": "49d8a44c7a97a274e63f0ba0a16303905e1de056b09202b6ad108ce9f117364f",
+    "url": "https://users.flatironinstitute.org/~mbedell/gaia-kepler/kepler_dr4_1to1.fits"
+  },
+  "private_ids_sent": 0,
+  "protected_data_accessed": false,
+  "scope": "COMPLETE_PUBLIC_ASTROMETRIC_CATALOGS_NO_OUTBOUND_IDS"
+}
