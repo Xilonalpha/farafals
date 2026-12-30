@@ -1,0 +1,1012 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "K2_three_candidate_nominal_periods": {
+    "centers": {
+      "counts": {
+        "archived_standard_grid_contains_period": 1,
+        "period_above_optimistic_raw_span_cap": 2,
+        "residual_4_4_any_phase": 1,
+        "residual_4_4_each_requirement_possible": 1,
+        "residual_4_4_full_phase_measure": 0,
+        "residual_4_4_individual_possible_but_joint_empty": 0,
+        "residual_4_4_positive_phase_measure": 1,
+        "residual_split_4_2_2_any_phase": 1,
+        "residual_split_4_2_2_each_requirement_possible": 1,
+        "residual_split_4_2_2_full_phase_measure": 0,
+        "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+        "residual_split_4_2_2_positive_phase_measure": 1,
+        "residual_split_reduces_phase_measure": 0,
+        "residual_split_removes_all_phases": 0,
+        "standard_3_3_any_phase": 1,
+        "standard_3_3_each_requirement_possible": 1,
+        "standard_3_3_full_phase_measure": 1,
+        "standard_3_3_individual_possible_but_joint_empty": 0,
+        "standard_3_3_positive_phase_measure": 1,
+        "standard_grid_above_but_optimistic_joint_possible": 0,
+        "standard_grid_in_but_joint_empty": 0,
+        "targets": 3
+      },
+      "mean_phase_fraction": {
+        "residual_4_4": 0.1247618486380958,
+        "residual_split_4_2_2": 0.1247618486380958,
+        "standard_3_3": 0.3333333333333333
+      },
+      "mean_phase_fraction_exact": {
+        "residual_4_4": "4414928823479/35386850000000",
+        "residual_split_4_2_2": "4414928823479/35386850000000",
+        "standard_3_3": "1/3"
+      }
+    },
+    "max_support": {
+      "counts": {
+        "archived_standard_grid_contains_period": 1,
+        "period_above_optimistic_raw_span_cap": 2,
+        "residual_4_4_any_phase": 1,
+        "residual_4_4_each_requirement_possible": 1,
+        "residual_4_4_full_phase_measure": 0,
+        "residual_4_4_individual_possible_but_joint_empty": 0,
+        "residual_4_4_positive_phase_measure": 1,
+        "residual_split_4_2_2_any_phase": 1,
+        "residual_split_4_2_2_each_requirement_possible": 1,
+        "residual_split_4_2_2_full_phase_measure": 0,
+        "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+        "residual_split_4_2_2_positive_phase_measure": 1,
+        "residual_split_reduces_phase_measure": 0,
+        "residual_split_removes_all_phases": 0,
+        "standard_3_3_any_phase": 1,
+        "standard_3_3_each_requirement_possible": 1,
+        "standard_3_3_full_phase_measure": 1,
+        "standard_3_3_individual_possible_but_joint_empty": 0,
+        "standard_3_3_positive_phase_measure": 1,
+        "standard_grid_above_but_optimistic_joint_possible": 0,
+        "standard_grid_in_but_joint_empty": 0,
+        "targets": 3
+      },
+      "mean_phase_fraction": {
+        "residual_4_4": 0.20809518197142912,
+        "residual_split_4_2_2": 0.20809518197142912,
+        "standard_3_3": 0.3333333333333333
+      },
+      "mean_phase_fraction_exact": {
+        "residual_4_4": "22091498970437/106160550000000",
+        "residual_split_4_2_2": "22091498970437/106160550000000",
+        "standard_3_3": "1/3"
+      }
+    },
+    "published_duration": {
+      "counts": {
+        "archived_standard_grid_contains_period": 1,
+        "period_above_optimistic_raw_span_cap": 2,
+        "residual_4_4_any_phase": 1,
+        "residual_4_4_each_requirement_possible": 1,
+        "residual_4_4_full_phase_measure": 0,
+        "residual_4_4_individual_possible_but_joint_empty": 0,
+        "residual_4_4_positive_phase_measure": 1,
+        "residual_split_4_2_2_any_phase": 1,
+        "residual_split_4_2_2_each_requirement_possible": 1,
+        "residual_split_4_2_2_full_phase_measure": 0,
+        "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+        "residual_split_4_2_2_positive_phase_measure": 1,
+        "residual_split_reduces_phase_measure": 0,
+        "residual_split_removes_all_phases": 0,
+        "standard_3_3_any_phase": 1,
+        "standard_3_3_each_requirement_possible": 1,
+        "standard_3_3_full_phase_measure": 1,
+        "standard_3_3_individual_possible_but_joint_empty": 0,
+        "standard_3_3_positive_phase_measure": 1,
+        "standard_grid_above_but_optimistic_joint_possible": 0,
+        "standard_grid_in_but_joint_empty": 0,
+        "targets": 3
+      },
+      "mean_phase_fraction": {
+        "residual_4_4": 0.13079045342584417,
+        "residual_split_4_2_2": 0.13079045342584417,
+        "standard_3_3": 0.3333333333333333
+      },
+      "mean_phase_fraction_exact": {
+        "residual_4_4": "13884786470437/106160550000000",
+        "residual_split_4_2_2": "13884786470437/106160550000000",
+        "standard_3_3": "1/3"
+      }
+    }
+  },
+  "NFPP": null,
+  "certified_nulls": 0,
+  "periods": {
+    "0.35": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 0,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 0,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      }
+    },
+    "0.6": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      }
+    },
+    "1": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      }
+    },
+    "10": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9564,
+          "period_above_optimistic_raw_span_cap": 413,
+          "residual_4_4_any_phase": 414,
+          "residual_4_4_each_requirement_possible": 414,
+          "residual_4_4_full_phase_measure": 414,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 414,
+          "residual_split_4_2_2_any_phase": 414,
+          "residual_split_4_2_2_each_requirement_possible": 414,
+          "residual_split_4_2_2_full_phase_measure": 414,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 414,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9083,
+          "standard_3_3_each_requirement_possible": 9565,
+          "standard_3_3_full_phase_measure": 414,
+          "standard_3_3_individual_possible_but_joint_empty": 482,
+          "standard_3_3_positive_phase_measure": 9083,
+          "standard_grid_above_but_optimistic_joint_possible": 1,
+          "standard_grid_in_but_joint_empty": 482,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.04149128081779916,
+          "residual_split_4_2_2": 0.04149128081779916,
+          "standard_3_3": 0.28183183974023535
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "69/1663",
+          "residual_split_4_2_2": "69/1663",
+          "standard_3_3": "4393934526450107/15590625000000000"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9564,
+          "period_above_optimistic_raw_span_cap": 413,
+          "residual_4_4_any_phase": 414,
+          "residual_4_4_each_requirement_possible": 682,
+          "residual_4_4_full_phase_measure": 414,
+          "residual_4_4_individual_possible_but_joint_empty": 268,
+          "residual_4_4_positive_phase_measure": 414,
+          "residual_split_4_2_2_any_phase": 414,
+          "residual_split_4_2_2_each_requirement_possible": 682,
+          "residual_split_4_2_2_full_phase_measure": 414,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 268,
+          "residual_split_4_2_2_positive_phase_measure": 414,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9938,
+          "standard_3_3_each_requirement_possible": 9939,
+          "standard_3_3_full_phase_measure": 682,
+          "standard_3_3_individual_possible_but_joint_empty": 1,
+          "standard_3_3_positive_phase_measure": 9938,
+          "standard_grid_above_but_optimistic_joint_possible": 375,
+          "standard_grid_in_but_joint_empty": 1,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.04149128081779916,
+          "residual_split_4_2_2": 0.04149128081779916,
+          "standard_3_3": 0.5911581911456932
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "69/1663",
+          "residual_split_4_2_2": "69/1663",
+          "standard_3_3": "98309607187528781/166300000000000000"
+        }
+      }
+    },
+    "12": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 6865,
+          "period_above_optimistic_raw_span_cap": 3088,
+          "residual_4_4_any_phase": 414,
+          "residual_4_4_each_requirement_possible": 414,
+          "residual_4_4_full_phase_measure": 414,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 414,
+          "residual_split_4_2_2_any_phase": 414,
+          "residual_split_4_2_2_each_requirement_possible": 414,
+          "residual_split_4_2_2_full_phase_measure": 414,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 414,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 414,
+          "standard_3_3_each_requirement_possible": 6890,
+          "standard_3_3_full_phase_measure": 414,
+          "standard_3_3_individual_possible_but_joint_empty": 6476,
+          "standard_3_3_positive_phase_measure": 414,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 6451,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.04149128081779916,
+          "residual_split_4_2_2": 0.04149128081779916,
+          "standard_3_3": 0.04149128081779916
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "69/1663",
+          "residual_split_4_2_2": "69/1663",
+          "standard_3_3": "69/1663"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 6865,
+          "period_above_optimistic_raw_span_cap": 3088,
+          "residual_4_4_any_phase": 414,
+          "residual_4_4_each_requirement_possible": 414,
+          "residual_4_4_full_phase_measure": 414,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 414,
+          "residual_split_4_2_2_any_phase": 414,
+          "residual_split_4_2_2_each_requirement_possible": 414,
+          "residual_split_4_2_2_full_phase_measure": 414,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 414,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 7731,
+          "standard_3_3_each_requirement_possible": 9532,
+          "standard_3_3_full_phase_measure": 414,
+          "standard_3_3_individual_possible_but_joint_empty": 1801,
+          "standard_3_3_positive_phase_measure": 7731,
+          "standard_grid_above_but_optimistic_joint_possible": 1439,
+          "standard_grid_in_but_joint_empty": 573,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.04149128081779916,
+          "residual_split_4_2_2": 0.04149128081779916,
+          "standard_3_3": 0.149123972185929
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "69/1663",
+          "residual_split_4_2_2": "69/1663",
+          "standard_3_3": "178555079336543939/1197360000000000000"
+        }
+      }
+    },
+    "15": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 414,
+          "period_above_optimistic_raw_span_cap": 9564,
+          "residual_4_4_any_phase": 414,
+          "residual_4_4_each_requirement_possible": 414,
+          "residual_4_4_full_phase_measure": 0,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 414,
+          "residual_split_4_2_2_any_phase": 414,
+          "residual_split_4_2_2_each_requirement_possible": 414,
+          "residual_split_4_2_2_full_phase_measure": 0,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 414,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 414,
+          "standard_3_3_each_requirement_possible": 414,
+          "standard_3_3_full_phase_measure": 414,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 414,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.012920118169035828,
+          "residual_split_4_2_2": 0.012920118169035828,
+          "standard_3_3": 0.04149128081779916
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "257833878181279/19956000000000000",
+          "residual_split_4_2_2": "257833878181279/19956000000000000",
+          "standard_3_3": "69/1663"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 414,
+          "period_above_optimistic_raw_span_cap": 9564,
+          "residual_4_4_any_phase": 414,
+          "residual_4_4_each_requirement_possible": 414,
+          "residual_4_4_full_phase_measure": 0,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 414,
+          "residual_split_4_2_2_any_phase": 414,
+          "residual_split_4_2_2_each_requirement_possible": 414,
+          "residual_split_4_2_2_full_phase_measure": 0,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 414,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 892,
+          "standard_3_3_each_requirement_possible": 1901,
+          "standard_3_3_full_phase_measure": 414,
+          "standard_3_3_individual_possible_but_joint_empty": 1009,
+          "standard_3_3_positive_phase_measure": 892,
+          "standard_grid_above_but_optimistic_joint_possible": 478,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.02934621567761345,
+          "residual_split_4_2_2": 0.02934621567761345,
+          "standard_3_3": 0.04299174056177157
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "292816540031227/9978000000000000",
+          "residual_split_4_2_2": "292816540031227/9978000000000000",
+          "standard_3_3": "1787381613855653/41575000000000000"
+        }
+      }
+    },
+    "2": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      }
+    },
+    "20": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 414,
+          "period_above_optimistic_raw_span_cap": 9564,
+          "residual_4_4_any_phase": 0,
+          "residual_4_4_each_requirement_possible": 0,
+          "residual_4_4_full_phase_measure": 0,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 0,
+          "residual_split_4_2_2_any_phase": 0,
+          "residual_split_4_2_2_each_requirement_possible": 0,
+          "residual_split_4_2_2_full_phase_measure": 0,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 0,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 414,
+          "standard_3_3_each_requirement_possible": 414,
+          "standard_3_3_full_phase_measure": 0,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 414,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.0,
+          "residual_split_4_2_2": 0.0,
+          "standard_3_3": 0.02006290883122666
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "0",
+          "residual_split_4_2_2": "0",
+          "standard_3_3": "533833878181279/26608000000000000"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 414,
+          "period_above_optimistic_raw_span_cap": 9564,
+          "residual_4_4_any_phase": 0,
+          "residual_4_4_each_requirement_possible": 0,
+          "residual_4_4_full_phase_measure": 0,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 0,
+          "residual_split_4_2_2_any_phase": 0,
+          "residual_split_4_2_2_each_requirement_possible": 0,
+          "residual_split_4_2_2_full_phase_measure": 0,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 0,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 414,
+          "standard_3_3_each_requirement_possible": 414,
+          "standard_3_3_full_phase_measure": 0,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 414,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.0,
+          "residual_split_4_2_2": 0.0,
+          "standard_3_3": 0.0349774107532406
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "0",
+          "residual_split_4_2_2": "0",
+          "standard_3_3": "69800920899166949/1995600000000000000"
+        }
+      }
+    },
+    "3": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9978,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9978,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 1.0,
+          "residual_split_4_2_2": 1.0,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "1",
+          "residual_split_4_2_2": "1",
+          "standard_3_3": "1"
+        }
+      }
+    },
+    "30": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 0,
+          "period_above_optimistic_raw_span_cap": 9978,
+          "residual_4_4_any_phase": 0,
+          "residual_4_4_each_requirement_possible": 0,
+          "residual_4_4_full_phase_measure": 0,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 0,
+          "residual_split_4_2_2_any_phase": 0,
+          "residual_split_4_2_2_each_requirement_possible": 0,
+          "residual_split_4_2_2_full_phase_measure": 0,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 0,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 0,
+          "standard_3_3_each_requirement_possible": 0,
+          "standard_3_3_full_phase_measure": 0,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 0,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.0,
+          "residual_split_4_2_2": 0.0,
+          "standard_3_3": 0.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "0",
+          "residual_split_4_2_2": "0",
+          "standard_3_3": "0"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 0,
+          "period_above_optimistic_raw_span_cap": 9978,
+          "residual_4_4_any_phase": 0,
+          "residual_4_4_each_requirement_possible": 0,
+          "residual_4_4_full_phase_measure": 0,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 0,
+          "residual_split_4_2_2_any_phase": 0,
+          "residual_split_4_2_2_each_requirement_possible": 0,
+          "residual_split_4_2_2_full_phase_measure": 0,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 0,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 0,
+          "standard_3_3_each_requirement_possible": 0,
+          "standard_3_3_full_phase_measure": 0,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 0,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.0,
+          "residual_split_4_2_2": 0.0,
+          "standard_3_3": 0.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "0",
+          "residual_split_4_2_2": "0",
+          "standard_3_3": "0"
+        }
+      }
+    },
+    "5": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9565,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9565,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.9828570101125526,
+          "residual_split_4_2_2": 0.9828570101125526,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "32689824156343499/33260000000000000",
+          "residual_split_4_2_2": "32689824156343499/33260000000000000",
+          "standard_3_3": "1"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9978,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 9978,
+          "residual_4_4_each_requirement_possible": 9978,
+          "residual_4_4_full_phase_measure": 9565,
+          "residual_4_4_individual_possible_but_joint_empty": 0,
+          "residual_4_4_positive_phase_measure": 9978,
+          "residual_split_4_2_2_any_phase": 9978,
+          "residual_split_4_2_2_each_requirement_possible": 9978,
+          "residual_split_4_2_2_full_phase_measure": 9565,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 0,
+          "residual_split_4_2_2_positive_phase_measure": 9978,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9978,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 0,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.9932047751957356,
+          "residual_split_4_2_2": 0.9932047751957356,
+          "standard_3_3": 1.0
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "99101972469030497/99780000000000000",
+          "residual_split_4_2_2": "99101972469030497/99780000000000000",
+          "standard_3_3": "1"
+        }
+      }
+    },
+    "8": {
+      "centers": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9977,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 1453,
+          "residual_4_4_each_requirement_possible": 6890,
+          "residual_4_4_full_phase_measure": 414,
+          "residual_4_4_individual_possible_but_joint_empty": 5437,
+          "residual_4_4_positive_phase_measure": 1453,
+          "residual_split_4_2_2_any_phase": 1453,
+          "residual_split_4_2_2_each_requirement_possible": 6890,
+          "residual_split_4_2_2_full_phase_measure": 414,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 5437,
+          "residual_split_4_2_2_positive_phase_measure": 1453,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 6890,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 1,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.04705736968396798,
+          "residual_split_4_2_2": 0.04705736968396798,
+          "standard_3_3": 0.9348352560049753
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "9390768694132651/199560000000000000",
+          "residual_split_4_2_2": "9390768694132651/199560000000000000",
+          "standard_3_3": "149244578950682291/159648000000000000"
+        }
+      },
+      "max_support": {
+        "counts": {
+          "archived_standard_grid_contains_period": 9977,
+          "period_above_optimistic_raw_span_cap": 0,
+          "residual_4_4_any_phase": 6145,
+          "residual_4_4_each_requirement_possible": 9048,
+          "residual_4_4_full_phase_measure": 414,
+          "residual_4_4_individual_possible_but_joint_empty": 2903,
+          "residual_4_4_positive_phase_measure": 6145,
+          "residual_split_4_2_2_any_phase": 6145,
+          "residual_split_4_2_2_each_requirement_possible": 9048,
+          "residual_split_4_2_2_full_phase_measure": 414,
+          "residual_split_4_2_2_individual_possible_but_joint_empty": 2903,
+          "residual_split_4_2_2_positive_phase_measure": 6145,
+          "residual_split_reduces_phase_measure": 0,
+          "residual_split_removes_all_phases": 0,
+          "standard_3_3_any_phase": 9978,
+          "standard_3_3_each_requirement_possible": 9978,
+          "standard_3_3_full_phase_measure": 9048,
+          "standard_3_3_individual_possible_but_joint_empty": 0,
+          "standard_3_3_positive_phase_measure": 9978,
+          "standard_grid_above_but_optimistic_joint_possible": 1,
+          "standard_grid_in_but_joint_empty": 0,
+          "targets": 9978
+        },
+        "mean_phase_fraction": {
+          "residual_4_4": 0.16497783715874847,
+          "residual_split_4_2_2": 0.16497783715874847,
+          "standard_3_3": 0.9768314840608838
+        },
+        "mean_phase_fraction_exact": {
+          "residual_4_4": "2743581431949987/16630000000000000",
+          "residual_split_4_2_2": "2743581431949987/16630000000000000",
+          "standard_3_3": "51983064255783993/53216000000000000"
+        }
+      }
+    }
+  },
+  "phase_oracle_checks": 718443,
+  "photometry_downloads": 0,
+  "protected_access": false,
+  "scope": "REFERENCE_ONLY_EXACT_OPTIMISTIC_JOINT_PHASE_WINDOW_NOT_DETECTION_OR_FAP",
+  "verified_products": 19958,
+  "verified_reference_replay_rows": 9978
+}

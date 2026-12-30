@@ -1,0 +1,32 @@
+{
+  "scope": "REFERENCE_ONLY_EXACT_OPTIMISTIC_JOINT_PHASE_WINDOW_NOT_DETECTION_OR_FAP",
+  "parent": "15df854fe5d5616573a5c4083192cd8a31d52a35",
+  "source_hunter_residual_blob": "5b1f5f8fe618b4992fbe407be87021c3c34860fd",
+  "source_reference": "https://doi.org/10.26133/NEA28",
+  "reference_checkpoint_sha256": "5571f0b36ef32f6bd3fd0985ce60b455fd477e461dbed7a2f8732e609e188f9a",
+  "reference_audit_sha256": "8183178fc96b6c1f6eebec8dd305ef5c37f494b687845663757f67d3f55b3653",
+  "reference_geometry_sha256": "c4769408ba2f2e2d6cc6752be78b5f7471221d688b67ddfe23bf225aa6b43f2a",
+  "reference_alias_sha256": "88ae2b9312ac308e07f574dd671495500ee19ae8b7492670173c8e6f966e0771",
+  "period_days": [
+    "0.35",
+    "0.6",
+    "1",
+    "2",
+    "3",
+    "5",
+    "8",
+    "10",
+    "12",
+    "15",
+    "20",
+    "30"
+  ],
+  "rule": [
+    "All 9978 scoped existing reference pairs, no photometry or protected access. Use prior whitelist and exact A seal, product identity and geometry; raw closed hull is optimistic upper envelope not actual cadence coverage.",
+    "For periodic centers at a common phase x modulo P, test at least three centers in each A/B hull (standard), four centers in each (residual), and additionally two in each idealized closed B half (split residual). Include closed endpoints and distinguish zero-measure possibilities. Midpoint shared boundary deliberately optimistic; require four distinct centers across full B too.",
+    "Measure exact fraction of orbital phase circle satisfying each necessary geometry, not an actual detection probability or an inference about phase distribution. Report per-period mean phase fraction, any-phase and full-phase counts, cases individually feasible but no shared possible phase, and additional split exclusion. Compare archived standard grid range separately, not against other bands.",
+    "Independent oracle enumerates phase breakpoints and tests individual center counts with exact integer ceiling/floor. Do not select or exclude null units or modify any thresholds.",
+    "For the three K2 catalogue candidates, repeat the same geometric check at their nominal periods, without using ambiguous BJD epoch, and aggregate. Compare archived grid and raw span cap; not a positive or null validation.",
+    "Source predictSector and supportedEpochs count in-transit measurements even when a center is outside the retained hull. Therefore the exact center-only circle is NOT a hard bound on the gate. Also run a deliberately optimistic support-window envelope expanding the original A, B and each B-half interval by P/8, the supremum of half-duration from predictSector hours < 6*periodDays. This is a true geometry-only necessary bound for the fixed-period B count, conservative for admissible A/B fits; do not prune or change candidate logic. For K2 additionally expand by its own published duration/48 days, retaining ambiguous epoch. Count all and label center-only and expanded separately."
+  ]
+}
