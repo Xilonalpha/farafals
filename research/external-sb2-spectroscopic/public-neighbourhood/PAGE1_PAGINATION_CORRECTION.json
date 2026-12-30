@@ -1,0 +1,7 @@
+{
+  "error": "local assertion incorrectly equated per-page paging.rows to rowsTotal; documented paging page 1 contains 1000 of 6525 rows, now fully verified locally",
+  "original_query_unchanged": true,
+  "page1_sha256": "5aa6eed81101d4ef6bfdb9fbb1556e740acf06f17f7fe10c65cd2aa6e3ec4ebf",
+  "prior_receipt_sha256": "4fc1e3947267bffd43175be2e8ecc3895df2395c526e79915f76d41fd05f1450",
+  "retry_sent": false
+}

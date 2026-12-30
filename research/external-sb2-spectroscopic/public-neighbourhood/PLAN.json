@@ -1,0 +1,14 @@
+{
+  "budget": "One logical whole-catalog request with explicit pages, at most 12 pages and total 48MB; max 70s/8MB per page, stop on any unverified page, timeout, or rate limit. An incomplete result remains incomplete, no inference of no neighbours. No private selection outbound or protected data.",
+  "endpoint": "https://mast.stsci.edu/api/v0/invoke",
+  "public_alias_sha256": "538431c4e7e3f8f2dac7fd791261273167203864c40a5b5a75e8fa90e6458ab0",
+  "radius_arcsec": 60,
+  "radius_meaning": "Finite preliminary nominal cone; not a physical PRF cutoff or proof of absent neighbours outside cone. No magnitude cutoff, no arbitrary 30-neighbour cap, no exclusions. Coordinates are catalogue query centers not spacecraft source positions.",
+  "request_sha256": "9f44b670d1518782529210bbdf736ba2677186df3780a5c36d3f0f4b9cb5b5df",
+  "scope": "ENTIRE_PUBLIC_PUBLISHED_SB2_221_NOMINAL_GAIA_DR3_NEIGHBOURHOOD_ONLY",
+  "source_astrometry_sha256": "25ba5a33066786b3d130b472869723238d96a1f093f92faa47cdfb4d3314f686",
+  "source_status": [
+    "OK",
+    "OVERFLOW"
+  ]
+}
