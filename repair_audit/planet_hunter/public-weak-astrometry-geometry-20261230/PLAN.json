@@ -1,0 +1,14 @@
+{
+  "rule": "Use all 23 measured astrometric trajectories, all 253 pairs. For uniform rectilinear barycentric model, maximum nominal angular excursion across official sector-day interval derived from monotonic atan2; omit spacecraft parallax and treat missing RV conditional zero. No confidence claim or source exclusion, no independence certificate from distance. Use all prior 52 contextual 50 ppm eligible paired observations, compare full frame capacity to subset with existing covariance (not exclude two from frozen roster). For flux budget use equal-capture scenario only; no actual aperture or G-to-T conversion. No changed thresholds.",
+  "scope": "Conditional geometric separation among the 23 measured public astrometric trajectories in the immutable 25-host set and potential detector-disjoint capacity; no protected roster read, no new requests or photometry",
+  "sources": {
+    "public-late-multisector-precision/EXACT_RESULT.json": "0b6f637b8bc6bfeb836dccd0c82b3e1511970f9e96151776d9f668096ecc0c37",
+    "public-late-multisector-precision/audit.py": "f993f7986648cbe1f9619d5f32dbfdf5c4ae720eb6089d4121ba65e4600927a5",
+    "public-late-multisector-precision/exact_capacity.py": "093ce498c1c1e5820f46df29e34ce30bb01a5d0f057eca76e09ec34bdcbce9ff",
+    "public-paired-position-qualification/RESULT.json": "c2dafaa033c9a511ead3c3e9f06471fe7f12b0c34b86bb6f55328cc506e6172d",
+    "public-weak-23-gaia-astrometry/CALENDAR_PLAN.json": "0e6e863e170453aa29c80347b97d19ef8e212772a8bad27f01c018e364a6651e",
+    "public-weak-23-gaia-astrometry/CALENDAR_RESULT.json": "b830eadaa88d4323ca1d2d0a1f1e86b286f736858690eeecad39540e2312f903",
+    "public-weak-23-gaia-astrometry/RESULT.json": "29a4211d8db649699ffe87e072aef8e2f09af9f67299f569a8f363ec0bb87a9e",
+    "public-weak-23-gaia-astrometry/audit.py": "7819c17440653251b3512a07800ad6257fcaf5d54c84982480c487163b089ce2"
+  }
+}

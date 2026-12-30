@@ -1,0 +1,11 @@
+{
+  "prior_audit_sha256": "1003660868ac0c11673cf8623d3a3cd7de208fed2fb48d96e4585e6677cf3ea0",
+  "prior_result_sha256": "dea046c72a028719f083c9bbc66d509af3672a0185c94596877f9da11caa7bed",
+  "rule": "Apply official illustrative T=10 15000 e-/s, two-second exposure, peak fraction 0.2\u20130.4, approximate 200000 e- well. Conditional expected peak charge/well ratio, not measured bleed, no threshold changes, no source exclusion. Compare all existing 1h 2d 14-centre 7.1 contextual strata. All nominal visit magnitudes from complete target lists with exact SHA. Not a claim of saturation per cadence or complete aperture.",
+  "scope": "Instrument saturation context on unchanged public CDPP sensitivity strata; not an exclusion rule",
+  "sources": [
+    "https://heasarc.gsfc.nasa.gov/docs/tess/telescope_information.html",
+    "https://archive.stsci.edu/files/live/sites/mast/files/home/missions-and-data/active-missions/tess/_documents/TESS_Instrument_Handbook_v0.1.pdf#page=38",
+    "https://archive.stsci.edu/hlsp/halo-tess"
+  ]
+}

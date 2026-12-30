@@ -1,0 +1,106 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_nulls": 0,
+  "missing_actual_aperture_PRF_and_quality_bits": true,
+  "no_new_filter": true,
+  "photometry_downloads": 0,
+  "plan_sha256": "e48d374e4ad0a666433b61df7c6672f96077c599ef39c5fd60dc0d83f07cad43",
+  "protected_access": false,
+  "saturation_context_not_measured_per_cadence": true,
+  "scientific_eligible_hosts": 0,
+  "scope": "Instrument saturation context on unchanged public CDPP sensitivity strata; not an exclusion rule",
+  "strata": {
+    "50": {
+      "Tmag_median": 3.52,
+      "Tmag_min_max": [
+        1.85,
+        4.82
+      ],
+      "hosts": 25,
+      "hosts_with_at_least_one_pair_both_gt1_even_fraction_0p2": 25,
+      "hosts_with_at_least_one_pair_both_le1_even_fraction_0p4": 0,
+      "pairs": 52,
+      "peak_well_ratio_range_fraction_0p2_0p4": [
+        3.540961906955189,
+        109.18205151659906
+      ],
+      "visits": 72,
+      "visits_peak_well_ratio_gt1_even_fraction_0p2": 72,
+      "visits_peak_well_ratio_le1_even_fraction_0p4": 0
+    },
+    "80": {
+      "Tmag_median": 4.5649999999999995,
+      "Tmag_min_max": [
+        1.85,
+        6.35
+      ],
+      "hosts": 148,
+      "hosts_with_at_least_one_pair_both_gt1_even_fraction_0p2": 147,
+      "hosts_with_at_least_one_pair_both_le1_even_fraction_0p4": 0,
+      "pairs": 302,
+      "peak_well_ratio_range_fraction_0p2_0p4": [
+        0.8652094509379822,
+        109.18205151659906
+      ],
+      "visits": 426,
+      "visits_peak_well_ratio_gt1_even_fraction_0p2": 423,
+      "visits_peak_well_ratio_le1_even_fraction_0p4": 0
+    },
+    "120": {
+      "Tmag_median": 5.44,
+      "Tmag_min_max": [
+        1.85,
+        9.36
+      ],
+      "hosts": 547,
+      "hosts_with_at_least_one_pair_both_gt1_even_fraction_0p2": 459,
+      "hosts_with_at_least_one_pair_both_le1_even_fraction_0p4": 14,
+      "pairs": 1221,
+      "peak_well_ratio_range_fraction_0p2_0p4": [
+        0.0540905322257871,
+        109.18205151659906
+      ],
+      "visits": 1671,
+      "visits_peak_well_ratio_gt1_even_fraction_0p2": 1409,
+      "visits_peak_well_ratio_le1_even_fraction_0p4": 38
+    },
+    "300": {
+      "Tmag_median": 8.04,
+      "Tmag_min_max": [
+        1.85,
+        9.42
+      ],
+      "hosts": 2933,
+      "hosts_with_at_least_one_pair_both_gt1_even_fraction_0p2": 849,
+      "hosts_with_at_least_one_pair_both_le1_even_fraction_0p4": 1896,
+      "pairs": 6585,
+      "peak_well_ratio_range_fraction_0p2_0p4": [
+        0.05118247167009371,
+        109.18205151659906
+      ],
+      "visits": 9012,
+      "visits_peak_well_ratio_gt1_even_fraction_0p2": 2669,
+      "visits_peak_well_ratio_le1_even_fraction_0p4": 5769
+    },
+    "800": {
+      "Tmag_median": 8.2,
+      "Tmag_min_max": [
+        1.85,
+        11.39
+      ],
+      "hosts": 4502,
+      "hosts_with_at_least_one_pair_both_gt1_even_fraction_0p2": 926,
+      "hosts_with_at_least_one_pair_both_le1_even_fraction_0p4": 3354,
+      "pairs": 10064,
+      "peak_well_ratio_range_fraction_0p2_0p4": [
+        0.00833913980327786,
+        109.18205151659906
+      ],
+      "visits": 13833,
+      "visits_peak_well_ratio_gt1_even_fraction_0p2": 2952,
+      "visits_peak_well_ratio_le1_even_fraction_0p4": 10208
+    }
+  }
+}

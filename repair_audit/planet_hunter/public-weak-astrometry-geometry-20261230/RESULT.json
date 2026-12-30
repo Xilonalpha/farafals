@@ -1,0 +1,94 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "G_minus_T_range_not_flux_conversion": [
+    -0.16872222900390632,
+    1.3117866706848145
+  ],
+  "NFPP": null,
+  "Tmag_range_for_82_visits": [
+    1.85,
+    4.82
+  ],
+  "all_possible_member_pairs": 253,
+  "astrometric_members": 23,
+  "certified_independent_nulls": 0,
+  "conditional_not_confidence_bound": true,
+  "conditional_pairs_lower_le_120_arcsec": 0,
+  "conditional_pairs_lower_le_60_arcsec": 0,
+  "conditional_triangle_lower_arcsec_min": 7797.065100384191,
+  "covariance_available_subset_only_capacity": {
+    "certificate": "EXHAUSTIVE_EXACT_BRANCH_AND_BOUND",
+    "detector_upper": 16,
+    "exact_branch_nodes": 347,
+    "exact_max": 15,
+    "previous_witness": 14,
+    "rows": 44,
+    "solver_claim_not_used_as_proof": true,
+    "verified_integer_witness": 15
+  },
+  "equal_capture_complete_eclipse_flux_context": {
+    "50": {
+      "equal_capture_max_delta_Tmag": 10.7525207009925,
+      "target_Tmag_plus_delta_range": [
+        12.6025207009925,
+        15.5725207009925
+      ]
+    },
+    "80": {
+      "equal_capture_max_delta_Tmag": 10.24218817014922,
+      "target_Tmag_plus_delta_range": [
+        12.09218817014922,
+        15.06218817014922
+      ]
+    },
+    "120": {
+      "equal_capture_max_delta_Tmag": 9.801916588718441,
+      "target_Tmag_plus_delta_range": [
+        11.651916588718441,
+        14.621916588718442
+      ]
+    },
+    "300": {
+      "equal_capture_max_delta_Tmag": 8.806871093471514,
+      "target_Tmag_plus_delta_range": [
+        10.656871093471514,
+        13.626871093471514
+      ]
+    },
+    "800": {
+      "equal_capture_max_delta_Tmag": 7.741406095935339,
+      "target_Tmag_plus_delta_range": [
+        9.591406095935339,
+        12.56140609593534
+      ]
+    }
+  },
+  "full_frozen_capacity": {
+    "certificate": "EXHAUSTIVE_EXACT_BRANCH_AND_BOUND",
+    "detector_upper": 17,
+    "exact_branch_nodes": 346,
+    "exact_max": 16,
+    "previous_witness": 16,
+    "rows": 52,
+    "solver_claim_not_used_as_proof": true,
+    "verified_integer_witness": 16
+  },
+  "missing_radial_velocity_conditional_zero": 9,
+  "neighbourhood_unobserved": true,
+  "new_network_requests": 0,
+  "no_spacecraft_parallax": true,
+  "nominal_angular_excursion_arcsec_max": 44.29531384159079,
+  "photometry_downloads": 0,
+  "physical_independence_certified": false,
+  "plan_sha256": "4acd35978128bd5490127b016d4eec5c7422427904d7c394472a007b117d27ec",
+  "protected_access": false,
+  "reference_separation_arcsec_min": 7797.8672908779345,
+  "scientific_eligible_hosts": 0,
+  "scope": "Conditional geometric separation among the 23 measured public astrometric trajectories in the immutable 25-host set and potential detector-disjoint capacity; no protected roster read, no new requests or photometry",
+  "trajectory_interval_approx_julian_year": [
+    2020.8035592060232,
+    2026.829568788501
+  ],
+  "two_missing_members_remain_frozen": true
+}
