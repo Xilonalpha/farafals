@@ -1,0 +1,49 @@
+{
+  "plan_sha256": "a8967b2e808cb842e6c78d3d5d5a7929431b2cf64d8432606fab7dff3c501c46",
+  "receipts": [
+    {
+      "bytes": 3940010,
+      "content_type": "application/x-sh",
+      "elapsed_s": 4.14,
+      "http": 200,
+      "length": "3940010",
+      "sector": 31,
+      "sha256": "eb887c5157b1a6a52501addd9bbae95adfba5ce4c9f5f61c233b882a456e8a84",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_31_tp.sh"
+    },
+    {
+      "bytes": 3940010,
+      "content_type": "application/x-sh",
+      "elapsed_s": 1.751,
+      "http": 200,
+      "length": "3940010",
+      "sector": 32,
+      "sha256": "4ad51bb5a070e6b240799b8d248385cd43dd3fd54d6515770dbe1fcb18113e57",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_32_tp.sh"
+    },
+    {
+      "bytes": 3940010,
+      "content_type": "application/x-sh",
+      "elapsed_s": 2.707,
+      "http": 200,
+      "length": "3940010",
+      "sector": 33,
+      "sha256": "de4ec648ccc39e656622077a6a406a75d882e93929c0600f423a8375566bf947",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_33_tp.sh"
+    },
+    {
+      "bytes": 3940010,
+      "content_type": "application/x-sh",
+      "elapsed_s": 2.162,
+      "http": 200,
+      "length": "3940010",
+      "sector": 34,
+      "sha256": "172c9dd5348736586dc6c6327e1594f5217540982a189f842cf643ed72e7acb1",
+      "status": "DOWNLOADED",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_34_tp.sh"
+    }
+  ]
+}

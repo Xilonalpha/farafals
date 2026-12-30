@@ -1,0 +1,292 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_FITS_bytes_verified": false,
+  "all_pair_geometry": {
+    "detector_max": 30,
+    "distinct_TIC_witness": 30,
+    "edges": 207,
+    "exact_max_with_distinct_TIC": true,
+    "hosts": 6406,
+    "independent_scipy": 30,
+    "pairs": 14869
+  },
+  "both_sides_distinct_hosts": 6406,
+  "both_sides_exact_LC_TP_planned_CDPP_pairs": 14869,
+  "certified_independent_nulls": 0,
+  "conflicting_early_TP_revision_pairs": 0,
+  "design": {
+    "0.5h_120ppm": {
+      "detector_max": 28,
+      "distinct_TIC_witness": 28,
+      "edges": 167,
+      "exact_joint_detector_TIC_max": 28,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 418,
+      "independent_scipy": 28,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 925
+    },
+    "0.5h_300ppm": {
+      "detector_max": 30,
+      "distinct_TIC_witness": 30,
+      "edges": 198,
+      "exact_joint_detector_TIC_max": 30,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 2211,
+      "independent_scipy": 30,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 4966
+    },
+    "0.5h_50ppm": {
+      "detector_max": 13,
+      "distinct_TIC_witness": 12,
+      "edges": 34,
+      "exact_joint_detector_TIC_max": 12,
+      "exact_max_with_distinct_TIC": false,
+      "hosts": 20,
+      "independent_scipy": 13,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 48
+    },
+    "0.5h_800ppm": {
+      "detector_max": 30,
+      "distinct_TIC_witness": 30,
+      "edges": 204,
+      "exact_joint_detector_TIC_max": 30,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 4272,
+      "independent_scipy": 30,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 9588
+    },
+    "0.5h_80ppm": {
+      "detector_max": 25,
+      "distinct_TIC_witness": 25,
+      "edges": 88,
+      "exact_joint_detector_TIC_max": 25,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 107,
+      "independent_scipy": 25,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 202
+    },
+    "1h_120ppm": {
+      "detector_max": 29,
+      "distinct_TIC_witness": 29,
+      "edges": 174,
+      "exact_joint_detector_TIC_max": 29,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 547,
+      "independent_scipy": 29,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 1221
+    },
+    "1h_300ppm": {
+      "detector_max": 30,
+      "distinct_TIC_witness": 30,
+      "edges": 200,
+      "exact_joint_detector_TIC_max": 30,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 2933,
+      "independent_scipy": 30,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 6585
+    },
+    "1h_50ppm": {
+      "detector_max": 17,
+      "distinct_TIC_witness": 16,
+      "edges": 41,
+      "exact_joint_detector_TIC_max": 16,
+      "exact_max_with_distinct_TIC": false,
+      "hosts": 25,
+      "independent_scipy": 17,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 52
+    },
+    "1h_800ppm": {
+      "detector_max": 30,
+      "distinct_TIC_witness": 30,
+      "edges": 204,
+      "exact_joint_detector_TIC_max": 30,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 4502,
+      "independent_scipy": 30,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 10064
+    },
+    "1h_80ppm": {
+      "detector_max": 28,
+      "distinct_TIC_witness": 28,
+      "edges": 119,
+      "exact_joint_detector_TIC_max": 28,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 148,
+      "independent_scipy": 28,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 302
+    },
+    "2h_120ppm": {
+      "detector_max": 29,
+      "distinct_TIC_witness": 29,
+      "edges": 178,
+      "exact_joint_detector_TIC_max": 29,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 617,
+      "independent_scipy": 29,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 1330
+    },
+    "2h_300ppm": {
+      "detector_max": 30,
+      "distinct_TIC_witness": 30,
+      "edges": 200,
+      "exact_joint_detector_TIC_max": 30,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 2981,
+      "independent_scipy": 30,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 6564
+    },
+    "2h_50ppm": {
+      "detector_max": 20,
+      "distinct_TIC_witness": 19,
+      "edges": 52,
+      "exact_joint_detector_TIC_max": 19,
+      "exact_max_with_distinct_TIC": false,
+      "hosts": 30,
+      "independent_scipy": 20,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 59
+    },
+    "2h_800ppm": {
+      "detector_max": 30,
+      "distinct_TIC_witness": 30,
+      "edges": 205,
+      "exact_joint_detector_TIC_max": 30,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 4638,
+      "independent_scipy": 30,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 10342
+    },
+    "2h_80ppm": {
+      "detector_max": 28,
+      "distinct_TIC_witness": 28,
+      "edges": 128,
+      "exact_joint_detector_TIC_max": 28,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 175,
+      "independent_scipy": 28,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 382
+    },
+    "3h_120ppm": {
+      "detector_max": 29,
+      "distinct_TIC_witness": 29,
+      "edges": 182,
+      "exact_joint_detector_TIC_max": 29,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 694,
+      "independent_scipy": 29,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 1488
+    },
+    "3h_300ppm": {
+      "detector_max": 30,
+      "distinct_TIC_witness": 30,
+      "edges": 199,
+      "exact_joint_detector_TIC_max": 30,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 2953,
+      "independent_scipy": 30,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 6460
+    },
+    "3h_50ppm": {
+      "detector_max": 21,
+      "distinct_TIC_witness": 21,
+      "edges": 61,
+      "exact_joint_detector_TIC_max": 21,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 37,
+      "independent_scipy": 21,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 79
+    },
+    "3h_800ppm": {
+      "detector_max": 30,
+      "distinct_TIC_witness": 30,
+      "edges": 206,
+      "exact_joint_detector_TIC_max": 30,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 4665,
+      "independent_scipy": 30,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 10394
+    },
+    "3h_80ppm": {
+      "detector_max": 28,
+      "distinct_TIC_witness": 28,
+      "edges": 138,
+      "exact_joint_detector_TIC_max": 28,
+      "exact_max_with_distinct_TIC": true,
+      "hosts": 200,
+      "independent_scipy": 28,
+      "inherited_exact_proof_on_identical_pair_set": true,
+      "pairs": 429
+    }
+  },
+  "independent_SQLite_exact_parity": true,
+  "missing_early_TP_pairs": 0,
+  "photometry_downloads": 0,
+  "plan_sha256": "a8967b2e808cb842e6c78d3d5d5a7929431b2cf64d8432606fab7dff3c501c46",
+  "prior_pair_set_identical": true,
+  "prior_pairs": 14869,
+  "protected_access": false,
+  "scope": "NEW_PUBLIC_EARLY_PIXEL_COMPATIBILITY_CHECK",
+  "sectors": [
+    {
+      "ambiguous_TP_hosts": 0,
+      "early_LC_no_TP_in_index": 0,
+      "early_LC_with_conflicting_TP_revision": 0,
+      "prior_early_LC_common_hosts": 2691,
+      "same_revision_early_LC_TP": 2691,
+      "sector": 31,
+      "whole_public_TP_hosts": 20000,
+      "whole_public_TP_rows": 20000
+    },
+    {
+      "ambiguous_TP_hosts": 0,
+      "early_LC_no_TP_in_index": 0,
+      "early_LC_with_conflicting_TP_revision": 0,
+      "prior_early_LC_common_hosts": 2049,
+      "same_revision_early_LC_TP": 2049,
+      "sector": 32,
+      "whole_public_TP_hosts": 20000,
+      "whole_public_TP_rows": 20000
+    },
+    {
+      "ambiguous_TP_hosts": 0,
+      "early_LC_no_TP_in_index": 0,
+      "early_LC_with_conflicting_TP_revision": 0,
+      "prior_early_LC_common_hosts": 1513,
+      "same_revision_early_LC_TP": 1513,
+      "sector": 33,
+      "whole_public_TP_hosts": 20000,
+      "whole_public_TP_rows": 20000
+    },
+    {
+      "ambiguous_TP_hosts": 0,
+      "early_LC_no_TP_in_index": 0,
+      "early_LC_with_conflicting_TP_revision": 0,
+      "prior_early_LC_common_hosts": 1242,
+      "same_revision_early_LC_TP": 1242,
+      "sector": 34,
+      "whole_public_TP_hosts": 20000,
+      "whole_public_TP_rows": 20000
+    }
+  ],
+  "unverified_early_sectors_pairs": 0
+}
