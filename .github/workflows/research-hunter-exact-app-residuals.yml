@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   exact-app-residuals:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '581b71399de24e8c0234d6f99091ad306d0e556b' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == 'a67bbd73f2d4195cc10ae96c59f4809f164ffdd8' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -19,7 +19,7 @@ jobs:
       - name: Pin source and verify exact restricted diff
         run: |
           set -euo pipefail
-          BASE=581b71399de24e8c0234d6f99091ad306d0e556b
+          BASE=a67bbd73f2d4195cc10ae96c59f4809f164ffdd8
           test "$(git rev-parse HEAD^)" = "$BASE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
@@ -112,7 +112,8 @@ jobs:
             test -z "$found"
           }
           no_apk_files
-          trap 'rc=$?; trap - EXIT; if ! no_apk_files; then echo UNEXPECTED_APK_OR_SCAN_FAILURE; rc=1; fi; exit "$rc"' EXIT
+          stage=runtime_setup
+          trap 'rc=$?; trap - EXIT; if ! no_apk_files; then echo UNEXPECTED_APK_OR_SCAN_FAILURE; rc=1; fi; printf "stage=%s exit_code=%s\n" "$stage" "$rc" | tee "$RUNNER_TEMP/actual-worker-stage.txt"; exit "$rc"' EXIT
           cat >"$RUNNER_TEMP/exact-runtime.gradle" <<'GRADLE'
           import org.gradle.api.artifacts.component.ModuleComponentIdentifier
           gradle.projectsEvaluated {
@@ -140,12 +141,20 @@ jobs:
           GRADLE
           common=(--no-daemon --no-configuration-cache --console=plain --init-script 'research/terminal-score-capture-v1/no-apk.gradle' --init-script 'research/terminal-score-standalone-v1/capture-classpath.gradle' --init-script "$RUNNER_TEMP/exact-runtime.gradle")
           TASK=:app:researchStandaloneClassPathV1
-          bash ./gradlew "${common[@]}" --dry-run "$TASK" >"$RUNNER_TEMP/standalone-graph.log" 2>&1 || { tail -n 35 "$RUNNER_TEMP/standalone-graph.log"; exit 1; }
-          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-graph.log"
-          grep -Eq '^:app:compileDebugUnitTestKotlin SKIPPED$' "$RUNNER_TEMP/standalone-graph.log"
-          ! grep -Eq '^:app:testDebugUnitTest ' "$RUNNER_TEMP/standalone-graph.log"
-          bash ./gradlew "${common[@]}" "$TASK" >"$RUNNER_TEMP/standalone-compile.log" 2>&1 || { grep -E '^e: .*\.kt:|RESEARCH_FORBIDDEN_APK_|ACTUAL_JAVA_CLASSES_MISSING' "$RUNNER_TEMP/standalone-compile.log" | head -35; tail -n 20 "$RUNNER_TEMP/standalone-compile.log"; exit 1; }
-          grep -Fxq ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS "$RUNNER_TEMP/standalone-compile.log"
+          stage=gradle_dry_run
+          echo "ACTUAL_WORKER_STAGE=$stage"
+          timeout 300s bash ./gradlew "${common[@]}" --dry-run "$TASK" >"$RUNNER_TEMP/standalone-graph.log" 2>&1 || { rc=$?; echo "GRADLE_DRY_RUN_EXIT=$rc"; exit "$rc"; }
+          stage=gradle_graph_guard
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-graph.log" || { echo MISSING_NO_APK_GRAPH_MARKER; exit 1; }
+          grep -Eq '^:app:compileDebugUnitTestKotlin SKIPPED$' "$RUNNER_TEMP/standalone-graph.log" || { echo MISSING_UNIT_KOTLIN_TASK; exit 1; }
+          ! grep -Eq '^:app:testDebugUnitTest ' "$RUNNER_TEMP/standalone-graph.log" || { echo UNEXPECTED_UNIT_TEST_TASK; exit 1; }
+          stage=gradle_actual_compile
+          echo "ACTUAL_WORKER_STAGE=$stage"
+          timeout 1080s bash ./gradlew "${common[@]}" "$TASK" >"$RUNNER_TEMP/standalone-compile.log" 2>&1 || { rc=$?; echo "GRADLE_ACTUAL_COMPILE_EXIT=$rc"; exit "$rc"; }
+          stage=gradle_compile_marker
+          grep -Fxq ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS "$RUNNER_TEMP/standalone-compile.log" || { echo MISSING_ACTUAL_COMPILED_CLASSPATH_MARKER; exit 1; }
+          echo ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS
+          stage=native_and_class_origin_verification
           no_apk_files
           mkdir "$RUNNER_TEMP/native" "$RUNNER_TEMP/launcher"
           # Exact original vendor bridge plus the existing research-only status wrapper.
@@ -220,6 +229,8 @@ jobs:
           JAVA
           "$JAVA_HOME/bin/javac" -proc:none -cp "$cp" -d "$RUNNER_TEMP/launcher" "$RUNNER_TEMP/launcher/ExactAppTerminal.java"
           # Isolated JVMs, same exact app build. Preserve each failure; do not skip the other case.
+          stage=actual_two_public_worker_replays
+          echo "ACTUAL_WORKER_STAGE=$stage"
           mkdir "$RUNNER_TEMP/terminal-output"
           failed=0
           for tic in 231717326 259377017; do
@@ -241,6 +252,7 @@ jobs:
             no_apk_files
           done
           test "$failed" = 0
+          stage=completed_exact_worker_replays
       - name: Verify newly instrumented actual worker terminal custody
         run: |
           set -euo pipefail
@@ -291,6 +303,26 @@ jobs:
           print('NEW_ACTUAL_WORKER_CUSTODY',json.dumps(result,sort_keys=True))
           assert all(totals[k]>0 for k in distinct), 'EXPECTED_REACHED_NEW_CUSTODY_ABSENT'
           PYTHON
+      - name: Preserve bounded build-stage diagnostics
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP" <<'PYTHON'
+          import hashlib,json,pathlib,re,sys
+          p=pathlib.Path(sys.argv[1]);out={}
+          for n in ('standalone-graph.log','standalone-compile.log'):
+              f=p/n
+              if not f.is_file():continue
+              b=f.read_bytes();s=b.decode('utf-8','replace')
+              def clean(line):
+                  line=re.sub(r'https?://\S+','[URL_REDACTED]',line)
+                  return re.sub(r'(?i)\b(token|password|secret|authorization|credential)\s*[:=]\s*\S+',r'\1=[REDACTED]',line)
+              selected=[clean(x)[:1200] for x in s.splitlines() if re.search(r'(?i)(error|exception|failed|timeout|could not|build successful|build failed|ACTUAL_COMPILED|RESEARCH_TASK_GRAPH|RESEARCH_FORBIDDEN|compileDebugUnitTestKotlin)',x)]
+              out[n]={'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b),'selected_lines':selected[-100:],'tail':[clean(x)[:1200]for x in s.splitlines()[-25:]]}
+          stage=p/'actual-worker-stage.txt';out['stage']=stage.read_text() if stage.is_file()else 'stage_not_reached'
+          (p/'actual-worker-build-diagnostics.json').write_text(json.dumps(out,sort_keys=True,indent=2)+'\n')
+          print('ACTUAL_WORKER_BUILD_DIAGNOSTICS',json.dumps(out,sort_keys=True))
+          PYTHON
       - name: Retain exact public target evidence and aggregate receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -301,6 +333,8 @@ jobs:
             ${{ runner.temp }}/exact-app-terminal-*.log
             ${{ runner.temp }}/exact-app-origins.json
             ${{ runner.temp }}/terminal-new-custody.json
+            ${{ runner.temp }}/actual-worker-stage.txt
+            ${{ runner.temp }}/actual-worker-build-diagnostics.json
             ${{ runner.temp }}/public-build-identity.txt
             ${{ runner.temp }}/native-receipt.txt
             ${{ runner.temp }}/public-fixture/*/source-receipt.json
