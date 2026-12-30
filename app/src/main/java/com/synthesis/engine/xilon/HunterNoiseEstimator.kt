@@ -1,6 +1,8 @@
 package com.synthesis.engine.xilon
 
 import kotlin.math.*
+import java.nio.ByteBuffer
+import java.security.MessageDigest
 
 /**
  * Restricted exponential GP, equivalent to celerite2 RealTerm(a=sigma²,c=1/tau)
@@ -19,6 +21,61 @@ internal object HunterNoiseEstimator {
         val whiteLogLikelihood: Double, val rows: Int, val trials: Int,
         val boundary: Boolean, val amplitudeUpper: Double, val jitterUpper: Double,
         val tauLowerDays: Double, val tauUpperDays: Double)
+
+    /** Research-only ordered trial custody. Each trial is stage (1 byte),
+     * amplitude, tau, jitter (raw binary64), status (1 byte), likelihood
+     * (raw binary64, zero placeholder only for unavailable). No probabilities. */
+    data class TrialReceipt(val status:String,val inputSha256:String?,val rows:Int,
+        val visited:Int,val finite:Int,val unavailable:Int,val orderedSha256:String,
+        val maximum:Double?,val whiteMaximum:Double?,val selected:Estimate?)
+    class ResearchCapture(private val sink:((ByteArray)->Unit)?=null) {
+        private val md=MessageDigest.getInstance("SHA-256")
+        private var started=false
+        private var final:TrialReceipt?=null
+        private var inputHash:String?=null
+        private var rows=0
+        private var visited=0
+        private var finite=0
+        private var maximum:Double?=null
+        private var whiteMaximum:Double?=null
+        private fun ByteArray.hex()=joinToString(""){"%02x".format(it)}
+        internal fun begin(){check(!started);started=true}
+        internal fun bind(points:List<Point>){
+            val input=MessageDigest.getInstance("SHA-256")
+            val word=ByteBuffer.allocate(24)
+            points.forEach {
+                word.clear();word.putLong(it.time.toRawBits()).putLong(it.flux.toRawBits()).putLong(it.error.toRawBits())
+                input.update(word.array())
+            }
+            rows=points.size;inputHash=input.digest().hex()
+        }
+        internal fun trial(stage:Int,amp:Double,tau:Double,jit:Double,ll:Double?){
+            check(started&&final==null)
+            val word=ByteBuffer.allocate(34).put(stage.toByte()).putLong(amp.toRawBits())
+                .putLong(tau.toRawBits()).putLong(jit.toRawBits()).put((if(ll==null)0 else 1).toByte())
+                .putLong(ll?.toRawBits()?:0L).array()
+            visited++;if(ll!=null){
+                check(ll.isFinite());finite++;if(maximum==null||ll>maximum!!)maximum=ll
+                if(stage==0&&(whiteMaximum==null||ll>whiteMaximum!!))whiteMaximum=ll
+            }
+            md.update(word);sink?.invoke(word)
+        }
+        internal fun finish(result:Estimate?) {
+            check(started&&final==null)
+            if(result!=null)check(result.rows==rows&&result.trials==visited&&result.logLikelihood==maximum&&result.whiteLogLikelihood==whiteMaximum)
+            final=TrialReceipt(if(result==null)"UNAVAILABLE_NO_ESTIMABLE_A_COVARIANCE" else "COMPLETED_A_ONLY_TRIALS",
+                inputHash,rows,visited,finite,visited-finite,md.digest().hex(),maximum,whiteMaximum,result)
+        }
+        fun receipt():TrialReceipt=checkNotNull(final)
+    }
+    fun estimateCaptured(rows:List<RawFitsCadence>, period:Double, epoch:Double,
+        durationDays:Double, exposureDays:Double, capture:ResearchCapture,
+        checkCancelled:()->Unit={}):Estimate? {
+        capture.begin()
+        val points=outsidePrimary(rows,period,epoch,durationDays,exposureDays,checkCancelled)
+        val result=points?.let{capture.bind(it);fitInternal(it,capture,checkCancelled)}
+        capture.finish(result);return result
+    }
 
     /** Null denotes missing/invalid photometric covariance inputs. */
     fun estimate(rows: List<RawFitsCadence>, period: Double, epoch: Double,
@@ -108,7 +165,9 @@ internal object HunterNoiseEstimator {
     /** A deterministic finite grid + bounded profile-likelihood coordinate
      * refinement. Includes the best fitted white-only comparator, including
      * original reported errors. No assertion of global optimum. */
-    fun fit(points: List<Point>, checkCancelled: () -> Unit = {}): Estimate? {
+    fun fit(points: List<Point>, checkCancelled: () -> Unit = {}): Estimate? = fitInternal(points,null,checkCancelled)
+
+    private fun fitInternal(points: List<Point>, capture:ResearchCapture?, checkCancelled: () -> Unit): Estimate? {
         if (points.size < 4 || points.any { !it.time.isFinite() || !it.flux.isFinite() ||
             !it.error.isFinite() || it.error<=0 }) return null
         val gaps=DoubleArray(points.size-1){points[it+1].time-points[it].time}
@@ -125,11 +184,14 @@ internal object HunterNoiseEstimator {
         val tauLo=dt/4; val tauHi=max(span,tauLo)
         if(!ampMax.isFinite()||!tauLo.isFinite()||tauLo<=0||!(ampMax*ampMax).isFinite())return null
         var trials=0
+        var stage=0
         data class Candidate(val amp:Double,val tau:Double,val jit:Double,val ll:Double)
         fun evaluate(amp:Double,tau:Double,jit:Double):Candidate?{
             checkCancelled(); trials++
             val n=HunterCorrelatedTransitDiagnostic.Noise(amp,tau,jit)
-            return profileLogLikelihood(points,n,checkCancelled)?.let{Candidate(amp,tau,jit,it)}
+            val ll=profileLogLikelihood(points,n,checkCancelled)
+            capture?.trial(stage,amp,tau,jit,ll)
+            return ll?.let{Candidate(amp,tau,jit,it)}
         }
         var white=evaluate(0.0,dt,0.0)?:return null
         val levels=listOf(0.0,.25,.5,1.0,2.0,4.0).map{it*scale}
@@ -144,12 +206,14 @@ internal object HunterNoiseEstimator {
             }
             step/=2
         }
+        stage=1
         var best=white
         val taus=(0..8).map{exp(ln(tauLo)+(ln(tauHi)-ln(tauLo))*it/8.0)}
         for(a in levels.drop(1))for(t in taus)for(j in listOf(0.0,white.jit,scale)){
             val z=evaluate(a,t,j)
             if(z!=null&&z.ll>best.ll)best=z
         }
+        stage=2
         var linearStep=ampMax/4; var logStep=(ln(tauHi)-ln(tauLo))/4
         repeat(12){
             for(axis in 0..2)for(sign in listOf(-1,1)){

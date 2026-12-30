@@ -1059,8 +1059,24 @@ internal class HunterSurveyRunner @Inject constructor(
             // Joint GLS of the primary and shifted controls with the same A-frozen
             // covariance. B contributes neither to nomination nor to geometry fit.
             // This evidence is not a promotion criterion or an FAP.
+            fun noiseTrialReceipt(capture:HunterNoiseEstimator.ResearchCapture,period:Double,epoch:Double,duration:Double):JSONObject {
+                val r=capture.receipt()
+                fun word(v:Double?):Any=v?.toRawBits()?.let{java.lang.Long.toUnsignedString(it,16).padStart(16,'0')}?:JSONObject.NULL
+                fun noise(n:HunterCorrelatedTransitDiagnostic.Noise?) = n?.let {
+                    JSONObject().put("amplitudeBits",word(it.amplitude)).put("tauDaysBits",word(it.correlationDays))
+                        .put("jitterBits",word(it.jitter))
+                }?:JSONObject.NULL
+                return JSONObject().put("status",r.status).put("scope","DISCOVERY_A_ONLY_ORDERED_NOISE_TRIAL_CUSTODY")
+                    .put("outsidePrimarySeriesSha256",r.inputSha256?:JSONObject.NULL).put("rows",r.rows)
+                    .put("periodBits",word(period)).put("epochBits",word(epoch)).put("durationHoursBits",word(duration))
+                    .put("visited",r.visited).put("finite",r.finite).put("unavailable",r.unavailable)
+                    .put("orderedTrialsSha256",r.orderedSha256).put("maximumLikelihoodBits",word(r.maximum))
+                    .put("whiteMaximumLikelihoodBits",word(r.whiteMaximum)).put("selected",noise(r.selected?.noise))
+                    .put("whiteSelected",noise(r.selected?.whiteNoise)).put("calibrationEligible",false)
+                    .put("nominationUsesHoldoutFlux",false)
+            }
             fun jointControlEvidence(period: Double, epoch: Double, duration: Double, aReferenceDepth: Double,
-                check: () -> Unit, estimate: HunterNoiseEstimator.Estimate? = null): JSONObject {
+                check: () -> Unit, estimate: HunterNoiseEstimator.Estimate? = null, noiseReceipt:JSONObject?=null): JSONObject {
                 val receipt = JSONObject().put("scope","FIXED_A_JOINT_CONTROL_STACK_REVIEW_ONLY")
                     .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").put("promotion",false)
                     .put("nominationUsesHoldoutFlux",false)
@@ -1073,9 +1089,15 @@ internal class HunterSurveyRunner @Inject constructor(
                 return try {
                     checked()
                     val exposure=120.0/86400
-                    val estimated = estimate ?: HunterNoiseEstimator.estimate(
-                        residualA,period,epoch,duration/24,exposure,::checked)
-                        ?: return receipt.put("status","UNAVAILABLE_NO_ESTIMABLE_A_COVARIANCE")
+                    val estimated = if(estimate!=null) {
+                        receipt.put("A_noiseTrialCustody",noiseReceipt?:JSONObject.NULL)
+                        estimate
+                    } else {
+                        val capture=HunterNoiseEstimator.ResearchCapture()
+                        val fitted=HunterNoiseEstimator.estimateCaptured(residualA,period,epoch,duration/24,exposure,capture,::checked)
+                        receipt.put("A_noiseTrialCustody",noiseTrialReceipt(capture,period,epoch,duration))
+                        fitted
+                    } ?: return receipt.put("status","UNAVAILABLE_NO_ESTIMABLE_A_COVARIANCE")
                     val aIntervals = a.sectors.map { sector ->
                         val data=sector.observation.data
                         HunterHeldoutStack.SectorInterval(sector.product.sector,data.first().btjd,data.last().btjd)
@@ -1284,7 +1306,9 @@ internal class HunterSurveyRunner @Inject constructor(
                 val exposure = 120.0/86400
                 val shapes = HunterConditionalReview.shapes(period,epoch,duration,depth)
                 if (shapes.isNotEmpty()) {
-                    val estimated = HunterNoiseEstimator.estimate(residualA,period,epoch,duration/24,exposure,check)
+                    val noiseCapture=HunterNoiseEstimator.ResearchCapture()
+                    val estimated = HunterNoiseEstimator.estimateCaptured(residualA,period,epoch,duration/24,exposure,noiseCapture,check)
+                    val noiseCustody=noiseTrialReceipt(noiseCapture,period,epoch,duration)
                     val conditional = JSONObject().put("scope","DISCOVERY_A_ONLY_OU_PLUS_JITTER_AND_CONDITIONAL_GEOMETRY_NOT_PROMOTION")
                         .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
                     fun finite(x: Double?): Any = x?.takeIf{it.isFinite()} ?: JSONObject.NULL
@@ -1296,6 +1320,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("differenceConditionalErrorPpm",finite(it.depthDifferenceConditionalError*1e6))
                             .put("rows",it.rows)
                     } ?: JSONObject.NULL
+                    conditional.put("A_noiseTrialCustody",noiseCustody)
                     conditional.put("shapeAssumptions",org.json.JSONArray(shapes.map { shape ->
                         val m=shape.model
                         JSONObject().put("name",shape.name).put("radiusRatioAssumed",m.radiusRatio)
@@ -1317,7 +1342,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("tauLowerDays",estimated.tauLowerDays).put("tauUpperDays",estimated.tauUpperDays)
                         val shiftPhase=shift?.discovery?.phase ?: .5
                         conditional.put("secondaryPhaseFrozenAOrHalfPhase",shiftPhase)
-                        conditional.put("jointControlStack",jointControlEvidence(period,epoch,duration,depth,check,estimated))
+                        conditional.put("jointControlStack",jointControlEvidence(period,epoch,duration,depth,check,estimated,noiseCustody))
                         val fitsBySector=holdout.sectors.map { sector ->
                             check()
                             val points=availableB.filter{it.btjd>=sector.observation.data.first().btjd && it.btjd<=sector.observation.data.last().btjd}
