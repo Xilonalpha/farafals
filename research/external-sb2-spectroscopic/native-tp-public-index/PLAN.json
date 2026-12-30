@@ -1,0 +1,12 @@
+{
+  "budget": "One GET per sector <=10MiB, 60s socket timeout, stop on any failure. No FITS downloads and no script execution.",
+  "public_frame_sha256": "efe5641bf2e254de9a6be778b693d2eb5198f899b1b574818a0779923a75b2ca",
+  "public_geometry_upper_capacity": 15,
+  "scope": "public whole-sector official TP filename index metadata only, do not execute scripts",
+  "selected_sectors": [
+    18,
+    58
+  ],
+  "selection": "max public whole published cross-era frame geometric host count; lexicographic sector-pair tie break; no private/protected membership used and no scientific results",
+  "url_template": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_{sector}_tp.sh"
+}

@@ -1,0 +1,43 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "acquisition_sha256": "0a8a668c1679fb766c5622bba27118bff4091254b863385c6335c0ce0ac94cea",
+  "cohort_released": false,
+  "independent_nulls_certified": 0,
+  "local_public_witness_sha256": "9e0e1256ac1fcbf57ec8c544db54e386de1fe32b1e88df858cd0fa549a7abca4",
+  "native_index_rows_checked": 1644081,
+  "original_FITS_bytes_verified": false,
+  "photometry_access": false,
+  "previous_frozen135_exact_pair_hosts": 14,
+  "protected_access": false,
+  "public_exact_both_LC_TP_CAOM_pairs": 15,
+  "public_geo_pair_hosts": 15,
+  "scope": "WHOLE_PUBLIC_SECTOR_TP_INDEX_EXACT_FILENAME_PROVENANCE_ONLY",
+  "scripts_executed": false,
+  "sector_counts": {
+    "18": {
+      "LC_only": 0,
+      "TP_only": 3,
+      "official_TP_rows": 19973,
+      "pinned_LC_rows": 19970,
+      "same_stem_rows": 19970,
+      "unique_LC_TIC": 19970,
+      "unique_TP_TIC": 19973
+    },
+    "58": {
+      "LC_only": 0,
+      "TP_only": 7,
+      "official_TP_rows": 13000,
+      "pinned_LC_rows": 12993,
+      "same_stem_rows": 12993,
+      "unique_LC_TIC": 12993,
+      "unique_TP_TIC": 13000
+    }
+  },
+  "selected_sectors": [
+    18,
+    58
+  ],
+  "sqlite_parity": true
+}

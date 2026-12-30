@@ -1,0 +1,26 @@
+{
+  "receipts": [
+    {
+      "bytes": 3934691,
+      "content_type": "application/x-sh",
+      "elapsed_s": 9.514,
+      "http": 200,
+      "length": "3934691",
+      "outcome": "PUBLIC_INDEX_BYTES_RETAINED",
+      "sector": 18,
+      "sha256": "ef1c8eda6f3352ca3483036eed79243ad07689fbe185c564de3ffa8d12806e89",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_18_tp.sh"
+    },
+    {
+      "bytes": 2561010,
+      "content_type": "application/x-sh",
+      "elapsed_s": 1.701,
+      "http": 200,
+      "length": "2561010",
+      "outcome": "PUBLIC_INDEX_BYTES_RETAINED",
+      "sector": 58,
+      "sha256": "74bacdbfb71eba072b62889408c74afa4f4b8fc6f787f11fe7e834c128b8d885",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_58_tp.sh"
+    }
+  ]
+}
