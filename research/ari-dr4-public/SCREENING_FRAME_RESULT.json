@@ -1,0 +1,97 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_nulls": 0,
+  "detector_design": {
+    "edge_types": 27,
+    "left_groups": 12,
+    "max_group_disjoint_pairs": 11,
+    "max_left_load": 624,
+    "max_right_load": 596,
+    "right_groups": 12
+  },
+  "distinct_dr2": 3152,
+  "distinct_dr3": 3152,
+  "distinct_local_probable_dr4": 3152,
+  "distinct_tic": 3152,
+  "geometry": {
+    "100": {
+      "nearest_neighbour_arcsec": {
+        "max": 4904.210127235936,
+        "median": 750.4513889263421,
+        "min": 1.7580355600935222,
+        "p95": 2098.063322188159
+      },
+      "occupied_cbv_groups": 8,
+      "occupied_detector_groups": 12,
+      "proximity_descriptive": {
+        "105": {
+          "pairs": 160,
+          "targets_with_neighbour": 314
+        },
+        "21": {
+          "pairs": 112,
+          "targets_with_neighbour": 221
+        },
+        "42": {
+          "pairs": 131,
+          "targets_with_neighbour": 256
+        },
+        "63": {
+          "pairs": 141,
+          "targets_with_neighbour": 276
+        }
+      }
+    },
+    "99": {
+      "nearest_neighbour_arcsec": {
+        "max": 4904.210127235936,
+        "median": 750.4513889263421,
+        "min": 1.7580355600935222,
+        "p95": 2098.063322188159
+      },
+      "occupied_cbv_groups": 10,
+      "occupied_detector_groups": 12,
+      "proximity_descriptive": {
+        "105": {
+          "pairs": 160,
+          "targets_with_neighbour": 314
+        },
+        "21": {
+          "pairs": 112,
+          "targets_with_neighbour": 221
+        },
+        "42": {
+          "pairs": 131,
+          "targets_with_neighbour": 256
+        },
+        "63": {
+          "pairs": 141,
+          "targets_with_neighbour": 276
+        }
+      }
+    }
+  },
+  "hypothetical_zero_exceedance_upper_97p5_for_group_disjoint_max": 0.36941664755281933,
+  "local_membership_sha256": "e255bcd09d17be83f774fcece880979ee65567504a335bfa41e78f653d48bde8",
+  "no_independence_inferred": true,
+  "no_photometry": true,
+  "prior_preserved_4737": 4737,
+  "public_screen_rows": 3152,
+  "same_close_pairs_both_sectors": {
+    "105": 160,
+    "21": 112,
+    "42": 131,
+    "63": 141
+  },
+  "scope": "FROZEN_PUBLIC_SCREEN_ONLY_NO_PROTECTED_CHECK_OR_NULL_CERTIFICATION",
+  "shared_cbv_design": {
+    "edge_types": 19,
+    "left_groups": 10,
+    "max_group_disjoint_pairs": 8,
+    "max_left_load": 624,
+    "max_right_load": 1009,
+    "right_groups": 8
+  }
+}

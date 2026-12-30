@@ -1,0 +1,8 @@
+{
+  "scope": "public-only fixed screen, all 3152 members of already reported 70-region historical no-TCE/no-warning nominal Gaia stratum with a locally probable source and no flags in five checked catalogues",
+  "ordering": "ascending numeric public TIC; no subsampling, no substitutions, no Hunter output used",
+  "inputs": "pinned prior aggregate, public nominal TIC-Gaia map, full and partial official Gaia files already admitted, original S99/S100 target lists, official CDPP and historical TPS context",
+  "geometry": "literal public target-list coordinates, both sector assignments, descriptive spherical separations at 21, 42, 63 and 105 arcsec (1, 2, 3 and 5 nominal TESS pixels); no aperture or statistical independence certification",
+  "dependence": "documented earlier camera-wide CBV cameras 1-2, CCD CBV cameras 3-4; exact maximum matching of shared-CBV groups on both sectors, descriptive only",
+  "conditions": "preserve entire 3152 local public frame; no protected memberships, photometry, no protocol or threshold change; before any actual new Hunter data selection require separate blind exclusion under explicitly scoped approval"
+}
