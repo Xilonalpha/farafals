@@ -1,0 +1,45 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "SQLite_parity": true,
+  "blind_overlap_executed": false,
+  "candidate_union_counts": {
+    "dr2": {
+      "distinct_candidate_ids": 6312,
+      "shared_between_frame_targets": 0,
+      "targets_in_shared_groups": 0
+    },
+    "dr3": {
+      "distinct_candidate_ids": 6318,
+      "shared_between_frame_targets": 1,
+      "targets_in_shared_groups": 2
+    },
+    "tic": {
+      "distinct_candidate_ids": 6406,
+      "shared_between_frame_targets": 1,
+      "targets_in_shared_groups": 2
+    }
+  },
+  "cohort_released": false,
+  "frame_size": 6406,
+  "frozen_union_sha256": "5fdc946c7aa673dd647bd3d62fc7a0d3a1cc39a146e1225b982bb4619a1df759",
+  "full_frame_counts": {
+    "HPIC_DR3_concordant": 240,
+    "old_DR2_missing": 94,
+    "old_DR3_missing": 94,
+    "possible_alternate_TIC_same_DR3": 1,
+    "supplemental_HPIC_DR3_without_original": 7,
+    "union_DR3_missing": 87
+  },
+  "plan_sha256": "9d6c9459d57c1aa6ba7ab78e6c5bc833b8c88d77a81506084c2098a250696b35",
+  "protected_access": false,
+  "weak_frame_counts": {
+    "HPIC_DR3_concordant": 2,
+    "old_DR2_missing": 2,
+    "old_DR3_missing": 2,
+    "supplemental_HPIC_DR3_without_original": 1,
+    "union_DR3_missing": 1
+  },
+  "weak_size": 25
+}
