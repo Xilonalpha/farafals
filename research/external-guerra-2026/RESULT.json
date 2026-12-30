@@ -1,0 +1,125 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "each_host_draws": 12,
+  "external_holdout_aggregate": {
+    "blind_correct_period": 4,
+    "evidence_wrong_accepted": 0,
+    "hosts": 18,
+    "multievent_correct_accepted": 2,
+    "raw_correct_accepted": 0,
+    "raw_wrong_accepted": 2
+  },
+  "formula_max_abs_error": 8.881784197001252e-16,
+  "independent_nulls_certified": 0,
+  "missing_event_removal_ratio_zeroed_by_original_method": 22,
+  "nominal_identity_overlap_with_prior_development": {
+    "external_development36": 36,
+    "external_holdout18": 18,
+    "holdout18_overlap_development": 1,
+    "surrogate36_overlap_development": 1
+  },
+  "photometry_access": false,
+  "pins": {
+    "final_results.json": "bccd48f3ce10985f7c1c428963df02ab990e3fcebf17fdb1f56ceb5ba2f22ff8",
+    "generator.py": "15faf21f2c2c847b65c2b3a7d46625b91c5be6736772f98fe69afd11bddf420c",
+    "null_audit.csv": "021a04c8d6c4d1403f86fc02b113b82db8602eb041bb0edc2892cb19d7ca8bab",
+    "null_protocol.json": "fbe9cddcacfac4202bda88ba6bc2129cae5c8b677ba7115557e4383305b7a018",
+    "per_surrogate.csv": "b757c64b21e13d6231764178d662a5c2fddf05cea6b56c7d5049d511648efc29",
+    "period_strata.csv": "e2008262b8c1ae6a2daa6b272d61c3fa2c73c59ef2fc69f22d98f451e3424db7",
+    "protocol.json": "805a6e5261176a2c392cefa218172112a48333f3c7f43a2029d3134c3bf1c55e"
+  },
+  "protected_access": false,
+  "results": {
+    "calibration": {
+      "multievent_evidence": {
+        "block_exceedances": {
+          "24": 2,
+          "48": 4,
+          "96": 8
+        },
+        "exceedances": 14,
+        "hosts_with_any_exceedance": 8,
+        "max_exceedances_single_host": 4,
+        "source_exceedance_histogram": {
+          "0": 16,
+          "1": 5,
+          "2": 1,
+          "3": 1,
+          "4": 1
+        }
+      },
+      "paired_draw_outcomes": {
+        "00": 264,
+        "01": 10,
+        "10": 10,
+        "11": 4
+      },
+      "raw_log_power": {
+        "block_exceedances": {
+          "24": 5,
+          "48": 4,
+          "96": 5
+        },
+        "exceedances": 14,
+        "hosts_with_any_exceedance": 4,
+        "max_exceedances_single_host": 11,
+        "source_exceedance_histogram": {
+          "0": 20,
+          "1": 3,
+          "11": 1
+        }
+      }
+    },
+    "internal_development_audit": {
+      "multievent_evidence": {
+        "block_exceedances": {
+          "24": 1,
+          "48": 1,
+          "96": 4
+        },
+        "exceedances": 6,
+        "hosts_with_any_exceedance": 3,
+        "max_exceedances_single_host": 3,
+        "source_exceedance_histogram": {
+          "0": 9,
+          "1": 1,
+          "2": 1,
+          "3": 1
+        }
+      },
+      "paired_draw_outcomes": {
+        "00": 112,
+        "01": 1,
+        "10": 26,
+        "11": 5
+      },
+      "raw_log_power": {
+        "block_exceedances": {
+          "24": 11,
+          "48": 8,
+          "96": 12
+        },
+        "exceedances": 31,
+        "hosts_with_any_exceedance": 5,
+        "max_exceedances_single_host": 10,
+        "source_exceedance_histogram": {
+          "0": 7,
+          "1": 1,
+          "2": 1,
+          "9": 2,
+          "10": 1
+        }
+      }
+    }
+  },
+  "scope": "PUBLIC_EXTERNAL_GUERRA_SURROGATE_CLUSTER_AUDIT_NOT_HUNTER_FAP",
+  "source_hosts": 36,
+  "sqlite_parity": true,
+  "surrogate_rows": 432,
+  "thresholds_exact": {
+    "multievent_evidence": 5.329805494852721,
+    "raw_log_power": 10.93563724046706
+  }
+}
