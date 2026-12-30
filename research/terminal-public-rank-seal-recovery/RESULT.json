@@ -1,0 +1,37 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "counts": {
+    "A_raw_binary64_score_bits_match": 312,
+    "A_seal_geometry_rank_and_row_match": 312,
+    "A_seal_sha_verified": 312,
+    "coherent_HOST_ONLY": 2,
+    "coherent_exact_build": 3,
+    "coherent_manifest_raw_score_match": 5,
+    "coherent_review_occurrences": 5,
+    "earlier_alt_structurally_not_applicable": 3,
+    "raw_rank_rows": 312,
+    "terminal_reviews_after_pass_1": 3
+  },
+  "distinct_coherent_local_score_surfaces": 2,
+  "full_family_certified": false,
+  "numeric_maximum_manifest_sha256": "6d54abbdadaef635ca7f37c5e88894862d16951b955aeb9a39f5d0629b2a9e9d",
+  "photometry_accessed": false,
+  "protected_data_accessed": false,
+  "rank_occurrences_by_lane_and_build": {
+    "ALTERNATE_REFIT/HOST_ONLY": 80,
+    "ALTERNATE_REFIT/exact_build": 136,
+    "ASTROPY_REFIT/HOST_ONLY": 36,
+    "ASTROPY_REFIT/exact_build": 60
+  },
+  "receipts": 8,
+  "scope": "ACTUAL_RETAINED_TERMINAL_PASS_A_NUMERICAL_RECEIPTS_NOT_FULL_FAMILY",
+  "selected_lane_maxima_by_lane_and_build": {
+    "ALTERNATE_REFIT/HOST_ONLY": 3,
+    "ALTERNATE_REFIT/exact_build": 5,
+    "ASTROPY_REFIT/HOST_ONLY": 3,
+    "ASTROPY_REFIT/exact_build": 5
+  },
+  "unique_A_seal_digests": 116
+}
