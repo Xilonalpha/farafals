@@ -1,0 +1,20 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "binary64_map_and_partial_max_parity": true,
+  "calibration_eligible": false,
+  "fixture_partial_scope_counts": [
+    26,
+    15
+  ],
+  "matched_maps": 2,
+  "observed_scope_complete_maxima": 1,
+  "raw_record_count": 42,
+  "scope": "standalone exact-version Kotlin experimental helper; replay retained real worker events, not new worker run",
+  "second_fixture_all_observed_fail_closed": true,
+  "synthetic_checks": 28,
+  "total_checks": 35,
+  "unseen_score_species_count": 1,
+  "whole_worker_complete_maxima": 0
+}
