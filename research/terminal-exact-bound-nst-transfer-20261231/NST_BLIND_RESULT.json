@@ -1,0 +1,52 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "NST_full_blind_grids": 64,
+  "comparisons": {
+    "all": {
+      "NST_SDE_median": 4.035035650141565,
+      "NST_grids": 64,
+      "hosts": 16,
+      "hosts_NST_median_peak_gt_periodic": 5,
+      "median_host_median_ratio": 0.9910564937832279,
+      "peak_ratio_max": 1.1515666899103119,
+      "peak_ratio_median": 0.9937142955943827,
+      "peak_ratio_min": 0.8332093792999016,
+      "periodic_SDE_median": 4.233345815475136,
+      "strict_peak_exceedances": 25
+    },
+    "historically_flagged": {
+      "NST_SDE_median": 4.199669656084616,
+      "NST_grids": 16,
+      "hosts": 4,
+      "hosts_NST_median_peak_gt_periodic": 2,
+      "median_host_median_ratio": 0.9928481572711494,
+      "peak_ratio_max": 1.148068231049829,
+      "peak_ratio_median": 1.0014935455136305,
+      "peak_ratio_min": 0.8332093792999016,
+      "periodic_SDE_median": 4.048029441298002,
+      "strict_peak_exceedances": 9
+    },
+    "historically_not_flagged": {
+      "NST_SDE_median": 3.9726758648211167,
+      "NST_grids": 48,
+      "hosts": 12,
+      "hosts_NST_median_peak_gt_periodic": 3,
+      "median_host_median_ratio": 0.9910564937832279,
+      "peak_ratio_max": 1.1515666899103119,
+      "peak_ratio_median": 0.9911476474312475,
+      "peak_ratio_min": 0.8480820146104571,
+      "periodic_SDE_median": 4.247827573752435,
+      "strict_peak_exceedances": 16
+    }
+  },
+  "distinct_hosts_not_independence": true,
+  "full_terminal_family_evaluated": false,
+  "historically_flagged_by_older_diagnostic": 4,
+  "hosts": 16,
+  "independent_null_units_certified": 0,
+  "periodic_grid_parity_hosts": 16,
+  "single_sector": 3,
+  "total_period_grid_evaluations": 233325
+}

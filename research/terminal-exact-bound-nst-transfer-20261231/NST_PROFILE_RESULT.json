@@ -1,0 +1,153 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "depths": {
+    "120": {
+      "A_missed": {
+        "count": 60,
+        "median_abs_response_after": 6.651848586990892e-07,
+        "median_abs_response_before": 7.027281845802894e-07,
+        "median_information_retained": 0.9919910025022685,
+        "min_information_retained": 0.21413402159709546,
+        "reduced_absolute_response": 31,
+        "rms_response_after": 9.932794273434014e-07,
+        "rms_response_before": 1.0392075201658021e-06
+      },
+      "A_recovered": {
+        "count": 4,
+        "median_abs_response_after": 8.606426234579704e-07,
+        "median_abs_response_before": 4.3386786912663795e-06,
+        "median_information_retained": 0.9362015906237949,
+        "min_information_retained": 0.9362015906237949,
+        "reduced_absolute_response": 4,
+        "rms_response_after": 8.606426234579704e-07,
+        "rms_response_before": 4.3386786912663795e-06
+      },
+      "all": {
+        "count": 64,
+        "median_abs_response_after": 7.175028240161211e-07,
+        "median_abs_response_before": 7.110296832128889e-07,
+        "median_information_retained": 0.9893520748532395,
+        "min_information_retained": 0.21413402159709546,
+        "reduced_absolute_response": 35,
+        "rms_response_after": 9.855127484293123e-07,
+        "rms_response_before": 1.479514634001348e-06
+      }
+    },
+    "300": {
+      "A_missed": {
+        "count": 44,
+        "median_abs_response_after": 1.3536260681759145e-06,
+        "median_abs_response_before": 1.45111069482086e-06,
+        "median_information_retained": 0.9910824594547031,
+        "min_information_retained": 0.21413554356866826,
+        "reduced_absolute_response": 28,
+        "rms_response_after": 2.991268937020914e-06,
+        "rms_response_before": 3.724774945346766e-06
+      },
+      "A_recovered": {
+        "count": 20,
+        "median_abs_response_after": 1.1055525302737378e-06,
+        "median_abs_response_before": 1.102842530268846e-05,
+        "median_information_retained": 0.9439796754448582,
+        "min_information_retained": 0.762907902251471,
+        "reduced_absolute_response": 20,
+        "rms_response_after": 1.2837690736173774e-06,
+        "rms_response_before": 1.2758644500790246e-05
+      },
+      "all": {
+        "count": 64,
+        "median_abs_response_after": 1.221582477954292e-06,
+        "median_abs_response_before": 1.9731228245409157e-06,
+        "median_information_retained": 0.9837534398411072,
+        "min_information_retained": 0.21413554356866826,
+        "reduced_absolute_response": 48,
+        "rms_response_after": 2.5819675583909187e-06,
+        "rms_response_before": 7.77226028826251e-06
+      }
+    },
+    "50": {
+      "A_missed": {
+        "count": 60,
+        "median_abs_response_after": 1.8933145386386825e-07,
+        "median_abs_response_before": 2.2369053610786927e-07,
+        "median_information_retained": 0.9862603752203944,
+        "min_information_retained": 0.10384480475667376,
+        "reduced_absolute_response": 30,
+        "rms_response_after": 3.4578207399315155e-07,
+        "rms_response_before": 3.7933387195497804e-07
+      },
+      "A_recovered": null,
+      "all": {
+        "count": 60,
+        "median_abs_response_after": 1.8933145386386825e-07,
+        "median_abs_response_before": 2.2369053610786927e-07,
+        "median_information_retained": 0.9862603752203944,
+        "min_information_retained": 0.10384480475667376,
+        "reduced_absolute_response": 30,
+        "rms_response_after": 3.4578207399315155e-07,
+        "rms_response_before": 3.7933387195497804e-07
+      }
+    },
+    "80": {
+      "A_missed": {
+        "count": 60,
+        "median_abs_response_after": 2.6080974756429335e-07,
+        "median_abs_response_before": 3.8960531237043064e-07,
+        "median_information_retained": 0.9862603256578284,
+        "min_information_retained": 0.10384490941809975,
+        "reduced_absolute_response": 32,
+        "rms_response_after": 5.409222963239816e-07,
+        "rms_response_before": 5.968504932184749e-07
+      },
+      "A_recovered": null,
+      "all": {
+        "count": 60,
+        "median_abs_response_after": 2.6080974756429335e-07,
+        "median_abs_response_before": 3.8960531237043064e-07,
+        "median_information_retained": 0.9862603256578284,
+        "min_information_retained": 0.10384490941809975,
+        "reduced_absolute_response": 32,
+        "rms_response_after": 5.409222963239816e-07,
+        "rms_response_before": 5.968504932184749e-07
+      }
+    },
+    "800": {
+      "A_missed": {
+        "count": 20,
+        "median_abs_response_after": 5.465964327260984e-06,
+        "median_abs_response_before": 4.274124885175409e-06,
+        "median_information_retained": 0.953324575355313,
+        "min_information_retained": 0.7144081711939512,
+        "reduced_absolute_response": 10,
+        "rms_response_after": 6.2945338540275945e-06,
+        "rms_response_before": 6.59396132071136e-06
+      },
+      "A_recovered": {
+        "count": 44,
+        "median_abs_response_after": 3.121588543806375e-06,
+        "median_abs_response_before": 4.6840331267724385e-05,
+        "median_information_retained": 0.8312042185749109,
+        "min_information_retained": 0.7298002379641233,
+        "reduced_absolute_response": 44,
+        "rms_response_after": 4.130912887879318e-06,
+        "rms_response_before": 4.340466835264711e-05
+      },
+      "all": {
+        "count": 64,
+        "median_abs_response_after": 3.6107948266687184e-06,
+        "median_abs_response_before": 4.0261736449690564e-05,
+        "median_information_retained": 0.8412651447303872,
+        "min_information_retained": 0.7144081711939512,
+        "reduced_absolute_response": 54,
+        "rms_response_after": 4.9105411893523725e-06,
+        "rms_response_before": 3.617753032989826e-05
+      }
+    }
+  },
+  "evaluated": 312,
+  "fixed_templates": 320,
+  "max_independent_WLS_absolute_error": 2.6020852139652106e-18,
+  "unavailable": 8
+}
