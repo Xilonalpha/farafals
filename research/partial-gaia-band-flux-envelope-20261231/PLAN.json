@@ -1,0 +1,10 @@
+{
+  "scope": "PARTIAL_PUBLIC_GAIA_NEIGHBOUR_PROVENANCE_CONDITIONAL_BAND_FLUX_ENVELOPE",
+  "input_sha256": ["4b33d384cb513747ec0660f08f3fcee9f441d7f0467d72501a69531061daf673", "6da641e0e953561c8639f4a62326301099c37de5e76ec627aa0b5e26d1945cb0"],
+  "depths_ppm": [50, 80, 120, 300, 800],
+  "assumption": "Observed Gaia G or RP band flux ratios, exactly equal spectral band only. A complete eclipse can reach depth delta only if the relative aperture throughput is >= delta/((1-delta)*r), with r neighbour/target band flux. Other sources increase the requirement. No TESS colour conversion, no claim of saturation or PRF bound, no flux exclusion.",
+  "independent_verification": "Decimal computation of the equivalent inequality, exact identifier join and deduplicated pair map; do not make incomplete cone complete.",
+  "selection_changes": false,
+  "photometry_download": false,
+  "protected_access": false
+}

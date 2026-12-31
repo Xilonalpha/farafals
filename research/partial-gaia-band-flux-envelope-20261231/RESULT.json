@@ -1,0 +1,153 @@
+{
+  "FAP": null,
+  "bands": {
+    "g": {
+      "120": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 10,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 22,
+        "separation_arcsec_range": [
+          13.353722956713478,
+          116.27451486039777
+        ]
+      },
+      "300": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 6,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 8,
+        "separation_arcsec_range": [
+          13.353722956713478,
+          116.27451486039777
+        ]
+      },
+      "50": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 13,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 56,
+        "separation_arcsec_range": [
+          13.353722956713478,
+          117.62958984644067
+        ]
+      },
+      "80": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 12,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 35,
+        "separation_arcsec_range": [
+          13.353722956713478,
+          116.27451486039777
+        ]
+      },
+      "800": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 1,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 1,
+        "separation_arcsec_range": [
+          82.24835414092023,
+          82.24835414092023
+        ]
+      }
+    },
+    "rp": {
+      "120": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 12,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 21,
+        "separation_arcsec_range": [
+          13.353722956713478,
+          116.27451486039777
+        ]
+      },
+      "300": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 4,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 4,
+        "separation_arcsec_range": [
+          36.011552350440624,
+          116.27451486039777
+        ]
+      },
+      "50": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 13,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 59,
+        "separation_arcsec_range": [
+          13.353722956713478,
+          117.62958984644067
+        ]
+      },
+      "80": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 12,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 36,
+        "separation_arcsec_range": [
+          13.353722956713478,
+          116.55192243040032
+        ]
+      },
+      "800": {
+        "hosts_ratio_le_0_01": 0,
+        "hosts_with_such_neighbors": 1,
+        "neighbors_conditional_ratio_le_0_01": 0,
+        "neighbors_conditional_throughput_ratio_le_1": 1,
+        "separation_arcsec_range": [
+          82.24835414092023,
+          82.24835414092023
+        ]
+      }
+    }
+  },
+  "complete_cones": 0,
+  "different_band_classification": {
+    "120": {
+      "G_False_RP_False": 1716,
+      "G_False_RP_True": 6,
+      "G_True_RP_False": 7,
+      "G_True_RP_True": 15
+    },
+    "300": {
+      "G_False_RP_False": 1734,
+      "G_False_RP_True": 2,
+      "G_True_RP_False": 6,
+      "G_True_RP_True": 2
+    },
+    "50": {
+      "G_False_RP_False": 1677,
+      "G_False_RP_True": 11,
+      "G_True_RP_False": 8,
+      "G_True_RP_True": 48
+    },
+    "80": {
+      "G_False_RP_False": 1701,
+      "G_False_RP_True": 8,
+      "G_True_RP_False": 7,
+      "G_True_RP_True": 28
+    },
+    "800": {
+      "G_False_RP_False": 1743,
+      "G_True_RP_True": 1
+    }
+  },
+  "input_pairs": 1908,
+  "paired_flux": {
+    "g": {
+      "hosts": 15,
+      "neighbors": 1807
+    },
+    "rp": {
+      "hosts": 15,
+      "neighbors": 1744
+    }
+  },
+  "physical_contamination_exclusions": 0,
+  "self_sources": 15
+}
