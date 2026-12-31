@@ -17,3 +17,12 @@ It expects local development-only binary series and existing A-sealed candidate 
 Research context: ARPS/TCF (doi:10.3847/2041-8213/ad0844; doi:10.3847/1538-3881/ad29f0), with limitations on transfer to weak signals (arXiv:2610.02629). This harness does not claim to implement full ARIMA/TCF or to reproduce their significance calibration.
 
 Do not integrate into production without a prospectively frozen complete terminal-family contract, validated conditional noise law and independent observational controls, with the original 97.5% statistical standard and user authorization unchanged.
+
+`ROBUST_TYPED` preserves every measured row exactly and extends an unavailable
+row with a reason and the number of filtered event contributors. The reasons
+distinguish insufficient event geometry from nonpositive main, omission, or
+phase-control information. An unavailable row has no numeric score. It may be
+recorded as a deterministic structural rejection only when the separate
+original Hunter coverage receipt proves the unchanged required gate failed.
+An unavailable score alone is not a negative control and cannot establish
+a terminal FAP. The original `ROBUST` output format remains unchanged.

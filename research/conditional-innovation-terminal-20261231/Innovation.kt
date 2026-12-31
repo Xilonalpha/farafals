@@ -79,8 +79,8 @@ fun main(args:Array<String>){
    val ms=listOf("AR0" to fit(c,c.t.size,0),"AR1" to fit(c,c.t.size,1),"SELECTED" to fit(c,c.t.size,selected))
    for((label,m)in ms)println(listOf(ord,label,m.p,m.center,m.sigma,m.a.joinToString(","),fits.joinToString(","){it.first.toString()+":"+it.second},ids.size).joinToString("\t"))
   }
- }else if(mode=="ROBUST"){
-  robustReplay(paired,out,records)
+ }else if(mode=="ROBUST" || mode=="ROBUST_TYPED"){
+  robustReplay(paired,out,records,mode=="ROBUST_TYPED")
  }else if(mode=="NULL"){
   nullReplay(paired,original,out,records)
  }else{
@@ -145,7 +145,8 @@ private fun gain(n:Double,i:Double,sigma:Double):Double{
  return .5*(max(0.0,n)/sqrt(i)/sigma).pow(2)
 }
 private data class Robust(val full:Double,val lower:Double,val events:Int,val controls:DoubleArray,val contrast:Double)
-private fun robust(c:Curve,m:Model,epoch:Double,p:Double,h:Double):Robust?{
+private class Unmeasured(val reason:String,val n:Int):RuntimeException(reason)
+private fun robust(c:Curve,m:Model,epoch:Double,p:Double,h:Double):Robust{
  val idx=(m.p until c.t.size).filter{c.run[it]>=m.p}; val nrows=idx.size;val x=DoubleArray(c.t.size){box(c.t[it],epoch,p,h)};val cycle=LongArray(c.t.size){floor((c.t[it]-epoch)/p+.5).toLong()}
  val y=DoubleArray(nrows){innov(c,idx[it],m)};val ym=y.average();val yc=DoubleArray(nrows){y[it]-ym};val event=linkedMapOf<Long,DoubleArray>()
  val xf=DoubleArray(nrows)
@@ -154,26 +155,26 @@ private fun robust(c:Curve,m:Model,epoch:Double,p:Double,h:Double):Robust?{
   if(x[i]!=0.0){event.getOrPut(cycle[i]){DoubleArray(nrows)}[k]+=x[i];xf[k]+=x[i]}
   for(j in 1..m.p){val xx=-m.a[j-1]*x[i-j];if(xx!=0.0){event.getOrPut(cycle[i-j]){DoubleArray(nrows)}[k]+=xx;xf[k]+=xx}}
  }
- val events=event.values.filter{z->z.any{it!=0.0}};if(events.size<3)return null
- val xm=xf.average();val xc=DoubleArray(nrows){xf[it]-xm};val info=xc.sumOf{it*it};if(info<=0)return null
+ val events=event.values.filter{z->z.any{it!=0.0}};if(events.size<3)throw Unmeasured("FEWER_THAN_3_FILTERED_EVENTS",events.size)
+ val xm=xf.average();val xc=DoubleArray(nrows){xf[it]-xm};val info=xc.sumOf{it*it};if(info<=0)throw Unmeasured("NONPOSITIVE_MAIN_INFO",events.size)
  val N=-xc.indices.sumOf{xc[it]*yc[it]};val full=gain(N,info,m.sigma)
  var lower=full
  for(z in events){
   val zm=z.average();var zi=0.0;var cross=0.0;var zn=0.0
   for(i in z.indices){val w=z[i]-zm;zi+=w*w;cross+=w*xc[i];zn-=w*yc[i]}
-  val removed=info+zi-2*cross;if(removed<=0.0)return null
+  val removed=info+zi-2*cross;if(removed<=0.0)throw Unmeasured("NONPOSITIVE_OMISSION_INFO",events.size)
   lower=min(lower,gain(N-zn,removed,m.sigma))
  }
  val controls=DoubleArray(3){j->
   val pp=epoch+p*(j+1)/4
   val x1=DoubleArray(c.t.size){box(c.t[it],pp,p,h)}
   val f=DoubleArray(nrows){k->val i=idx[k];var xx=x1[i];for(l in 1..m.p)xx-=m.a[l-1]*x1[i-l];xx}
-  val mm=f.average();val ii=f.sumOf{(it-mm).pow(2)};if(ii<=0.0)return null
+  val mm=f.average();val ii=f.sumOf{(it-mm).pow(2)};if(ii<=0.0)throw Unmeasured("NONPOSITIVE_CONTROL_INFO_PHASE_"+(25*(j+1)),events.size)
   val nn=-f.indices.sumOf{(f[it]-mm)*yc[it]};gain(nn,ii,m.sigma)
  }
  return Robust(full,lower,events.size,controls,lower-controls.max())
 }
-private fun robustReplay(paired:File,out:File,records:List<List<String>>){
+private fun robustReplay(paired:File,out:File,records:List<List<String>>,typed:Boolean){
  val mods=File(out,"A-MODELS.tsv").readLines().map{it.split('\t')}.filter{it[1]=="SELECTED"}.associateBy{it[0]}
  for(r in records){
   val ord=r[0];val v=mods.getValue(ord);val m=Model(v[2].toInt(),if(v[5].isEmpty())doubleArrayOf()else v[5].split(',').map{it.toDouble()}.toDoubleArray(),v[3].toDouble(),v[4].toDouble())
@@ -181,8 +182,10 @@ private fun robustReplay(paired:File,out:File,records:List<List<String>>){
    val stem="$ord-${d.toString().padStart(3,'0')}"
    val b=curve(File(paired,"$stem.B.bin"))
    val ns=File(paired.parentFile,"output/$stem.nomination.tsv").readLines().map{it.split('\t')};check(ns.size==8)
-   for(n in ns){check(n[1]=="MEASURED");val x=robust(b,m,n[3].toDouble(),n[2].toDouble(),n[4].toDouble())
-    if(x==null){println(listOf(stem,n[0],"UNAVAILABLE").joinToString("\t"));continue}
+   for(n in ns){check(n[1]=="MEASURED");val x=try {robust(b,m,n[3].toDouble(),n[2].toDouble(),n[4].toDouble())} catch(e:Unmeasured){
+     val row=listOf(stem,n[0],"UNAVAILABLE")+if(typed)listOf(e.reason,e.n)else emptyList()
+     println(row.joinToString("\t"));continue
+    }
     check(x.full.isFinite()&&x.lower.isFinite()&&x.controls.all{it.isFinite()}&&x.contrast.isFinite()&&x.lower<=x.full)
     println((listOf(stem,n[0],"MEASURED",x.events,x.full,x.lower)+x.controls.toList()+x.contrast).joinToString("\t"))
    }
